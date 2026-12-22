@@ -16,46 +16,47 @@ import { AthleteSheet, NicknameCard } from '../../ui/shared/player.js'
 import { athleteAccent } from '../../ui/shared/ratings.js'
 
 let draftSquad = [];
+// Restore draft picks whose IDs still resolve, default the city to Regular, focus Hit the street on the third pick and save the run before opening the map with The Deep End focused.
 function ChooseSquad() {
   const {
     nav,
     flow
   } = useGameUiContext();
   const app = useGameApp();
-  const [value, setValue] = useState(() => draftSquad.filter(item => app.character(item).id === item));
-  const [value2, setValue2] = useState(app.crews.find(record => record.id === startingCrews[1]).members[0]);
-  const [value3, onChange] = useState(1);
-  const ref = useRef(null);
+  const [selectedIds, setSelectedIds] = useState(() => draftSquad.filter(item => app.character(item).id === item));
+  const [focusedAthleteId, setFocusedAthleteId] = useState(app.crews.find(record => record.id === startingCrews[1]).members[0]);
+  const [cityDifficulty, setCityDifficulty] = useState(1);
+  const menuRef = useRef(null);
   useLayoutEffect(() => {
-    draftSquad = value;
-    if (value.length === 3) {
-      ref.current?.focus("go");
+    draftSquad = selectedIds;
+    if (selectedIds.length === 3) {
+      menuRef.current?.focus("go");
     }
-  }, [value]);
-  const focus = app.character(value2);
+  }, [selectedIds]);
+  const focusedAthlete = app.character(focusedAthleteId);
   useMenuStage("select", {
-    focus,
-    clip: value.at(-1) === value2 ? "picked" : undefined,
+    focus: focusedAthlete,
+    clip: selectedIds.at(-1) === focusedAthleteId ? "picked" : undefined,
     padL: 934,
     padR: 546,
     padB: 326
   });
-  const onPick = record => {
-    if (value.includes(record.id)) {
+  const toggleStarter = record => {
+    if (selectedIds.includes(record.id)) {
       app.audio.ui("back");
-      setValue(value.filter(item => item !== record.id));
+      setSelectedIds(selectedIds.filter(item => item !== record.id));
       return;
     }
-    if (!canStartWith(app, value, record)) {
+    if (!canStartWith(app, selectedIds, record)) {
       app.audio.ui("error");
       return;
     }
     app.audio.ui("pick");
-    setValue([...value, record.id]);
+    setSelectedIds([...selectedIds, record.id]);
   };
-  const onClick = () => {
+  const startCircuit = () => {
     app.updateProfile({
-      circuit: newCircuit(value, value3)
+      circuit: newCircuit(selectedIds, cityDifficulty)
     });
     flow.circuitCourt = "deepend";
     draftSquad = [];
@@ -64,34 +65,34 @@ function ChooseSquad() {
       name: "circuit"
     });
   };
-  const apply = () => {
-    const value4 = value.at(-1);
-    if (!value4) {
+  const undoLastPickOrBack = () => {
+    const value = selectedIds.at(-1);
+    if (!value) {
       nav.back();
       return;
     }
-    setValue(value.slice(0, -1));
-    ref.current?.focus(athleteFocusId(value4));
+    setSelectedIds(selectedIds.slice(0, -1));
+    menuRef.current?.focus(athleteFocusId(value));
   };
   return jsx(MenuFocusLayer, {
     class: "start",
     acts: [{
       a: "back",
-      label: value.length ? "Take it back" : "Back",
-      run: apply
+      label: selectedIds.length ? "Take it back" : "Back",
+      run: undoLastPickOrBack
     }, {
       a: "confirm",
       label: "Select"
     }],
-    onBack: apply,
-    initial: athleteFocusId(value2),
+    onBack: undoLastPickOrBack,
+    initial: athleteFocusId(focusedAthleteId),
     handle: current => {
-      ref.current = current;
+      menuRef.current = current;
     },
-    onFocus: value4 => {
-      const value5 = athleteIdFromFocus(value4);
-      if (value5) {
-        setValue2(value5);
+    onFocus: value => {
+      const value2 = athleteIdFromFocus(value);
+      if (value2) {
+        setFocusedAthleteId(value2);
       }
     },
     children: [jsx(MenuSlab, {
@@ -110,7 +111,7 @@ function ChooseSquad() {
       class: classNames("start-wall", app.profile.customs.length < 3 && "even"),
       crews: app.crews.filter(record => startingCrews.includes(record.id)),
       customs: app.profile.customs,
-      onPick,
+      onPick: toggleStarter,
       extra: app.profile.customs.length < 3 && jsx(MenuButton, {
         id: "make",
         class: "wall-new",
@@ -124,38 +125,38 @@ function ChooseSquad() {
           children: "Somebody new"
         })]
       }),
-      taken: value4 => value.includes(value4) ? 0 : null,
-      dark: record => !value.includes(record.id) && !canStartWith(app, value.length === 3 ? value.slice(0, 2) : value, record)
+      taken: value => selectedIds.includes(value) ? 0 : null,
+      dark: record => !selectedIds.includes(record.id) && !canStartWith(app, selectedIds.length === 3 ? selectedIds.slice(0, 2) : selectedIds, record)
     }), jsx("div", {
       class: "start-foot",
       children: [jsx(OptionRow, {
         id: "hard",
         label: "City",
-        note: cityDifficultyHints[value3],
-        value: value3,
+        note: cityDifficultyHints[cityDifficulty],
+        value: cityDifficulty,
         options: difficultyNames.map((label, index) => ({
           v: index,
           label
         })),
-        onChange
+        onChange: setCityDifficulty
       }), jsx(MenuButton, {
         id: "go",
         class: "m-cta",
-        off: value.length < 3,
+        off: selectedIds.length < 3,
         snd: "none",
-        onClick,
-        children: value.length < 3 ? `${["Three", "Two", "One"][value.length]} to go` : "Hit the street"
+        onClick: startCircuit,
+        children: selectedIds.length < 3 ? `${["Three", "Two", "One"][selectedIds.length]} to go` : "Hit the street"
       })]
     }), jsx(AthleteSheet, {
-      c: focus,
+      c: focusedAthlete,
       class: "side-sheet hot"
     }), jsx("div", {
       class: "foot-nick",
       style: cssVariables({
-        "--c": athleteAccent(app.crews, focus)
+        "--c": athleteAccent(app.crews, focusedAthlete)
       }),
       children: jsx(NicknameCard, {
-        c: focus
+        c: focusedAthlete
       })
     })]
   });

@@ -17,6 +17,7 @@ import { AthletePortrait } from '../../../ui/shared/athletes.js'
 import { difficultyNames } from '../../../catalog/rules.js'
 import { ConfirmDialog } from '../../../ui/shared/confirmation.js'
 
+// Show the focused block’s challenge or lock hint, skip automatic focus 1500 ms after lighting if the player moved focus or chose Start over, and clear only the circuit and remembered court on confirmation.
 function CityMap() {
   const {
     nav,
@@ -24,13 +25,13 @@ function CityMap() {
   } = useGameUiContext();
   const app = useGameApp();
   const circuit = app.profile.circuit;
-  const ref = useRef(flow.lit);
-  const ref2 = useRef(null);
-  const ref3 = useRef(0);
-  const ref4 = useRef(false);
-  const [court, setValue] = useState(flow.circuitCourt ?? (circuit ? suggestedBlock(circuit) : "deepend"));
-  const [value, setValue2] = useState(false);
-  const [value2, setValue3] = useState(flow.say);
+  const newlyLitCourtRef = useRef(flow.lit);
+  const menuRef = useRef(null);
+  const focusTimerRef = useRef(0);
+  const suppressAutoFocusRef = useRef(false);
+  const [focusedCourtId, setFocusedCourtId] = useState(flow.circuitCourt ?? (circuit ? suggestedBlock(circuit) : "deepend"));
+  const [isResetPromptOpen, setResetPromptOpen] = useState(false);
+  const [lossQuote, setLossQuote] = useState(flow.say);
   useMenuStage("none");
   useEffect(() => {
     flow.lit = null;
@@ -40,32 +41,32 @@ function CityMap() {
         name: "circuitStart"
       });
     }
-    return () => clearTimeout(ref3.current);
+    return () => clearTimeout(focusTimerRef.current);
   }, []);
   if (!circuit) {
     return jsx("div", {
       class: "circuit"
     });
   }
-  const entry = app.courts.find(record => record.id === court);
-  const entry2 = crewForAthlete(app.crews, {
-    crew: entry.crew
+  const focusedCourt = app.courts.find(record => record.id === focusedCourtId);
+  const defendingCrew = crewForAthlete(app.crews, {
+    crew: focusedCourt.crew
   });
-  const value3 = blockOpen(circuit, court);
-  const value4 = isLit(circuit, court);
-  const rules = blockRules(circuit, court);
-  const apply = court2 => {
-    if (!blockOpen(circuit, court2)) {
+  const isOpen = blockOpen(circuit, focusedCourtId);
+  const isBeaten = isLit(circuit, focusedCourtId);
+  const challengeRules = blockRules(circuit, focusedCourtId);
+  const tryVisitCourt = court => {
+    if (!blockOpen(circuit, court)) {
       app.audio.ui("error");
       return;
     }
     app.audio.ui("confirm");
     nav.go({
       name: "block",
-      court: court2
+      court
     });
   };
-  const acts = [{
+  const mapMenuActions = [{
     a: "back",
     label: "Menu",
     run: () => nav.back()
@@ -73,51 +74,51 @@ function CityMap() {
     a: "alt2",
     label: "Start over",
     run: () => {
-      ref4.current = true;
-      setValue2(true);
+      suppressAutoFocusRef.current = true;
+      setResetPromptOpen(true);
     }
-  }, ...(mayRecruit(app, circuit, court) ? [{
+  }, ...(mayRecruit(app, circuit, focusedCourtId) ? [{
     a: "alt",
     label: "Recruit",
     run: () => nav.go({
       name: "recruit",
-      court
+      court: focusedCourtId
     })
   }] : []), {
     a: "confirm",
-    label: value3 ? value4 ? "Run it back" : "Walk over" : "No power"
+    label: isOpen ? isBeaten ? "Run it back" : "Walk over" : "No power"
   }];
-  const children = value2 ?? (value4 ? blockStories[court].bow : value3 ? entry2.tagline : null);
-  const onLit = () => {
-    ref3.current = window.setTimeout(() => {
-      if (!ref4.current) {
-        ref2.current?.focus(`b:${suggestedBlock(circuit)}`);
+  const crewQuote = lossQuote ?? (isBeaten ? blockStories[focusedCourtId].bow : isOpen ? defendingCrew.tagline : null);
+  const scheduleNextBlockFocus = () => {
+    focusTimerRef.current = window.setTimeout(() => {
+      if (!suppressAutoFocusRef.current) {
+        menuRef.current?.focus(`b:${suggestedBlock(circuit)}`);
       }
     }, nextBlockDelayMs);
   };
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
       class: "circuit",
-      initial: `b:${court}`,
-      acts,
+      initial: `b:${focusedCourtId}`,
+      acts: mapMenuActions,
       onBack: () => nav.back(),
       handle: current => {
-        ref2.current = current;
-        current.focus(`b:${court}`);
+        menuRef.current = current;
+        current.focus(`b:${focusedCourtId}`);
       },
       onFocus: values => {
-        const value5 = values.slice(2);
-        if (value5 !== court) {
-          ref4.current = true;
-          setValue(value5);
-          setValue3(null);
-          flow.circuitCourt = value5;
+        const value = values.slice(2);
+        if (value !== focusedCourtId) {
+          suppressAutoFocusRef.current = true;
+          setFocusedCourtId(value);
+          setLossQuote(null);
+          flow.circuitCourt = value;
         }
       },
       children: [jsx(CityCanvas, {
         lit: circuit.beaten,
-        fresh: ref.current,
-        onLit,
+        fresh: newlyLitCourtRef.current,
+        onLit: scheduleNextBlockFocus,
         children: jsx("div", {
           class: "city-pins",
           "data-look": true,
@@ -133,7 +134,7 @@ function CityMap() {
               "--y": blockPositions[record.id].y,
               "--lift": buildingLift(record.id)
             }),
-            onClick: () => apply(record.id),
+            onClick: () => tryVisitCourt(record.id),
             children: [jsx("i", {}), jsx("b", {
               children: record.name
             })]
@@ -147,41 +148,41 @@ function CityMap() {
         children: [jsx("div", {
           class: "block",
           style: cssVariables({
-            "--c": entry2.colors.primary
+            "--c": defendingCrew.colors.primary
           }),
           children: [jsx("p", {
             class: "block-state",
-            children: value4 ? "Power on" : value3 ? "Dark" : "Dark, and no line out here yet"
+            children: isBeaten ? "Power on" : isOpen ? "Dark" : "Dark, and no line out here yet"
           }), jsx("div", {
             class: "block-crew",
             children: jsx(FittedMenuText, {
-              text: entry2.name,
+              text: defendingCrew.name,
               max: 132,
               width: 440
             })
           }), jsx("div", {
             class: "block-faces",
-            children: (value3 ? opposingLineup(app, circuit, court) : entry2.members).map(item => jsx(AthletePortrait, {
+            children: (isOpen ? opposingLineup(app, circuit, focusedCourtId) : defendingCrew.members).map(item => jsx(AthletePortrait, {
               c: app.character(item),
-              class: value3 ? "" : "dim"
+              class: isOpen ? "" : "dim"
             }, item))
-          }), children && jsx("q", {
+          }), crewQuote && jsx("q", {
             class: "block-say",
-            children
+            children: crewQuote
           }), jsx("h3", {
-            children: entry.name
+            children: focusedCourt.name
           }), jsx("p", {
             class: "m-copy",
-            children: [entry.time, ". ", entry.place, "."]
+            children: [focusedCourt.time, ". ", focusedCourt.place, "."]
           }), jsx("p", {
             class: "m-copy",
-            children: value3 ? jsx(Fragment, {
-              children: ["First to ", rules.target, ". ", difficultyNames[rules.difficulty], " crew. ", jsx("b", {
-                children: [entry.rule.name, ":"]
-              }), " ", entry.rule.text]
-            }) : lockExplanation(app.courts, court)
+            children: isOpen ? jsx(Fragment, {
+              children: ["First to ", challengeRules.target, ". ", difficultyNames[challengeRules.difficulty], " crew. ", jsx("b", {
+                children: [focusedCourt.rule.name, ":"]
+              }), " ", focusedCourt.rule.text]
+            }) : lockExplanation(app.courts, focusedCourtId)
           })]
-        }, court), jsx("div", {
+        }, focusedCourtId), jsx("div", {
           class: "block-squad",
           children: [circuit.active.map(item => jsx(AthletePortrait, {
             c: app.character(item)
@@ -190,12 +191,12 @@ function CityMap() {
           })]
         })]
       })]
-    }), value && jsx(ConfirmDialog, {
+    }), isResetPromptOpen && jsx(ConfirmDialog, {
       title: "Everything off?",
       text: "Ten blocks go dark and your crew goes home. There is no way back to this city.",
       yes: "Pull the plug",
       no: "Leave it on",
-      onNo: () => setValue2(false),
+      onNo: () => setResetPromptOpen(false),
       onYes: () => {
         app.updateProfile({
           circuit: null
@@ -208,13 +209,14 @@ function CityMap() {
     })]
   });
 }
+// Name all three courts in the preceding tier for the two-win hint, or explain that The Crown needs all nine other blocks lit.
 function lockExplanation(courts2, court) {
-  const value = blockTier(court);
-  if (value === 3) {
+  const tierIndex = blockTier(court);
+  if (tierIndex === 3) {
     return "The top floor only opens when the other nine are lit.";
   }
-  const values = blockTiers[value - 1].map(item => courts2.find(record => record.id === item).name);
-  return `Win two of these first: ${values.slice(0, -1).join(", ")} or ${values.at(-1)}.`;
+  const previousTierNames = blockTiers[tierIndex - 1].map(item => courts2.find(record => record.id === item).name);
+  return `Win two of these first: ${previousTierNames.slice(0, -1).join(", ")} or ${previousTierNames.at(-1)}.`;
 }
 
 export { CityMap }

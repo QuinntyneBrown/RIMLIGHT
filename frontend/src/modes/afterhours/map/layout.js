@@ -3,6 +3,7 @@
 const blockStepX = 33;
 const blockStepY = 16.5;
 const buildingLift = court => raisedBlocks[court] ?? 0;
+// Share unscaled court centers between the city renderer and the focusable pins, applying the rooftop offsets for Nine Clouds and The Crown separately.
 const blockPositions = {
   deepend: {
     x: 232,

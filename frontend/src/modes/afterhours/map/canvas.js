@@ -11,39 +11,40 @@ const cityWidth = 1350;
 const nextBlockDelayMs = 1500;
 const mapSideInset = 720;
 const mapMinWidth = 1150;
+// Scale both canvases with the court pins, initially omit the newly won light and wait 620 ms before playing the breaker sound and starting its lighting sequence.
 function CityCanvas(props) {
   const app = useGameApp();
-  const value = useMenuViewport();
-  const ref = useRef(null);
-  const ref2 = useRef(null);
-  const ref3 = useRef(null);
-  const maxValue = Math.max(.5 * Math.min(value.u, value.h / 1080), Math.min(value.u, value.h / 1080, (value.w - (props.wide ? 0 : mapSideInset) * value.u) / mapMinWidth));
-  const maxValue2 = Math.max(props.wide ? -200 : -30, ((value.w - (props.wide ? 0 : mapSidebarWidth) * value.u) / maxValue - cityWidth) / 2);
+  const viewport = useMenuViewport();
+  const baseCanvasRef = useRef(null);
+  const overlayCanvasRef = useRef(null);
+  const rendererRef = useRef(null);
+  const mapScale = Math.max(.5 * Math.min(viewport.u, viewport.h / 1080), Math.min(viewport.u, viewport.h / 1080, (viewport.w - (props.wide ? 0 : mapSideInset) * viewport.u) / mapMinWidth));
+  const leftOffset = Math.max(props.wide ? -200 : -30, ((viewport.w - (props.wide ? 0 : mapSidebarWidth) * viewport.u) / mapScale - cityWidth) / 2);
   useEffect(() => {
-    const cityRenderer = new CityRenderer(ref.current, ref2.current, app.courts, props.lit.filter(item => item !== props.fresh), app.profile.settings.reduceFlashing);
-    ref3.current = cityRenderer;
-    const value2 = props.fresh ? setTimeout(() => {
+    const cityRenderer = new CityRenderer(baseCanvasRef.current, overlayCanvasRef.current, app.courts, props.lit.filter(item => item !== props.fresh), app.profile.settings.reduceFlashing);
+    rendererRef.current = cityRenderer;
+    const value = props.fresh ? setTimeout(() => {
       app.audio.ui("breaker");
       cityRenderer.ignite(props.fresh, props.onLit);
     }, 620) : 0;
     return () => {
-      clearTimeout(value2);
+      clearTimeout(value);
       cityRenderer.dispose();
     };
   }, []);
   useEffect(() => {
-    ref3.current?.resize(value.w, value.h, maxValue, Math.min(2, devicePixelRatio || 1), maxValue2);
-  }, [value.w, value.h, maxValue, maxValue2]);
+    rendererRef.current?.resize(viewport.w, viewport.h, mapScale, Math.min(2, devicePixelRatio || 1), leftOffset);
+  }, [viewport.w, viewport.h, mapScale, leftOffset]);
   return jsx("div", {
     class: "city",
     style: cssVariables({
-      "--k": `${maxValue}px`,
-      "--left": `${maxValue2 * maxValue}px`
+      "--k": `${mapScale}px`,
+      "--left": `${leftOffset * mapScale}px`
     }),
     children: [jsx("canvas", {
-      ref
+      ref: baseCanvasRef
     }), jsx("canvas", {
-      ref: ref2
+      ref: overlayCanvasRef
     }), props.children]
   });
 }

@@ -35114,14 +35114,22 @@
         }
       }
     },
-    "px": "blockTiers",
+    "px": {
+      "name": "blockTiers",
+      "purpose": "Group court IDs into three tiers of three followed by The Crown, preserving the traversal order used to suggest the next block.",
+      "issue": 107
+    },
     "mN": {
       "name": "blockTier",
       "locals": {
         "e": "court"
       }
     },
-    "HGt": "blockDifficulties",
+    "HGt": {
+      "name": "blockDifficulties",
+      "purpose": "Look up the opponent level by row for the saved city difficulty (Rookie through Nightmare) and column for the court tier (opening blocks through The Crown).",
+      "issue": 107
+    },
     "GGt": "blockTargets",
     "Wd": {
       "name": "isLit",
@@ -35134,27 +35142,37 @@
       "name": "allNineLit",
       "locals": {
         "e": "circuit"
-      }
+      },
+      "purpose": "Require a win at each court in the first three tiers so repeated wins cannot replace a missing light on the way to The Crown.",
+      "issue": 107
     },
     "K8": {
       "name": "blockOpen",
       "locals": {
         "e": "circuit",
-        "t": "court"
-      }
+        "t": "court",
+        "s": "tierIndex"
+      },
+      "purpose": "Open every court on a finished run, always allow opening and previously won blocks, and otherwise require all nine other lights for The Crown or two distinct wins in the preceding tier.",
+      "issue": 107
     },
     "oY": {
       "name": "suggestedBlock",
       "locals": {
         "e": "circuit"
-      }
+      },
+      "purpose": "Choose the first unlit playable court in tier order for map focus, falling back to The Crown when none remain.",
+      "issue": 107
     },
     "Eit": {
       "name": "blockRules",
       "locals": {
         "e": "circuit",
-        "t": "court"
-      }
+        "t": "court",
+        "s": "tierIndex"
+      },
+      "purpose": "Copy street rules and override only the point target (11, 15, 21 or 21 by tier) and the opposing crew’s difficulty for the selected city and tier.",
+      "issue": 107
     },
     "gN": {
       "name": "residentCrew",
@@ -35179,21 +35197,29 @@
         "s": "court"
       }
     },
-    "CP": "startingCrews",
+    "CP": {
+      "name": "startingCrews",
+      "purpose": "Limit built-in starters to Lifeguards, Third Rail and Roof Rats and use the first member of the second crew for initial focus.",
+      "issue": 107
+    },
     "aY": {
       "name": "canStartWith",
       "locals": {
         "e": "app",
         "t": "selected",
         "s": "athlete"
-      }
+      },
+      "purpose": "Reject duplicate IDs and a fourth pick, then allow IDs starting with custom- without counting them toward the limit of one built-in starter per eligible crew.",
+      "issue": 107
     },
     "WGt": {
       "name": "newCircuit",
       "locals": {
         "e": "active",
         "t": "difficulty"
-      }
+      },
+      "purpose": "Copy the starter IDs into the squad, retain the original list as the active three and start the chosen city difficulty with no wins and finished set to false.",
+      "issue": 107
     },
     "Iit": {
       "name": "mayRecruit",
@@ -40079,7 +40105,11 @@
         "e": "court"
       }
     },
-    "ql": "blockPositions",
+    "ql": {
+      "name": "blockPositions",
+      "purpose": "Share unscaled court centers between the city renderer and the focusable pins, applying the rooftop offsets for Nine Clouds and The Crown separately.",
+      "issue": 107
+    },
     "EK": "connections",
     "g7": "raisedBlocks",
     "ZVt": "blockStyles",
@@ -40108,9 +40138,116 @@
           "s": "top",
           "n": "courts",
           "i": "lit",
-          "o": "calm"
+          "o": "calm",
+          "a": "animateOverlay"
+        },
+        "resize": {
+          "t": "viewportWidth",
+          "s": "viewportHeight",
+          "n": "mapScale",
+          "i": "pixelRatio",
+          "o": "leftOffset"
+        },
+        "ignite": {
+          "t": "courtId",
+          "s": "onLit",
+          "n": "brightnessSteps"
+        },
+        "lay": {
+          "t": "mapCourtIds"
+        },
+        "sea": {
+          "t": "mapX",
+          "s": "mapY"
+        },
+        "draw": {
+          "t": "baseContext",
+          "s": "pixelsPerMapUnit",
+          "n": "nextCourtIndex",
+          "i": "courtsByDepth",
+          "o": "skyFade"
+        },
+        "water": {
+          "t": "context"
+        },
+        "box": {
+          "t": "context",
+          "s": "building",
+          "n": "blockPower",
+          "i": "halfWidth",
+          "o": "halfDepth",
+          "a": "centerX",
+          "r": "baseY",
+          "l": "buildingHeight",
+          "h": "drawFaces",
+          "c": "baseTint",
+          "d": "shadeFactor",
+          "u": "leftEdgeLight",
+          "f": "rightEdgeLight",
+          "p": "edgeColor"
+        },
+        "windows": {
+          "t": "context",
+          "s": "building",
+          "n": "blockPower",
+          "i": "halfWidth",
+          "o": "halfDepth",
+          "a": "baseY",
+          "r": "floorCount",
+          "l": "columnsPerFace",
+          "h": "windowSeed"
+        },
+        "tree": {
+          "t": "context",
+          "s": "treeSite",
+          "n": "blockPower",
+          "i": "canopyY",
+          "o": "canopyRadius"
+        },
+        "court": {
+          "t": "context",
+          "s": "court",
+          "n": "courtCenter",
+          "i": "blockPower",
+          "o": "projectCourtPoint",
+          "a": "traceCourtRect",
+          "r": "halfLength",
+          "l": "halfWidth",
+          "h": "rooftopLift"
+        },
+        "tower": {
+          "t": "context",
+          "s": "courtCenter",
+          "n": "blockPower",
+          "i": "courtColor",
+          "o": "halfWidth",
+          "a": "halfDepth",
+          "r": "baseY",
+          "l": "towerHeight"
+        },
+        "wires": {
+          "t": "context"
+        },
+        "wire": {
+          "t": "context",
+          "s": "fromCourtId",
+          "n": "toCourtId",
+          "i": "progress",
+          "o": "wireAnchor",
+          "a": "startPoint",
+          "r": "endPoint",
+          "l": "controlPoint",
+          "h": "pointOnWire"
+        },
+        "live": {
+          "t": "overlayContext",
+          "s": "pixelsPerMapUnit",
+          "n": "frameTimeSeconds",
+          "i": "pierPower"
         }
-      }
+      },
+      "purpose": "Draw the isometric city from saved lights on the base canvas, animate traffic and wire pulses on the overlay and signal a new light 100 ms after its final brightness step.",
+      "issue": 107
     },
     "Wot": "mapSidebarWidth",
     "QVt": "cityWidth",
@@ -40120,19 +40257,81 @@
     "qot": {
       "name": "CityCanvas",
       "locals": {
-        "e": "props"
+        "e": "props",
+        "t": "app",
+        "s": "viewport",
+        "n": "baseCanvasRef",
+        "i": "overlayCanvasRef",
+        "o": "rendererRef",
+        "a": "mapScale",
+        "r": "leftOffset"
+      },
+      "purpose": "Scale both canvases with the court pins, initially omit the newly won light and wait 620 ms before playing the breaker sound and starting its lighting sequence.",
+      "issue": 107
+    },
+    "nYt": {
+      "name": "CityMap",
+      "purpose": "Show the focused block’s challenge or lock hint, skip automatic focus 1500 ms after lighting if the player moved focus or chose Start over, and clear only the circuit and remembered court on confirmation.",
+      "issue": 107,
+      "locals": {
+        "e": "nav",
+        "t": "flow",
+        "s": "app",
+        "n": "circuit",
+        "i": "newlyLitCourtRef",
+        "o": "menuRef",
+        "a": "focusTimerRef",
+        "r": "suppressAutoFocusRef",
+        "l": "focusedCourtId",
+        "h": "setFocusedCourtId",
+        "c": "isResetPromptOpen",
+        "d": "setResetPromptOpen",
+        "u": "lossQuote",
+        "f": "setLossQuote",
+        "p": "focusedCourt",
+        "g": "defendingCrew",
+        "w": "isOpen",
+        "b": "isBeaten",
+        "x": "challengeRules",
+        "y": "tryVisitCourt",
+        "v": "mapMenuActions",
+        "k": "crewQuote",
+        "S": "scheduleNextBlockFocus"
       }
     },
-    "nYt": "CityMap",
     "iYt": {
       "name": "lockExplanation",
       "locals": {
         "e": "courts",
-        "t": "court"
-      }
+        "t": "court",
+        "s": "tierIndex",
+        "n": "previousTierNames"
+      },
+      "purpose": "Name all three courts in the preceding tier for the two-win hint, or explain that The Crown needs all nine other blocks lit.",
+      "issue": 107
     },
     "TE": "draftSquad",
-    "oYt": "ChooseSquad",
+    "oYt": {
+      "name": "ChooseSquad",
+      "purpose": "Restore draft picks whose IDs still resolve, default the city to Regular, focus Hit the street on the third pick and save the run before opening the map with The Deep End focused.",
+      "issue": 107,
+      "locals": {
+        "e": "nav",
+        "t": "flow",
+        "s": "app",
+        "n": "selectedIds",
+        "i": "setSelectedIds",
+        "o": "focusedAthleteId",
+        "a": "setFocusedAthleteId",
+        "r": "cityDifficulty",
+        "l": "setCityDifficulty",
+        "h": "menuRef",
+        "c": "focusedAthlete",
+        "d": "toggleStarter",
+        "u": "startCircuit",
+        "f": "undoLastPickOrBack"
+      }
+    },
     "aYt": {
       "name": "BlockChallenge",
       "locals": {
