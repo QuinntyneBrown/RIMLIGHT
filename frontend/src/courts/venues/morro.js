@@ -168,18 +168,19 @@ function slopeBorder(x) {
   return 1;
 }
 const cityHalfWidth = z => 20 + Math.max(0, -14 - z) * .66;
+// Return ground height in metres by raising the base slope toward the central stair grade behind the court and blending in the banks beyond the side streets.
 function terrainHeight(x, z) {
-  const value = Math.abs(x);
-  let result = z < -12.6 ? -.4 - (-12.6 - z) * .105 : z > 12.6 ? -.5 - (z - 12.6) * .2 : -.05;
-  const value2 = stairHeight(Math.max(z, stairsFarZ - 1)) - .3 - 1.1 * hillSmoothstep(-17, -14.6, z);
+  const distanceFromCenterline = Math.abs(x);
+  let height = z < -12.6 ? -.4 - (-12.6 - z) * .105 : z > 12.6 ? -.5 - (z - 12.6) * .2 : -.05;
+  const stairBankHeight = stairHeight(Math.max(z, stairsFarZ - 1)) - .3 - 1.1 * hillSmoothstep(-17, -14.6, z);
   if (z < -11.8) {
-    result = Math.max(result, result + (value2 - result) * (1 - hillSmoothstep(slopeBorder(z) - .6, slopeBorder(z) + 4.2, value)) * (1 - hillSmoothstep(stairsFarZ + 1, stairsFarZ - 12, z)));
+    height = Math.max(height, height + (stairBankHeight - height) * (1 - hillSmoothstep(slopeBorder(z) - .6, slopeBorder(z) + 4.2, distanceFromCenterline)) * (1 - hillSmoothstep(stairsFarZ + 1, stairsFarZ - 12, z)));
   }
-  const value3 = value - cityHalfWidth(z);
-  if (value3 > -3) {
-    result = Math.max(result, result + (1.2 + Math.max(0, value3) * .5 - result) * hillSmoothstep(-3, .5, value3) * hillSmoothstep(-62, -36, z) * (1 - hillSmoothstep(20, 40, z)));
+  const offsetBeyondSideStreet = distanceFromCenterline - cityHalfWidth(z);
+  if (offsetBeyondSideStreet > -3) {
+    height = Math.max(height, height + (1.2 + Math.max(0, offsetBeyondSideStreet) * .5 - height) * hillSmoothstep(-3, .5, offsetBeyondSideStreet) * hillSmoothstep(-62, -36, z) * (1 - hillSmoothstep(20, 40, z)));
   }
-  return result;
+  return height;
 }
 const morroUniforms = court => ({
   uTime: sharedSceneUniforms.uTime,
@@ -209,86 +210,87 @@ const kiteShapes = [{
   line: [[0, .5], [.78, -.26], [.26, -.2], [0, -.42], [-.26, -.2], [-.78, -.26]],
   fan: [0, 1, 2, 2, 1, 0]
 }];
+// Batch all kites and strings in one mesh with independent soar timing, a 15-second cut cooldown and a loop that accepts new amplitudes immediately but only restarts after 2.3 seconds.
 function addKites(court, flights) {
-  const items = [];
-  const items2 = [];
-  const items3 = [];
-  const items4 = [];
-  const items5 = [];
-  const items6 = [];
-  const value = newColor("#b4c6d2");
+  const positions = [];
+  const tetherOrigins = [];
+  const flightCenters = [];
+  const vertexColors = [];
+  const partProgressPhaseAndIndex = [];
+  const indices = [];
+  const stringColor = newColor("#b4c6d2");
   flights.forEach((collection, index) => {
-    const value2 = collection.size ?? 1.2;
-    const value3 = court.rng.next();
-    const items7 = collection.colors.map(item2 => newColor(item2));
+    const value = collection.size ?? 1.2;
+    const value2 = court.rng.next();
+    const items = collection.colors.map(item3 => newColor(item3));
     const kiteShape = kiteShapes[collection.shape ?? index % kiteShapes.length];
-    const apply3 = (value9, value10, value11, value12, value13, color) => {
-      items.push(value9 * value2, value10 * value2, value11 * value2);
-      items2.push(...collection.from);
-      items3.push(...collection.at);
-      items4.push(color.r, color.g, color.b);
-      items5.push(value12, value13, value3, index);
-      return items.length / 3 - 1;
+    const apply = (value7, value8, value9, value10, value11, color) => {
+      positions.push(value7 * value, value8 * value, value9 * value);
+      tetherOrigins.push(...collection.from);
+      flightCenters.push(...collection.at);
+      vertexColors.push(color.r, color.g, color.b);
+      partProgressPhaseAndIndex.push(value10, value11, value2, index);
+      return positions.length / 3 - 1;
     };
     const length = kiteShape.line.length;
-    kiteShape.line.forEach((item2, index5) => {
-      const value9 = kiteShape.line[(index5 + 1) % length];
-      const value10 = items7[kiteShape.fan[index5]];
-      const value11 = .86;
-      items6.push(apply3(0, .05, .06, 0, 0, value10), apply3(value9[0] * value11, value9[1] * value11, 0, 0, 0, value10), apply3(item2[0] * value11, item2[1] * value11, 0, 0, 0, value10));
-      const value12 = apply3(item2[0] * value11, item2[1] * value11, 0, 1, 0, items7[2]);
-      const value13 = apply3(value9[0] * value11, value9[1] * value11, 0, 1, 0, items7[2]);
-      const value14 = apply3(value9[0], value9[1], 0, 1, 0, items7[2]);
-      const value15 = apply3(item2[0], item2[1], 0, 1, 0, items7[2]);
-      items6.push(value12, value13, value14, value12, value14, value15);
+    kiteShape.line.forEach((item3, index5) => {
+      const value7 = kiteShape.line[(index5 + 1) % length];
+      const item4 = items[kiteShape.fan[index5]];
+      const value8 = .86;
+      indices.push(apply(0, .05, .06, 0, 0, item4), apply(value7[0] * value8, value7[1] * value8, 0, 0, 0, item4), apply(item3[0] * value8, item3[1] * value8, 0, 0, 0, item4));
+      const value9 = apply(item3[0] * value8, item3[1] * value8, 0, 1, 0, items[2]);
+      const value10 = apply(value7[0] * value8, value7[1] * value8, 0, 1, 0, items[2]);
+      const value11 = apply(value7[0], value7[1], 0, 1, 0, items[2]);
+      const value12 = apply(item3[0], item3[1], 0, 1, 0, items[2]);
+      indices.push(value9, value10, value11, value9, value11, value12);
     });
-    const value4 = 16;
-    for (let index2 = 0; index2 <= value4; index2++) {
-      const ratio = index2 / value4;
-      const value5 = apply3(-.016, 0, 0, 2, ratio, items7[2]);
-      apply3(.016, 0, 0, 2, ratio, items7[2]);
+    const value3 = 16;
+    for (let index2 = 0; index2 <= value3; index2++) {
+      const ratio = index2 / value3;
+      const value4 = apply(-.016, 0, 0, 2, ratio, items[2]);
+      apply(.016, 0, 0, 2, ratio, items[2]);
       if (index2) {
-        items6.push(value5 - 2, value5 - 1, value5 + 1, value5 - 2, value5 + 1, value5);
+        indices.push(value4 - 2, value4 - 1, value4 + 1, value4 - 2, value4 + 1, value4);
       }
     }
     for (let index3 = 1; index3 <= 7; index3++) {
       const ratio2 = index3 / 7;
-      const value6 = items7[index3 % 3];
-      const value7 = .15 - ratio2 * .04;
-      for (const item of [-1, 1]) {
-        items6.push(apply3(0, 0, 0, 2, ratio2, value6), apply3(item * value7, .09, 0, 2, ratio2, value6), apply3(item * value7, -.09, 0, 2, ratio2, value6));
+      const item = items[index3 % 3];
+      const value5 = .15 - ratio2 * .04;
+      for (const item2 of [-1, 1]) {
+        indices.push(apply(0, 0, 0, 2, ratio2, item), apply(item2 * value5, .09, 0, 2, ratio2, item), apply(item2 * value5, -.09, 0, 2, ratio2, item));
       }
     }
     for (let index4 = 0; index4 <= 10; index4++) {
-      const value8 = apply3(-1, 0, 0, 3, index4 / 10, value);
-      apply3(1, 0, 0, 3, index4 / 10, value);
+      const value6 = apply(-1, 0, 0, 3, index4 / 10, stringColor);
+      apply(1, 0, 0, 3, index4 / 10, stringColor);
       if (index4) {
-        items6.push(value8 - 2, value8 - 1, value8 + 1, value8 - 2, value8 + 1, value8);
+        indices.push(value6 - 2, value6 - 1, value6 + 1, value6 - 2, value6 + 1, value6);
       }
     }
   });
-  const bufferGeometry = new BufferGeometry();
-  const apply = (first, second) => new BufferAttribute(new Float32Array(first), second);
-  bufferGeometry.setAttribute("position", apply(items, 3));
-  bufferGeometry.setAttribute("aFrom", apply(items2, 3));
-  bufferGeometry.setAttribute("aAt", apply(items3, 3));
-  bufferGeometry.setAttribute("color", apply(items4, 3));
-  bufferGeometry.setAttribute("aP", apply(items5, 4));
-  bufferGeometry.setIndex(items6);
-  const uLoop = {
+  const geometry = new BufferGeometry();
+  const makeFloatAttribute = (first, second) => new BufferAttribute(new Float32Array(first), second);
+  geometry.setAttribute("position", makeFloatAttribute(positions, 3));
+  geometry.setAttribute("aFrom", makeFloatAttribute(tetherOrigins, 3));
+  geometry.setAttribute("aAt", makeFloatAttribute(flightCenters, 3));
+  geometry.setAttribute("color", makeFloatAttribute(vertexColors, 3));
+  geometry.setAttribute("aP", makeFloatAttribute(partProgressPhaseAndIndex, 4));
+  geometry.setIndex(indices);
+  const loopAndSoarUniform = {
     value: new Vector4(-100, 0, -100, 0)
   };
-  const uLost = {
+  const cutIndexAndTimeUniform = {
     value: new Vector2(-1, -100)
   };
-  const shaderMaterial = new ShaderMaterial({
+  const flightMaterial = new ShaderMaterial({
     name: "flight",
     side: DoubleSide,
     vertexColors: true,
     uniforms: {
       ...morroUniforms(court),
-      uLoop,
-      uLost
+      uLoop: loopAndSoarUniform,
+      uLost: cutIndexAndTimeUniform
     },
     vertexShader: `
       attribute vec3 aFrom, aAt; attribute vec4 aP; uniform float uTime, uLightsOut; uniform vec3 uAmb, uKey, uLightsColor; uniform vec4 uLoop; uniform vec2 uLost; varying vec3 vC; ${latticeNoiseGLSL}
@@ -325,42 +327,43 @@ function addKites(court, flights) {
       }`,
     fragmentShader: morroColorGLSL
   });
-  const mesh = new Mesh(bufferGeometry, shaderMaterial);
-  mesh.frustumCulled = false;
-  mesh.name = "flight";
-  court.add(mesh, {
+  const flightMesh = new Mesh(geometry, flightMaterial);
+  flightMesh.frustumCulled = false;
+  flightMesh.name = "flight";
+  court.add(flightMesh, {
     reflect: false
   });
-  const apply2 = () => sharedSceneUniforms.uTime.value;
+  const getTimeSeconds = () => sharedSceneUniforms.uTime.value;
   return {
-    loop(value2) {
-      if (apply2() - uLoop.value.x > 2.3) {
-        uLoop.value.x = apply2();
+    loop(value) {
+      if (getTimeSeconds() - loopAndSoarUniform.value.x > 2.3) {
+        loopAndSoarUniform.value.x = getTimeSeconds();
       }
-      uLoop.value.y = value2;
+      loopAndSoarUniform.value.y = value;
     },
     soar() {
-      uLoop.value.z = apply2();
+      loopAndSoarUniform.value.z = getTimeSeconds();
     },
-    cut(value2) {
-      if (apply2() - uLost.value.y < 15) {
+    cut(value) {
+      if (getTimeSeconds() - cutIndexAndTimeUniform.value.y < 15) {
         return;
       }
       let result = 0;
       let ratio = -1 / 0;
       flights.forEach((item, index) => {
-        const value3 = -Math.abs(item.at[0] - value2 * 1.5) - Math.abs(item.at[2] + 22) * .7;
-        if (value3 > ratio) {
-          ratio = value3;
+        const value2 = -Math.abs(item.at[0] - value * 1.5) - Math.abs(item.at[2] + 22) * .7;
+        if (value2 > ratio) {
+          ratio = value2;
           result = index;
         }
       });
-      uLost.value.set(result, apply2());
+      cutIndexAndTimeUniform.value.set(result, getTimeSeconds());
     }
   };
 }
+// Attach three moving kite silhouettes and tails to the court in one mesh excluded from reflections, projecting them 6 mm above the floor and fading them at the boundaries and during lights out.
 function addKiteShadows(court) {
-  const items = [{
+  const shadowSpecs = [{
     at: [4.4, 3.6],
     size: 2.5,
     seed: .13
@@ -373,51 +376,51 @@ function addKiteShadows(court) {
     size: 1.9,
     seed: .84
   }];
-  const items2 = [];
-  const items3 = [];
-  const items4 = [];
-  const items5 = [];
-  for (const item of items) {
+  const positions = [];
+  const groundCenters = [];
+  const tailProgressSeedAndOpacity = [];
+  const indices = [];
+  for (const shadowSpec of shadowSpecs) {
     const apply = (x, y, z, w) => {
-      items2.push(x, y, 0);
-      items3.push(...item.at);
-      items4.push(z, item.seed, w);
-      return items2.length / 3 - 1;
+      positions.push(x, y, 0);
+      groundCenters.push(...shadowSpec.at);
+      tailProgressSeedAndOpacity.push(z, shadowSpec.seed, w);
+      return positions.length / 3 - 1;
     };
-    const apply2 = (items6, second) => {
-      const length = items6.length;
-      const [items7, items8] = [0, 1].map(item3 => items6.reduce((first, second2) => first + second2[item3], 0) / length);
-      const value2 = apply(items7, items8, second, 1);
-      const items9 = [-.05, .05].map(item3 => items6.map(([item4, item5]) => {
-        const distance = Math.hypot(item4 - items7, item5 - items8);
-        return apply(item4 + (item4 - items7) / distance * item3, item5 + (item5 - items8) / distance * item3, second, item3 < 0 ? 1 : 0);
+    const apply2 = (items, second) => {
+      const length = items.length;
+      const [items2, items3] = [0, 1].map(item2 => items.reduce((first, second2) => first + second2[item2], 0) / length);
+      const value2 = apply(items2, items3, second, 1);
+      const items4 = [-.05, .05].map(item2 => items.map(([item3, item4]) => {
+        const distance = Math.hypot(item3 - items2, item4 - items3);
+        return apply(item3 + (item3 - items2) / distance * item2, item4 + (item4 - items3) / distance * item2, second, item2 < 0 ? 1 : 0);
       }));
       for (let index4 = 0; index4 < length; index4++) {
         const value3 = (index4 + 1) % length;
-        items5.push(value2, items9[0][index4], items9[0][value3], items9[0][index4], items9[1][index4], items9[1][value3], items9[0][index4], items9[1][value3], items9[0][value3]);
+        indices.push(value2, items4[0][index4], items4[0][value3], items4[0][index4], items4[1][index4], items4[1][value3], items4[0][index4], items4[1][value3], items4[0][value3]);
       }
     };
-    apply2(kiteShapes[1].line.map(([item3, item4]) => [item3 * item.size, item4 * item.size]), 0);
+    apply2(kiteShapes[1].line.map(([item2, item3]) => [item2 * shadowSpec.size, item3 * shadowSpec.size]), 0);
     for (let index = 0; index <= 20; index++) {
-      const value = [-.07, -.02, .02, .07].map((item3, index4) => apply(item3, 0, index / 20, index4 % 3 ? 1 : 0))[0];
+      const value = [-.07, -.02, .02, .07].map((item2, index4) => apply(item2, 0, index / 20, index4 % 3 ? 1 : 0))[0];
       if (index) {
         for (let index2 = 0; index2 < 3; index2++) {
-          items5.push(value + index2 - 4, value + index2, value + index2 + 1, value + index2 - 4, value + index2 + 1, value + index2 - 3);
+          indices.push(value + index2 - 4, value + index2, value + index2 + 1, value + index2 - 4, value + index2 + 1, value + index2 - 3);
         }
       }
     }
     for (let index3 = 1; index3 <= 5; index3++) {
-      for (const item2 of [-1, 1]) {
-        apply2([[item2 * .03, 0], [item2 * .42, .2], [item2 * .42, -.2]], index3 / 5);
+      for (const item of [-1, 1]) {
+        apply2([[item * .03, 0], [item * .42, .2], [item * .42, -.2]], index3 / 5);
       }
     }
   }
-  const bufferGeometry = new BufferGeometry();
-  bufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array(items2), 3));
-  bufferGeometry.setAttribute("aAt", new BufferAttribute(new Float32Array(items3), 2));
-  bufferGeometry.setAttribute("aP", new BufferAttribute(new Float32Array(items4), 3));
-  bufferGeometry.setIndex(items5);
-  const shaderMaterial = new ShaderMaterial({
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute("aAt", new BufferAttribute(new Float32Array(groundCenters), 2));
+  geometry.setAttribute("aP", new BufferAttribute(new Float32Array(tailProgressSeedAndOpacity), 3));
+  geometry.setIndex(indices);
+  const shadowMaterial = new ShaderMaterial({
     name: "kite shadows",
     transparent: true,
     depthWrite: false,
@@ -450,12 +453,12 @@ function addKiteShadows(court) {
         gl_FragColor = vec4( mix( vec3( 1.0 ), vec3( 0.62, 0.70, 0.82 ), a ), 1.0 );
       }`
   });
-  const mesh = new Mesh(bufferGeometry, shaderMaterial);
-  mesh.name = "kite shadows";
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 1;
-  court.add(mesh, {
+  const shadowMesh = new Mesh(geometry, shadowMaterial);
+  shadowMesh.name = "kite shadows";
+  shadowMesh.frustumCulled = false;
+  shadowMesh.matrixAutoUpdate = false;
+  shadowMesh.renderOrder = 1;
+  court.add(shadowMesh, {
     reflect: false
   });
 }
@@ -697,27 +700,28 @@ function parakeetMesh() {
   instancedBufferGeometry.setIndex(items5);
   return instancedBufferGeometry;
 }
+// Instance one parakeet per perch and return a launch callback that starts a staggered 11-second flight only when more than 11.6 seconds have passed since the last launch.
 function addParakeets(court, at, flight, size = .36) {
-  const value = parakeetMesh();
-  const float32Array = new Float32Array(at.length * 3);
-  const float32Array2 = new Float32Array(at.length * 4);
+  const geometry = parakeetMesh();
+  const perchPositions = new Float32Array(at.length * 3);
+  const randomFactors = new Float32Array(at.length * 4);
   at.forEach((item, index) => {
-    float32Array.set(item, index * 3);
+    perchPositions.set(item, index * 3);
     for (let index2 = 0; index2 < 4; index2++) {
-      float32Array2[index * 4 + index2] = court.rng.next();
+      randomFactors[index * 4 + index2] = court.rng.next();
     }
   });
-  value.setAttribute("aAt", new InstancedBufferAttribute(float32Array, 3));
-  value.setAttribute("aR", new InstancedBufferAttribute(float32Array2, 4));
-  value.instanceCount = at.length;
-  const uStart = {
+  geometry.setAttribute("aAt", new InstancedBufferAttribute(perchPositions, 3));
+  geometry.setAttribute("aR", new InstancedBufferAttribute(randomFactors, 4));
+  geometry.instanceCount = at.length;
+  const launchTimeUniform = {
     value: -1e3
   };
   const {
-    key,
-    hemi
+    key: keyLight,
+    hemi: hemisphereLight
   } = court.look;
-  const shaderMaterial = new ShaderMaterial({
+  const flockMaterial = new ShaderMaterial({
     name: "parakeets",
     side: DoubleSide,
     vertexColors: true,
@@ -725,18 +729,18 @@ function addParakeets(court, at, flight, size = .36) {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
-      uStart,
+      uStart: launchTimeUniform,
       uOver: {
         value: new Vector4(...flight, size)
       },
       uAmb: {
-        value: newColor(hemi.sky).clone().multiplyScalar(hemi.intensity * .34)
+        value: newColor(hemisphereLight.sky).clone().multiplyScalar(hemisphereLight.intensity * .34)
       },
       uKey: {
-        value: newColor(key.color).clone().multiplyScalar(key.intensity * .3)
+        value: newColor(keyLight.color).clone().multiplyScalar(keyLight.intensity * .3)
       },
       uSun: {
-        value: new Vector3(...key.dir).normalize()
+        value: new Vector3(...keyLight.dir).normalize()
       }
     },
     vertexShader: `
@@ -767,15 +771,15 @@ function addParakeets(court, at, flight, size = .36) {
       }`,
     fragmentShader: "varying vec3 vC; void main() { gl_FragColor = vec4( vC, 1.0 ); }"
   });
-  const mesh = new Mesh(value, shaderMaterial);
-  mesh.frustumCulled = false;
-  mesh.name = "parakeets";
-  court.add(mesh, {
+  const flockMesh = new Mesh(geometry, flockMaterial);
+  flockMesh.frustumCulled = false;
+  flockMesh.name = "parakeets";
+  court.add(flockMesh, {
     reflect: false
   });
   return () => {
-    if (sharedSceneUniforms.uTime.value - uStart.value > parakeetPeriod + .6) {
-      uStart.value = sharedSceneUniforms.uTime.value;
+    if (sharedSceneUniforms.uTime.value - launchTimeUniform.value > parakeetPeriod + .6) {
+      launchTimeUniform.value = sharedSceneUniforms.uTime.value;
     }
   };
 }
@@ -1277,66 +1281,67 @@ const terraceHouses = [{
 function windowColumns(house) {
   return Math.max(1, Math.floor((house.w - .35) / 1.42));
 }
+// Start with ten fixed houses and use separate random streams for streets and top-floor spectator windows so choosing a window never shifts subsequent buildings.
 function layOutHouses() {
-  const items = [...terraceHouses];
-  const seededRandom = new SeededRandom("morro streets");
-  const seededRandom2 = new SeededRandom("morro windows");
-  let text = "";
-  let result = 0;
-  const apply = value12 => {
-    let text2 = text;
-    for (; text2 === text;) {
-      text2 = seededRandom.chance(value12 + (result > 2 ? -.45 : result < 0 ? .3 : 0)) ? seededRandom.pick(warmWalls) : seededRandom.pick(coolWalls);
+  const houses = [...terraceHouses];
+  const streetRng = new SeededRandom("morro streets");
+  const windowRng = new SeededRandom("morro windows");
+  let lastWallColor = "";
+  let signedWarmCoolStreak = 0;
+  const pickWallColor = value12 => {
+    let lastWallColor2 = lastWallColor;
+    for (; lastWallColor2 === lastWallColor;) {
+      lastWallColor2 = streetRng.chance(value12 + (signedWarmCoolStreak > 2 ? -.45 : signedWarmCoolStreak < 0 ? .3 : 0)) ? streetRng.pick(warmWalls) : streetRng.pick(coolWalls);
     }
-    result = warmWalls.includes(text2) ? Math.max(0, result) + 1 : Math.min(0, result) - 1;
-    text = text2;
-    return text2;
+    signedWarmCoolStreak = warmWalls.includes(lastWallColor2) ? Math.max(0, signedWarmCoolStreak) + 1 : Math.min(0, signedWarmCoolStreak) - 1;
+    lastWallColor = lastWallColor2;
+    return lastWallColor2;
   };
-  const apply2 = (value12, value13, value14, ry, value15, value16, lod, haze, value17, value18, value19 = {}) => {
-    const value20 = seededRandom.next();
-    const [items3, items4] = [value18, value18 > .3 ? .05 : 0];
+  const appendHouse = (value12, value13, value14, ry, value15, value16, lod, haze, value17, value18, value19 = {}) => {
+    const value20 = streetRng.next();
+    const [items, items2] = [value18, value18 > .3 ? .05 : 0];
     const options = {
       at: [value12, value13, value14],
       ry,
       s: value15,
       w: value16 / value15,
-      d: seededRandom.range(4, 5.2),
-      floors: value20 < items4 ? 3 : value20 < items4 + items3 ? 2 : 1,
-      wall: apply(value17),
-      trim: seededRandom.pick(facadeTrim),
-      accent: seededRandom.pick(houseAccents),
-      roof: seededRandom.chance(.24) ? "tile" : seededRandom.chance(.75) ? "terrace" : "flat",
+      d: streetRng.range(4, 5.2),
+      floors: value20 < items2 ? 3 : value20 < items2 + items ? 2 : 1,
+      wall: pickWallColor(value17),
+      trim: streetRng.pick(facadeTrim),
+      accent: streetRng.pick(houseAccents),
+      roof: streetRng.chance(.24) ? "tile" : streetRng.chance(.75) ? "terrace" : "flat",
       lod,
       haze,
-      seed: seededRandom.int(1e6),
-      tank: seededRandom.chance(.55),
-      wash: seededRandom.chance(.3),
-      balcony: seededRandom.chance(.4) ? [1] : undefined,
+      seed: streetRng.int(1e6),
+      tank: streetRng.chance(.55),
+      wash: streetRng.chance(.3),
+      balcony: streetRng.chance(.4) ? [1] : undefined,
       ...value19
     };
     const value21 = options.floors - 1;
-    if (lod === 1 && windowColumns(options) > 1 && !options.balcony?.includes(value21) && seededRandom2.chance(.8)) {
-      options.windows = [[value21, seededRandom2.int(windowColumns(options))]];
+    if (lod === 1 && windowColumns(options) > 1 && !options.balcony?.includes(value21) && windowRng.chance(.8)) {
+      options.windows = [[value21, windowRng.int(windowColumns(options))]];
     }
-    items.push(options);
+    houses.push(options);
   };
-  [-17.6, -22.4, -26.7, -30.5, -34, -37.2, -40.2].forEach((item5, index3) => {
-    const value12 = stepScale(item5) * 1.02;
-    for (const item6 of [1, -1]) {
-      let result3 = stairClearance * stepScale(item5) + .25;
-      const value13 = slopeBorder(item5);
-      for (; result3 < value13 - 1.6 * value12;) {
-        const minValue = Math.min(seededRandom.range(3.1, 4.9) * value12, value13 - result3 + .6);
-        const value14 = result3 + minValue / 2;
-        apply2(item6 * value14, stairHeight(item5) - .1 + seededRandom.gauss() * .16 * value12, item5 - value14 * value14 * .011 + seededRandom.gauss() * .3 * value12, item6 * (.04 + value14 * .02) + seededRandom.gauss() * .03, value12, minValue, index3 < 2 ? 1 : 2, Math.min(.42, .05 + index3 * .055), .72, .1 + index3 * .08, index3 === 0 && value14 > 4 && value14 < 9 ? {
+  [-17.6, -22.4, -26.7, -30.5, -34, -37.2, -40.2].forEach((item2, index3) => {
+    const value12 = stepScale(item2) * 1.02;
+    for (const item3 of [1, -1]) {
+      let result2 = stairClearance * stepScale(item2) + .25;
+      const value13 = slopeBorder(item2);
+      for (; result2 < value13 - 1.6 * value12;) {
+        const minValue = Math.min(streetRng.range(3.1, 4.9) * value12, value13 - result2 + .6);
+        const value14 = result2 + minValue / 2;
+        appendHouse(item3 * value14, stairHeight(item2) - .1 + streetRng.gauss() * .16 * value12, item2 - value14 * value14 * .011 + streetRng.gauss() * .3 * value12, item3 * (.04 + value14 * .02) + streetRng.gauss() * .03, value12, minValue, index3 < 2 ? 1 : 2, Math.min(.42, .05 + index3 * .055), .72, .1 + index3 * .08, index3 === 0 && value14 > 4 && value14 < 9 ? {
           party: .55,
           roof: "terrace",
           floors: 1,
-          ...(item6 < 0 ? {
+          ...(item3 < 0 ? {
             wall: "#a08fdc"
           } : {})
         } : {});
-        result3 += minValue + (seededRandom.chance(.25) ? .9 * value12 : .12);
+        result2 += minValue + (streetRng.chance(.25) ? .9 * value12 : .12);
       }
     }
   });
@@ -1345,36 +1350,36 @@ function layOutHouses() {
       const value = [.98, .84, .72, .62, .53, .46][index];
       const value2 = [.4, 6.2, 11.4, 16, 20.2, 24][index];
       const value3 = 1.35 + value2 * .5;
-      let result2 = index === 0 ? 13.5 : 19;
+      let result = index === 0 ? 13.5 : 19;
       const value4 = -31 - index * 1.5;
-      for (; result2 > value4;) {
-        const value5 = seededRandom.range(3.4, 5.4) * value;
-        const value6 = result2 - value5 / 2;
-        const value7 = item * (cityHalfWidth(value6) + value2 + seededRandom.gauss() * .35 * value);
+      for (; result > value4;) {
+        const value5 = streetRng.range(3.4, 5.4) * value;
+        const value6 = result - value5 / 2;
+        const value7 = item * (cityHalfWidth(value6) + value2 + streetRng.gauss() * .35 * value);
         const value8 = value6 < -14 ? .55 : .05;
         const value9 = Math.max(0, -value6 - 13) * .05;
         if (index === 0 && value6 > -8.5 && value6 < 8.5) {
-          result2 -= value5 + .15;
+          result -= value5 + .15;
           continue;
         }
-        apply2(value7, value3 - value9 * 1.4 + seededRandom.gauss() * .2 * value, value6, -item * (Math.PI / 2 - value8) + seededRandom.gauss() * .04, value, value5, index === 0 && value6 > -20 ? 1 : 2, Math.min(.45, index * .05 + Math.max(0, -value6 - 12) * .008), item > 0 ? .62 : .7, index === 0 ? .5 : .34);
-        result2 -= value5 + (seededRandom.chance(.2) ? 1.1 * value : .14);
+        appendHouse(value7, value3 - value9 * 1.4 + streetRng.gauss() * .2 * value, value6, -item * (Math.PI / 2 - value8) + streetRng.gauss() * .04, value, value5, index === 0 && value6 > -20 ? 1 : 2, Math.min(.45, index * .05 + Math.max(0, -value6 - 12) * .008), item > 0 ? .62 : .7, index === 0 ? .5 : .34);
+        result -= value5 + (streetRng.chance(.2) ? 1.1 * value : .14);
       }
     }
   }
-  const items2 = [[13.6, -20, -2.6], [17.5, -24.5, -2.9], [13.2, -28, -3.1], [18.6, -33, -3.7], [23.5, -38, -4], [14.6, -37.5, -4.2], [20, -46, -5], [-13.8, -21, -2.7], [-17.8, -25.5, -3], [-13.4, -30, -3.4], [-19.4, -34.5, -3.9], [-15, -40, -4.4], [-24.4, -41, -4.4], [-20.5, -48, -5.2]];
-  for (const [item2, item3, item4] of items2) {
-    const value10 = .8 + (item3 + 20) * .013;
-    apply2(item2, item4, item3, seededRandom.gauss() * .3, value10, seededRandom.range(3.8, 5) * value10, 2, .1 + Math.max(0, -item3 - 20) * .008, .6, 0, {
-      roof: seededRandom.chance(.7) ? "tile" : "terrace",
+  const valleySites = [[13.6, -20, -2.6], [17.5, -24.5, -2.9], [13.2, -28, -3.1], [18.6, -33, -3.7], [23.5, -38, -4], [14.6, -37.5, -4.2], [20, -46, -5], [-13.8, -21, -2.7], [-17.8, -25.5, -3], [-13.4, -30, -3.4], [-19.4, -34.5, -3.9], [-15, -40, -4.4], [-24.4, -41, -4.4], [-20.5, -48, -5.2]];
+  for (const [valleySite, valleySite2, valleySite3] of valleySites) {
+    const value10 = .8 + (valleySite2 + 20) * .013;
+    appendHouse(valleySite, valleySite3, valleySite2, streetRng.gauss() * .3, value10, streetRng.range(3.8, 5) * value10, 2, .1 + Math.max(0, -valleySite2 - 20) * .008, .6, 0, {
+      roof: streetRng.chance(.7) ? "tile" : "terrace",
       balcony: undefined
     });
   }
   for (let index2 = 0; index2 < 12; index2++) {
-    const value11 = -33 + index2 * 6 + seededRandom.gauss();
-    apply2(value11, -2.6 - seededRandom.next() * 1.5, 22 + seededRandom.next() * 5, Math.PI + seededRandom.gauss() * .1, .95, seededRandom.range(4.4, 5.8), 2, .05, .62, .3);
+    const value11 = -33 + index2 * 6 + streetRng.gauss();
+    appendHouse(value11, -2.6 - streetRng.next() * 1.5, 22 + streetRng.next() * 5, Math.PI + streetRng.gauss() * .1, .95, streetRng.range(4.4, 5.8), 2, .05, .62, .3);
   }
-  return items;
+  return houses;
 }
 const hillsideHouses = layOutHouses();
 function housePoint(house, x, y, z) {
@@ -1384,12 +1389,13 @@ function housePoint(house, x, y, z) {
 }
 const windowCenter = (house, column) => ((column + .5) / windowColumns(house) - .5) * (house.w - .5);
 const spectatorStep = .98;
+// Convert window slots, close-up balconies and party terraces into world-space crowd zones, preserving even the out-of-range window column on house seed 14.
 function houseSpectatorZones(houses) {
-  const items = [];
+  const leanZones = [];
   for (const [item, item2] of houses.windows ?? []) {
     const value = windowCenter(houses, item2);
     const value2 = item * storyHeight + spectatorStep - 1 / houses.s;
-    items.push({
+    leanZones.push({
       kind: "lean",
       a: housePoint(houses, value - .3, value2, -.3),
       b: housePoint(houses, value + .3, value2, -.3),
@@ -1399,7 +1405,7 @@ function houseSpectatorZones(houses) {
   }
   if (houses.lod === 0) {
     for (const item3 of houses.balcony ?? []) {
-      items.push({
+      leanZones.push({
         kind: "lean",
         a: housePoint(houses, -houses.w * .4, item3 * storyHeight + .02, .52),
         b: housePoint(houses, houses.w * .4, item3 * storyHeight + .02, .52),
@@ -1409,7 +1415,7 @@ function houseSpectatorZones(houses) {
     }
   }
   if (houses.party && houses.roof === "terrace") {
-    items.push({
+    leanZones.push({
       kind: "lean",
       a: housePoint(houses, -houses.w * .46, houses.floors * storyHeight + .02, -.42),
       b: housePoint(houses, houses.w * .46, houses.floors * storyHeight + .02, -.42),
@@ -1417,7 +1423,7 @@ function houseSpectatorZones(houses) {
       spacing: .72
     });
   }
-  return items;
+  return leanZones;
 }
 const wallHaze = "#a9cfe8";
 const shadeHouse = color => {
@@ -1557,117 +1563,118 @@ function shadeWindow(layer, house, opening, light) {
 const darkWindows = ["#2c5672", "#264a63", "#34627c"];
 const litWindows = ["#ffb45a", "#ffc67a", "#ff9e4a", "#ffd9a0", "#ffb066", "#ff8f5a"];
 const flowerColors = ["#e8453a", "#d6317f", "#ffd02c", "#f27aa0"];
+// Build each door or window with a recess depth of 0.17 in local house coordinates and project overhang shade separately onto the outer trim and inset surfaces.
 function drawOpening(court, house, opening, color, trim, light, random, depth, options) {
-  const value = plasterLayer(court);
+  const plasterLayer2 = plasterLayer(court);
   const {
-    w: color2,
-    h: color3
+    w: width,
+    h: height
   } = color;
-  const value2 = color.x - color2 / 2;
-  const value3 = color.x + color2 / 2;
-  const value4 = color.y;
-  const value5 = color.y + color3;
-  const value6 = .17;
-  const matches = random.lit > .1;
-  const value7 = matches && options ? overhangShadow(random, options) : [];
-  const value8 = matches && options ? overhangShadow(random, options, value6) : [];
-  const apply = (x, y, z, w) => w > shadowExtent(y, z) ? shadeHouse(x) : x;
-  const apply2 = value13 => apply(value13, value8, color.x, value4 + color3 * .45);
-  const matches2 = value4 + color3 * .45 > shadowExtent(value8, color.x);
-  value.begin({
-    color: apply2(blendColors(trim, opening.wall, .35))
+  const left = color.x - width / 2;
+  const right = color.x + width / 2;
+  const bottom = color.y;
+  const top = color.y + height;
+  const recessDepth = .17;
+  const facesSun = random.lit > .1;
+  const wallShadow = facesSun && options ? overhangShadow(random, options) : [];
+  const insetShadow = facesSun && options ? overhangShadow(random, options, recessDepth) : [];
+  const shadeAtPoint = (x, y, z, w) => w > shadowExtent(y, z) ? shadeHouse(x) : x;
+  const shadeInsetColor = value3 => shadeAtPoint(value3, insetShadow, color.x, bottom + height * .45);
+  const insetInShade = bottom + height * .45 > shadowExtent(insetShadow, color.x);
+  plasterLayer2.begin({
+    color: shadeInsetColor(blendColors(trim, opening.wall, .35))
   });
-  const apply3 = (value13, value14, value15, value16, value17) => {
-    const value18 = value.v(value13[0], value13[1], 0, value15, value16, .01, 0, 0, value17);
-    value.v(value14[0], value14[1], 0, value15, value16, .01, 0, 0, value17);
-    value.v(value14[0], value14[1], -value6, value15, value16, .01, 0, 0, value17);
-    value.v(value13[0], value13[1], -value6, value15, value16, .01, 0, 0, value17);
-    value.quad(value18, value18 + 1, value18 + 2, value18 + 3);
+  const addRevealQuad = (value3, value4, value5, value6, value7) => {
+    const value8 = plasterLayer2.v(value3[0], value3[1], 0, value5, value6, .01, 0, 0, value7);
+    plasterLayer2.v(value4[0], value4[1], 0, value5, value6, .01, 0, 0, value7);
+    plasterLayer2.v(value4[0], value4[1], -recessDepth, value5, value6, .01, 0, 0, value7);
+    plasterLayer2.v(value3[0], value3[1], -recessDepth, value5, value6, .01, 0, 0, value7);
+    plasterLayer2.quad(value8, value8 + 1, value8 + 2, value8 + 3);
   };
-  apply3([value2, value5], [value2, value4], 1, 0, .7);
-  apply3([value3, value4], [value3, value5], -1, 0, 1);
-  apply3([value2, value4], [value3, value4], 0, 1, 1);
-  apply3([value3, value5], [value2, value5], 0, -1, .5);
-  value.end();
-  const value9 = depth.pick(litWindows);
-  const phase = depth.next();
-  const value10 = newColor("#132c40");
+  addRevealQuad([left, top], [left, bottom], 1, 0, .7);
+  addRevealQuad([right, bottom], [right, top], -1, 0, 1);
+  addRevealQuad([left, bottom], [right, bottom], 0, 1, 1);
+  addRevealQuad([right, top], [left, top], 0, -1, .5);
+  plasterLayer2.end();
+  const lampColor = depth.pick(litWindows);
+  const lampPhase = depth.next();
+  const darkEdgeColor = newColor("#132c40");
   if (color.kind === "door") {
-    facadeRect(value, value2, value4, value3, value5, -value6 + .03, light);
-    const values = shadowProfile(value8, value2, value4, value3, value5);
+    facadeRect(plasterLayer2, left, bottom, right, top, -recessDepth + .03, light);
+    const values = shadowProfile(insetShadow, left, bottom, right, top);
     if (values.length > 2) {
-      plasterPatch(value, values, -value6 + .038, shadeHouse(light));
+      plasterPatch(plasterLayer2, values, -recessDepth + .038, shadeHouse(light));
     }
     for (const [item, item2] of [[.1, .42], [.5, .9]]) {
-      facadeRect(value, value2 + color2 * .16, value4 + color3 * item, value3 - color2 * .16, value4 + color3 * item2, -value6 + .045, apply(item2 > .8 ? darkWindows[0] : scaleColor(light, .8), value8, color.x, value4 + color3 * (item + item2) / 2));
+      facadeRect(plasterLayer2, left + width * .16, bottom + height * item, right - width * .16, bottom + height * item2, -recessDepth + .045, shadeAtPoint(item2 > .8 ? darkWindows[0] : scaleColor(light, .8), insetShadow, color.x, bottom + height * (item + item2) / 2));
     }
-    value.sphere(.03, {
-      at: [value3 - .11, value4 + color3 * .46, -value6 + .07],
+    plasterLayer2.sphere(.03, {
+      at: [right - .11, bottom + height * .46, -recessDepth + .07],
       color: "#f0d27a",
       sides: 6
     });
-    if (matches) {
-      facadeRect(value, value2, value5 - value6 * random.dy, value3, value5, -value6 + .055, shadeHouse(light));
+    if (facesSun) {
+      facadeRect(plasterLayer2, left, top - recessDepth * random.dy, right, top, -recessDepth + .055, shadeHouse(light));
     }
-    addLuminousPanel(court, [color.x, value4 + color3 * .7, -value6 + .06], color2 * .68, color3 * .4, value9, {
+    addLuminousPanel(court, [color.x, bottom + height * .7, -recessDepth + .06], width * .68, height * .4, lampColor, {
       k: .7,
-      phase
+      phase: lampPhase
     });
   } else if (color.kind === "shut") {
-    facadeRect(value, value2, value4, value3, value5, -value6 + .04, apply2(light));
+    facadeRect(plasterLayer2, left, bottom, right, top, -recessDepth + .04, shadeInsetColor(light));
     for (let index = 1; index < 8; index++) {
-      facadeRect(value, value2 + .06, value4 + color3 * index / 8, value3 - .06, value4 + color3 * index / 8 + .035, -value6 + .05, apply2(scaleColor(light, .62)));
+      facadeRect(plasterLayer2, left + .06, bottom + height * index / 8, right - .06, bottom + height * index / 8 + .035, -recessDepth + .05, shadeInsetColor(scaleColor(light, .62)));
     }
-    facadeRect(value, color.x - .012, value4, color.x + .012, value5, -value6 + .055, apply2(scaleColor(light, .45)));
-    if (matches && !matches2) {
-      facadeRect(value, value2, value5 - value6 * random.dy, value3, value5, -value6 + .06, shadeHouse(light));
+    facadeRect(plasterLayer2, color.x - .012, bottom, color.x + .012, top, -recessDepth + .055, shadeInsetColor(scaleColor(light, .45)));
+    if (facesSun && !insetInShade) {
+      facadeRect(plasterLayer2, left, top - recessDepth * random.dy, right, top, -recessDepth + .06, shadeHouse(light));
     }
   } else {
     if (color.kind === "open") {
-      shadeWindow(value, house, color, blendColors("#7a5a48", opening.wall, .25));
+      shadeWindow(plasterLayer2, house, color, blendColors("#7a5a48", opening.wall, .25));
     } else {
-      court.std("gloss").plane(color2, color3, {
-        at: [color.x, value4 + color3 / 2, -value6],
+      court.std("gloss").plane(width, height, {
+        at: [color.x, bottom + height / 2, -recessDepth],
         color: depth.pick(darkWindows),
-        top: matches2 ? "#43697f" : "#6fa3bd",
+        top: insetInShade ? "#43697f" : "#6fa3bd",
         seg: 9
       });
       if (depth.chance(.55)) {
-        const value11 = apply2(blendColors(depth.pick(["#f6efe0", "#f2c9b0", "#ffe39a", "#bfe0e6"]), "#8aa0ae", .35));
-        facadeRect(value, value2, value4, value2 + color2 * .26, value5, -value6 + .01, value11);
-        facadeRect(value, value3 - color2 * .26, value4, value3, value5, -value6 + .01, value11);
+        const value = shadeInsetColor(blendColors(depth.pick(["#f6efe0", "#f2c9b0", "#ffe39a", "#bfe0e6"]), "#8aa0ae", .35));
+        facadeRect(plasterLayer2, left, bottom, left + width * .26, top, -recessDepth + .01, value);
+        facadeRect(plasterLayer2, right - width * .26, bottom, right, top, -recessDepth + .01, value);
       }
-      frameOpening(value, value2, value4, value3, value5, .055, -value6 + .05, apply2(trim));
-      facadeRect(value, color.x - .022, value4, color.x + .022, value5, -value6 + .05, apply2(trim));
-      if (color3 > .8) {
-        facadeRect(value, value2, value4 + color3 * .6, value3, value4 + color3 * .6 + .04, -value6 + .05, apply2(trim));
+      frameOpening(plasterLayer2, left, bottom, right, top, .055, -recessDepth + .05, shadeInsetColor(trim));
+      facadeRect(plasterLayer2, color.x - .022, bottom, color.x + .022, top, -recessDepth + .05, shadeInsetColor(trim));
+      if (height > .8) {
+        facadeRect(plasterLayer2, left, bottom + height * .6, right, bottom + height * .6 + .04, -recessDepth + .05, shadeInsetColor(trim));
       }
-      if (matches && !matches2) {
-        facadeRect(value, value2, value5 - value6 * random.dy, value3, value5, -value6 + .06, value10);
+      if (facesSun && !insetInShade) {
+        facadeRect(plasterLayer2, left, top - recessDepth * random.dy, right, top, -recessDepth + .06, darkEdgeColor);
         if (random.dx > 0) {
-          facadeRect(value, value2, value4, value2 + value6 * random.dx, value5 - value6 * random.dy, -value6 + .06, value10);
+          facadeRect(plasterLayer2, left, bottom, left + recessDepth * random.dx, top - recessDepth * random.dy, -recessDepth + .06, darkEdgeColor);
         }
       }
     }
-    addLuminousPanel(court, [color.x, value4 + color3 / 2, -value6 + .075], color2, color3, value9, {
+    addLuminousPanel(court, [color.x, bottom + height / 2, -recessDepth + .075], width, height, lampColor, {
       k: depth.range(.75, 1.15),
-      phase
+      phase: lampPhase
     });
     if (house.lod === 0) {
-      addLuminousSpot(court, [color.x, value4 + color3 / 2, .12], color2 * 2.6, value9, {
+      addLuminousSpot(court, [color.x, bottom + height / 2, .12], width * 2.6, lampColor, {
         k: .12,
-        phase
+        phase: lampPhase
       });
     }
   }
   if (house.lod === 0) {
-    for (const [item3, item4, item5, item6] of [[color.x, value5, value5 + .1, color2 + .24], [value2 - .06, value4, value5, .12], [value3 + .06, value4, value5, .12]]) {
-      const minValue = Math.min(item5, Math.max(item4, shadowExtent(value7, item3)));
-      for (const [item7, item8, color4] of [[item4, minValue, trim], [minValue, item5, shadeHouse(trim)]]) {
+    for (const [item3, item4, item5, item6] of [[color.x, top, top + .1, width + .24], [left - .06, bottom, top, .12], [right + .06, bottom, top, .12]]) {
+      const minValue = Math.min(item5, Math.max(item4, shadowExtent(wallShadow, item3)));
+      for (const [item7, item8, color2] of [[item4, minValue, trim], [minValue, item5, shadeHouse(trim)]]) {
         if (item8 - item7 > .01) {
-          value.box(item6, item8 - item7, .05, {
+          plasterLayer2.box(item6, item8 - item7, .05, {
             at: [item3, (item7 + item8) / 2, .025],
-            color: color4,
+            color: color2,
             skip: "-z",
             seg: 9
           });
@@ -1675,48 +1682,48 @@ function drawOpening(court, house, opening, color, trim, light, random, depth, o
       }
     }
   } else {
-    frameOpening(value, value2 - .1, value4 - (color.kind === "door" ? 0 : .1), value3 + .1, value5 + .1, .1, .02, apply(trim, value7, color.x, value4 + color3 / 2));
+    frameOpening(plasterLayer2, left - .1, bottom - (color.kind === "door" ? 0 : .1), right + .1, top + .1, .1, .02, shadeAtPoint(trim, wallShadow, color.x, bottom + height / 2));
   }
   if (color.kind !== "door") {
-    value.box(color2 + .34, .07, .16, {
-      at: [color.x, value4 - .035, .08],
-      color: apply(trim, value7, color.x, value4),
+    plasterLayer2.box(width + .34, .07, .16, {
+      at: [color.x, bottom - .035, .08],
+      color: shadeAtPoint(trim, wallShadow, color.x, bottom),
       skip: "-z",
       seg: 9
     });
-    if (shadowExtent(value7, color.x) > value4 - .2) {
-      shadeBalcony(value, random, opening, {
-        x0: value2 - .17,
-        x1: value3 + .17,
-        y: value4 - .07,
+    if (shadowExtent(wallShadow, color.x) > bottom - .2) {
+      shadeBalcony(plasterLayer2, random, opening, {
+        x0: left - .17,
+        x1: right + .17,
+        y: bottom - .07,
         out: .16
       });
     }
     if (color.kind === "sash" && depth.chance(.4)) {
       for (const item9 of [-1, 1]) {
-        const value12 = color.x + item9 * (color2 / 2 + .13 + color2 * .25);
-        if (!(Math.abs(value12) + color2 * .25 > house.w / 2)) {
-          value.box(color2 * .5, color3 + .04, .05, {
-            at: [value12, value4 + color3 / 2, .035],
-            color: apply(light, value7, value12, value4 + color3 / 2),
+        const value2 = color.x + item9 * (width / 2 + .13 + width * .25);
+        if (!(Math.abs(value2) + width * .25 > house.w / 2)) {
+          plasterLayer2.box(width * .5, height + .04, .05, {
+            at: [value2, bottom + height / 2, .035],
+            color: shadeAtPoint(light, wallShadow, value2, bottom + height / 2),
             skip: "-z",
             seg: 9
           });
           for (let index2 = 1; index2 < 7; index2++) {
-            facadeRect(value, value12 - color2 * .19, value4 + color3 * index2 / 7 - .02, value12 + color2 * .19, value4 + color3 * index2 / 7 + .02, .066, apply(scaleColor(light, .62), value7, value12, value4 + color3 / 2));
+            facadeRect(plasterLayer2, value2 - width * .19, bottom + height * index2 / 7 - .02, value2 + width * .19, bottom + height * index2 / 7 + .02, .066, shadeAtPoint(scaleColor(light, .62), wallShadow, value2, bottom + height / 2));
           }
         }
       }
     }
     if (house.lod === 0 && color.kind !== "open" && depth.chance(.55)) {
-      value.box(color2 * .9, .17, .2, {
-        at: [color.x, value4 + .08, .12],
-        color: apply(depth.pick(["#b9583a", "#1f6f9c", "#e9a52a"]), value7, color.x, value4),
+      plasterLayer2.box(width * .9, .17, .2, {
+        at: [color.x, bottom + .08, .12],
+        color: shadeAtPoint(depth.pick(["#b9583a", "#1f6f9c", "#e9a52a"]), wallShadow, color.x, bottom),
         skip: "-z",
         bevel: .015,
         seg: 9
       });
-      hangingLeaves(court, [color.x, value4 + .24, .13], [color2 * .46, .17, .14], {
+      hangingLeaves(court, [color.x, bottom + .24, .13], [width * .46, .17, .14], {
         n: 24,
         bloom: depth.pick(flowerColors),
         amount: .5
@@ -1724,22 +1731,23 @@ function drawOpening(court, house, opening, color, trim, light, random, depth, o
     }
   }
 }
+// Shift the door one column with wraparound if its first position is reserved, then lay out taller openings on balcony floors and keep designated spectator windows open on other floors.
 function openingsForFloor(house, floor) {
-  const value = windowColumns(house);
-  const apply = (first, second) => !!house.windows?.some(value4 => value4[0] === first && value4[1] === second);
-  let result = floor.int(value);
-  if (apply(0, result)) {
-    result = (result + 1) % value;
+  const columnCount = windowColumns(house);
+  const isSpectatorWindow = (first, second) => !!house.windows?.some(value3 => value3[0] === first && value3[1] === second);
+  let doorColumn = floor.int(columnCount);
+  if (isSpectatorWindow(0, doorColumn)) {
+    doorColumn = (doorColumn + 1) % columnCount;
   }
-  const minValue = Math.min(.92, (house.w - .5) / value * .66);
-  const items = [];
+  const windowWidth = Math.min(.92, (house.w - .5) / columnCount * .66);
+  const openings = [];
   for (let floor2 = 0; floor2 < house.floors; floor2++) {
-    for (let index = 0; index < value; index++) {
-      const value2 = windowCenter(house, index);
-      const value3 = floor2 * storyHeight;
-      if (floor2 === 0 && index === result) {
-        items.push({
-          x: value2,
+    for (let index = 0; index < columnCount; index++) {
+      const value = windowCenter(house, index);
+      const value2 = floor2 * storyHeight;
+      if (floor2 === 0 && index === doorColumn) {
+        openings.push({
+          x: value,
           y: .02,
           w: .92,
           h: 2.08,
@@ -1748,146 +1756,147 @@ function openingsForFloor(house, floor) {
         });
       } else {
         if (house.balcony?.includes(floor2)) {
-          items.push({
-            x: value2,
-            y: value3 + .06,
-            w: minValue + .05,
+          openings.push({
+            x: value,
+            y: value2 + .06,
+            w: windowWidth + .05,
             h: 2.02,
             kind: floor.chance(.3) ? "open" : "sash",
             floor: floor2
           });
         } else {
-          items.push({
-            x: value2,
-            y: value3 + spectatorStep,
-            w: minValue,
+          openings.push({
+            x: value,
+            y: value2 + spectatorStep,
+            w: windowWidth,
             h: floor.pick([1.12, 1.2, 1.28]),
-            kind: apply(floor2, index) ? "open" : floor.chance(.16) ? "shut" : "sash",
+            kind: isSpectatorWindow(floor2, index) ? "open" : floor.chance(.16) ? "shut" : "sash",
             floor: floor2
           });
         }
       }
     }
   }
-  return items;
+  return openings;
 }
+// Seed each house independently, tint its finishes with distance haze and build either a simplified facade at detail level 2 or recessed openings and balconies before adding the roof.
 function populateHouse(court, house) {
-  const seededRandom = new SeededRandom(house.seed);
-  const apply = value5 => blendColors(value5, wallHaze, house.haze);
-  const wall = apply(varyColor(house.wall, seededRandom, .006, .03, .015));
-  const value = apply(house.trim);
-  const value2 = apply(house.accent);
+  const houseRng = new SeededRandom(house.seed);
+  const applyHaze = value => blendColors(value, wallHaze, house.haze);
+  const wallColor = applyHaze(varyColor(house.wall, houseRng, .006, .03, .015));
+  const trimColor = applyHaze(house.trim);
+  const accentColor = applyHaze(house.accent);
   const {
-    w: house2,
-    d: house3
+    w: width,
+    d: depth
   } = house;
-  const value3 = house.floors * storyHeight;
-  const value4 = plasterLayer(court);
+  const wallHeight = house.floors * storyHeight;
+  const plasterLayer2 = plasterLayer(court);
   court.b.group({
     at: house.at,
     ry: house.ry,
     scale: house.s
   }, () => {
-    const value5 = sunProjection(house.ry);
+    const value = sunProjection(house.ry);
     let options = {
-      w: house2,
-      wall,
+      w: width,
+      wall: wallColor,
       holes: []
     };
     if (house.lod === 2) {
-      buildHouseWalls(court, house, options, value, value2, apply, seededRandom);
+      buildHouseWalls(court, house, options, trimColor, accentColor, applyHaze, houseRng);
     } else {
-      const holes = openingsForFloor(house, seededRandom);
-      cutFacade(value4, house2, value3, holes, wall, .12);
-      value4.box(house2, 3, house3, {
-        at: [0, -1.5, -house3 / 2],
-        color: apply(blendColors(wall, "#8a7a6a", .6)),
+      const holes = openingsForFloor(house, houseRng);
+      cutFacade(plasterLayer2, width, wallHeight, holes, wallColor, .12);
+      plasterLayer2.box(width, 3, depth, {
+        at: [0, -1.5, -depth / 2],
+        color: applyHaze(blendColors(wallColor, "#8a7a6a", .6)),
         skip: "+y-y-z",
         seg: 9
       });
-      const foot = seededRandom.chance(.6) ? apply(seededRandom.pick([house.accent, house.trim, "#c9583c", "#2a6f94"])) : undefined;
+      const foot = houseRng.chance(.6) ? applyHaze(houseRng.pick([house.accent, house.trim, "#c9583c", "#2a6f94"])) : undefined;
       if (foot) {
         addThresholds(court, house, holes, foot);
       }
       options = {
-        w: house2,
-        wall,
+        w: width,
+        wall: wallColor,
         holes,
         foot
       };
-      const value6 = houseBounds(house);
-      for (const item of value6) {
-        shadeBalcony(value4, value5, options, item);
+      const value2 = houseBounds(house);
+      for (const item of value2) {
+        shadeBalcony(plasterLayer2, value, options, item);
       }
       for (const hole of holes) {
-        drawOpening(court, house, options, hole, value, value2, value5, seededRandom, value6.find(item4 => item4.y > hole.y + hole.h - .1 && item4.y < hole.y + hole.h + 1.2));
+        drawOpening(court, house, options, hole, trimColor, accentColor, value, houseRng, value2.find(item4 => item4.y > hole.y + hole.h - .1 && item4.y < hole.y + hole.h + 1.2));
       }
       for (const item2 of [1, -1]) {
         const ry = item2 * (Math.PI / 2);
-        const value7 = sunProjection(house.ry + ry);
+        const value3 = sunProjection(house.ry + ry);
         court.b.group({
-          at: [item2 * house2 / 2, 0, -house3 / 2],
+          at: [item2 * width / 2, 0, -depth / 2],
           ry
         }, () => {
           const holes2 = [];
           for (let floor = 0; floor < house.floors; floor++) {
-            if (seededRandom.chance(.75)) {
+            if (houseRng.chance(.75)) {
               holes2.push({
-                x: seededRandom.range(-house3 * .3, house3 * .3),
+                x: houseRng.range(-depth * .3, depth * .3),
                 y: floor * storyHeight + spectatorStep,
                 w: .8,
                 h: 1.1,
-                kind: seededRandom.chance(.3) ? "shut" : "sash",
+                kind: houseRng.chance(.3) ? "shut" : "sash",
                 floor
               });
             }
           }
-          cutFacade(value4, house3, value3, holes2, wall, .12);
+          cutFacade(plasterLayer2, depth, wallHeight, holes2, wallColor, .12);
           for (const item4 of holes2) {
             drawOpening(court, {
               ...house,
-              w: house3,
+              w: depth,
               lod: 1
             }, {
-              w: house3,
-              wall,
+              w: depth,
+              wall: wallColor,
               holes: holes2
-            }, item4, value, value2, value7, seededRandom);
+            }, item4, trimColor, accentColor, value3, houseRng);
           }
         });
       }
       for (const item3 of house.balcony ?? []) {
         if (item3 < house.floors) {
-          buildBalcony(court, house, item3, value, value2, seededRandom);
+          buildBalcony(court, house, item3, trimColor, accentColor, houseRng);
         }
       }
       if (house.shade) {
         addAwning(court, {
           at: [0, 2.42, .02],
-          w: house2 * .94,
+          w: width * .94,
           d: 1.15,
           drop: .42,
-          colors: [apply(house.shade[0]), apply(house.shade[1])],
+          colors: [applyHaze(house.shade[0]), applyHaze(house.shade[1])],
           stripes: 9,
           scallop: true
         });
       }
       if (house.lod === 0) {
-        addRoofTrim(court, house, house.pale ? wall : value, value2);
-        court.std("metal").pipe([house2 * .44, .04, .05], [house2 * .44, value3, .05], .035, {
-          color: apply("#e8e2d4"),
+        addRoofTrim(court, house, house.pale ? wallColor : trimColor, accentColor);
+        court.std("metal").pipe([width * .44, .04, .05], [width * .44, wallHeight, .05], .035, {
+          color: applyHaze("#e8e2d4"),
           sides: 6,
           cap: false
         });
-        value4.box(.34, .44, .12, {
-          at: [-house2 * .42, 1.35, .06],
-          color: apply("#d9dcd6"),
+        plasterLayer2.box(.34, .44, .12, {
+          at: [-width * .42, 1.35, .06],
+          color: applyHaze("#d9dcd6"),
           skip: "-z",
           bevel: .02
         });
       }
     }
-    buildRoofTiles(court, house, options, value, apply, value5, seededRandom);
+    buildRoofTiles(court, house, options, trimColor, applyHaze, value, houseRng);
   });
 }
 function addRoofTrim(court, house, color, trim) {
@@ -2245,48 +2254,49 @@ const hillsideLayer = court => court.b.layer("land", () => driftingShader(court.
   cast: false
 });
 const hillsideHaze = "#a4cfea";
+// Tessellate a denser grid near the court, tint vertices in row order, estimate normals from height samples 0.7 m to either side and skip quads wholly inside the court cutout.
 function buildHouses(court) {
-  const value = hillsideLayer(court);
-  const items = [];
+  const landLayer = hillsideLayer(court);
+  const columnXCoordinates = [];
   for (let index = -78; index <= 78; index += Math.abs(index) < 34 ? 2.6 : 5.5) {
-    items.push(index);
+    columnXCoordinates.push(index);
   }
-  const items2 = [];
+  const rowZCoordinates = [];
   for (let index2 = 44; index2 >= -78; index2 -= index2 > -46 && index2 < 20 ? 2.4 : 5) {
-    items2.push(index2);
+    rowZCoordinates.push(index2);
   }
-  items2[items2.findIndex(item3 => item3 < -9)] = -10.6;
-  const copy = newColor("#7aa648").clone();
-  const copy2 = newColor("#4a8040").clone();
-  const copy3 = newColor("#cf9a68").clone();
-  const apply = (first, second) => Math.abs(first) < 20.5 && second > -10.5 && second < 12;
-  const color = new Color();
-  value.begin({
+  rowZCoordinates[rowZCoordinates.findIndex(item => item < -9)] = -10.6;
+  const lightGrass = newColor("#7aa648").clone();
+  const darkGrass = newColor("#4a8040").clone();
+  const earthColor = newColor("#cf9a68").clone();
+  const isInsideCourtCutout = (first, second) => Math.abs(first) < 20.5 && second > -10.5 && second < 12;
+  const vertexColor = new Color();
+  landLayer.begin({
     color: "#ffffff"
   });
-  const vertexCount = value.vertexCount;
-  for (const item of items2) {
-    for (const item2 of items) {
-      const value2 = terrainHeight(item2 - .7, item) - terrainHeight(item2 + .7, item);
-      const value3 = terrainHeight(item2, item - .7) - terrainHeight(item2, item + .7);
-      const distance = Math.hypot(value2, 2 * .7, value3);
-      const value4 = court.rng.next();
-      color.copy(copy).lerp(copy2, Math.min(1, value4 * .8 + Math.max(0, -item - 30) * .015)).lerp(copy3, Math.max(0, .5 - Math.abs(Math.abs(item2) - 17) * .06 + (value4 - .5) * .4) * (item > -16 && item < 12 ? 1 : .3));
-      value.tint(color, 1);
-      value.v(item2, apply(item2, item) ? -.6 : terrainHeight(item2, item), item, value2 / distance, 2 * .7 / distance, value3 / distance);
+  const firstVertex = landLayer.vertexCount;
+  for (const rowZCoordinate of rowZCoordinates) {
+    for (const columnXCoordinate of columnXCoordinates) {
+      const value = terrainHeight(columnXCoordinate - .7, rowZCoordinate) - terrainHeight(columnXCoordinate + .7, rowZCoordinate);
+      const value2 = terrainHeight(columnXCoordinate, rowZCoordinate - .7) - terrainHeight(columnXCoordinate, rowZCoordinate + .7);
+      const distance = Math.hypot(value, 2 * .7, value2);
+      const value3 = court.rng.next();
+      vertexColor.copy(lightGrass).lerp(darkGrass, Math.min(1, value3 * .8 + Math.max(0, -rowZCoordinate - 30) * .015)).lerp(earthColor, Math.max(0, .5 - Math.abs(Math.abs(columnXCoordinate) - 17) * .06 + (value3 - .5) * .4) * (rowZCoordinate > -16 && rowZCoordinate < 12 ? 1 : .3));
+      landLayer.tint(vertexColor, 1);
+      landLayer.v(columnXCoordinate, isInsideCourtCutout(columnXCoordinate, rowZCoordinate) ? -.6 : terrainHeight(columnXCoordinate, rowZCoordinate), rowZCoordinate, value / distance, 2 * .7 / distance, value2 / distance);
     }
   }
-  const length = items.length;
-  for (let index3 = 0; index3 < items2.length - 1; index3++) {
-    for (let index4 = 0; index4 < length - 1; index4++) {
-      if (apply(items[index4], items2[index3]) && apply(items[index4 + 1], items2[index3]) && apply(items[index4], items2[index3 + 1]) && apply(items[index4 + 1], items2[index3 + 1])) {
+  const columnCount = columnXCoordinates.length;
+  for (let index3 = 0; index3 < rowZCoordinates.length - 1; index3++) {
+    for (let index4 = 0; index4 < columnCount - 1; index4++) {
+      if (isInsideCourtCutout(columnXCoordinates[index4], rowZCoordinates[index3]) && isInsideCourtCutout(columnXCoordinates[index4 + 1], rowZCoordinates[index3]) && isInsideCourtCutout(columnXCoordinates[index4], rowZCoordinates[index3 + 1]) && isInsideCourtCutout(columnXCoordinates[index4 + 1], rowZCoordinates[index3 + 1])) {
         continue;
       }
-      const value5 = vertexCount + index4 + index3 * length;
-      value.quad(value5, value5 + 1, value5 + length + 1, value5 + length);
+      const value4 = firstVertex + index4 + index3 * columnCount;
+      landLayer.quad(value4, value4 + 1, value4 + columnCount + 1, value4 + columnCount);
     }
   }
-  value.end();
+  landLayer.end();
 }
 const gardenColors = ["#d6317f", "#ffd02c", "#e8453a", "#f6efe0", "#f27aa0"];
 function addBeddingPlants(court, at, width, depth, height, flowers, random, scale) {
@@ -2906,18 +2916,19 @@ function stairRail(court, from, to, height, count, scale = 1) {
     });
   }
 }
+// Map successive strips of the quality-scaled mural onto each riser and tread, then add the side steps, rails, suspended lights and luminous outlines that follow the stair profile.
 function buildMuralSteps(court) {
-  const value = court.quality.detail > 0 ? 1.92 : 1.28;
-  const map = court.own(makeCanvasTexture(Math.round(stairArtWidth * value), Math.round(stairArtHeight * value), value18 => {
-    value18.scale(value, value);
-    paintStairSky(value18);
-    paintStairKites(value18);
-    paintKiteOutline(value18);
+  const textureScale = court.quality.detail > 0 ? 1.92 : 1.28;
+  const muralTexture = court.own(makeCanvasTexture(Math.round(stairArtWidth * textureScale), Math.round(stairArtHeight * textureScale), value15 => {
+    value15.scale(textureScale, textureScale);
+    paintStairSky(value15);
+    paintStairKites(value15);
+    paintKiteOutline(value15);
   }, {
     aniso: 8
   }));
-  const value2 = court.b.layer("stairs", () => driftingShader(court.surface({
-    map,
+  const stairsLayer = court.b.layer("stairs", () => driftingShader(court.surface({
+    map: muralTexture,
     roughness: .88,
     paint: .25,
     baked: false,
@@ -2927,57 +2938,57 @@ function buildMuralSteps(court) {
     cast: false,
     baked: false
   });
-  const length = hillsideSteps.length;
+  const stepCount = hillsideSteps.length;
   hillsideSteps.forEach((point, index4) => {
-    const value18 = stairRadius * point.s;
+    const value15 = stairRadius * point.s;
     const hillsideStep = hillsideSteps[index4 + 1];
-    const value19 = stairRadius * (hillsideStep?.s ?? point.s);
-    const value20 = hillsideStep ? hillsideStep.z : stairsFarZ;
-    const [items3, items4] = [index4 / length, (index4 + 1) / length];
-    value2.begin({
+    const value16 = stairRadius * (hillsideStep?.s ?? point.s);
+    const value17 = hillsideStep ? hillsideStep.z : stairsFarZ;
+    const [items, items2] = [index4 / stepCount, (index4 + 1) / stepCount];
+    stairsLayer.begin({
       color: "#ffffff"
     });
-    const value21 = value2.v(-value18, point.y - point.rise, point.z, 0, 0, 1, 0, items3, 1.2);
-    value2.v(value18, point.y - point.rise, point.z, 0, 0, 1, 1, items3, 1.2);
-    value2.v(value18, point.y, point.z, 0, 0, 1, 1, items4, 1.28);
-    value2.v(-value18, point.y, point.z, 0, 0, 1, 0, items4, 1.28);
-    value2.quad(value21, value21 + 1, value21 + 2, value21 + 3);
-    const value22 = value2.v(-value18, point.y, point.z, 0, 1, 0, 0, items3);
-    value2.v(value18, point.y, point.z, 0, 1, 0, 1, items3);
-    value2.v(value19, point.y, value20, 0, 1, 0, 1, items4, .86);
-    value2.v(-value19, point.y, value20, 0, 1, 0, 0, items4, .86);
-    value2.quad(value22, value22 + 1, value22 + 2, value22 + 3);
-    value2.end();
+    const value18 = stairsLayer.v(-value15, point.y - point.rise, point.z, 0, 0, 1, 0, items, 1.2);
+    stairsLayer.v(value15, point.y - point.rise, point.z, 0, 0, 1, 1, items, 1.2);
+    stairsLayer.v(value15, point.y, point.z, 0, 0, 1, 1, items2, 1.28);
+    stairsLayer.v(-value15, point.y, point.z, 0, 0, 1, 0, items2, 1.28);
+    stairsLayer.quad(value18, value18 + 1, value18 + 2, value18 + 3);
+    const value19 = stairsLayer.v(-value15, point.y, point.z, 0, 1, 0, 0, items);
+    stairsLayer.v(value15, point.y, point.z, 0, 1, 0, 1, items);
+    stairsLayer.v(value16, point.y, value17, 0, 1, 0, 1, items2, .86);
+    stairsLayer.v(-value16, point.y, value17, 0, 1, 0, 0, items2, .86);
+    stairsLayer.quad(value19, value19 + 1, value19 + 2, value19 + 3);
+    stairsLayer.end();
   });
-  const value3 = court.std("matte");
-  const rounded = Math.floor((stairsNearZ - stairsFarZ) / bleacherStep.depth);
-  const items = ["#e9b04c", "#e07a52", "#efe3c8"].map(item7 => newColor(item7).clone());
+  const matteLayer = court.std("matte");
+  const sideStepsPerBank = Math.floor((stairsNearZ - stairsFarZ) / bleacherStep.depth);
+  const riserColors = ["#e9b04c", "#e07a52", "#efe3c8"].map(item7 => newColor(item7).clone());
   for (const item of [1, -1]) {
-    for (let index = 0; index < rounded; index++) {
-      const value4 = stairsNearZ - index * bleacherStep.depth;
-      const value5 = stepScale(value4);
-      const value6 = stairHeight(value4) + bleacherStep.rise;
-      const value7 = stairRadius * value5;
-      const value8 = stairClearance * value5 + .05;
+    for (let index = 0; index < sideStepsPerBank; index++) {
+      const value = stairsNearZ - index * bleacherStep.depth;
+      const value2 = stepScale(value);
+      const value3 = stairHeight(value) + bleacherStep.rise;
+      const value4 = stairRadius * value2;
+      const value5 = stairClearance * value2 + .05;
       const matches = index < bleacherRows;
-      const value9 = bleacherStep.rise + .5;
-      const value10 = item * ((value7 + value8) / 2);
-      value3.box(value8 - value7, value9, bleacherStep.depth + .02, {
-        at: [value10, value6 - value9 / 2, value4 - bleacherStep.depth / 2],
+      const value6 = bleacherStep.rise + .5;
+      const value7 = item * ((value4 + value5) / 2);
+      matteLayer.box(value5 - value4, value6, bleacherStep.depth + .02, {
+        at: [value7, value3 - value6 / 2, value - bleacherStep.depth / 2],
         color: matches ? scaleColor("#e8dcc2", .96 + index % 2 * .06) : "#d9c8a8",
         skip: "-y-z",
         seg: 9
       });
       if (matches) {
-        value3.box(value8 - value7 - .06, bleacherStep.rise - .1, .02, {
-          at: [value10, value6 - bleacherStep.rise / 2 - .02, value4 + .01],
-          color: items[(index + (item > 0 ? 0 : 1)) % 3],
+        matteLayer.box(value5 - value4 - .06, bleacherStep.rise - .1, .02, {
+          at: [value7, value3 - bleacherStep.rise / 2 - .02, value + .01],
+          color: riserColors[(index + (item > 0 ? 0 : 1)) % 3],
           skip: "-z",
           seg: 9
         });
       }
       if ((!matches || index === 5) && index % 2 === 0) {
-        hangingLeaves(court, [value10, value6 + .26 * value5, value4 - .5], [.62 * value5, .46 * value5, .5], {
+        hangingLeaves(court, [value7, value3 + .26 * value2, value - .5], [.62 * value2, .46 * value2, .5], {
           n: index < 20 ? 32 : 16,
           colors: ["#4d9440", "#6fae48", "#3d8240"],
           bloom: ["#d6317f", "#ffd02c", "#e8453a", "#f6efe0"][(index >> 1) % 4],
@@ -2988,57 +2999,57 @@ function buildMuralSteps(court) {
   }
   for (const item2 of [1, -1]) {
     for (let index2 = 0; index2 < 16; index2++) {
-      const value11 = stairsNearZ + .12 + (stairsFarZ - stairsNearZ) * index2 / 16;
-      const value12 = stairsNearZ + .12 + (stairsFarZ - stairsNearZ) * (index2 + 1) / 16;
-      const apply = value18 => [item2 * stairRadius * stepScale(value18), stairHeight(value18) + .3 * stepScale(value18), value18];
-      value3.beam(apply(value11), apply(value12), .13 * stepScale(value11), .46 * stepScale(value11), {
+      const value8 = stairsNearZ + .12 + (stairsFarZ - stairsNearZ) * index2 / 16;
+      const value9 = stairsNearZ + .12 + (stairsFarZ - stairsNearZ) * (index2 + 1) / 16;
+      const apply = value15 => [item2 * stairRadius * stepScale(value15), stairHeight(value15) + .3 * stepScale(value15), value15];
+      matteLayer.beam(apply(value8), apply(value9), .13 * stepScale(value8), .46 * stepScale(value8), {
         color: "#f7eed8",
         seg: 9
       });
     }
   }
   for (const [item3, item4, item5] of [[-12.1, 4.3, .75], [-16.6, 6.6, .7], [-21.4, 8.6, .6], [-26.5, 10.6, .5], [-32, 12.6, .4]]) {
-    const value13 = stepScale(item3);
-    const value14 = stairClearance * value13 + .35;
+    const value10 = stepScale(item3);
+    const value11 = stairClearance * value10 + .35;
     for (const item6 of [1, -1]) {
-      const value15 = stairHeight(item3);
-      value3.cyl(.05 * value13, .035 * value13, item4 - value15 + .15, {
-        at: [item6 * value14, value15, item3],
+      const value12 = stairHeight(item3);
+      matteLayer.cyl(.05 * value10, .035 * value10, item4 - value12 + .15, {
+        at: [item6 * value11, value12, item3],
         color: "#f4efe2",
         sides: 7
       });
-      value3.sphere(.075 * value13, {
-        at: [item6 * value14, item4 + .15, item3],
+      matteLayer.sphere(.075 * value10, {
+        at: [item6 * value11, item4 + .15, item3],
         color: "#ffd02c",
         sides: 7
       });
     }
-    stairRail(court, [-value14, item4, item3], [value14, item4, item3], item5, 11, .55 + .45 * value13);
+    stairRail(court, [-value11, item4, item3], [value11, item4, item3], item5, 11, .55 + .45 * value10);
   }
-  const apply2 = (items3, y, z, w = false) => addLuminousLine(court, items3.map(([item7, item8]) => stepPosition(item7, item8, .05)), y, z, w);
-  const apply3 = (x, y, z) => Array.from({
+  const traceStairGlow = (items, y, z, w = false) => addLuminousLine(court, items.map(([item7, item8]) => stepPosition(item7, item8, .05)), y, z, w);
+  const sampleLine = (x, y, z) => Array.from({
     length: z + 1
   }, (first, second) => lerpStairPoint(x, y, second / z));
-  const items2 = [kiteTop, kiteRight, kiteBottom, kiteLeft];
-  apply2(items2.flatMap((first, second) => apply3(first, items2[(second + 1) % 4], 14).slice(0, 14)), .14, 2.6, true);
-  apply2(apply3(kiteTop, kiteBottom, 24), .075, 1.4);
-  apply2([...apply3(kiteLeft, kiteCrossbar, 6), ...apply3(kiteCrossbar, kiteRight, 6).slice(1)], .075, 1.4);
-  apply2(Array.from({
+  const kiteCorners = [kiteTop, kiteRight, kiteBottom, kiteLeft];
+  traceStairGlow(kiteCorners.flatMap((first, second) => sampleLine(first, kiteCorners[(second + 1) % 4], 14).slice(0, 14)), .14, 2.6, true);
+  traceStairGlow(sampleLine(kiteTop, kiteBottom, 24), .075, 1.4);
+  traceStairGlow([...sampleLine(kiteLeft, kiteCrossbar, 6), ...sampleLine(kiteCrossbar, kiteRight, 6).slice(1)], .075, 1.4);
+  traceStairGlow(Array.from({
     length: 25
   }, (first, second) => kiteTailPoint(second / 24)), .1, 2);
   for (let index3 = 0; index3 < kiteRows; index3++) {
-    const [value16, value17] = kiteTailPoint((index3 + .55) / kiteRows);
-    apply2([[value16 - .31, value17 + .013], [value16 - .31, value17 - .013], [value16, value17], [value16 + .31, value17 + .013], [value16 + .31, value17 - .013], [value16, value17]], .055, 1.4, true);
+    const [value13, value14] = kiteTailPoint((index3 + .55) / kiteRows);
+    traceStairGlow([[value13 - .31, value14 + .013], [value13 - .31, value14 - .013], [value13, value14], [value13 + .31, value14 + .013], [value13 + .31, value14 - .013], [value13, value14]], .055, 1.4, true);
   }
   for (const [paintedKite, paintedKite2, paintedKite3, paintedKite4] of paintedKites) {
-    const apply4 = (first, second) => [paintedKite + (first * Math.cos(paintedKite4) - second * Math.sin(paintedKite4)) * paintedKite3 * 2 / stairArtWidth, paintedKite2 - (first * Math.sin(paintedKite4) + second * Math.cos(paintedKite4)) * paintedKite3 / stairArtHeight];
-    apply2([apply4(0, -112), apply4(82, -24), apply4(0, 100), apply4(-82, -24)], .075, 1.5, true);
+    const apply2 = (first, second) => [paintedKite + (first * Math.cos(paintedKite4) - second * Math.sin(paintedKite4)) * paintedKite3 * 2 / stairArtWidth, paintedKite2 - (first * Math.sin(paintedKite4) + second * Math.cos(paintedKite4)) * paintedKite3 / stairArtHeight];
+    traceStairGlow([apply2(0, -112), apply2(82, -24), apply2(0, 100), apply2(-82, -24)], .075, 1.5, true);
   }
-  apply2(Array.from({
+  traceStairGlow(Array.from({
     length: 24
   }, (first, second) => {
-    const value18 = second / 24 * Math.PI * 2;
-    return [Math.cos(value18) * .6, .925 + Math.sin(value18) * .057];
+    const value15 = second / 24 * Math.PI * 2;
+    return [Math.cos(value15) * .6, .925 + Math.sin(value15) * .057];
   }), .11, 1.6, true);
 }
 const fenceRearZ = -8.6;
@@ -3067,59 +3078,60 @@ const traceKite = (ctx, points, fill, stroke, width = 6) => {
   }
 };
 const interpolateKite = (from, to, t) => [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+// Rotate the four shaded kite panels and spars by −0.16 radians, then restore the canvas transform before tracing the curved tail and aligning eight bows to its tangents.
 function paintKiteFloor(ctx) {
-  const text = "#143b55";
+  const outlineColor = "#143b55";
   ctx.save();
   ctx.rotate(-.16);
-  const items = [705, -20];
-  const items2 = [175, -640];
-  const items3 = [175, 640];
-  const items4 = [-600, 20];
-  const items5 = [175, 0];
-  const items6 = [[items, items2, "#2a5b70", "#2f6679"], [items3, items, "#2f5079", "#375b85"], [items2, items4, "#2a4d72", "#31577d"], [items4, items3, "#285e69", "#2e6a73"]];
-  for (const [item, item2, item3, item4] of items6) {
-    traceKite(ctx, [item, item2, items5], item3);
-    traceKite(ctx, [interpolateKite(items5, item, .66), interpolateKite(items5, item2, .66), items5], item4);
-    traceKite(ctx, [interpolateKite(items5, item, .34), interpolateKite(items5, item2, .34), items5], item3);
+  const nose = [705, -20];
+  const upperWing = [175, -640];
+  const lowerWing = [175, 640];
+  const tailCorner = [-600, 20];
+  const panelCenter = [175, 0];
+  const kitePanels = [[nose, upperWing, "#2a5b70", "#2f6679"], [lowerWing, nose, "#2f5079", "#375b85"], [upperWing, tailCorner, "#2a4d72", "#31577d"], [tailCorner, lowerWing, "#285e69", "#2e6a73"]];
+  for (const [kitePanel, kitePanel2, kitePanel3, kitePanel4] of kitePanels) {
+    traceKite(ctx, [kitePanel, kitePanel2, panelCenter], kitePanel3);
+    traceKite(ctx, [interpolateKite(panelCenter, kitePanel, .66), interpolateKite(panelCenter, kitePanel2, .66), panelCenter], kitePanel4);
+    traceKite(ctx, [interpolateKite(panelCenter, kitePanel, .34), interpolateKite(panelCenter, kitePanel2, .34), panelCenter], kitePanel3);
   }
   ctx.lineJoin = "round";
-  ctx.strokeStyle = text;
+  ctx.strokeStyle = outlineColor;
   ctx.lineWidth = 9;
   ctx.beginPath();
-  ctx.moveTo(...items);
-  ctx.lineTo(...items4);
-  ctx.moveTo(...items2);
-  ctx.quadraticCurveTo(235, 0, ...items3);
+  ctx.moveTo(...nose);
+  ctx.lineTo(...tailCorner);
+  ctx.moveTo(...upperWing);
+  ctx.quadraticCurveTo(235, 0, ...lowerWing);
   ctx.stroke();
-  traceKite(ctx, [items, items2, items4, items3], undefined, text, 20);
-  traceKite(ctx, [items, items2, items4, items3], undefined, "#e0c98a", 7);
+  traceKite(ctx, [nose, upperWing, tailCorner, lowerWing], undefined, outlineColor, 20);
+  traceKite(ctx, [nose, upperWing, tailCorner, lowerWing], undefined, "#e0c98a", 7);
   ctx.restore();
-  const value = smoothPath([[-592, 115, 0], [-760, 250, 0], [-985, 215, 0], [-1040, 20, 0], [-900, -165, 0], [-690, -190, 0], [-520, -330, 0], [-440, -520, 0], [-250, -590, 0], [-70, -640, 0], [0, -790, 0]], 120);
-  const apply = (strokeStyle, lineWidth) => {
+  const tailPath = smoothPath([[-592, 115, 0], [-760, 250, 0], [-985, 215, 0], [-1040, 20, 0], [-900, -165, 0], [-690, -190, 0], [-520, -330, 0], [-440, -520, 0], [-250, -590, 0], [-70, -640, 0], [0, -790, 0]], 120);
+  const strokeTail = (strokeStyle, lineWidth) => {
     ctx.strokeStyle = strokeStyle;
     ctx.lineWidth = lineWidth;
     ctx.lineCap = "round";
     ctx.beginPath();
-    value.forEach(([item5, item6], index) => {
+    tailPath.forEach(([item, item2], index) => {
       if (index) {
-        ctx.lineTo(item5, item6);
+        ctx.lineTo(item, item2);
       } else {
-        ctx.moveTo(item5, item6);
+        ctx.moveTo(item, item2);
       }
     });
     ctx.stroke();
   };
-  apply(text, 17);
-  apply("#e0c98a", 6);
-  ["#8f4f3f", "#94783a", "#8f4f3f", "#98906f", "#94783a", "#8f4f3f", "#98906f", "#94783a"].forEach((item5, index) => {
-    const value2 = 9 + index * 13;
-    const [value3, value4] = value[value2];
-    const [value5, value6] = value[value2 + 1];
+  strokeTail(outlineColor, 17);
+  strokeTail("#e0c98a", 6);
+  ["#8f4f3f", "#94783a", "#8f4f3f", "#98906f", "#94783a", "#8f4f3f", "#98906f", "#94783a"].forEach((item, index) => {
+    const value = 9 + index * 13;
+    const [value2, value3] = tailPath[value];
+    const [value4, value5] = tailPath[value + 1];
     ctx.save();
-    ctx.translate(value3, value4);
-    ctx.rotate(Math.atan2(value6 - value4, value5 - value3) + Math.PI / 2);
-    for (const item6 of [-1, 1]) {
-      traceKite(ctx, [[0, 0], [item6 * 58, -27], [item6 * 58, 27]], item5, text, 6);
+    ctx.translate(value2, value3);
+    ctx.rotate(Math.atan2(value5 - value3, value4 - value2) + Math.PI / 2);
+    for (const item2 of [-1, 1]) {
+      traceKite(ctx, [[0, 0], [item2 * 58, -27], [item2 * 58, 27]], item, outlineColor, 6);
     }
     ctx.restore();
   });
@@ -3922,6 +3934,7 @@ const cloudFade = (start, end, time) => {
   const minValue = Math.min(1, Math.max(0, (time - start) / (end - start)));
   return minValue * minValue * (3 - 2 * minValue);
 };
+// Start each light transition from the current cloud cover and update the dusk vector that fades lamps in, fades them out and illuminates outlines.
 class MorroWeather {
   cloud = 0;
   mode = "level";
@@ -3932,30 +3945,31 @@ class MorroWeather {
     this.clock = 0;
     this.from = this.cloud;
   }
-  step(clock, cloud) {
-    const target = morroLumenMap.value;
-    this.clock += clock;
-    const clock2 = this.clock;
+  step(deltaSeconds, lightsOut) {
+    const duskChannels = morroLumenMap.value;
+    this.clock += deltaSeconds;
+    const elapsedSeconds = this.clock;
     if (this.mode === "level") {
-      this.cloud = cloud;
-      target.set(cloudFade(.12, .42, cloud), cloudFade(.6, .92, cloud), cloudFade(.66, 1, cloud));
+      this.cloud = lightsOut;
+      duskChannels.set(cloudFade(.12, .42, lightsOut), cloudFade(.6, .92, lightsOut), cloudFade(.66, 1, lightsOut));
     } else {
       if (this.mode === "out") {
-        this.cloud = Math.max(this.from, cloudFade(0, 1.9, clock2));
-        target.set(cloudFade(.05, 1.15, clock2), cloudFade(1.7, 2.7, clock2), cloudFade(2.1, 3.2, clock2));
-        if (cloud < .02 && clock2 > 1) {
+        this.cloud = Math.max(this.from, cloudFade(0, 1.9, elapsedSeconds));
+        duskChannels.set(cloudFade(.05, 1.15, elapsedSeconds), cloudFade(1.7, 2.7, elapsedSeconds), cloudFade(2.1, 3.2, elapsedSeconds));
+        if (lightsOut < .02 && elapsedSeconds > 1) {
           this.mode = "level";
         }
       } else {
-        this.cloud = this.from * (1 - cloudFade(0, 1.7, clock2));
-        target.set(0, 0, 1 - cloudFade(0, .5, clock2));
-        if (clock2 > 1.8) {
+        this.cloud = this.from * (1 - cloudFade(0, 1.7, elapsedSeconds));
+        duskChannels.set(0, 0, 1 - cloudFade(0, .5, elapsedSeconds));
+        if (elapsedSeconds > 1.8) {
           this.mode = "level";
         }
       }
     }
   }
 }
+// Populate the hillside and handle light changes, kite loops on scores, kite cuts on blocks and cloth gusts on ankle breaks independently of the soaring kites, confetti and parakeets that celebrate a win.
 function buildMorroScene(court) {
   for (const item of ["leaf", "matte"]) {
     downhillShader(court.std(item).material);
@@ -4007,7 +4021,7 @@ function buildMorroScene(court) {
   formHill(court, [79, -5.5, -112], 27, 19, 130, .3);
   formHill(court, [-74, -5.5, -108], 26, 17, 120, .3);
   addHillSails(court);
-  const options = {
+  const ridgeStyle = {
     kind: "hills",
     color: "#4f9d52",
     color2: "#2c7050",
@@ -4017,7 +4031,7 @@ function buildMorroScene(court) {
     }
   };
   sinkMaterial(addTerrain(court, {
-    ...options,
+    ...ridgeStyle,
     radius: [238, 328],
     layers: 3,
     arc: [-86, 86],
@@ -4026,27 +4040,27 @@ function buildMorroScene(court) {
     seed: 4
   }));
   sinkMaterial(addTerrain(court, {
-    ...options,
+    ...ridgeStyle,
     radius: [176, 204],
     layers: 1,
     arc: [27, 74],
     height: [15, 15],
     span: 46,
     haze: {
-      ...options.haze,
+      ...ridgeStyle.haze,
       amount: .62
     },
     seed: 9
   }));
   sinkMaterial(addTerrain(court, {
-    ...options,
+    ...ridgeStyle,
     radius: [180, 208],
     layers: 1,
     arc: [-72, -25],
     height: [16, 16],
     span: 48,
     haze: {
-      ...options.haze,
+      ...ridgeStyle.haze,
       amount: .62
     },
     seed: 12
@@ -4123,17 +4137,17 @@ function buildMorroScene(court) {
     seed: 15.1 + index * 1.37,
     air: .4
   }))]);
-  const value = addKites(court, panelPatterns());
+  const kiteFlight = addKites(court, panelPatterns());
   addKiteShadows(court);
-  const callback = addCableway(court);
-  const callback2 = addCloudFront(court);
-  const items = [-7, 7].map(item2 => {
+  const advanceCableCars = addCableway(court);
+  const setCloudCover = addCloudFront(court);
+  const courtsideLights = [-7, 7].map(item2 => {
     const pointLight = new PointLight("#ffb468", 26, 22, 1.7);
     pointLight.position.set(item2, 4.4, -7.4);
     return court.practical(pointLight, 1);
   });
-  const callback3 = addParakeets(court, [-11.7, -11.42, -11.05, -7.9, -7.6, -3.55, -3.3, -2.95, 3.3, 3.62, 5.75, 6.05, 6.3, 6.72, 8.5, 10.35, 10.62, 10.9, 11.6, 12.85, 13.2].map(item2 => [item2, fenceHeight + .02, fenceRearZ - .1]), [3.5, 8.4, -13]);
-  const value2 = addBurst(court, {
+  const tryLaunchParakeets = addParakeets(court, [-11.7, -11.42, -11.05, -7.9, -7.6, -3.55, -3.3, -2.95, 3.3, 3.62, 5.75, 6.05, 6.3, 6.72, 8.5, 10.35, 10.62, 10.9, 11.6, 12.85, 13.2].map(item2 => [item2, fenceHeight + .02, fenceRearZ - .1]), [3.5, 8.4, -13]);
+  const confetti = addBurst(court, {
     kind: "confetti",
     from: [[5.3, 7, -12.4, 1.8, .4], [-8.7, 7, -12.8, 1.8, .4], [20.2, 7.4, .3, .4, 2.4], [-20.2, 5.4, .2, .4, 2.8]],
     count: 420,
@@ -4144,50 +4158,51 @@ function buildMorroScene(court) {
     life: 7
   });
   addFlanks(court);
-  const value3 = court.std("cloth").material.userData.kit.uSway.value;
-  const value4 = value3.x;
-  let result = 0;
-  let result2 = 0;
-  const morroWeather = new MorroWeather();
-  let result3 = 1;
-  court.onFrame(value5 => {
-    morroWeather.step(value5.dt, value5.lightsOut);
-    callback2(morroWeather.cloud);
-    const value6 = morroLumenMap.value.x * (1 - morroLumenMap.value.y);
-    court.dim(items[0], value6);
-    court.dim(items[1], value6);
-    result3 += ((value5.lightsOut > .4 ? 0 : 1) - result3) * Math.min(1, value5.dt * 1.4);
-    callback(value5.dt, result3);
-    result *= Math.exp(-value5.dt * 1.1);
-    value3.x = value4 * (1 + .35 * value5.hype + 1.5 * result);
-    result2 += value5.dt * Math.max(0, value5.hype - .55);
-    if (result2 > 2.4) {
-      result2 = 0;
-      value.loop(.9);
+  const clothSway = court.std("cloth").material.userData.kit.uSway.value;
+  const baseSwayAmplitude = clothSway.x;
+  let gustStrength = 0;
+  let accumulatedExcessHype = 0;
+  const lightTransition = new MorroWeather();
+  let cableSpeedFactor = 1;
+  court.onFrame(value => {
+    lightTransition.step(value.dt, value.lightsOut);
+    setCloudCover(lightTransition.cloud);
+    const value2 = morroLumenMap.value.x * (1 - morroLumenMap.value.y);
+    court.dim(courtsideLights[0], value2);
+    court.dim(courtsideLights[1], value2);
+    cableSpeedFactor += ((value.lightsOut > .4 ? 0 : 1) - cableSpeedFactor) * Math.min(1, value.dt * 1.4);
+    advanceCableCars(value.dt, cableSpeedFactor);
+    gustStrength *= Math.exp(-value.dt * 1.1);
+    clothSway.x = baseSwayAmplitude * (1 + .35 * value.hype + 1.5 * gustStrength);
+    accumulatedExcessHype += value.dt * Math.max(0, value.hype - .55);
+    if (accumulatedExcessHype > 2.4) {
+      accumulatedExcessHype = 0;
+      kiteFlight.loop(.9);
     }
   });
-  court.on("lightsOut", () => morroWeather.start("out"));
-  court.on("lightsOn", () => morroWeather.start("back"));
+  court.on("lightsOut", () => lightTransition.start("out"));
+  court.on("lightsOn", () => lightTransition.start("back"));
   court.on(["dunk", "oop"], event => {
-    result = 1;
-    value.loop(1.5);
-    callback3();
-    value2.fire(event.type === "oop" ? .7 : .45);
+    gustStrength = 1;
+    kiteFlight.loop(1.5);
+    tryLaunchParakeets();
+    confetti.fire(event.type === "oop" ? .7 : .45);
   });
-  court.on("block", value5 => value.cut(value5.x));
+  court.on("block", value => kiteFlight.cut(value.x));
   court.on("score", () => {
-    result = Math.max(result, .4);
-    value.loop(.7);
+    gustStrength = Math.max(gustStrength, .4);
+    kiteFlight.loop(.7);
   });
   court.on("ankles", () => {
-    result = 1;
+    gustStrength = 1;
   });
   court.on("win", () => {
-    value2.fire(1);
-    value.soar();
-    callback3();
+    confetti.fire(1);
+    kiteFlight.soar();
+    tryLaunchParakeets();
   });
 }
+// Build Morro Alto through the shared court builder with seed 212, a 47 × 25 m concrete floor laid in 3.1 × 3.5 m panels with 12 mm gaps, the kite mural, hoops, crowd and hillside scenery.
 const buildMorroAlto = context => buildCourtFromSpec(context, {
   id: "morro",
   seed: 212,

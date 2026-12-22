@@ -5646,27 +5646,27 @@ index	5855	Lit	launchPractice	modes/gym/practice.js	3275980	3276161
 index	5856	FGt	resolveCourtChoice	modes/pickup/setup.js	3276167	3276247	
 index	5857	BGt	opponentSide	modes/pickup/difficulty.js	3276248	3276264	
 index	5858	UGt	MenuRouteStack	ui/navigation/stack.js	3276265	3276954	17
-index	5859	px	seasonTable1	campaign/season.js	3276960	3277071	
-index	5860	mN	seasonHelper1	campaign/season.js	3277072	3277108	
-index	5861	HGt	seasonTable2	campaign/season.js	3277109	3277154	
-index	5862	GGt	seasonTable3	campaign/season.js	3277155	3277172	
-index	5863	Wd	seasonHelper2	campaign/season.js	3277173	3277203	
-index	5864	$Gt	seasonHelper3	campaign/season.js	3277204	3277249	
-index	5865	K8	seasonHelper4	campaign/season.js	3277250	3277368	
-index	5866	oY	seasonHelper5	campaign/season.js	3277374	3277425	
-index	5867	Eit	seasonHelper6	campaign/season.js	3277426	3277518	
-index	5868	gN	seasonHelper7	campaign/season.js	3277524	3277562	
-index	5869	wN	seasonHelper8	campaign/season.js	3277563	3277622	
-index	5870	Cit	seasonHelper9	campaign/season.js	3277623	3277994	
-index	5871	CP	seasonTable4	campaign/season.js	3278000	3278042	
-index	5872	aY	seasonHelper10	campaign/season.js	3278043	3278220	
-index	5873	WGt	seasonHelper11	campaign/season.js	3278226	3278297	
-index	5874	Iit	seasonHelper12	campaign/season.js	3278298	3278487	
-index	5875	qGt	seasonHelper13	campaign/season.js	3278493	3278553	
-index	5876	XGt	seasonHelper14	campaign/season.js	3278554	3278646	
-index	5877	VGt	seasonHelper15	campaign/season.js	3278647	3278782	
-index	5878	mx	seasonSettings1	campaign/season.js	3278788	3281372	
-index	5879	YGt	seasonTable5	campaign/season.js	3281373	3281504	
+index	5859	px	blockTiers	modes/afterhours/map/tiers.js	3276960	3277071	
+index	5860	mN	blockTier	modes/afterhours/map/tiers.js	3277072	3277108	
+index	5861	HGt	blockDifficulties	modes/afterhours/map/tiers.js	3277109	3277154	
+index	5862	GGt	blockTargets	modes/afterhours/map/tiers.js	3277155	3277172	
+index	5863	Wd	isLit	modes/afterhours/map/tiers.js	3277173	3277203	
+index	5864	$Gt	allNineLit	modes/afterhours/map/tiers.js	3277204	3277249	
+index	5865	K8	blockOpen	modes/afterhours/map/tiers.js	3277250	3277368	
+index	5866	oY	suggestedBlock	modes/afterhours/map/tiers.js	3277374	3277425	
+index	5867	Eit	blockRules	modes/afterhours/map/tiers.js	3277426	3277518	
+index	5868	gN	residentCrew	modes/afterhours/challenge.js	3277524	3277562	
+index	5869	wN	availableResidents	modes/afterhours/challenge.js	3277563	3277622	
+index	5870	Cit	opposingLineup	modes/afterhours/challenge.js	3277623	3277994	
+index	5871	CP	startingCrews	modes/afterhours/squad.js	3278000	3278042	
+index	5872	aY	canStartWith	modes/afterhours/squad.js	3278043	3278220	
+index	5873	WGt	newCircuit	modes/afterhours/squad.js	3278226	3278297	
+index	5874	Iit	mayRecruit	modes/afterhours/challenge.js	3278298	3278487	
+index	5875	qGt	recruitAthlete	modes/afterhours/challenge.js	3278493	3278553	
+index	5876	XGt	markBlockWon	modes/afterhours/challenge.js	3278554	3278646	
+index	5877	VGt	swapStarter	modes/afterhours/challenge.js	3278647	3278782	
+index	5878	mx	blockStories	modes/afterhours/stories.js	3278788	3281372	
+index	5879	YGt	cityDifficultyHints	modes/afterhours/stories.js	3281373	3281504	
 index	5880	KGt	iconsSettings1	ui/icons.js	3281505	3283799	
 index	5881	Ll	iconsHelper1	ui/icons.js	3283800	3283961	
 index	5882	jGt	getDeviceIconName	ui/icons.js	3283962	3284014	98
@@ -6293,37 +6293,37 @@ index	6501	XVt	CreatorScreen	modes/creator/editor.js	3743476	3750823
 index	6502	VVt	AccessoryRow	modes/creator/accessories.js	3750823	3751553	
 index	6503	YVt	AccessoryEditor	modes/creator/accessories.js	3751553	3752382	
 index	6504	KVt	PerkPicker	modes/creator/perks.js	3752382	3752871	
-index	6505	C8	afterhoursLimit1	ui/afterhours.js	3752877	3752882	
-index	6506	I8	afterhoursLimit2	ui/afterhours.js	3752883	3752890	
-index	6507	jVt	afterhoursHelper1	ui/afterhours.js	3752891	3752906	
-index	6508	ql	afterhoursSettings1	ui/afterhours.js	3752907	3753133	
-index	6509	EK	afterhoursTable1	ui/afterhours.js	3753134	3753378	
-index	6510	g7	afterhoursSettings2	ui/afterhours.js	3753379	3753406	
-index	6511	ZVt	afterhoursSettings3	ui/afterhours.js	3753407	3753821	
-index	6512	CK	afterhoursTable2	ui/afterhours.js	3753822	3753876	
-index	6513	IK	afterhoursTable3	ui/afterhours.js	3753877	3753941	
-index	6514	nz	afterhoursHelper2	ui/afterhours.js	3753942	3753991	
-index	6515	gu	afterhoursHelper3	ui/afterhours.js	3753992	3754092	
-index	6516	AE	afterhoursText1	ui/afterhours.js	3754093	3754105	
-index	6517	JVt	AfterhoursController1	ui/afterhours.js	3754106	3764041	
-index	6518	Wot	afterhoursLimit3	ui/afterhours.js	3764047	3764054	
-index	6519	QVt	afterhoursLimit4	ui/afterhours.js	3764055	3764063	
-index	6520	tYt	afterhoursLimit5	ui/afterhours.js	3764064	3764072	
-index	6521	eYt	afterhoursLimit6	ui/afterhours.js	3764073	3764080	
-index	6522	sYt	afterhoursLimit7	ui/afterhours.js	3764081	3764089	
-index	6523	qot	afterhoursHelper4	ui/afterhours.js	3764090	3764801	
-index	6524	nYt	afterhoursHelper5	ui/afterhours.js	3764801	3767497	
-index	6525	iYt	afterhoursHelper6	ui/afterhours.js	3767497	3767725	
-index	6526	TE	afterhoursTable4	ui/afterhours.js	3767729	3767734	
-index	6527	oYt	afterhoursHelper7	ui/afterhours.js	3767735	3769754	
-index	6528	aYt	afterhoursHelper8	ui/afterhours.js	3769754	3771481	
-index	6529	rYt	afterhoursHelper9	ui/afterhours.js	3771481	3772415	
-index	6530	PK	afterhoursTable5	ui/afterhours.js	3772421	3772582	
-index	6531	lYt	afterhoursHelper10	ui/afterhours.js	3772583	3773607	
+index	6505	C8	blockStepX	modes/afterhours/map/layout.js	3752877	3752882	
+index	6506	I8	blockStepY	modes/afterhours/map/layout.js	3752883	3752890	
+index	6507	jVt	buildingLift	modes/afterhours/map/layout.js	3752891	3752906	
+index	6508	ql	blockPositions	modes/afterhours/map/layout.js	3752907	3753133	
+index	6509	EK	connections	modes/afterhours/map/layout.js	3753134	3753378	
+index	6510	g7	raisedBlocks	modes/afterhours/map/layout.js	3753379	3753406	
+index	6511	ZVt	blockStyles	modes/afterhours/map/layout.js	3753407	3753821	
+index	6512	CK	shippingContainerColors	modes/afterhours/map/layout.js	3753822	3753876	
+index	6513	IK	houseColors	modes/afterhours/map/layout.js	3753877	3753941	
+index	6514	nz	hexChannels	modes/afterhours/map/layout.js	3753942	3753991	
+index	6515	gu	mixMapColor	modes/afterhours/map/layout.js	3753992	3754092	
+index	6516	AE	streetOrange	modes/afterhours/map/layout.js	3754093	3754105	
+index	6517	JVt	CityRenderer	modes/afterhours/map/renderer.js	3754106	3764041	
+index	6518	Wot	mapSidebarWidth	modes/afterhours/map/canvas.js	3764047	3764054	
+index	6519	QVt	cityWidth	modes/afterhours/map/canvas.js	3764055	3764063	
+index	6520	tYt	nextBlockDelayMs	modes/afterhours/map/canvas.js	3764064	3764072	
+index	6521	eYt	mapSideInset	modes/afterhours/map/canvas.js	3764073	3764080	
+index	6522	sYt	mapMinWidth	modes/afterhours/map/canvas.js	3764081	3764089	
+index	6523	qot	CityCanvas	modes/afterhours/map/canvas.js	3764090	3764801	
+index	6524	nYt	CityMap	modes/afterhours/map/screen.js	3764801	3767497	
+index	6525	iYt	lockExplanation	modes/afterhours/map/screen.js	3767497	3767725	
+index	6526	TE	draftSquad	modes/afterhours/start.js	3767729	3767734	
+index	6527	oYt	ChooseSquad	modes/afterhours/start.js	3767735	3769754	
+index	6528	aYt	BlockChallenge	modes/afterhours/lineup.js	3769754	3771481	
+index	6529	rYt	RecruitScreen	modes/afterhours/recruit.js	3771481	3772415	
+index	6530	PK	endingCaptions	modes/afterhours/ending.js	3772421	3772582	
+index	6531	lYt	CityEnding	modes/afterhours/ending.js	3772583	3773607	
 index	6532	hYt	renderMenuScreen	ui/routes.js	3773607	3774153	17
 index	6533	cYt	selectMenuMusic	ui/routes.js	3774159	3774235	17
 index	6534	dYt	MenuRouter	ui/routes.js	3774236	3774688	17
-index	6535	iz	routesValue1	ui/routes.js	3774692	3774699	
+index	6535	iz	pendingMenuRender	ui/routes.js	3774692	3774699	
 index	6536	Xot	flushPendingUiRender	ui/routes.js	3774706	3774740	17
 index	6538	uYt	mountGameUi	ui/routes.js	3774792	3777503	17
 index	6539	fYt	mountUiWithLoadingScreen	ui/routes.js	3777509	3777563	18
@@ -6671,18 +6671,18 @@ morro	25	g0	hillSmoothstep	courts/venues/morro.js	3379	3455
 morro	26	ht	hillsideProfile	courts/venues/morro.js	3456	3560	
 morro	27	et	slopeBorder	courts/venues/morro.js	3561	3687	
 morro	28	st	cityHalfWidth	courts/venues/morro.js	3693	3723	
-morro	29	Z	terrainHeight	courts/venues/morro.js	3724	4069	
+morro	29	Z	terrainHeight	courts/venues/morro.js	3724	4069	55
 morro	30	Bt	morroUniforms	courts/venues/morro.js	4075	4348	
 morro	31	Gt	morroColorGLSL	courts/venues/morro.js	4349	4418	
 morro	32	pt	kiteShapes	courts/venues/morro.js	4419	4734	
-morro	33	To	addKites	courts/venues/morro.js	4735	9640	
-morro	34	zo	addKiteShadows	courts/venues/morro.js	9640	12272	
+morro	33	To	addKites	courts/venues/morro.js	4735	9640	55
+morro	34	zo	addKiteShadows	courts/venues/morro.js	9640	12272	55
 morro	35	Po	addGondolas	courts/venues/morro.js	12272	15686	
 morro	36	Lo	cablePylon	courts/venues/morro.js	15686	16388	
 morro	37	Oo	addCableway	courts/venues/morro.js	16388	17038	
 morro	38	q0	parakeetPeriod	courts/venues/morro.js	17044	17049	
 morro	39	qo	parakeetMesh	courts/venues/morro.js	17050	18872	
-morro	40	Co	addParakeets	courts/venues/morro.js	18872	22368	
+morro	40	Co	addParakeets	courts/venues/morro.js	18872	22368	55
 morro	41	Yt	hillsideGreens	courts/venues/morro.js	22374	22418	
 morro	42	Y	hangingLeaves	courts/venues/morro.js	22419	24364	
 morro	43	Eo	vineLeaves	courts/venues/morro.js	24364	24989	
@@ -6703,12 +6703,12 @@ morro	57	_o	houseAccents	courts/venues/morro.js	36450	36514
 morro	58	o0	defaultHouse	courts/venues/morro.js	36515	36580	
 morro	59	Do	terraceHouses	courts/venues/morro.js	36581	37908	
 morro	60	O0	windowColumns	courts/venues/morro.js	37909	37970	
-morro	61	jo	layOutHouses	courts/venues/morro.js	37970	40179	
+morro	61	jo	layOutHouses	courts/venues/morro.js	37970	40179	55
 morro	62	kt	hillsideHouses	courts/venues/morro.js	40185	40192	
 morro	63	k0	housePoint	courts/venues/morro.js	40193	40321	
 morro	64	Mt	windowCenter	courts/venues/morro.js	40327	40363	
 morro	65	St	spectatorStep	courts/venues/morro.js	40364	40370	
-morro	66	Ho	houseSpectatorZones	courts/venues/morro.js	40371	40835	
+morro	66	Ho	houseSpectatorZones	courts/venues/morro.js	40371	40835	55
 morro	67	Ko	wallHaze	courts/venues/morro.js	40841	40853	
 morro	68	S0	shadeHouse	courts/venues/morro.js	40854	40969	
 morro	69	nt	snapEdges	courts/venues/morro.js	40970	41043	
@@ -6728,9 +6728,9 @@ morro	82	Bo	shadeWindow	courts/venues/morro.js	43024	43527
 morro	83	It	darkWindows	courts/venues/morro.js	43533	43567	
 morro	84	Xt	litWindows	courts/venues/morro.js	43568	43632	
 morro	85	At	flowerColors	courts/venues/morro.js	43633	43677	
-morro	86	Rt	drawOpening	courts/venues/morro.js	43678	46473	
-morro	87	Go	openingsForFloor	courts/venues/morro.js	46473	46982	
-morro	88	Yo	populateHouse	courts/venues/morro.js	46982	48347	
+morro	86	Rt	drawOpening	courts/venues/morro.js	43678	46473	55
+morro	87	Go	openingsForFloor	courts/venues/morro.js	46473	46982	55
+morro	88	Yo	populateHouse	courts/venues/morro.js	46982	48347	55
 morro	89	$o	addRoofTrim	courts/venues/morro.js	48347	48901	
 morro	90	Zo	addThresholds	courts/venues/morro.js	48901	49127	
 morro	91	Qo	buildBalcony	courts/venues/morro.js	49127	50077	
@@ -6738,7 +6738,7 @@ morro	92	Vo	buildHouseWalls	courts/venues/morro.js	50077	51035
 morro	93	Jo	buildRoofTiles	courts/venues/morro.js	51035	53765	
 morro	94	to	hillsideLayer	courts/venues/morro.js	53771	53847	
 morro	95	u0	hillsideHaze	courts/venues/morro.js	53848	53860	
-morro	96	Xo	buildHouses	courts/venues/morro.js	53861	54725	
+morro	96	Xo	buildHouses	courts/venues/morro.js	53861	54725	55
 morro	97	at	gardenColors	courts/venues/morro.js	54731	54785	
 morro	98	C0	addBeddingPlants	courts/venues/morro.js	54786	55279	
 morro	99	te	addRoofGardens	courts/venues/morro.js	55279	56223	
@@ -6769,7 +6769,7 @@ morro	123	e0	bleacherStep	courts/venues/morro.js	65035	65061
 morro	124	eo	bleacherRows	courts/venues/morro.js	65062	65067	
 morro	125	ie	stairSpectators	courts/venues/morro.js	65068	65353	
 morro	126	le	stairRail	courts/venues/morro.js	65353	65899	
-morro	127	fe	buildMuralSteps	courts/venues/morro.js	65899	68524	
+morro	127	fe	buildMuralSteps	courts/venues/morro.js	65899	68524	55
 morro	128	q	fenceRearZ	courts/venues/morro.js	68530	68536	
 morro	129	U	fenceSideX	courts/venues/morro.js	68537	68544	
 morro	130	K	fenceFrontZ	courts/venues/morro.js	68545	68551	
@@ -6777,7 +6777,7 @@ morro	131	$	fenceHeight	courts/venues/morro.js	68552	68557
 morro	132	Z0	fenceNavy	courts/venues/morro.js	68558	68570	
 morro	133	a0	traceKite	courts/venues/morro.js	68571	68746	
 morro	134	Y0	interpolateKite	courts/venues/morro.js	68747	68798	
-morro	135	ue	paintKiteFloor	courts/venues/morro.js	68799	69969	
+morro	135	ue	paintKiteFloor	courts/venues/morro.js	68799	69969	55
 morro	136	de	paintKiteBoard	courts/venues/morro.js	69969	70069	
 morro	137	he	morroSupports	courts/venues/morro.js	70069	72413	
 morro	138	me	morroHoops	courts/venues/morro.js	72419	72598	
@@ -6799,9 +6799,9 @@ morro	153	Wt	sideStandZone	courts/venues/morro.js	79995	80113
 morro	154	Se	morroCrowd	courts/venues/morro.js	80114	81360	
 morro	155	Ae	panelPatterns	courts/venues/morro.js	81361	83231	
 morro	156	n0	cloudFade	courts/venues/morro.js	83237	83313	
-morro	157	Te	MorroWeather	courts/venues/morro.js	83314	83791	
-morro	158	ze	buildMorroScene	courts/venues/morro.js	83791	86659	
-morro	159	Re	buildMorroAlto	courts/venues/morro.js	86665	87187	
+morro	157	Te	MorroWeather	courts/venues/morro.js	83314	83791	55
+morro	158	ze	buildMorroScene	courts/venues/morro.js	83791	86659	55
+morro	159	Re	buildMorroAlto	courts/venues/morro.js	86665	87187	55
 nature	1	S	birdGeometry	courts/props/nature.js	132	895	
 nature	2	F	birdVertexGLSL	courts/props/nature.js	901	1364	
 nature	3	O	birdUniforms	courts/props/nature.js	1365	1581	
@@ -6814,7 +6814,7 @@ nineclouds	8	P	paintClouds	courts/venues/nineclouds.js	1359	1547
 nineclouds	9	T0	mauveClouds	courts/venues/nineclouds.js	1553	1587	
 nineclouds	10	L0	violetClouds	courts/venues/nineclouds.js	1588	1622	
 nineclouds	11	et	jadeClouds	courts/venues/nineclouds.js	1623	1657	
-nineclouds	12	ae	paintRooftop	courts/venues/nineclouds.js	1658	2969	
+nineclouds	12	ae	paintRooftop	courts/venues/nineclouds.js	1658	2969	53
 nineclouds	13	ot	roofSigns	courts/venues/nineclouds.js	2975	3377	
 nineclouds	14	se	paintRoofSign	courts/venues/nineclouds.js	3378	3806	
 nineclouds	15	ne	paintCloudCard	courts/venues/nineclouds.js	3806	3969	
@@ -6840,13 +6840,13 @@ nineclouds	34	ce	mascotShader	courts/venues/nineclouds.js	10497	16482
 nineclouds	35	fe	tetherAnchors	courts/venues/nineclouds.js	16483	16697	
 nineclouds	36	he	addTethers	courts/venues/nineclouds.js	16698	18493	
 nineclouds	37	P0	MascotSpring	courts/venues/nineclouds.js	18493	18726	
-nineclouds	38	ue	addCloudMascot	courts/venues/nineclouds.js	18726	21563	
+nineclouds	38	ue	addCloudMascot	courts/venues/nineclouds.js	18726	21563	53
 nineclouds	39	z	cableRoute	courts/venues/nineclouds.js	21569	21627	
 nineclouds	40	N0	carsPerSide	courts/venues/nineclouds.js	21628	21632	
 nineclouds	41	st	cabinScale	courts/venues/nineclouds.js	21633	21640	
 nineclouds	42	nt	cableOutage	courts/venues/nineclouds.js	21641	21647	
 nineclouds	43	de	cableCarGeometry	courts/venues/nineclouds.js	21648	22529	
-nineclouds	44	pe	addCableCars	courts/venues/nineclouds.js	22529	26028	
+nineclouds	44	pe	addCableCars	courts/venues/nineclouds.js	22529	26028	53
 nineclouds	45	Y	neonRose	courts/venues/nineclouds.js	26034	26045	
 nineclouds	46	V	neonGold	courts/venues/nineclouds.js	26046	26057	
 nineclouds	47	J	neonAqua	courts/venues/nineclouds.js	26058	26069	
@@ -6870,28 +6870,28 @@ nineclouds	64	be	addCitySigns	courts/venues/nineclouds.js	30025	32614
 nineclouds	65	I0	windowStyles	courts/venues/nineclouds.js	32620	32691	
 nineclouds	66	Z	towerVertexSize	courts/venues/nineclouds.js	32692	32696	
 nineclouds	67	X	foregroundLimit	courts/venues/nineclouds.js	32697	32715	
-nineclouds	68	xe	TowerGeometry	courts/venues/nineclouds.js	32716	35567	
+nineclouds	68	xe	TowerGeometry	courts/venues/nineclouds.js	32716	35567	53
 nineclouds	69	ge	towerShader	courts/venues/nineclouds.js	35573	42575	
 nineclouds	70	Q	skylineRadians	courts/venues/nineclouds.js	42576	42589	
 nineclouds	71	z0	cityView	courts/venues/nineclouds.js	42590	42605	
 nineclouds	72	ye	towerColors	courts/venues/nineclouds.js	42606	42690	
 nineclouds	73	N	streetHeight	courts/venues/nineclouds.js	42691	42697	
-nineclouds	74	R0	addTower	courts/venues/nineclouds.js	42698	45752	
+nineclouds	74	R0	addTower	courts/venues/nineclouds.js	42698	45752	53
 nineclouds	75	ke	skylineBlocks	courts/venues/nineclouds.js	45758	47634	
 nineclouds	76	we	cityBillboards	courts/venues/nineclouds.js	47635	48881	
-nineclouds	77	Me	buildSkyline	courts/venues/nineclouds.js	48882	52198	
+nineclouds	77	Me	buildSkyline	courts/venues/nineclouds.js	48882	52198	53
 nineclouds	78	Ae	addSkyway	courts/venues/nineclouds.js	52198	52939	
 nineclouds	79	Se	addRadioMast	courts/venues/nineclouds.js	52939	53401	
 nineclouds	80	B	fireworkSlots	courts/venues/nineclouds.js	53407	53410	
 nineclouds	81	rt	fireworkLifetime	courts/venues/nineclouds.js	53411	53417	
 nineclouds	82	lt	fireworkRadians	courts/venues/nineclouds.js	53418	53432	
-nineclouds	83	Te	addFireworks	courts/venues/nineclouds.js	53433	56489	
+nineclouds	83	Te	addFireworks	courts/venues/nineclouds.js	53433	56489	53
 nineclouds	84	F0	cloudHalfWidth	courts/venues/nineclouds.js	56495	56500	
 nineclouds	85	t0	cloudElevation	courts/venues/nineclouds.js	56501	56511	
 nineclouds	86	x0	cloudBanks	courts/venues/nineclouds.js	56512	56656	
 nineclouds	87	c0	puffsPerBank	courts/venues/nineclouds.js	56657	56662	
 nineclouds	88	Le	puffTexture	courts/venues/nineclouds.js	56663	57245	
-nineclouds	89	Ce	addHeavens	courts/venues/nineclouds.js	57245	64841	
+nineclouds	89	Ce	addHeavens	courts/venues/nineclouds.js	57245	64841	53
 nineclouds	90	$e	rooftopInk	courts/venues/nineclouds.js	64847	64859	
 nineclouds	91	Pe	rooftopBrick	courts/venues/nineclouds.js	64860	64872	
 nineclouds	92	K0	rooftopEdge	courts/venues/nineclouds.js	64873	64885	
@@ -6904,25 +6904,25 @@ nineclouds	98	Oe	addRoofSeat	courts/venues/nineclouds.js	66067	66544
 nineclouds	99	Ie	collarOutline	courts/venues/nineclouds.js	66550	66685	
 nineclouds	100	ze	jerseyOutline	courts/venues/nineclouds.js	66686	66821	
 nineclouds	101	Re	shortsOutline	courts/venues/nineclouds.js	66822	66898	
-nineclouds	102	ft	hangTeamKit	courts/venues/nineclouds.js	66899	68071	
+nineclouds	102	ft	hangTeamKit	courts/venues/nineclouds.js	66899	68071	53
 nineclouds	103	D0	addBleachers	courts/venues/nineclouds.js	68071	68563	
-nineclouds	104	Fe	rooftopSupports	courts/venues/nineclouds.js	68569	71128	
+nineclouds	104	Fe	rooftopSupports	courts/venues/nineclouds.js	68569	71128	53
 nineclouds	105	De	rooftopHoops	courts/venues/nineclouds.js	71129	71219	
 nineclouds	106	Ee	fenceRoof	courts/venues/nineclouds.js	71220	71875	
-nineclouds	107	Be	roofBase	courts/venues/nineclouds.js	71875	72266	
+nineclouds	107	Be	roofBase	courts/venues/nineclouds.js	71875	72266	53
 nineclouds	108	qe	roofSeats	courts/venues/nineclouds.js	72266	72702	
 nineclouds	109	He	wrapDecal	courts/venues/nineclouds.js	72702	73094	
 nineclouds	110	We	roofWaterTanks	courts/venues/nineclouds.js	73094	73738	
 nineclouds	111	Ge	buildRadioStation	courts/venues/nineclouds.js	73738	74716	
 nineclouds	112	Ue	rooftopStands	courts/venues/nineclouds.js	74716	76545	
 nineclouds	113	Ve	rooftopPlanters	courts/venues/nineclouds.js	76545	77616	
-nineclouds	114	je	hangRoofLights	courts/venues/nineclouds.js	77616	78172	
+nineclouds	114	je	hangRoofLights	courts/venues/nineclouds.js	77616	78172	53
 nineclouds	115	Ke	addRoofLights	courts/venues/nineclouds.js	78172	78350	
-nineclouds	116	_e	buildRoof	courts/venues/nineclouds.js	78350	78659	
-nineclouds	117	Ye	nineCloudsLook	courts/venues/nineclouds.js	78665	79101	
+nineclouds	116	_e	buildRoof	courts/venues/nineclouds.js	78350	78659	53
+nineclouds	117	Ye	nineCloudsLook	courts/venues/nineclouds.js	78665	79101	53
 nineclouds	118	ht	roofChants	courts/venues/nineclouds.js	79102	79320	
 nineclouds	119	Je	rooftopCrowd	courts/venues/nineclouds.js	79321	80611	
-nineclouds	120	so	buildNineClouds	courts/venues/nineclouds.js	80612	81918	
+nineclouds	120	so	buildNineClouds	courts/venues/nineclouds.js	80612	81918	53
 pier	8	I	pierInk	courts/venues/pier.js	784	795	
 pier	9	v	pierCream	courts/venues/pier.js	796	807	
 pier	10	y	pierCoral	courts/venues/pier.js	808	819	
@@ -6944,7 +6944,7 @@ pier	25	Z	wheelCenter	courts/venues/pier.js	1040	1059
 pier	26	qt	wheelRadius	courts/venues/pier.js	1060	1066	
 pier	27	po	wheelSpeed	courts/venues/pier.js	1067	1073	
 pier	28	M0	bulbRows	courts/venues/pier.js	1074	1079	
-pier	29	mo	pierSunUniforms	courts/venues/pier.js	1080	1283	
+pier	29	mo	pierSunUniforms	courts/venues/pier.js	1080	1283	54
 pier	30	C0	pierTimeUniforms	courts/venues/pier.js	1284	1363	
 pier	31	vo	pierSkyGLSL	courts/venues/pier.js	1364	1723	
 pier	32	bo	pierSkyUniforms	courts/venues/pier.js	1724	1846	
@@ -6964,7 +6964,7 @@ pier	45	r0	stallDepth	courts/venues/pier.js	5911	5917
 pier	46	o0	stallStep	courts/venues/pier.js	5918	5924	
 pier	47	h0	counterHeight	courts/venues/pier.js	5925	5932	
 pier	48	R	awningHeight	courts/venues/pier.js	5933	5939	
-pier	49	zo	stallFascia	courts/venues/pier.js	5940	7005	
+pier	49	zo	stallFascia	courts/venues/pier.js	5940	7005	54
 pier	50	l0	canvasColor	courts/venues/pier.js	7011	7135	
 pier	51	E0	buildKiosk	courts/venues/pier.js	7136	8350	
 pier	52	Po	kioskRoof	courts/venues/pier.js	8350	9896	
@@ -6973,21 +6973,21 @@ pier	54	Io	addCakeDisplay	courts/venues/pier.js	10362	11308
 pier	55	Co	addArcadeCabinet	courts/venues/pier.js	11308	12597	
 pier	56	Eo	addCarnivalGame	courts/venues/pier.js	12597	13820	
 pier	57	Ro	addChipSign	courts/venues/pier.js	13820	14572	
-pier	58	Lo	buildArcade	courts/venues/pier.js	14572	15509	
+pier	58	Lo	buildArcade	courts/venues/pier.js	14572	15509	54
 pier	59	H0	bulbTypes	courts/venues/pier.js	15515	15548	
 pier	60	It	bulbStride	courts/venues/pier.js	15549	15554	
 pier	61	j0	bulbScale	courts/venues/pier.js	15555	15559	
-pier	62	Oo	PierBulbs	courts/venues/pier.js	15560	23216	
+pier	62	Oo	PierBulbs	courts/venues/pier.js	15560	23216	54
 pier	63	No	bulbTints	courts/venues/pier.js	23222	23263	
 pier	64	Fo	bulbDelay	courts/venues/pier.js	23264	23270	
-pier	65	tt	PierPower	courts/venues/pier.js	23271	24343	
+pier	65	tt	PierPower	courts/venues/pier.js	23271	24343	54
 pier	66	s0	rearRailZ	courts/venues/pier.js	24349	24357	
 pier	67	f0	sideRailX	courts/venues/pier.js	24358	24366	
 pier	68	G0	railHeight	courts/venues/pier.js	24367	24373	
 pier	69	lt	deckSections	courts/venues/pier.js	24374	24455	
-pier	70	qo	buildPlanks	courts/venues/pier.js	24456	25636	
+pier	70	qo	buildPlanks	courts/venues/pier.js	24456	25636	54
 pier	71	A0	lampPosts	courts/venues/pier.js	25642	25673	
-pier	72	Do	pierRailings	courts/venues/pier.js	25674	27530	
+pier	72	Do	pierRailings	courts/venues/pier.js	25674	27530	54
 pier	73	Go	addOverheadStrings	courts/venues/pier.js	27530	28187	
 pier	74	Ko	addBoardwalkLights	courts/venues/pier.js	28187	29008	
 pier	75	_o	addPierLamp	courts/venues/pier.js	29008	29591	
@@ -7007,10 +7007,10 @@ pier	88	Xo	fillPierShape	courts/venues/pier.js	38465	38519
 pier	89	Z0	paintRing	courts/venues/pier.js	38520	38763	
 pier	90	X0	paintLine	courts/venues/pier.js	38763	39017	
 pier	91	Jo	paintBoardwalk	courts/venues/pier.js	39017	40554	
-pier	92	Wo	plankFloor	courts/venues/pier.js	40560	41728	
+pier	92	Wo	plankFloor	courts/venues/pier.js	40560	41728	54
 pier	93	Et	gullPeriod	courts/venues/pier.js	41729	41734	
 pier	94	te	gullGeometry	courts/venues/pier.js	41735	43362	
-pier	95	oe	addGulls	courts/venues/pier.js	43362	48792	
+pier	95	oe	addGulls	courts/venues/pier.js	43362	48792	54
 pier	96	ht	pierRimBrace	courts/venues/pier.js	48798	48815	
 pier	97	n0	pierPostX	courts/venues/pier.js	48816	48824	
 pier	98	ee	pierSupports	courts/venues/pier.js	48825	50636	
@@ -7019,12 +7019,12 @@ pier	100	se	addEclipse	courts/venues/pier.js	51506	53623
 pier	101	ne	coasterPath	courts/venues/pier.js	53629	53963	
 pier	102	Rt	coasterCars	courts/venues/pier.js	53964	53968	
 pier	103	re	lapSeconds	courts/venues/pier.js	53969	53974	
-pier	104	le	addCoaster	courts/venues/pier.js	53975	57596	
+pier	104	le	addCoaster	courts/venues/pier.js	53975	57596	54
 pier	105	ie	addTowerRide	courts/venues/pier.js	57596	59131	
 pier	106	b0	highStrikerBase	courts/venues/pier.js	59137	59154	
 pier	107	W	strikerHeight	courts/venues/pier.js	59155	59160	
 pier	108	ce	strikerLabels	courts/venues/pier.js	59161	59217	
-pier	109	fe	addHighStriker	courts/venues/pier.js	59218	61295	
+pier	109	fe	addHighStriker	courts/venues/pier.js	59218	61295	54
 pier	110	he	hangPierFlags	courts/venues/pier.js	61295	61627	
 pier	111	Lt	wavesGLSL	courts/venues/pier.js	61633	61872	
 pier	112	ue	addSea	courts/venues/pier.js	61873	67182	
@@ -7041,7 +7041,7 @@ pier	122	T0	steamerCourse	courts/venues/pier.js	72539	72550
 pier	123	be	steamerSpeed	courts/venues/pier.js	72551	72557	
 pier	124	xe	addSteamer	courts/venues/pier.js	72558	75093	
 pier	125	it	sprayJets	courts/venues/pier.js	75099	75227	
-pier	126	we	addSeaSpray	courts/venues/pier.js	75228	79307	
+pier	126	we	addSeaSpray	courts/venues/pier.js	75228	79307	54
 pier	127	ye	sunSize	courts/venues/pier.js	79313	79319	
 pier	128	ge	sunElevation	courts/venues/pier.js	79320	79326	
 pier	129	ct	flareRadius	courts/venues/pier.js	79327	79331	
@@ -7049,18 +7049,18 @@ pier	130	Me	addPierSun	courts/venues/pier.js	79332	81912
 pier	131	K0	tideBoardBase	courts/venues/pier.js	81918	81936	
 pier	132	L0	tideDialY	courts/venues/pier.js	81937	81944	
 pier	133	O0	tideRadius	courts/venues/pier.js	81945	81950	
-pier	134	Se	addTideBoard	courts/venues/pier.js	81951	84484	
+pier	134	Se	addTideBoard	courts/venues/pier.js	81951	84484	54
 pier	135	g0	wheelSpokes	courts/venues/pier.js	84490	84495	
 pier	136	_0	wheelCars	courts/venues/pier.js	84496	84501	
 pier	137	t0	wheelHalfDepth	courts/venues/pier.js	84502	84508	
-pier	138	ke	addFerrisWheel	courts/venues/pier.js	84509	86770	
+pier	138	ke	addFerrisWheel	courts/venues/pier.js	84509	86770	54
 pier	139	Te	wheelCabin	courts/venues/pier.js	86770	87536	
 pier	140	U0	wheelBaseOffset	courts/venues/pier.js	87542	87550	
 pier	141	Ae	buildWheelFrame	courts/venues/pier.js	87551	89107	
 pier	142	ze	pierLook	courts/venues/pier.js	89113	89510	
 pier	143	Pe	pierSky	courts/venues/pier.js	89511	89969	
 pier	144	Ie	pierCrowd	courts/venues/pier.js	89970	91856	
-pier	145	De	buildSaltwaterPier	courts/venues/pier.js	91857	93316	
+pier	145	De	buildSaltwaterPier	courts/venues/pier.js	91857	93316	54
 plants	3	B	leafTurn	courts/props/plants.js	132	143	
 plants	4	k	normalizeLeafVector	courts/props/plants.js	144	217	
 plants	5	A	crossLeafVectors	courts/props/plants.js	218	288	

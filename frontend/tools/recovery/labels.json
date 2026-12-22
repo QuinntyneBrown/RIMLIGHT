@@ -25029,27 +25029,119 @@
         }
       }
     },
-    "px": "seasonTable1",
-    "mN": "seasonHelper1",
-    "HGt": "seasonTable2",
-    "GGt": "seasonTable3",
-    "Wd": "seasonHelper2",
-    "$Gt": "seasonHelper3",
-    "K8": "seasonHelper4",
-    "oY": "seasonHelper5",
-    "Eit": "seasonHelper6",
-    "gN": "seasonHelper7",
-    "wN": "seasonHelper8",
-    "Cit": "seasonHelper9",
-    "CP": "seasonTable4",
-    "aY": "seasonHelper10",
-    "WGt": "seasonHelper11",
-    "Iit": "seasonHelper12",
-    "qGt": "seasonHelper13",
-    "XGt": "seasonHelper14",
-    "VGt": "seasonHelper15",
-    "mx": "seasonSettings1",
-    "YGt": "seasonTable5",
+    "px": "blockTiers",
+    "mN": {
+      "name": "blockTier",
+      "locals": {
+        "e": "court"
+      }
+    },
+    "HGt": "blockDifficulties",
+    "GGt": "blockTargets",
+    "Wd": {
+      "name": "isLit",
+      "locals": {
+        "e": "circuit",
+        "t": "court"
+      }
+    },
+    "$Gt": {
+      "name": "allNineLit",
+      "locals": {
+        "e": "circuit"
+      }
+    },
+    "K8": {
+      "name": "blockOpen",
+      "locals": {
+        "e": "circuit",
+        "t": "court"
+      }
+    },
+    "oY": {
+      "name": "suggestedBlock",
+      "locals": {
+        "e": "circuit"
+      }
+    },
+    "Eit": {
+      "name": "blockRules",
+      "locals": {
+        "e": "circuit",
+        "t": "court"
+      }
+    },
+    "gN": {
+      "name": "residentCrew",
+      "locals": {
+        "e": "app",
+        "t": "court"
+      }
+    },
+    "wN": {
+      "name": "availableResidents",
+      "locals": {
+        "e": "app",
+        "t": "circuit",
+        "s": "court"
+      }
+    },
+    "Cit": {
+      "name": "opposingLineup",
+      "locals": {
+        "e": "app",
+        "t": "circuit",
+        "s": "court"
+      }
+    },
+    "CP": "startingCrews",
+    "aY": {
+      "name": "canStartWith",
+      "locals": {
+        "e": "app",
+        "t": "selected",
+        "s": "athlete"
+      }
+    },
+    "WGt": {
+      "name": "newCircuit",
+      "locals": {
+        "e": "active",
+        "t": "difficulty"
+      }
+    },
+    "Iit": {
+      "name": "mayRecruit",
+      "locals": {
+        "e": "app",
+        "t": "circuit",
+        "s": "court"
+      }
+    },
+    "qGt": {
+      "name": "recruitAthlete",
+      "locals": {
+        "e": "circuit",
+        "t": "athleteId"
+      }
+    },
+    "XGt": {
+      "name": "markBlockWon",
+      "locals": {
+        "e": "circuit",
+        "t": "court"
+      }
+    },
+    "VGt": {
+      "name": "swapStarter",
+      "locals": {
+        "e": "circuit",
+        "t": "outgoing",
+        "s": "incoming"
+      }
+    },
+    "mx": "blockStories",
+    "YGt": "cityDifficultyHints",
     "KGt": "iconsSettings1",
     "Ll": "iconsHelper1",
     "jGt": {
@@ -27871,33 +27963,82 @@
         "e": "props"
       }
     },
-    "C8": "afterhoursLimit1",
-    "I8": "afterhoursLimit2",
-    "jVt": "afterhoursHelper1",
-    "ql": "afterhoursSettings1",
-    "EK": "afterhoursTable1",
-    "g7": "afterhoursSettings2",
-    "ZVt": "afterhoursSettings3",
-    "CK": "afterhoursTable2",
-    "IK": "afterhoursTable3",
-    "nz": "afterhoursHelper2",
-    "gu": "afterhoursHelper3",
-    "AE": "afterhoursText1",
-    "JVt": "AfterhoursController1",
-    "Wot": "afterhoursLimit3",
-    "QVt": "afterhoursLimit4",
-    "tYt": "afterhoursLimit5",
-    "eYt": "afterhoursLimit6",
-    "sYt": "afterhoursLimit7",
-    "qot": "afterhoursHelper4",
-    "nYt": "afterhoursHelper5",
-    "iYt": "afterhoursHelper6",
-    "TE": "afterhoursTable4",
-    "oYt": "afterhoursHelper7",
-    "aYt": "afterhoursHelper8",
-    "rYt": "afterhoursHelper9",
-    "PK": "afterhoursTable5",
-    "lYt": "afterhoursHelper10",
+    "C8": "blockStepX",
+    "I8": "blockStepY",
+    "jVt": {
+      "name": "buildingLift",
+      "locals": {
+        "e": "court"
+      }
+    },
+    "ql": "blockPositions",
+    "EK": "connections",
+    "g7": "raisedBlocks",
+    "ZVt": "blockStyles",
+    "CK": "shippingContainerColors",
+    "IK": "houseColors",
+    "nz": {
+      "name": "hexChannels",
+      "locals": {
+        "e": "hex"
+      }
+    },
+    "gu": {
+      "name": "mixMapColor",
+      "locals": {
+        "e": "from",
+        "t": "to",
+        "s": "amount"
+      }
+    },
+    "AE": "streetOrange",
+    "JVt": {
+      "name": "CityRenderer",
+      "methods": {
+        "constructor": {
+          "t": "base",
+          "s": "top",
+          "n": "courts",
+          "i": "lit",
+          "o": "calm"
+        }
+      }
+    },
+    "Wot": "mapSidebarWidth",
+    "QVt": "cityWidth",
+    "tYt": "nextBlockDelayMs",
+    "eYt": "mapSideInset",
+    "sYt": "mapMinWidth",
+    "qot": {
+      "name": "CityCanvas",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "nYt": "CityMap",
+    "iYt": {
+      "name": "lockExplanation",
+      "locals": {
+        "e": "courts",
+        "t": "court"
+      }
+    },
+    "TE": "draftSquad",
+    "oYt": "ChooseSquad",
+    "aYt": {
+      "name": "BlockChallenge",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "rYt": {
+      "name": "RecruitScreen",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "PK": "endingCaptions",
+    "lYt": "CityEnding",
     "hYt": {
       "name": "renderMenuScreen",
       "purpose": "Select the screen by route name and forward the court to block and recruit or the player ID to creator, leaving unknown routes undefined.",
@@ -27925,7 +28066,7 @@
         "n": "musicTrack"
       }
     },
-    "iz": "routesValue1",
+    "iz": "pendingMenuRender",
     "Xot": {
       "name": "flushPendingUiRender",
       "purpose": "Clear the pending Preact callback before running it so focus handling can flush a redraw between input events without the queued microtask replaying the same callback.",
@@ -34818,9 +34959,15 @@
     },
     "Z": {
       "name": "terrainHeight",
+      "purpose": "Return ground height in metres by raising the base slope toward the central stair grade behind the court and blending in the banks beyond the side streets.",
+      "issue": 55,
       "locals": {
         "t": "x",
-        "o": "z"
+        "o": "z",
+        "e": "distanceFromCenterline",
+        "s": "height",
+        "c": "stairBankHeight",
+        "r": "offsetBeyondSideStreet"
       }
     },
     "Bt": {
@@ -34833,15 +34980,41 @@
     "pt": "kiteShapes",
     "To": {
       "name": "addKites",
+      "purpose": "Batch all kites and strings in one mesh with independent soar timing, a 15-second cut cooldown and a loop that accepts new amplitudes immediately but only restarts after 2.3 seconds.",
+      "issue": 55,
       "locals": {
         "t": "court",
-        "o": "flights"
+        "o": "flights",
+        "e": "positions",
+        "s": "tetherOrigins",
+        "c": "flightCenters",
+        "r": "vertexColors",
+        "f": "partProgressPhaseAndIndex",
+        "a": "indices",
+        "l": "stringColor",
+        "n": "geometry",
+        "u": "makeFloatAttribute",
+        "i": "loopAndSoarUniform",
+        "h": "cutIndexAndTimeUniform",
+        "m": "flightMaterial",
+        "d": "flightMesh",
+        "b": "getTimeSeconds"
       }
     },
     "zo": {
       "name": "addKiteShadows",
+      "purpose": "Attach three moving kite silhouettes and tails to the court in one mesh excluded from reflections, projecting them 6 mm above the floor and fading them at the boundaries and during lights out.",
+      "issue": 55,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "shadowSpecs",
+        "e": "positions",
+        "s": "groundCenters",
+        "c": "tailProgressSeedAndOpacity",
+        "r": "indices",
+        "f": "geometry",
+        "a": "shadowMaterial",
+        "l": "shadowMesh"
       }
     },
     "Po": {
@@ -34872,11 +35045,21 @@
     "qo": "parakeetMesh",
     "Co": {
       "name": "addParakeets",
+      "purpose": "Instance one parakeet per perch and return a launch callback that starts a staggered 11-second flight only when more than 11.6 seconds have passed since the last launch.",
+      "issue": 55,
       "locals": {
         "t": "court",
         "o": "at",
         "e": "flight",
-        "s": "size"
+        "s": "size",
+        "c": "geometry",
+        "r": "perchPositions",
+        "f": "randomFactors",
+        "a": "launchTimeUniform",
+        "l": "keyLight",
+        "n": "hemisphereLight",
+        "u": "flockMaterial",
+        "i": "flockMesh"
       }
     },
     "Yt": "hillsideGreens",
@@ -34967,7 +35150,21 @@
         "t": "house"
       }
     },
-    "jo": "layOutHouses",
+    "jo": {
+      "name": "layOutHouses",
+      "purpose": "Start with ten fixed houses and use separate random streams for streets and top-floor spectator windows so choosing a window never shifts subsequent buildings.",
+      "issue": 55,
+      "locals": {
+        "t": "houses",
+        "o": "streetRng",
+        "e": "windowRng",
+        "s": "lastWallColor",
+        "c": "signedWarmCoolStreak",
+        "r": "pickWallColor",
+        "f": "appendHouse",
+        "a": "valleySites"
+      }
+    },
     "kt": "hillsideHouses",
     "k0": {
       "name": "housePoint",
@@ -34988,8 +35185,11 @@
     "St": "spectatorStep",
     "Ho": {
       "name": "houseSpectatorZones",
+      "purpose": "Convert window slots, close-up balconies and party terraces into world-space crowd zones, preserving even the out-of-range window column on house seed 14.",
+      "issue": 55,
       "locals": {
-        "t": "houses"
+        "t": "houses",
+        "o": "leanZones"
       }
     },
     "Ko": "wallHaze",
@@ -35114,6 +35314,8 @@
     "At": "flowerColors",
     "Rt": {
       "name": "drawOpening",
+      "purpose": "Build each door or window with a recess depth of 0.17 in local house coordinates and project overhang shade separately onto the outer trim and inset surfaces.",
+      "issue": 55,
       "locals": {
         "t": "court",
         "o": "house",
@@ -35123,21 +35325,57 @@
         "r": "light",
         "f": "random",
         "a": "depth",
-        "l": "options"
+        "l": "options",
+        "n": "plasterLayer",
+        "u": "width",
+        "i": "height",
+        "h": "left",
+        "m": "right",
+        "d": "bottom",
+        "b": "top",
+        "p": "recessDepth",
+        "v": "facesSun",
+        "w": "wallShadow",
+        "y": "insetShadow",
+        "x": "shadeAtPoint",
+        "g": "shadeInsetColor",
+        "M": "insetInShade",
+        "P": "addRevealQuad",
+        "z": "lampColor",
+        "A": "lampPhase",
+        "L": "darkEdgeColor"
       }
     },
     "Go": {
       "name": "openingsForFloor",
+      "purpose": "Shift the door one column with wraparound if its first position is reserved, then lay out taller openings on balcony floors and keep designated spectator windows open on other floors.",
+      "issue": 55,
       "locals": {
         "t": "house",
-        "o": "floor"
+        "o": "floor",
+        "e": "columnCount",
+        "s": "isSpectatorWindow",
+        "c": "doorColumn",
+        "r": "windowWidth",
+        "f": "openings"
       }
     },
     "Yo": {
       "name": "populateHouse",
+      "purpose": "Seed each house independently, tint its finishes with distance haze and build either a simplified facade at detail level 2 or recessed openings and balconies before adding the roof.",
+      "issue": 55,
       "locals": {
         "t": "court",
-        "o": "house"
+        "o": "house",
+        "e": "houseRng",
+        "s": "applyHaze",
+        "c": "wallColor",
+        "r": "trimColor",
+        "f": "accentColor",
+        "a": "width",
+        "l": "depth",
+        "n": "wallHeight",
+        "u": "plasterLayer"
       }
     },
     "$o": {
@@ -35202,8 +35440,20 @@
     "u0": "hillsideHaze",
     "Xo": {
       "name": "buildHouses",
+      "purpose": "Tessellate a denser grid near the court, tint vertices in row order, estimate normals from height samples 0.7 m to either side and skip quads wholly inside the court cutout.",
+      "issue": 55,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "landLayer",
+        "e": "columnXCoordinates",
+        "s": "rowZCoordinates",
+        "c": "lightGrass",
+        "r": "darkGrass",
+        "f": "earthColor",
+        "a": "isInsideCourtCutout",
+        "l": "vertexColor",
+        "n": "firstVertex",
+        "u": "columnCount"
       }
     },
     "at": "gardenColors",
@@ -35348,8 +35598,20 @@
     },
     "fe": {
       "name": "buildMuralSteps",
+      "purpose": "Map successive strips of the quality-scaled mural onto each riser and tread, then add the side steps, rails, suspended lights and luminous outlines that follow the stair profile.",
+      "issue": 55,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "textureScale",
+        "e": "muralTexture",
+        "s": "stairsLayer",
+        "c": "stepCount",
+        "r": "matteLayer",
+        "f": "sideStepsPerBank",
+        "a": "riserColors",
+        "l": "traceStairGlow",
+        "n": "sampleLine",
+        "u": "kiteCorners"
       }
     },
     "q": "fenceRearZ",
@@ -35377,8 +35639,19 @@
     },
     "ue": {
       "name": "paintKiteFloor",
+      "purpose": "Rotate the four shaded kite panels and spars by −0.16 radians, then restore the canvas transform before tracing the curved tail and aligning eight bows to its tangents.",
+      "issue": 55,
       "locals": {
-        "t": "ctx"
+        "t": "ctx",
+        "o": "outlineColor",
+        "e": "nose",
+        "s": "upperWing",
+        "c": "lowerWing",
+        "r": "tailCorner",
+        "f": "panelCenter",
+        "a": "kitePanels",
+        "n": "tailPath",
+        "u": "strokeTail"
       }
     },
     "de": {
@@ -35462,15 +35735,47 @@
         "e": "time"
       }
     },
-    "Te": "MorroWeather",
+    "Te": {
+      "name": "MorroWeather",
+      "purpose": "Start each light transition from the current cloud cover and update the dusk vector that fades lamps in, fades them out and illuminates outlines.",
+      "issue": 55,
+      "methods": {
+        "start": {
+          "o": "mode"
+        },
+        "step": {
+          "o": "deltaSeconds",
+          "e": "lightsOut",
+          "s": "duskChannels",
+          "c": "elapsedSeconds"
+        }
+      }
+    },
     "ze": {
       "name": "buildMorroScene",
+      "purpose": "Populate the hillside and handle light changes, kite loops on scores, kite cuts on blocks and cloth gusts on ankle breaks independently of the soaring kites, confetti and parakeets that celebrate a win.",
+      "issue": 55,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "ridgeStyle",
+        "e": "kiteFlight",
+        "s": "advanceCableCars",
+        "c": "setCloudCover",
+        "r": "courtsideLights",
+        "f": "tryLaunchParakeets",
+        "a": "confetti",
+        "l": "clothSway",
+        "n": "baseSwayAmplitude",
+        "u": "gustStrength",
+        "i": "accumulatedExcessHype",
+        "h": "lightTransition",
+        "m": "cableSpeedFactor"
       }
     },
     "Re": {
       "name": "buildMorroAlto",
+      "purpose": "Build Morro Alto through the shared court builder with seed 212, a 47 × 25 m concrete floor laid in 3.1 × 3.5 m panels with 12 mm gaps, the kite mural, hoops, crowd and hillside scenery.",
+      "issue": 55,
       "locals": {
         "t": "context"
       }
@@ -35569,9 +35874,13 @@
     "et": "jadeClouds",
     "ae": {
       "name": "paintRooftop",
+      "purpose": "Use centimetres to draw the seeded scalloped border, clip the cloud layers separately inside and outside the keys and paint a 9 at centre court.",
+      "issue": 53,
       "locals": {
         "t": "ctx",
-        "e": "random"
+        "e": "random",
+        "o": "halfLengthCm",
+        "s": "halfWidthCm"
       }
     },
     "ot": "roofSigns",
@@ -35685,8 +35994,50 @@
     },
     "ue": {
       "name": "addCloudMascot",
+      "purpose": "Aim the tethered mascot’s eyes at the game ball and drive its bounce, roll, stretch and facial expressions during cheers, winces, dizzy reactions and victory celebrations.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "bodyBuilder",
+        "o": "legBuilder",
+        "s": "ballBuilder",
+        "a": "faceUniform",
+        "i": "lookUniform",
+        "n": "mascotMaterial",
+        "l": "mascotGroup",
+        "p": "bodyMesh",
+        "h": "legs",
+        "c": "spinningBall",
+        "r": "bodyMatrixUniform",
+        "u": "bounceSpring",
+        "v": "rollSpring",
+        "d": "stretchSpring",
+        "f": "gazeTarget",
+        "m": "lidClosure",
+        "b": "mouthOpen",
+        "x": "browLift",
+        "w": "spinAngle",
+        "k": "spinSpeed",
+        "M": "winceSeconds",
+        "A": "cheerSeconds",
+        "L": "partySeconds",
+        "U": "secondsToBounce",
+        "W": "smoothTowards"
+      },
+      "methods": {
+        "cheer": {
+          "S": "strength"
+        },
+        "party": {
+          "S": "durationSeconds"
+        },
+        "update": {
+          "S": "frame",
+          "T": "time",
+          "$": "dt",
+          "I": "stretch",
+          "_0": "blinking"
+        }
       }
     },
     "z": "cableRoute",
@@ -35696,9 +36047,31 @@
     "de": "cableCarGeometry",
     "pe": {
       "name": "addCableCars",
+      "purpose": "Run three cars each way along two sagging cables, braking when the scaled blackout level exceeds 0.17 and easing back to 1.25 m/s as power returns.",
+      "issue": 53,
       "locals": {
         "t": "court",
-        "e": "uniforms"
+        "e": "uniforms",
+        "o": "carGeometry",
+        "s": "carAttributes",
+        "a": "carTints",
+        "i": "start",
+        "n": "end",
+        "l": "sag",
+        "p": "laneOffset",
+        "h": "formatGlslVector",
+        "c": "travelUniform",
+        "r": "swingUniform",
+        "u": "ropewayMesh",
+        "v": "spanLength",
+        "d": "speed"
+      },
+      "methods": {
+        "update": {
+          "f": "frame",
+          "m": "targetSpeed",
+          "b": "previousSpeed"
+        }
       }
     },
     "Y": "neonRose",
@@ -35786,17 +36159,21 @@
     "X": "foregroundLimit",
     "xe": {
       "name": "TowerGeometry",
+      "purpose": "Pack 19 floats per vertex into a shared buffer and group indices by direction so the court can cull each of four skyline sectors independently.",
+      "issue": 53,
       "methods": {
         "constructor": {
           "e": "random"
         },
-        "skin": {
-          "e": "settings"
-        },
         "start": {
           "e": "x",
           "o": "z",
-          "s": "scale"
+          "s": "scale",
+          "a": "districtId",
+          "i": "districtJitter"
+        },
+        "skin": {
+          "e": "settings"
         },
         "v": {
           "e": "x",
@@ -35806,7 +36183,27 @@
           "i": "ny",
           "n": "nz",
           "l": "u",
-          "p": "v"
+          "p": "v",
+          "h": "offset",
+          "c": "buffer"
+        },
+        "quad": {
+          "e": "firstVertex"
+        },
+        "wall": {
+          "e": "startX",
+          "o": "startZ",
+          "s": "endX",
+          "a": "endZ",
+          "i": "bottomY",
+          "n": "startTopY",
+          "l": "endTopY",
+          "p": "width",
+          "h": "normalX",
+          "c": "normalZ",
+          "r": "bayCount",
+          "u": "highestY",
+          "v": "floorHeight"
         },
         "lid": {
           "e": "x1",
@@ -35814,7 +36211,35 @@
           "s": "x2",
           "a": "z2",
           "i": "y",
-          "n": "scale"
+          "n": "scale",
+          "l": "savedWindowStyle"
+        },
+        "box": {
+          "e": "centerX",
+          "o": "centerZ",
+          "s": "width",
+          "a": "depth",
+          "i": "bottomY",
+          "n": "topY",
+          "l": "minX",
+          "p": "maxX",
+          "h": "minZ",
+          "c": "maxZ"
+        },
+        "drum": {
+          "e": "centerX",
+          "o": "centerZ",
+          "s": "bottomRadius",
+          "a": "topRadius",
+          "i": "bottomY",
+          "n": "topY",
+          "l": "sides"
+        },
+        "meshes": {
+          "e": "material",
+          "o": "interleavedBuffer",
+          "s": "makeAttribute",
+          "a": "attributes"
         }
       }
     },
@@ -35825,6 +36250,8 @@
     "N": "streetHeight",
     "R0": {
       "name": "addTower",
+      "purpose": "Assemble the requested tower profile, add rooftop equipment to slab, flat and stack buildings within 150 m of the origin and return a position for a warning beacon.",
+      "issue": 53,
       "locals": {
         "t": "geometry",
         "e": "random",
@@ -35834,15 +36261,43 @@
         "i": "depth",
         "n": "height",
         "l": "seed",
-        "p": "style"
+        "p": "style",
+        "h": "isNearby",
+        "c": "trim",
+        "r": "useTrim",
+        "u": "useLightStrip",
+        "v": "addPerimeterPosts",
+        "d": "beaconY"
       }
     },
     "ke": "skylineBlocks",
     "we": "cityBillboards",
     "Me": {
       "name": "buildSkyline",
+      "purpose": "Build the seeded skyline, spread light ripples through its windows and follow the initial darkness immediately before easing subsequent full blackouts over 2.1 seconds and restorations over 1.5 seconds.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "skylineRng",
+        "o": "geometry",
+        "s": "beaconPositions",
+        "a": "windowStyles",
+        "i": "makeFacade",
+        "n": "towerShapes",
+        "l": "darkUniform",
+        "p": "ringUniform",
+        "h": "towerMaterial",
+        "c": "blackoutLevel"
+      },
+      "methods": {
+        "ripple": {
+          "r": "strength"
+        },
+        "update": {
+          "r": "frame",
+          "u": "targetDelta",
+          "v": "ring"
+        }
       }
     },
     "Ae": {
@@ -35864,8 +36319,32 @@
     "lt": "fireworkRadians",
     "Te": {
       "name": "addFireworks",
+      "purpose": "Cycle through seven burst slots of 90 or 170 instances each and check visibility before launching so a new show appears on the next frame and ends 2.6 seconds after the last launch.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "instancesPerBurst",
+        "o": "geometry",
+        "s": "directionsAndSpeeds",
+        "a": "burstIdsAndSeeds",
+        "i": "originsAndTimes",
+        "n": "tintsAndSizes",
+        "l": "fireworksMesh",
+        "p": "palette",
+        "h": "launchCount",
+        "c": "lastLaunchTime"
+      },
+      "methods": {
+        "launch": {
+          "r": "slot",
+          "u": "azimuth",
+          "v": "elevation",
+          "d": "distance",
+          "f": "tint"
+        },
+        "update": {
+          "r": "elapsedSeconds"
+        }
       }
     },
     "F0": "cloudHalfWidth",
@@ -35875,10 +36354,17 @@
     "Le": "puffTexture",
     "Ce": {
       "name": "addHeavens",
+      "purpose": "Queue a 2048 × 461 cloud texture at detail zero or 4096 × 922 at higher settings and reveal stars as the skyline goes dark.",
+      "issue": 53,
       "locals": {
         "t": "court",
         "e": "uniforms",
-        "o": "clouds"
+        "o": "clouds",
+        "s": "highDetail",
+        "a": "puffTexture",
+        "i": "cloudTarget",
+        "n": "skyMaterial",
+        "l": "skyMesh"
       }
     },
     "$e": "rooftopInk",
@@ -35931,12 +36417,18 @@
     "Re": "shortsOutline",
     "ft": {
       "name": "hangTeamKit",
+      "purpose": "Space the garments along the sagging cable, seed their variations with the pattern and starting Z coordinate and increase sway below the pegs.",
+      "issue": 53,
       "locals": {
         "t": "court",
         "e": "from",
         "o": "to",
         "s": "sag",
-        "a": "design"
+        "a": "design",
+        "i": "clothLayer",
+        "n": "linePoints",
+        "l": "lineYaw",
+        "p": "laundryRng"
       }
     },
     "D0": {
@@ -35950,8 +36442,23 @@
     },
     "Fe": {
       "name": "rooftopSupports",
+      "purpose": "Stack sixteen 0.55 m lattice sections under a blinking beacon, brace the moving backboard arm separately and return its pivot at 3.6 m.",
+      "issue": 53,
       "locals": {
-        "t": "hoop"
+        "t": "hoop",
+        "e": "court",
+        "o": "fixedLayer",
+        "s": "armLayer",
+        "a": "mastX",
+        "i": "mastHalfWidth",
+        "n": "mastHeight",
+        "l": "colorAtHeight",
+        "p": "sectionHeight",
+        "h": "mastCorner",
+        "c": "paddingLayer",
+        "r": "pivotX",
+        "u": "boardFrameX",
+        "v": "fixtureLayer"
       }
     },
     "De": "rooftopHoops",
@@ -35963,8 +36470,11 @@
     },
     "Be": {
       "name": "roofBase",
+      "purpose": "Extend the 48 m wide floor by 8 m on the positive Z side and enclose the roof with four capped plaster parapets one metre high.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "parapetStyle"
       }
     },
     "qe": {
@@ -36011,8 +36521,13 @@
     },
     "je": {
       "name": "hangRoofLights",
+      "purpose": "Hang warm bulbs along the fence and sidelines with a target spacing of 0.86 m and tie the side runs to the hoop towers with short cables.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "bulbOptions",
+        "o": "fenceAnchorY",
+        "s": "fenceZ"
       }
     },
     "Ke": {
@@ -36023,17 +36538,41 @@
     },
     "_e": {
       "name": "buildRoof",
+      "purpose": "Build the deck, fences, furnishings, water tanks, laundry and lights in order, then expose a startle callback that requests a burst from the 26 pigeons.",
+      "issue": 53,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "e": "pigeons"
       }
     },
-    "Ye": "nineCloudsLook",
+    "Ye": {
+      "name": "nineCloudsLook",
+      "purpose": "Pair warm key and fill lights with violet fog from 30 to 240 metres and set the rooftop's rim lighting, exposure, bloom and color grade.",
+      "issue": 53
+    },
     "ht": "roofChants",
     "Je": "rooftopCrowd",
     "so": {
       "name": "buildNineClouds",
+      "purpose": "Build the seed 9 rooftop with its rubber floor, bind play and lighting reactions before awaiting the cloud texture queue and schedule 16 seconds of fireworks on a win.",
+      "issue": 53,
       "locals": {
         "t": "context"
+      },
+      "methods": {
+        "build": {
+          "e": "court",
+          "o": "textureQueue",
+          "s": "skyline",
+          "a": "mascot",
+          "i": "rooftop",
+          "n": "ropeway",
+          "l": "fireworks",
+          "p": "confetti",
+          "h": "lampFlickerSeconds",
+          "c": "fireworksSecondsLeft",
+          "r": "secondsToLaunch"
+        }
       }
     }
   },
@@ -36059,7 +36598,11 @@
     "qt": "wheelRadius",
     "po": "wheelSpeed",
     "M0": "bulbRows",
-    "mo": "pierSunUniforms",
+    "mo": {
+      "name": "pierSunUniforms",
+      "purpose": "Give each build fresh sun, wheel, wind and team cheer uniforms with all 12 light rows on, zero gust and the bulb chase at its starting phase.",
+      "issue": 54
+    },
     "C0": "pierTimeUniforms",
     "vo": "pierSkyGLSL",
     "bo": {
@@ -36160,7 +36703,24 @@
     "o0": "stallStep",
     "h0": "counterHeight",
     "R": "awningHeight",
-    "zo": "stallFascia",
+    "zo": {
+      "name": "stallFascia",
+      "purpose": "Follow one parabolic arch for the sign outline, the painted decal with optional subtitle and the upper run of row 3 chase bulbs.",
+      "issue": 54,
+      "locals": {
+        "t": "court",
+        "i": "lightBatch",
+        "r": "position",
+        "o": "width",
+        "s": "height",
+        "a": "sign",
+        "e": "edgeDrop",
+        "l": "archHeightAt",
+        "n": "archSegments",
+        "c": "outline",
+        "u": "decal"
+      }
+    },
     "l0": {
       "name": "canvasColor",
       "locals": {
@@ -36220,6 +36780,8 @@
     },
     "Lo": {
       "name": "buildArcade",
+      "purpose": "Place three stalls on each side of the steps in a fixed order so each sign stays paired with its goods and the random prize colors repeat for the same seed.",
+      "issue": 54,
       "locals": {
         "t": "court",
         "i": "bulbs"
@@ -36230,10 +36792,52 @@
     "j0": "bulbScale",
     "Oo": {
       "name": "PierBulbs",
+      "purpose": "Pack 16 floats per bulb, cable segment or prize eye into one buffer and keep wheel bulbs relative to the hub so the shader can rotate them while gusts sway slack cables.",
+      "issue": 54,
       "methods": {
         "constructor": {
           "i": "court",
           "r": "uniforms"
+        },
+        "bulb": {
+          "i": "position",
+          "r": "radius",
+          "o": "color",
+          "s": "rowIndex",
+          "a": "options",
+          "e": "instancePosition",
+          "l": "bulbColor"
+        },
+        "eye": {
+          "i": "position",
+          "r": "radius",
+          "o": "blinkSeed",
+          "s": "worldPosition"
+        },
+        "cable": {
+          "i": "start",
+          "r": "end",
+          "o": "halfWidth",
+          "s": "startSlack",
+          "a": "endSlack",
+          "e": "color",
+          "l": "worldStart",
+          "n": "worldEnd",
+          "c": "cableColor"
+        },
+        "string": {
+          "i": "anchors",
+          "r": "options",
+          "o": "colors",
+          "s": "bulbRadius",
+          "a": "slack",
+          "e": "bulbIndex"
+        },
+        "finish": {
+          "i": "geometry",
+          "r": "instanceBuffer",
+          "o": "material",
+          "s": "mesh"
         }
       }
     },
@@ -36241,6 +36845,8 @@
     "Fo": "bulbDelay",
     "tt": {
       "name": "PierPower",
+      "purpose": "Preserve stronger fading surges and team cheers, stagger the blackout by 170 ms per row and restore rows in reverse at 76.5 ms intervals while averaging the surge for the shared lamps.",
+      "issue": 54,
       "methods": {
         "constructor": {
           "i": "uniforms"
@@ -36250,10 +36856,16 @@
         },
         "cheer": {
           "i": "team",
-          "r": "strength"
+          "r": "strength",
+          "o": "cheerColorAndStrength",
+          "s": "teamColor"
         },
         "update": {
-          "i": "frame"
+          "i": "frame",
+          "r": "rowLevels",
+          "o": "blackoutProgressRows",
+          "s": "restorationProgressRows",
+          "a": "surgeSum"
         }
       }
     },
@@ -36263,6 +36875,8 @@
     "lt": "deckSections",
     "qo": {
       "name": "buildPlanks",
+      "purpose": "Build four descending timber steps, pilings and rope barriers before adding the court fence, overhead light strings and outer rails.",
+      "issue": 54,
       "locals": {
         "t": "court",
         "i": "bulbs"
@@ -36271,8 +36885,21 @@
     "A0": "lampPosts",
     "Do": {
       "name": "pierRailings",
+      "purpose": "Run planks and sagging nets between the back and side posts, lower the central span and place the three rule decals across the back wall.",
+      "issue": 54,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "i": "woodLayer",
+        "r": "satinLayer",
+        "o": "netLayer",
+        "s": "netColor",
+        "a": "ropeColor",
+        "e": "floatColors",
+        "l": "floatIndex",
+        "n": "addNetSpan",
+        "c": "addPlankWall",
+        "u": "addFencePost",
+        "f": "decalWearRng"
       }
     },
     "Go": {
@@ -36414,6 +37041,8 @@
     },
     "Wo": {
       "name": "plankFloor",
+      "purpose": "Define the 40 by 66 metre plank floor and tide mural, cut away the boards over the steps and water and use the shared sun direction and intensity for the glint.",
+      "issue": 54,
       "locals": {
         "t": "uniforms"
       }
@@ -36422,9 +37051,22 @@
     "te": "gullGeometry",
     "oe": {
       "name": "addGulls",
+      "purpose": "Seed one gull per perch and return a trigger that starts staggered flights out over the water and back only when more than 13 seconds have elapsed since the last launch.",
+      "issue": 54,
       "locals": {
         "t": "court",
-        "i": "uniforms"
+        "i": "uniforms",
+        "r": "gullModel",
+        "o": "geometry",
+        "s": "positionsAndYaw",
+        "a": "flightSeeds",
+        "e": "keyLight",
+        "l": "hemisphereLight",
+        "n": "fillLight",
+        "c": "flightStart",
+        "u": "material",
+        "f": "gulls",
+        "h": "timeSeconds"
       }
     },
     "ht": "pierRimBrace",
@@ -36448,9 +37090,38 @@
     "re": "lapSeconds",
     "le": {
       "name": "addCoaster",
+      "purpose": "Use gravity-based segment travel times to move six cars around a 21-second loop, sharing each car transform with its riders and spacing the cars 2.5 metres apart along the track.",
+      "issue": 54,
       "locals": {
         "t": "court",
-        "i": "bulbs"
+        "i": "bulbs",
+        "r": "trackCurve",
+        "o": "segmentCount",
+        "s": "trackPoints",
+        "a": "trackLength",
+        "e": "supportColor",
+        "l": "tieColor",
+        "n": "horizontalNormal",
+        "c": "trackTangent",
+        "u": "cumulativeTravelTimes",
+        "f": "energyReferenceHeight",
+        "h": "totalTravelTime",
+        "p": "carBuilder",
+        "w": "finishGeometry",
+        "x": "riderBuilder",
+        "b": "riderLayer",
+        "g": "skinColors",
+        "k": "hairColors",
+        "P": "shirtColors",
+        "A": "carInstances",
+        "N": "train",
+        "E": "riders",
+        "F": "carTransform",
+        "K": "carForward",
+        "Y": "carUp",
+        "c0": "carSide",
+        "w0": "carPosition",
+        "Gt": "trackIndexAtTime"
       }
     },
     "ie": {
@@ -36465,9 +37136,18 @@
     "ce": "strikerLabels",
     "fe": {
       "name": "addHighStriker",
+      "purpose": "Animate the bouncing puck, accept only stronger hits until it lands and fire sparks once at the bell for strikes of at least 0.98 strength.",
+      "issue": 54,
       "locals": {
         "t": "court",
-        "i": "bulbs"
+        "i": "bulbs",
+        "r": "puck",
+        "o": "bellSparks",
+        "s": "restHeight",
+        "a": "verticalVelocity",
+        "e": "puckHeight",
+        "l": "suppressBellSparks",
+        "n": "peakStrike"
       }
     },
     "he": {
@@ -36533,9 +37213,19 @@
     "it": "sprayJets",
     "we": {
       "name": "addSeaSpray",
+      "purpose": "Seed foam and droplet instances at eight spray sites and return a trigger that can amplify the first four only after more than 3.4 seconds since the previous hit.",
+      "issue": 54,
       "locals": {
         "t": "court",
-        "i": "uniforms"
+        "i": "uniforms",
+        "o": "particleCount",
+        "s": "spraySites",
+        "a": "particleSeeds",
+        "e": "geometry",
+        "l": "hitTimeAndStrength",
+        "n": "material",
+        "c": "spray",
+        "u": "timeSeconds"
       }
     },
     "ye": "sunSize",
@@ -36553,9 +37243,13 @@
     "O0": "tideRadius",
     "Se": {
       "name": "addTideBoard",
+      "purpose": "Pair the flip scoreboard and NEXT TIDES sign with a swaying needle that eases toward a score difference capped at nine points in either direction.",
+      "issue": 54,
       "locals": {
         "t": "court",
-        "i": "bulbs"
+        "i": "bulbs",
+        "r": "needle",
+        "o": "leadAngle"
       }
     },
     "g0": "wheelSpokes",
@@ -36563,10 +37257,23 @@
     "t0": "wheelHalfDepth",
     "ke": {
       "name": "addFerrisWheel",
+      "purpose": "Turn the wheel and its bulbs together at −0.17 radians per second and position 12 independently rocking tubs around the hub at [0, 5.1, -36] with greater sway during gusts.",
+      "issue": 54,
       "locals": {
         "t": "court",
         "i": "bulbs",
-        "r": "uniforms"
+        "r": "uniforms",
+        "o": "wheelRadius",
+        "s": "hubPosition",
+        "a": "frameColor",
+        "e": "trimColor",
+        "l": "wheel",
+        "n": "rimBulbCount",
+        "c": "tubGeometry",
+        "u": "tubColors",
+        "f": "tubMaterial",
+        "h": "tubs",
+        "p": "tubTransform"
       }
     },
     "Te": {
@@ -36587,10 +37294,29 @@
     "Ie": "pierCrowd",
     "De": {
       "name": "buildSaltwaterPier",
+      "purpose": "Build Saltwater Pier with seed 7 and landmark [0, 5, -36], collect all attraction lights before batching them and route play events to gusts, light surges, the strength tester and victory fireworks.",
+      "issue": 54,
       "locals": {
         "t": "context",
         "i": "uniforms",
         "r": "power"
+      },
+      "methods": {
+        "build": {
+          "o": "court",
+          "s": "lightBatch",
+          "a": "triggerSpray",
+          "e": "triggerHighStriker",
+          "l": "gullPerches",
+          "n": "startGullFlight",
+          "c": "winConfetti",
+          "u": "fireworkBursts",
+          "f": "fireworkIndex",
+          "h": "winningTeam",
+          "p": "reactToPlay",
+          "d": "resolvePlayTeam",
+          "w": "fireworkDelaySeconds"
+        }
       }
     }
   },

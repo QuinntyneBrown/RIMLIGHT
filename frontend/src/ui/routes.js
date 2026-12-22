@@ -6,7 +6,11 @@ import { MainMenuScreen } from './menu.js'
 import { TeamSelection } from '../modes/pickup/seats.js'
 import { DraftScreen } from '../modes/pickup/draft/screen.js'
 import { CourtSelection } from '../modes/pickup/courts.js'
-import { afterhoursHelper10, afterhoursHelper5, afterhoursHelper7, afterhoursHelper8, afterhoursHelper9 } from './afterhours.js'
+import { CityMap } from '../modes/afterhours/map/screen.js'
+import { ChooseSquad } from '../modes/afterhours/start.js'
+import { BlockChallenge } from '../modes/afterhours/lineup.js'
+import { RecruitScreen } from '../modes/afterhours/recruit.js'
+import { CityEnding } from '../modes/afterhours/ending.js'
 import { OpenGym } from '../modes/gym/screen.js'
 import { LobbyScreen, OnlineDirectoryScreen } from './online.js'
 import { LockerScreen } from '../modes/locker/people.js'
@@ -25,7 +29,9 @@ import { LoadingOverlay, LoadingStore } from './loading.js'
 import { pauseActions } from './match/pause/actions.js'
 import { createMatchHud } from './hud/overlay.js'
 import { LessonController } from '../modes/gym/lesson.js'
-import { seasonHelper12, seasonHelper14, seasonHelper2, seasonSettings1 } from '../campaign/season.js'
+import { markBlockWon, mayRecruit } from '../modes/afterhours/challenge.js'
+import { isLit } from '../modes/afterhours/map/tiers.js'
+import { blockStories } from '../modes/afterhours/stories.js'
 import { applyAdaptiveResult } from '../modes/pickup/difficulty.js'
 import {beginMount} from './navigation/lifetime.js'
 
@@ -43,19 +49,19 @@ function renderMenuScreen(route) {
     case "courts":
       return jsx(CourtSelection, {});
     case "circuit":
-      return jsx(afterhoursHelper5, {});
+      return jsx(CityMap, {});
     case "circuitStart":
-      return jsx(afterhoursHelper7, {});
+      return jsx(ChooseSquad, {});
     case "block":
-      return jsx(afterhoursHelper8, {
+      return jsx(BlockChallenge, {
         court: route.court
       });
     case "recruit":
-      return jsx(afterhoursHelper9, {
+      return jsx(RecruitScreen, {
         court: route.court
       });
     case "ending":
-      return jsx(afterhoursHelper10, {});
+      return jsx(CityEnding, {});
     case "gym":
       return jsx(OpenGym, {});
     case "online":
@@ -106,15 +112,15 @@ function MenuRouter() {
     })]
   });
 }
-let routesValue1 = null;
+let pendingMenuRender = null;
 // Clear the pending Preact callback before running it so focus handling can flush a redraw between input events without the queued microtask replaying the same callback.
 const flushPendingUiRender = () => {
-  const pendingRender = routesValue1;
-  routesValue1 = null;
+  const pendingRender = pendingMenuRender;
+  pendingMenuRender = null;
   pendingRender?.();
 };
 options.debounceRendering = value => {
-  routesValue1 = value;
+  pendingMenuRender = value;
   queueMicrotask(flushPendingUiRender);
 };
 // Mount the menu, HUD, overlay and rotation prompt hosts once per app, sharing navigation and flow across Preact providers and installing persistent input listeners for touch styling and audio unlock.
@@ -251,7 +257,7 @@ function mountGameUi(uiRoot, app) {
           if (x === "menu") {
             nav.to("menu");
           } else {
-            if (w && seasonHelper12(app, app.profile.circuit, z.court)) {
+            if (w && mayRecruit(app, app.profile.circuit, z.court)) {
               nav.reset(...items, {
                 name: "recruit",
                 court: z.court
@@ -337,16 +343,16 @@ function mountGameUi(uiRoot, app) {
       }
       const circuit = app.profile.circuit;
       if (mode === "circuit" && circuit && finalState.winner === 0) {
-        if (!seasonHelper2(circuit, matchConfig.court)) {
+        if (!isLit(circuit, matchConfig.court)) {
           flow.lit = matchConfig.court;
         }
         app.updateProfile({
-          circuit: seasonHelper14(circuit, matchConfig.court)
+          circuit: markBlockWon(circuit, matchConfig.court)
         });
       }
       const isNewlyLitCourt = mode === "circuit" && flow.lit === matchConfig.court;
       if (mode === "circuit" && finalState.winner === 1) {
-        flow.say = seasonSettings1[matchConfig.court].gloat;
+        flow.say = blockStories[matchConfig.court].gloat;
       }
       matchHud.results(finalState, matchConfig, mode, applyAdaptiveResult(app, flow, finalState.score)).then(value => handleResultsChoice(value, mode, matchConfig, isNewlyLitCourt));
     },

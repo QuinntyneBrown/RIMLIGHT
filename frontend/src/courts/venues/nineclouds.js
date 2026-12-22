@@ -64,33 +64,34 @@ function paintClouds(ctx, x, y, width, height, colors, seed) {
 const mauveClouds = ["#57487c", "#6c5280", "#94606f"];
 const violetClouds = ["#4c4070", "#5d4a75", "#7e5568"];
 const jadeClouds = ["#2c5f5c", "#35736a", "#47897b"];
+// Use centimetres to draw the seeded scalloped border, clip the cloud layers separately inside and outside the keys and paint a 9 at centre court.
 function paintRooftop(ctx) {
   const random = new SeededRandom("floor");
-  const value = 1243;
-  const value2 = 703;
+  const halfLengthCm = 1243;
+  const halfWidthCm = 703;
   ctx.save();
   ctx.beginPath();
   ctx.rect(-1600, -1e3, 3200, 2e3);
-  ctx.rect(-value, -value2, 2 * value, 2 * value2);
+  ctx.rect(-halfLengthCm, -halfWidthCm, 2 * halfLengthCm, 2 * halfWidthCm);
   ctx.clip("evenodd");
   for (const [item, item2, item3, item4, item5] of [[58, 62, 92, 112, "#266a62"], [20, 46, 70, 86, "#5a4a78"]]) {
     ctx.fillStyle = item5;
     ctx.beginPath();
     const apply = (first, second) => {
-      const value3 = random.range(item2, item3);
-      ctx.moveTo(first + value3, second);
-      ctx.arc(first, second, value3, 0, 7);
+      const value = random.range(item2, item3);
+      ctx.moveTo(first + value, second);
+      ctx.arc(first, second, value, 0, 7);
     };
-    const rounded = Math.round(2 * (value + item) / item4);
-    const rounded2 = Math.round(2 * (value2 + item) / item4);
+    const rounded = Math.round(2 * (halfLengthCm + item) / item4);
+    const rounded2 = Math.round(2 * (halfWidthCm + item) / item4);
     for (let index = 0; index <= rounded; index++) {
       for (const item6 of [-1, 1]) {
-        apply(-value - item + index / rounded * 2 * (value + item), item6 * (value2 + item));
+        apply(-halfLengthCm - item + index / rounded * 2 * (halfLengthCm + item), item6 * (halfWidthCm + item));
       }
     }
     for (let index2 = 1; index2 < rounded2; index2++) {
       for (const item7 of [-1, 1]) {
-        apply(item7 * (value + item), -value2 - item + index2 / rounded2 * 2 * (value2 + item));
+        apply(item7 * (halfLengthCm + item), -halfWidthCm - item + index2 / rounded2 * 2 * (halfWidthCm + item));
       }
     }
     ctx.fill();
@@ -98,7 +99,7 @@ function paintRooftop(ctx) {
   ctx.restore();
   ctx.save();
   ctx.beginPath();
-  ctx.rect(-value, -value2, 2 * value, 2 * value2);
+  ctx.rect(-halfLengthCm, -halfWidthCm, 2 * halfLengthCm, 2 * halfWidthCm);
   ctx.rect(-1240, -220, 540, 440);
   ctx.rect(700, -220, 540, 440);
   ctx.clip("evenodd");
@@ -647,29 +648,30 @@ class MascotSpring {
     return this.x;
   }
 }
+// Aim the tethered mascot’s eyes at the game ball and drive its bounce, roll, stretch and facial expressions during cheers, winces, dizzy reactions and victory celebrations.
 function addCloudMascot(court) {
-  const mascotGeometry = new MascotGeometry();
-  mascotGeometry.blob([0, 0, 0], cloudLobes, roofPalette.cloud, 92, 60, mascotMaterials.face, -1.3);
-  mascotGeometry.limb([[2.5, -.1, .5], [3.35, .25, .75], [3.85, 1, .8], [3.85, 1.75, .8]], .33, 3, roofPalette.cloud);
-  addMascotLimbs(mascotGeometry, [3.87, 2, .8], 1, true);
-  mascotGeometry.limb([[-2.7, -.2, .5], [-3.5, -.15, .8], [-4.05, .35, .95]], .32, 3, roofPalette.cloud);
-  addMascotLimbs(mascotGeometry, [-4.2, .6, .98], -1, false);
-  const mascotGeometry2 = new MascotGeometry();
-  mascotGeometry2.limb([[0, .25, 0], [.02, -.5, .16], [0, -1.35, .02]], .29, 4, roofPalette.cloud);
-  mascotGeometry2.blob([0, -1.62, .1], [[0, 0, 0, .38], [0, -.06, .5, .36], [0, -.02, -.24, .36], [0, .36, -.12, .33]], roofPalette.pink, 32, 22);
-  mascotGeometry2.sole([0, -1.97, .22], .42, .78, .09, "#f4efe6");
+  const bodyBuilder = new MascotGeometry();
+  bodyBuilder.blob([0, 0, 0], cloudLobes, roofPalette.cloud, 92, 60, mascotMaterials.face, -1.3);
+  bodyBuilder.limb([[2.5, -.1, .5], [3.35, .25, .75], [3.85, 1, .8], [3.85, 1.75, .8]], .33, 3, roofPalette.cloud);
+  addMascotLimbs(bodyBuilder, [3.87, 2, .8], 1, true);
+  bodyBuilder.limb([[-2.7, -.2, .5], [-3.5, -.15, .8], [-4.05, .35, .95]], .32, 3, roofPalette.cloud);
+  addMascotLimbs(bodyBuilder, [-4.2, .6, .98], -1, false);
+  const legBuilder = new MascotGeometry();
+  legBuilder.limb([[0, .25, 0], [.02, -.5, .16], [0, -1.35, .02]], .29, 4, roofPalette.cloud);
+  legBuilder.blob([0, -1.62, .1], [[0, 0, 0, .38], [0, -.06, .5, .36], [0, -.02, -.24, .36], [0, .36, -.12, .33]], roofPalette.pink, 32, 22);
+  legBuilder.sole([0, -1.97, .22], .42, .78, .09, "#f4efe6");
   for (const [item, item2] of [[-1.3, .34], [-1.38, .5], [-1.47, .64]]) {
-    mascotGeometry2.limb([[-.2, item - .05, item2], [0, item + .03, item2 + .03], [.2, item - .05, item2]], .045, 1, "#f4efe6", 6, 8);
+    legBuilder.limb([[-.2, item - .05, item2], [0, item + .03, item2 + .03], [.2, item - .05, item2]], .045, 1, "#f4efe6", 6, 8);
   }
-  const mascotGeometry3 = new MascotGeometry();
-  mascotGeometry3.blob([0, 0, 0], [[0, 0, 0, .66]], roofPalette.pink, 36, 24, mascotMaterials.ball);
-  const uFace = {
+  const ballBuilder = new MascotGeometry();
+  ballBuilder.blob([0, 0, 0], [[0, 0, 0, .66]], roofPalette.pink, 36, 24, mascotMaterials.ball);
+  const faceUniform = {
     value: new Vector4(.42, 0, 0, 1)
   };
-  const uLook = {
+  const lookUniform = {
     value: new Vector2()
   };
-  const value = court.own(new ShaderMaterial({
+  const mascotMaterial = court.own(new ShaderMaterial({
     name: "mascot",
     fog: false,
     toneMapped: false,
@@ -678,99 +680,99 @@ function addCloudMascot(court) {
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
       uBeat: sharedSceneUniforms.uBeat,
-      uFace,
-      uLook
+      uFace: faceUniform,
+      uLook: lookUniform
     },
     vertexShader: "attribute vec3 color; attribute vec2 aAux; varying vec3 vP, vW, vN, vC; varying vec2 vAux; flat varying mat3 vR; void main() { vP = position; vC = color; vAux = aAux; vR = mat3( modelMatrix ); vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; vN = mat3( modelMatrix ) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
     fragmentShader: mascotShader
   }));
-  const group = new Group();
-  group.name = "mascot";
-  const mesh = new Mesh(mascotGeometry.done(), value);
-  const items = [-1, 1].map(item3 => {
-    const mesh3 = new Mesh(mascotGeometry2.done(), value);
-    mesh3.position.set(item3 * .85, -1.5, .55);
-    mesh3.rotation.y = item3 * .22;
-    return mesh3;
+  const mascotGroup = new Group();
+  mascotGroup.name = "mascot";
+  const bodyMesh = new Mesh(bodyBuilder.done(), mascotMaterial);
+  const legs = [-1, 1].map(item3 => {
+    const mesh = new Mesh(legBuilder.done(), mascotMaterial);
+    mesh.position.set(item3 * .85, -1.5, .55);
+    mesh.rotation.y = item3 * .22;
+    return mesh;
   });
-  const mesh2 = new Mesh(mascotGeometry3.done(), value);
-  mesh2.position.set(3.92, 3.42, .8);
-  group.add(mesh, ...items, mesh2);
-  court.add(group, {
+  const spinningBall = new Mesh(ballBuilder.done(), mascotMaterial);
+  spinningBall.position.set(3.92, 3.42, .8);
+  mascotGroup.add(bodyMesh, ...legs, spinningBall);
+  court.add(mascotGroup, {
     reflect: false
   });
-  const entry = {
-    value: group.matrixWorld
+  const bodyMatrixUniform = {
+    value: mascotGroup.matrixWorld
   };
-  court.add(addTethers(court, entry), {
+  court.add(addTethers(court, bodyMatrixUniform), {
     reflect: false
   });
-  const mascotSpring = new MascotSpring(.62, .34);
-  const mascotSpring2 = new MascotSpring(.42, .16);
-  const mascotSpring3 = new MascotSpring(1.5, .22);
-  const vector2 = new Vector2();
-  let result = .42;
-  let result2 = 0;
-  let result3 = 0;
-  let result4 = 0;
-  let result5 = 2.4;
-  let result6 = 0;
-  let result7 = 0;
-  let result8 = 0;
-  let result9 = 0;
-  const apply = (x, y, z, w) => x + (y - x) * (1 - Math.exp(-z * w));
+  const bounceSpring = new MascotSpring(.62, .34);
+  const rollSpring = new MascotSpring(.42, .16);
+  const stretchSpring = new MascotSpring(1.5, .22);
+  const gazeTarget = new Vector2();
+  let lidClosure = .42;
+  let mouthOpen = 0;
+  let browLift = 0;
+  let spinAngle = 0;
+  let spinSpeed = 2.4;
+  let winceSeconds = 0;
+  let cheerSeconds = 0;
+  let partySeconds = 0;
+  let secondsToBounce = 0;
+  const smoothTowards = (x, y, z, w) => x + (y - x) * (1 - Math.exp(-z * w));
   return {
-    cheer(value2) {
-      mascotSpring.v += 5.2 * value2;
-      mascotSpring3.v += 2.2 * value2;
-      result7 = Math.max(result7, .7 + 1.3 * value2);
+    cheer(strength) {
+      bounceSpring.v += 5.2 * strength;
+      stretchSpring.v += 2.2 * strength;
+      cheerSeconds = Math.max(cheerSeconds, .7 + 1.3 * strength);
     },
     wince() {
-      result6 = .55;
-      mascotSpring3.v -= 1.6;
-      mascotSpring.v -= 1.2;
+      winceSeconds = .55;
+      stretchSpring.v -= 1.6;
+      bounceSpring.v -= 1.2;
     },
     dizzy() {
-      mascotSpring2.v += 2.6;
-      result7 = Math.max(result7, .9);
+      rollSpring.v += 2.6;
+      cheerSeconds = Math.max(cheerSeconds, .9);
     },
-    party(value2) {
-      result8 = value2;
+    party(durationSeconds) {
+      partySeconds = durationSeconds;
     },
-    update(value2) {
-      const time = value2.time;
-      const dt = value2.dt;
-      result6 -= dt;
-      result7 -= dt;
-      result8 -= dt;
-      result9 -= dt;
-      if (result8 > 0 && result9 < 0) {
-        result9 = .85;
-        mascotSpring.v += 4.2;
-        mascotSpring3.v += 1.8;
-        mascotSpring2.v += (Math.floor(time * 1.2) % 2 ? 1 : -1) * 1.1;
-        result7 = 1;
+    update(frame) {
+      const time = frame.time;
+      const dt = frame.dt;
+      winceSeconds -= dt;
+      cheerSeconds -= dt;
+      partySeconds -= dt;
+      secondsToBounce -= dt;
+      if (partySeconds > 0 && secondsToBounce < 0) {
+        secondsToBounce = .85;
+        bounceSpring.v += 4.2;
+        stretchSpring.v += 1.8;
+        rollSpring.v += (Math.floor(time * 1.2) % 2 ? 1 : -1) * 1.1;
+        cheerSeconds = 1;
       }
-      mascotSpring.step(dt);
-      mascotSpring2.step(dt);
-      mascotSpring3.step(dt);
-      const maxValue = Math.max(-.16, Math.min(.16, mascotSpring3.x * .5));
-      group.position.set(mascotAnchor[0] + .45 * Math.sin(time * .31) + .12 * Math.sin(time * .83), mascotAnchor[1] + .2 * Math.sin(time * .57) + .07 * Math.sin(time * 1.31) + mascotSpring.x, mascotAnchor[2] + .3 * Math.sin(time * .23 + 1));
-      group.rotation.set(.05 * Math.sin(time * .41) - .03, -.16 + .09 * Math.sin(time * .27) + (value2.ball.x - 4) * .008, .05 * Math.sin(time * .37) + mascotSpring2.x);
-      group.scale.set(1 - maxValue * .5, 1 + maxValue, 1 - maxValue * .5);
-      items[0].rotation.x = .12 * Math.sin(time * 1.05) - mascotSpring.v * .09;
-      items[1].rotation.x = .14 * Math.sin(time * .93 + 1.4) - mascotSpring.v * .07;
-      result5 = apply(result5, result7 > 0 ? 9 : 2.4 + 2 * value2.hype, dt, 3);
-      result4 += result5 * dt;
-      mesh2.rotation.set(.32, result4, .18, "ZXY");
-      vector2.set(Math.max(-.15, Math.min(.15, (value2.ball.x - mascotAnchor[0]) * .014)), Math.max(-.17, Math.min(.14, (value2.ball.y - 4.6) * .045)));
-      uLook.value.lerp(vector2, 1 - Math.exp(-dt * 9));
-      const value3 = time % 4.7 < .13 || time % 7.9 < .12;
-      result = apply(result, result6 > 0 || value3 ? 1 : result7 > 0 ? -.1 : .42 - .16 * value2.hype - .2 * value2.lightsOut, dt, value3 ? 40 : 14);
-      result3 = apply(result3, result7 > 0 ? 1 : 0, dt, 12);
-      result2 = apply(result2, result7 > 0 ? 1 : 0, dt, 11);
-      uFace.value.set(result, result3, result2, 1 + .12 * result3);
-      group.updateMatrixWorld();
+      bounceSpring.step(dt);
+      rollSpring.step(dt);
+      stretchSpring.step(dt);
+      const stretch = Math.max(-.16, Math.min(.16, stretchSpring.x * .5));
+      mascotGroup.position.set(mascotAnchor[0] + .45 * Math.sin(time * .31) + .12 * Math.sin(time * .83), mascotAnchor[1] + .2 * Math.sin(time * .57) + .07 * Math.sin(time * 1.31) + bounceSpring.x, mascotAnchor[2] + .3 * Math.sin(time * .23 + 1));
+      mascotGroup.rotation.set(.05 * Math.sin(time * .41) - .03, -.16 + .09 * Math.sin(time * .27) + (frame.ball.x - 4) * .008, .05 * Math.sin(time * .37) + rollSpring.x);
+      mascotGroup.scale.set(1 - stretch * .5, 1 + stretch, 1 - stretch * .5);
+      legs[0].rotation.x = .12 * Math.sin(time * 1.05) - bounceSpring.v * .09;
+      legs[1].rotation.x = .14 * Math.sin(time * .93 + 1.4) - bounceSpring.v * .07;
+      spinSpeed = smoothTowards(spinSpeed, cheerSeconds > 0 ? 9 : 2.4 + 2 * frame.hype, dt, 3);
+      spinAngle += spinSpeed * dt;
+      spinningBall.rotation.set(.32, spinAngle, .18, "ZXY");
+      gazeTarget.set(Math.max(-.15, Math.min(.15, (frame.ball.x - mascotAnchor[0]) * .014)), Math.max(-.17, Math.min(.14, (frame.ball.y - 4.6) * .045)));
+      lookUniform.value.lerp(gazeTarget, 1 - Math.exp(-dt * 9));
+      const blinking = time % 4.7 < .13 || time % 7.9 < .12;
+      lidClosure = smoothTowards(lidClosure, winceSeconds > 0 || blinking ? 1 : cheerSeconds > 0 ? -.1 : .42 - .16 * frame.hype - .2 * frame.lightsOut, dt, blinking ? 40 : 14);
+      browLift = smoothTowards(browLift, cheerSeconds > 0 ? 1 : 0, dt, 12);
+      mouthOpen = smoothTowards(mouthOpen, cheerSeconds > 0 ? 1 : 0, dt, 11);
+      faceUniform.value.set(lidClosure, browLift, mouthOpen, 1 + .12 * browLift);
+      mascotGroup.updateMatrixWorld();
     }
   };
 }
@@ -821,32 +823,33 @@ function cableCarGeometry() {
   instancedBufferGeometry.setIndex(items8);
   return instancedBufferGeometry;
 }
+// Run three cars each way along two sagging cables, braking when the scaled blackout level exceeds 0.17 and easing back to 1.25 m/s as power returns.
 function addCableCars(court, uniforms) {
-  const value = cableCarGeometry();
-  const items = [];
-  const items2 = [];
+  const carGeometry = cableCarGeometry();
+  const carAttributes = [];
+  const carTints = [];
   for (let index = 0; index < carsPerSide * 2; index++) {
-    const value2 = index % 2 ? 1 : -1;
-    items.push((Math.floor(index / 2) + (value2 > 0 ? .5 : 0)) / carsPerSide, value2, index * .37 % 1);
-    items2.push(...newColor([roofPalette.pink, roofPalette.mint, roofPalette.amber, roofPalette.violet][index % 4]).toArray());
+    const value = index % 2 ? 1 : -1;
+    carAttributes.push((Math.floor(index / 2) + (value > 0 ? .5 : 0)) / carsPerSide, value, index * .37 % 1);
+    carTints.push(...newColor([roofPalette.pink, roofPalette.mint, roofPalette.amber, roofPalette.violet][index % 4]).toArray());
   }
-  value.setAttribute("aCar", new InstancedBufferAttribute(new Float32Array(items), 3));
-  value.setAttribute("aTint", new InstancedBufferAttribute(new Float32Array(items2), 3));
-  value.instanceCount = carsPerSide * 2;
+  carGeometry.setAttribute("aCar", new InstancedBufferAttribute(new Float32Array(carAttributes), 3));
+  carGeometry.setAttribute("aTint", new InstancedBufferAttribute(new Float32Array(carTints), 3));
+  carGeometry.instanceCount = carsPerSide * 2;
   const {
-    from,
-    to,
+    from: start,
+    to: end,
     sag,
-    lane
+    lane: laneOffset
   } = cableRoute;
-  const apply = items3 => `vec3( ${items3.map(item2 => item2.toFixed(3)).join(", ")} )`;
-  const uRun = {
+  const formatGlslVector = items => `vec3( ${items.map(item2 => item2.toFixed(3)).join(", ")} )`;
+  const travelUniform = {
     value: 0
   };
-  const uSwing = {
+  const swingUniform = {
     value: .03
   };
-  const mesh = new Mesh(value, court.own(new ShaderMaterial({
+  const ropewayMesh = new Mesh(carGeometry, court.own(new ShaderMaterial({
     name: "ropeway",
     fog: false,
     toneMapped: false,
@@ -855,8 +858,8 @@ function addCableCars(court, uniforms) {
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
       uDark: uniforms,
-      uRun,
-      uSwing
+      uRun: travelUniform,
+      uSwing: swingUniform
     },
     vertexShader: `
       attribute float aPart; attribute vec3 aCar, aTint; uniform float uTime, uRun, uSwing; varying vec3 vP, vN, vC; flat varying vec2 vCar;
@@ -864,7 +867,7 @@ function addCableCars(court, uniforms) {
         float t = fract( aCar.x + aCar.y * uRun ), a = uSwing * sin( uTime * 1.35 + aCar.z * 40.0 ), cs = cos( a ), sn = sin( a ); mat2 m = mat2( cs, sn, -sn, cs );
         vec3 p = position, n = normalize( normal ); p.xy = m * p.xy; n.xy = m * n.xy;
         vP = position; vN = n; vC = aTint; vCar = vec2( aPart, aCar.z );
-        p += mix( ${apply(from)}, ${apply(to)}, t ) + vec3( 0.0, ${(-4 * sag).toFixed(2)} * t * ( 1.0 - t ), ${lane.toFixed(2)} * aCar.y );
+        p += mix( ${formatGlslVector(start)}, ${formatGlslVector(end)}, t ) + vec3( 0.0, ${(-4 * sag).toFixed(2)} * t * ( 1.0 - t ), ${laneOffset.toFixed(2)} * aCar.y );
         gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
       }`,
     fragmentShader: `
@@ -887,30 +890,30 @@ function addCableCars(court, uniforms) {
         gl_FragColor = vec4( mix( col, ${linearRoofColor("#5a2f92", .62)} * mix( 1.0, 0.12, uLightsOut ), 0.12 ), 1.0 );
       }`
   })));
-  mesh.name = "ropeway";
-  mesh.matrixAutoUpdate = false;
-  court.add(mesh, {
+  ropewayMesh.name = "ropeway";
+  ropewayMesh.matrixAutoUpdate = false;
+  court.add(ropewayMesh, {
     reflect: false,
-    box: new Box3(new Vector3(from[0], to[1] - 6, to[2] - 5), new Vector3(to[0], from[1] + 2, from[2] + 5))
+    box: new Box3(new Vector3(start[0], end[1] - 6, end[2] - 5), new Vector3(end[0], start[1] + 2, start[2] + 5))
   });
   for (const item of [-1, 1]) {
-    addClothesline(court, [from[0], from[1] + .05, from[2] + item * lane], [to[0], to[1] + .05, to[2] + item * lane], {
+    addClothesline(court, [start[0], start[1] + .05, start[2] + item * laneOffset], [end[0], end[1] + .05, end[2] + item * laneOffset], {
       sag,
       r: .035,
       color: "#1a1230",
       n: 24
     });
   }
-  const distance = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-  let cabinScale2 = cabinScale;
+  const spanLength = Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+  let speed = cabinScale;
   return {
-    update(value3) {
-      const value4 = uniforms.value * 1.05 > cableOutage ? 0 : cabinScale;
-      const cabinScale22 = cabinScale2;
-      cabinScale2 += (value4 - cabinScale2) * (1 - Math.exp(-value3.dt * (value4 ? .8 : 2.4)));
-      uRun.value = (uRun.value + cabinScale2 * value3.dt / distance) % 1;
-      uSwing.value += (cabinScale22 - cabinScale2) * .12;
-      uSwing.value = Math.max(.025, uSwing.value + (.03 - uSwing.value) * (1 - Math.exp(-value3.dt * .25)));
+    update(frame) {
+      const targetSpeed = uniforms.value * 1.05 > cableOutage ? 0 : cabinScale;
+      const previousSpeed = speed;
+      speed += (targetSpeed - speed) * (1 - Math.exp(-frame.dt * (targetSpeed ? .8 : 2.4)));
+      travelUniform.value = (travelUniform.value + speed * frame.dt / spanLength) % 1;
+      swingUniform.value += (previousSpeed - speed) * .12;
+      swingUniform.value = Math.max(.025, swingUniform.value + (.03 - swingUniform.value) * (1 - Math.exp(-frame.dt * .25)));
     }
   };
 }
@@ -1157,6 +1160,7 @@ const foregroundLimit = {
   y: 10,
   z: 18
 };
+// Pack 19 floats per vertex into a shared buffer and group indices by direction so the court can cull each of four skyline sectors independently.
 class TowerGeometry {
   constructor(random) {
     this.rng = random;
@@ -1169,9 +1173,9 @@ class TowerGeometry {
   sector = 0;
   start(x, z, scale) {
     this.sector = Math.abs(x) > Math.abs(z) * 1.35 ? x > 0 ? 1 : 2 : z < 0 ? 0 : 3;
-    const value = Math.floor((x + 400) / 62) * 31 + Math.floor((z + 400) / 58);
-    const value2 = new SeededRandom(`d${value}`).next();
-    this.a[5] = scale ?? Math.min(1, Math.hypot(x, z) / 400 + value2 * .16 + this.rng.next() * .03);
+    const districtId = Math.floor((x + 400) / 62) * 31 + Math.floor((z + 400) / 58);
+    const districtJitter = new SeededRandom(`d${districtId}`).next();
+    this.a[5] = scale ?? Math.min(1, Math.hypot(x, z) / 400 + districtJitter * .16 + this.rng.next() * .03);
     this.a[0] = this.rng.next();
   }
   skin(settings) {
@@ -1189,52 +1193,52 @@ class TowerGeometry {
       float32Array.set(this.f);
       this.f = float32Array;
     }
-    const value = this.n++ * towerVertexSize;
-    const value2 = this.f;
-    value2[value] = x;
-    value2[value + 1] = y;
-    value2[value + 2] = z;
-    value2[value + 3] = nx;
-    value2[value + 4] = ny;
-    value2[value + 5] = nz;
-    value2[value + 6] = this.c.r;
-    value2[value + 7] = this.c.g;
-    value2[value + 8] = this.c.b;
-    value2[value + 9] = u;
-    value2[value + 10] = v;
+    const offset = this.n++ * towerVertexSize;
+    const buffer = this.f;
+    buffer[offset] = x;
+    buffer[offset + 1] = y;
+    buffer[offset + 2] = z;
+    buffer[offset + 3] = nx;
+    buffer[offset + 4] = ny;
+    buffer[offset + 5] = nz;
+    buffer[offset + 6] = this.c.r;
+    buffer[offset + 7] = this.c.g;
+    buffer[offset + 8] = this.c.b;
+    buffer[offset + 9] = u;
+    buffer[offset + 10] = v;
     for (let index = 0; index < 8; index++) {
-      value2[value + 11 + index] = this.a[index];
+      buffer[offset + 11 + index] = this.a[index];
     }
   }
   quad() {
-    const value = this.n - 4;
-    this.idx[this.sector].push(value, value + 1, value + 2, value, value + 2, value + 3);
+    const firstVertex = this.n - 4;
+    this.idx[this.sector].push(firstVertex, firstVertex + 1, firstVertex + 2, firstVertex, firstVertex + 2, firstVertex + 3);
   }
-  wall(value, value2, value3, value4, value5, value6, value7 = value6) {
-    const distance = Math.hypot(value3 - value, value4 - value2);
-    if (distance < .01) {
+  wall(startX, startZ, endX, endZ, bottomY, startTopY, endTopY = startTopY) {
+    const width = Math.hypot(endX - startX, endZ - startZ);
+    if (width < .01) {
       return;
     }
-    const ratio = -(value4 - value2) / distance;
-    const ratio2 = (value3 - value) / distance;
-    if ((ratio > 0 ? foregroundLimit.x - value : -15 - value) * ratio + (ratio2 > 0 ? foregroundLimit.z - value2 : -18 - value2) * ratio2 <= 0) {
+    const normalX = -(endZ - startZ) / width;
+    const normalZ = (endX - startX) / width;
+    if ((normalX > 0 ? foregroundLimit.x - startX : -15 - startX) * normalX + (normalZ > 0 ? foregroundLimit.z - startZ : -18 - startZ) * normalZ <= 0) {
       return;
     }
-    const maxValue = Math.max(1, Math.round(distance / (this.a[2] || 2)));
-    const maxValue2 = Math.max(value6, value7);
-    const value8 = this.a[3];
-    this.v(value, value5, value2, ratio, 0, ratio2, 0, (value5 - maxValue2) / value8);
-    this.v(value3, value5, value4, ratio, 0, ratio2, maxValue, (value5 - maxValue2) / value8);
-    this.v(value3, value7, value4, ratio, 0, ratio2, maxValue, (value7 - maxValue2) / value8);
-    this.v(value, value6, value2, ratio, 0, ratio2, 0, (value6 - maxValue2) / value8);
+    const bayCount = Math.max(1, Math.round(width / (this.a[2] || 2)));
+    const highestY = Math.max(startTopY, endTopY);
+    const floorHeight = this.a[3];
+    this.v(startX, bottomY, startZ, normalX, 0, normalZ, 0, (bottomY - highestY) / floorHeight);
+    this.v(endX, bottomY, endZ, normalX, 0, normalZ, bayCount, (bottomY - highestY) / floorHeight);
+    this.v(endX, endTopY, endZ, normalX, 0, normalZ, bayCount, (endTopY - highestY) / floorHeight);
+    this.v(startX, startTopY, startZ, normalX, 0, normalZ, 0, (startTopY - highestY) / floorHeight);
     this.quad();
   }
   lid(x1, z1, x2, z2, y, scale = 1) {
     if (scale > 0 ? y > foregroundLimit.y : y < .5) {
       return;
     }
-    const value = this.a[1];
-    if (value !== windowStyles.light && value !== windowStyles.road) {
+    const savedWindowStyle = this.a[1];
+    if (savedWindowStyle !== windowStyles.light && savedWindowStyle !== windowStyles.road) {
       this.a[1] = 0;
     }
     if (scale > 0) {
@@ -1249,61 +1253,61 @@ class TowerGeometry {
       this.v(x1, y, z2, 0, -1, 0, x1, z2);
     }
     this.quad();
-    this.a[1] = value;
+    this.a[1] = savedWindowStyle;
   }
-  box(value, value2, value3, value4, value5, value6) {
-    const value7 = value - value3 / 2;
-    const value8 = value + value3 / 2;
-    const value9 = value2 - value4 / 2;
-    const value10 = value2 + value4 / 2;
-    this.wall(value7, value10, value8, value10, value5, value6);
-    this.wall(value8, value10, value8, value9, value5, value6);
-    this.wall(value7, value9, value7, value10, value5, value6);
-    this.wall(value8, value9, value7, value9, value5, value6);
-    this.lid(value7, value9, value8, value10, value6);
-    this.lid(value7, value9, value8, value10, value5, -1);
+  box(centerX, centerZ, width, depth, bottomY, topY) {
+    const minX = centerX - width / 2;
+    const maxX = centerX + width / 2;
+    const minZ = centerZ - depth / 2;
+    const maxZ = centerZ + depth / 2;
+    this.wall(minX, maxZ, maxX, maxZ, bottomY, topY);
+    this.wall(maxX, maxZ, maxX, minZ, bottomY, topY);
+    this.wall(minX, minZ, minX, maxZ, bottomY, topY);
+    this.wall(maxX, minZ, minX, minZ, bottomY, topY);
+    this.lid(minX, minZ, maxX, maxZ, topY);
+    this.lid(minX, minZ, maxX, maxZ, bottomY, -1);
   }
-  drum(value, value2, value3, value4, value5, value6, value7 = 14) {
-    for (let index = 0; index < value7; index++) {
-      const value8 = (index - .5) / value7 * Math.PI * 2;
-      const value9 = (index + .5) / value7 * Math.PI * 2;
-      const ratio = (value8 + value9) / 2;
+  drum(centerX, centerZ, bottomRadius, topRadius, bottomY, topY, sides = 14) {
+    for (let index = 0; index < sides; index++) {
+      const value = (index - .5) / sides * Math.PI * 2;
+      const value2 = (index + .5) / sides * Math.PI * 2;
+      const ratio = (value + value2) / 2;
       const sine = Math.sin(ratio);
       const cosine = Math.cos(ratio);
-      if ((sine > 0 ? foregroundLimit.x - value : -15 - value) * sine + (cosine > 0 ? foregroundLimit.z - value2 : -18 - value2) * cosine <= 0) {
+      if ((sine > 0 ? foregroundLimit.x - centerX : -15 - centerX) * sine + (cosine > 0 ? foregroundLimit.z - centerZ : -18 - centerZ) * cosine <= 0) {
         continue;
       }
-      const maxValue = Math.max(1, Math.round(2 * Math.PI * Math.max(value3, value4) / value7 / (this.a[2] || 2)));
-      const value10 = index * maxValue;
-      const apply = (x, y, z, w) => this.v(value + Math.sin(y) * x, z, value2 + Math.cos(y) * x, Math.sin(y), (value3 - value4) / Math.max(1, value6 - value5), Math.cos(y), w, (z - value6) / this.a[3]);
-      apply(value3, value8, value5, value10);
-      apply(value3, value9, value5, value10 + maxValue);
-      apply(value4, value9, value6, value10 + maxValue);
-      apply(value4, value8, value6, value10);
+      const maxValue = Math.max(1, Math.round(2 * Math.PI * Math.max(bottomRadius, topRadius) / sides / (this.a[2] || 2)));
+      const value3 = index * maxValue;
+      const apply = (x, y, z, w) => this.v(centerX + Math.sin(y) * x, z, centerZ + Math.cos(y) * x, Math.sin(y), (bottomRadius - topRadius) / Math.max(1, topY - bottomY), Math.cos(y), w, (z - topY) / this.a[3]);
+      apply(bottomRadius, value, bottomY, value3);
+      apply(bottomRadius, value2, bottomY, value3 + maxValue);
+      apply(topRadius, value2, topY, value3 + maxValue);
+      apply(topRadius, value, topY, value3);
       this.quad();
     }
-    if (value6 < foregroundLimit.y && value4 > .5) {
-      this.lid(value - value4 * .7, value2 - value4 * .7, value + value4 * .7, value2 + value4 * .7, value6 - .02);
+    if (topY < foregroundLimit.y && topRadius > .5) {
+      this.lid(centerX - topRadius * .7, centerZ - topRadius * .7, centerX + topRadius * .7, centerZ + topRadius * .7, topY - .02);
     }
   }
-  meshes(value) {
+  meshes(material) {
     const interleavedBuffer = new InterleavedBuffer(this.f.slice(0, this.n * towerVertexSize), towerVertexSize);
-    const apply = (first, second) => new InterleavedBufferAttribute(interleavedBuffer, first, second);
-    const items = [["position", apply(3, 0)], ["normal", apply(3, 3)], ["aTone", apply(3, 6)], ["aCell", apply(2, 9)], ["aA", apply(4, 11)], ["aB", apply(4, 15)]];
+    const makeAttribute = (first, second) => new InterleavedBufferAttribute(interleavedBuffer, first, second);
+    const attributes = [["position", makeAttribute(3, 0)], ["normal", makeAttribute(3, 3)], ["aTone", makeAttribute(3, 6)], ["aCell", makeAttribute(2, 9)], ["aA", makeAttribute(4, 11)], ["aB", makeAttribute(4, 15)]];
     return this.idx.filter(values => values.length).map(item => {
       const bufferGeometry = new BufferGeometry();
-      for (const [item2, item3] of items) {
-        bufferGeometry.setAttribute(item2, item3);
+      for (const [attribute, attribute2] of attributes) {
+        bufferGeometry.setAttribute(attribute, attribute2);
       }
       bufferGeometry.setIndex(new BufferAttribute(new Uint32Array(item), 1));
       const box3 = new Box3();
       const vector3 = new Vector3();
-      for (const item4 of item) {
-        box3.expandByPoint(vector3.fromArray(this.f, item4 * towerVertexSize));
+      for (const item2 of item) {
+        box3.expandByPoint(vector3.fromArray(this.f, item2 * towerVertexSize));
       }
       bufferGeometry.boundingBox = box3;
       bufferGeometry.boundingSphere = box3.getBoundingSphere(new Sphere());
-      const mesh = new Mesh(bufferGeometry, value);
+      const mesh = new Mesh(bufferGeometry, material);
       mesh.name = "towers";
       mesh.matrixAutoUpdate = false;
       mesh.userData.cullBox = box3;
@@ -1411,20 +1415,21 @@ const cityView = {
 };
 const towerColors = ["#1f2560", "#2b2766", "#1c3064", "#352a68", "#242452", "#46305a", "#1f3b62", "#2c2a70"];
 const streetHeight = -130;
+// Assemble the requested tower profile, add rooftop equipment to slab, flat and stack buildings within 150 m of the origin and return a position for a warning beacon.
 function addTower(geometry, random, x, z, width, depth, height, seed, style) {
-  const matches = Math.hypot(x, z) < 150;
-  const options = {
+  const isNearby = Math.hypot(x, z) < 150;
+  const trim = {
     color: scaleColor(style.color, .75)
   };
-  const apply = () => geometry.skin(options);
-  const apply2 = (color, glow, team = 0) => geometry.skin({
+  const useTrim = () => geometry.skin(trim);
+  const useLightStrip = (color, glow, team = 0) => geometry.skin({
     color,
     win: "light",
     glow,
     team
   });
-  const apply3 = (value10, value11, value12, value13, value14, value15) => {
-    apply();
+  const addPerimeterPosts = (value10, value11, value12, value13, value14, value15) => {
+    useTrim();
     for (let index4 = 0; index4 < value10; index4++) {
       if (value12 === null) {
         const value16 = index4 / value10 * Math.PI * 2;
@@ -1440,7 +1445,7 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
       }
     }
   };
-  let height2 = height;
+  let beaconY = height;
   switch (geometry.start(x, z), geometry.skin(style), seed) {
     case "deco":
       {
@@ -1461,10 +1466,10 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
           floor: width * .2
         });
         geometry.box(x, z, width * .15, depth * .15, height, height + width * .15);
-        apply3(matches ? 6 : 4, width * .095, depth * .095, width * .016, height, height + width * .15);
+        addPerimeterPosts(isNearby ? 6 : 4, width * .095, depth * .095, width * .016, height, height + width * .15);
         geometry.box(x, z, width * .23, depth * .23, height + width * .15, height + width * .175);
         geometry.drum(x, z, width * .1, .12, height + width * .175, height + width * .7, 6);
-        height2 = height + width * .75;
+        beaconY = height + width * .75;
         break;
       }
     case "glass":
@@ -1496,15 +1501,15 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
       {
         const ratio = Math.min(width, depth) / 2;
         geometry.drum(x, z, ratio, ratio, streetHeight, height - 5);
-        apply();
+        useTrim();
         geometry.drum(x, z, ratio * 1.07, ratio * 1.07, height - 5, height - 3.6);
         geometry.skin(style);
         geometry.drum(x, z, ratio * .8, ratio * .8, height - 3.6, height);
-        apply2("#ffc27a", 1.3, .7);
+        useLightStrip("#ffc27a", 1.3, .7);
         geometry.drum(x, z, ratio * .86, ratio * .86, height, height + .7);
-        apply();
+        useTrim();
         geometry.drum(x, z, .35, .1, height, height + ratio * 1.6, 5);
-        height2 = height + ratio * 1.6;
+        beaconY = height + ratio * 1.6;
         break;
       }
     case "stack":
@@ -1522,9 +1527,9 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
       {
         geometry.box(x - width * .27, z, width * .44, depth, streetHeight, height);
         geometry.box(x + width * .27, z - depth * .1, width * .42, depth, streetHeight, height - width * .55);
-        apply();
+        useTrim();
         geometry.box(x, z - .5, width * .16, depth * .7, streetHeight, height - width * .3);
-        apply2("#ff9a5c", 1.2, .6);
+        useLightStrip("#ff9a5c", 1.2, .6);
         geometry.box(x - width * .27, z, width * .45, depth * 1.01, height - 1.2, height - .7);
         break;
       }
@@ -1541,20 +1546,20 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
           floor: width * .24
         });
         geometry.drum(x, z, width * .24, width * .24, height - width * .4, height - width * .18, 12);
-        apply3(matches ? 18 : 10, width * .29, null, width * .028, height - width * .4, height - width * .18);
+        addPerimeterPosts(isNearby ? 18 : 10, width * .29, null, width * .028, height - width * .4, height - width * .18);
         geometry.skin({
           color: "#2c6a78"
         });
         geometry.drum(x, z, width * .35, width * .3, height - width * .18, height - width * .12, 12);
         geometry.drum(x, z, width * .3, width * .12, height - width * .12, height + width * .06, 12);
         geometry.drum(x, z, width * .06, .1, height + width * .06, height + width * .55, 6);
-        height2 = height + width * .55;
+        beaconY = height + width * .55;
         break;
       }
     case "fin":
       {
         geometry.box(x, z, width, depth, streetHeight, height - 5);
-        apply();
+        useTrim();
         geometry.box(x, z + depth / 2 - .4, width, .8, height - 5, height);
         for (let index2 = 0; index2 < 5; index2++) {
           geometry.box(x - width / 2 + (index2 + .5) * (width / 5), z, .5, depth, height - 5, height - 1);
@@ -1574,7 +1579,7 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
         });
         geometry.box(x, z, width * .86, depth * .86, height - 7, height - 1.4);
         const rounded = Math.round(width / 1.1);
-        apply();
+        useTrim();
         for (let index3 = 0; index3 <= rounded; index3++) {
           geometry.box(x - width / 2 + index3 / rounded * width, z + depth / 2 - .2, .32, .6, height - 7, height - 1.4);
         }
@@ -1584,8 +1589,8 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
     default:
       geometry.box(x, z, width, depth, streetHeight, height);
   }
-  if (matches && (seed === "slab" || seed === "flat" || seed === "stack")) {
-    apply();
+  if (isNearby && (seed === "slab" || seed === "flat" || seed === "stack")) {
+    useTrim();
     geometry.box(x + random.range(-.25, .25) * width, z, width * random.range(.2, .4), depth * .4, height, height + random.range(2, 3.6));
     const value8 = x + random.range(-.36, .36) * width;
     geometry.skin({
@@ -1593,18 +1598,18 @@ function addTower(geometry, random, x, z, width, depth, height, seed, style) {
     });
     geometry.drum(value8, z + depth * .25, 1.3, 1.25, height + 1.6, height + 4, 9);
     geometry.drum(value8, z + depth * .25, 1.45, .1, height + 4, height + 5, 9);
-    apply();
+    useTrim();
     geometry.box(value8, z + depth * .25, 1.4, 1.4, height, height + 1.6);
     if (random.chance(.7)) {
       const value9 = x + random.range(-.4, .4) * width;
       geometry.drum(value9, z, .16, .06, height, height + 9, 4);
-      height2 = height + 9;
+      beaconY = height + 9;
       for (const item3 of [5, 6.4, 7.6]) {
         geometry.box(value9, z, 1.6 - (item3 - 5) * .3, .1, height + item3, height + item3 + .1);
       }
     }
   }
-  return [x, height2, z];
+  return [x, beaconY, z];
 }
 const cityBillboards = [{
   art: "nine",
@@ -1740,18 +1745,19 @@ const cityBillboards = [{
   ry: Math.PI,
   delay: .15
 }];
+// Build the seeded skyline, spread light ripples through its windows and follow the initial darkness immediately before easing subsequent full blackouts over 2.1 seconds and restorations over 1.5 seconds.
 function buildSkyline(court) {
-  const seededRandom = new SeededRandom("halloran");
-  const towerGeometry = new TowerGeometry(seededRandom);
-  const items = [];
-  const items2 = ["punched", "ribbon", "office", "fins", "balcony"];
-  const apply = (value12 = {}) => ({
-    color: varyColor(seededRandom.pick(towerColors), seededRandom, .012, .05, .02),
-    win: seededRandom.pick(items2),
-    lit: seededRandom.range(.3, .52),
-    bay: seededRandom.range(1.35, 2.1),
-    floor: seededRandom.range(2, 2.6),
-    ...value12
+  const skylineRng = new SeededRandom("halloran");
+  const geometry = new TowerGeometry(skylineRng);
+  const beaconPositions = [];
+  const windowStyles2 = ["punched", "ribbon", "office", "fins", "balcony"];
+  const makeFacade = (value11 = {}) => ({
+    color: varyColor(skylineRng.pick(towerColors), skylineRng, .012, .05, .02),
+    win: skylineRng.pick(windowStyles2),
+    lit: skylineRng.range(.3, .52),
+    bay: skylineRng.range(1.35, 2.1),
+    floor: skylineRng.range(2, 2.6),
+    ...value11
   });
   for (const skylineBlock of skylineBlocks) {
     const dz = cityView.z - skylineBlock.z;
@@ -1759,88 +1765,88 @@ function buildSkyline(court) {
     const value2 = Math.tan(skylineBlock.a[1] * skylineRadians) * dz;
     const value3 = skylineBlock.d ?? 20;
     const ratio = (value + value2) / 2;
-    items.push(addTower(towerGeometry, seededRandom, ratio, skylineBlock.z - value3 / 2, value2 - value, value3, cityView.y + Math.tan(skylineBlock.up * skylineRadians) * Math.hypot(ratio, dz), skylineBlock.shape ?? "slab", apply(skylineBlock.skin)));
+    beaconPositions.push(addTower(geometry, skylineRng, ratio, skylineBlock.z - value3 / 2, value2 - value, value3, cityView.y + Math.tan(skylineBlock.up * skylineRadians) * Math.hypot(ratio, dz), skylineBlock.shape ?? "slab", makeFacade(skylineBlock.skin)));
   }
-  const items3 = ["slab", "slab", "deco", "glass", "round", "stack", "twin", "flat", "spire", "fin", "crown"];
+  const towerShapes = ["slab", "slab", "deco", "glass", "round", "stack", "twin", "flat", "spire", "fin", "crown"];
   for (const [item, item2, item3, item4] of [[128, 7.6, 2.4, 6.2], [178, 5.6, 2.2, 6.6], [236, 4.3, 2, 6.4], [300, 3.4, 1.8, 5.8], [352, 2.7, 1.6, 4.6]]) {
-    for (let index = -176 + seededRandom.range(0, item2); index < 180; index += item2 * seededRandom.range(.85, 1.35)) {
+    for (let index = -176 + skylineRng.range(0, item2); index < 180; index += item2 * skylineRng.range(.85, 1.35)) {
       const value4 = index * skylineRadians;
-      const value5 = Math.sin(value4) * item * seededRandom.range(.95, 1.05);
-      const value6 = -Math.cos(value4) * item * seededRandom.range(.95, 1.05);
-      const value7 = item * item2 * skylineRadians * seededRandom.range(.62, .95);
+      const value5 = Math.sin(value4) * item * skylineRng.range(.95, 1.05);
+      const value6 = -Math.cos(value4) * item * skylineRng.range(.95, 1.05);
+      const value7 = item * item2 * skylineRadians * skylineRng.range(.62, .95);
       if (value6 < 0 && Math.abs(value5) - value7 / 2 < 11 + .012 * item) {
         continue;
       }
-      const value8 = item3 + (item4 - item3) * Math.pow(seededRandom.next(), 1.5) * (.75 + .5 * Math.sin(index * .13 + item) ** 2);
-      addTower(towerGeometry, seededRandom, value5, value6, value7, value7 * seededRandom.range(.7, 1.1), cityView.y + Math.tan(value8 * skylineRadians) * item, seededRandom.pick(items3), apply({
-        lit: seededRandom.range(.3, .5)
+      const value8 = item3 + (item4 - item3) * Math.pow(skylineRng.next(), 1.5) * (.75 + .5 * Math.sin(index * .13 + item) ** 2);
+      addTower(geometry, skylineRng, value5, value6, value7, value7 * skylineRng.range(.7, 1.1), cityView.y + Math.tan(value8 * skylineRadians) * item, skylineRng.pick(towerShapes), makeFacade({
+        lit: skylineRng.range(.3, .5)
       }));
     }
   }
   for (const [item5, item6, item7, item8, item9, item10, win] of [[62, -14, 20, 18, 26, "deco", "punched"], [56, 12, 18, 22, 9, "slab", "balcony"], [70, 40, 26, 24, 34, "glass", "office"], [48, 58, 22, 20, 14, "round", "fins"], [-60, -20, 20, 20, 12, "crown", "ribbon"], [-58, 18, 18, 22, 30, "spire", "punched"], [-66, 46, 24, 22, 16, "twin", "office"], [-40, 64, 22, 18, 24, "deco", "punched"], [6, 66, 30, 18, 12, "slab", "balcony"], [28, 78, 20, 20, 30, "glass", "office"], [-14, 84, 22, 20, 36, "spire", "punched"]]) {
-    items.push(addTower(towerGeometry, seededRandom, item5, item6, item7, item8, item9, item10, apply({
+    beaconPositions.push(addTower(geometry, skylineRng, item5, item6, item7, item8, item9, item10, makeFacade({
       win
     })));
   }
-  addSkyway(court, towerGeometry);
+  addSkyway(court, geometry);
   for (const [item11, item12, item13] of [[-12, -112, 26], [3.2, -164, 28]]) {
-    towerGeometry.start(0, item12);
-    towerGeometry.skin({
+    geometry.start(0, item12);
+    geometry.skin({
       color: "#3a2a66",
       win: "ribbon",
       lit: .8,
       bay: 1.6,
       floor: 2.2
     });
-    towerGeometry.box(0, item12, item13, 5, item11, item11 + 4.4);
-    towerGeometry.skin({
+    geometry.box(0, item12, item13, 5, item11, item11 + 4.4);
+    geometry.skin({
       color: "#2a2050"
     });
-    towerGeometry.box(0, item12, item13, 5.6, item11 - .8, item11);
-    towerGeometry.box(0, item12, item13, 5.6, item11 + 4.4, item11 + 5);
+    geometry.box(0, item12, item13, 5.6, item11 - .8, item11);
+    geometry.box(0, item12, item13, 5.6, item11 + 4.4, item11 + 5);
   }
-  addRadioMast(court, towerGeometry);
+  addRadioMast(court, geometry);
   for (const [item14, item15, item16] of [[-10.9, 1.4, -1], [11.2, 1.3, 1]]) {
     const ratio2 = (item14 - cableRoute.from[0]) / (cableRoute.to[0] - cableRoute.from[0]);
     const value9 = cableRoute.from[1] + (cableRoute.to[1] - cableRoute.from[1]) * ratio2 - cableRoute.sag * 4 * ratio2 * (1 - ratio2);
     const value10 = cableRoute.from[2] + (cableRoute.to[2] - cableRoute.from[2]) * ratio2;
-    towerGeometry.start(item14, value10, .17);
-    towerGeometry.skin({
+    geometry.start(item14, value10, .17);
+    geometry.skin({
       color: "#2a2050"
     });
-    towerGeometry.box(item14, value10, item15, 6.4, value9 - 4.6, value9 - 4.1);
-    towerGeometry.box(item14, value10, item15 * 1.15, 6.8, value9 + .7, value9 + 1.3);
-    towerGeometry.skin({
+    geometry.box(item14, value10, item15, 6.4, value9 - 4.6, value9 - 4.1);
+    geometry.box(item14, value10, item15 * 1.15, 6.8, value9 + .7, value9 + 1.3);
+    geometry.skin({
       color: "#3a2a66",
       win: "office",
       lit: 1,
       bay: 1.45,
       floor: 2.4
     });
-    towerGeometry.box(item14 + item16 * .45, value10, .5, 5.8, value9 - 4.1, value9 + .7);
-    towerGeometry.skin({
+    geometry.box(item14 + item16 * .45, value10, .5, 5.8, value9 - 4.1, value9 + .7);
+    geometry.skin({
       color: roofPalette.pink,
       win: "light",
       glow: 1.4,
       team: 1
     });
-    towerGeometry.box(item14, value10, item15 * 1.18, 6.9, value9 + .9, value9 + 1.1);
+    geometry.box(item14, value10, item15 * 1.18, 6.9, value9 + .9, value9 + 1.1);
   }
-  towerGeometry.start(56, 12);
-  towerGeometry.skin({
+  geometry.start(56, 12);
+  geometry.skin({
     color: "#1d1740"
   });
   for (let index2 = 5.7; index2 < 19; index2 += 3.15) {
-    towerGeometry.box(47.7, index2, .24, .24, 9, 12.3);
+    geometry.box(47.7, index2, .24, .24, 9, 12.3);
   }
-  towerGeometry.box(47.7, 12, .2, 13, 9.5, 9.7);
-  const entry = {
+  geometry.box(47.7, 12, .2, 13, 9.5, 9.7);
+  const darkUniform = {
     value: 0
   };
-  const uRing = {
+  const ringUniform = {
     value: new Vector3(-99, 0, 0)
   };
-  const value11 = court.own(new ShaderMaterial({
+  const towerMaterial = court.own(new ShaderMaterial({
     name: "towers",
     fog: false,
     toneMapped: false,
@@ -1848,22 +1854,22 @@ function buildSkyline(court) {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
-      uDark: entry,
-      uRing
+      uDark: darkUniform,
+      uRing: ringUniform
     },
     vertexShader: `
       attribute vec3 aTone; attribute vec2 aCell; attribute vec4 aA, aB; varying vec3 vW, vN, vTone; varying vec2 vCell; flat varying vec4 fA, fB;
       void main() { vW = position; vN = normal; vTone = aTone; vCell = aCell; fA = aA; fB = aB; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: towerShader
   }));
-  addCitySigns(court, entry, cityBillboards);
-  for (const item17 of towerGeometry.meshes(value11)) {
+  addCitySigns(court, darkUniform, cityBillboards);
+  for (const item17 of geometry.meshes(towerMaterial)) {
     court.add(item17, {
       box: item17.userData.cullBox,
       reflect: false
     });
   }
-  items.forEach((item18, index3) => {
+  beaconPositions.forEach((item18, index3) => {
     if (item18[1] > 9) {
       addHalo(court, [item18[0], item18[1] + .4, item18[2]], 1 + Math.hypot(item18[0], item18[2]) * .017, "#ff3522", 1.2, {
         fx: "blink",
@@ -1873,25 +1879,25 @@ function buildSkyline(court) {
       });
     }
   });
-  let result = -1;
+  let blackoutLevel = -1;
   return {
-    dark: entry,
-    ripple(value12) {
-      uRing.value.set(6, Math.max(value12, uRing.value.y * .6), 0);
+    dark: darkUniform,
+    ripple(strength) {
+      ringUniform.value.set(6, Math.max(strength, ringUniform.value.y * .6), 0);
     },
-    update(value12) {
-      if (result < 0) {
-        result = value12.lightsOut;
+    update(frame) {
+      if (blackoutLevel < 0) {
+        blackoutLevel = frame.lightsOut;
       }
-      const value13 = value12.lightsOut - result;
-      result += Math.max(-value12.dt / 1.5, Math.min(value12.dt / 2.1, value13));
-      entry.value = result;
-      const point = uRing.value;
-      if (point.y > .002) {
-        point.x += value12.dt * (70 + point.x * .35);
-        point.y *= Math.exp(-value12.dt * (point.x > 330 ? 4 : .32));
+      const targetDelta = frame.lightsOut - blackoutLevel;
+      blackoutLevel += Math.max(-frame.dt / 1.5, Math.min(frame.dt / 2.1, targetDelta));
+      darkUniform.value = blackoutLevel;
+      const ring = ringUniform.value;
+      if (ring.y > .002) {
+        ring.x += frame.dt * (70 + ring.x * .35);
+        ring.y *= Math.exp(-frame.dt * (ring.x > 330 ? 4 : .32));
       } else {
-        point.y = 0;
+        ring.y = 0;
       }
     }
   };
@@ -1984,31 +1990,32 @@ function addRadioMast(court, geometry) {
 const fireworkSlots = 7;
 const fireworkLifetime = 2.6;
 const fireworkRadians = Math.PI / 180;
+// Cycle through seven burst slots of 90 or 170 instances each and check visibility before launching so a new show appears on the next frame and ends 2.6 seconds after the last launch.
 function addFireworks(court) {
-  const value = court.quality.detail > 0 ? 170 : 90;
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-  const float32Array = new Float32Array(fireworkSlots * value * 4);
-  const float32Array2 = new Float32Array(fireworkSlots * value * 2);
-  for (let index = 0; index < fireworkSlots * value; index++) {
-    const value2 = index % value;
-    const value3 = 1 - 2 * (value2 + .5) / value;
-    const magnitude = Math.sqrt(1 - value3 * value3);
-    const value4 = value2 * 2.39996;
-    float32Array.set([Math.cos(value4) * magnitude, value3, Math.sin(value4) * magnitude, value2 % 3 ? court.rng.range(.92, 1.04) : court.rng.range(.45, .55)], index * 4);
-    float32Array2.set([Math.floor(index / value), value2 ? court.rng.range(.05, 1) : 0], index * 2);
+  const instancesPerBurst = court.quality.detail > 0 ? 170 : 90;
+  const geometry = new InstancedBufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  const directionsAndSpeeds = new Float32Array(fireworkSlots * instancesPerBurst * 4);
+  const burstIdsAndSeeds = new Float32Array(fireworkSlots * instancesPerBurst * 2);
+  for (let index = 0; index < fireworkSlots * instancesPerBurst; index++) {
+    const value = index % instancesPerBurst;
+    const value2 = 1 - 2 * (value + .5) / instancesPerBurst;
+    const magnitude = Math.sqrt(1 - value2 * value2);
+    const value3 = value * 2.39996;
+    directionsAndSpeeds.set([Math.cos(value3) * magnitude, value2, Math.sin(value3) * magnitude, value % 3 ? court.rng.range(.92, 1.04) : court.rng.range(.45, .55)], index * 4);
+    burstIdsAndSeeds.set([Math.floor(index / instancesPerBurst), value ? court.rng.range(.05, 1) : 0], index * 2);
   }
-  instancedBufferGeometry.setAttribute("aDir", new InstancedBufferAttribute(float32Array, 4));
-  instancedBufferGeometry.setAttribute("aOwn", new InstancedBufferAttribute(float32Array2, 2));
-  instancedBufferGeometry.instanceCount = fireworkSlots * value;
-  const value5 = Array.from({
+  geometry.setAttribute("aDir", new InstancedBufferAttribute(directionsAndSpeeds, 4));
+  geometry.setAttribute("aOwn", new InstancedBufferAttribute(burstIdsAndSeeds, 2));
+  geometry.instanceCount = fireworkSlots * instancesPerBurst;
+  const originsAndTimes = Array.from({
     length: fireworkSlots
   }, () => new Vector4(0, 0, 0, -100));
-  const value6 = Array.from({
+  const tintsAndSizes = Array.from({
     length: fireworkSlots
   }, () => new Vector4());
-  const mesh = new Mesh(instancedBufferGeometry, court.own(new ShaderMaterial({
+  const fireworksMesh = new Mesh(geometry, court.own(new ShaderMaterial({
     name: "fireworks",
     transparent: true,
     depthWrite: false,
@@ -2020,10 +2027,10 @@ function addFireworks(court) {
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
       uAt: {
-        value: value5
+        value: originsAndTimes
       },
       uTint: {
-        value: value6
+        value: tintsAndSizes
       }
     },
     vertexShader: `
@@ -2044,31 +2051,31 @@ function addFireworks(court) {
       }`,
     fragmentShader: "precision highp float; varying vec2 vQ; varying vec4 vC; void main() { float d = max( 0.0, 1.0 - length( vQ ) ); gl_FragColor = vec4( vC.rgb * mix( min( 1.0, d * 2.0 ), d * d, vC.a ), 1.0 ); }"
   })));
-  mesh.name = "fireworks";
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 11;
-  mesh.visible = false;
-  court.add(mesh, {
+  fireworksMesh.name = "fireworks";
+  fireworksMesh.frustumCulled = false;
+  fireworksMesh.matrixAutoUpdate = false;
+  fireworksMesh.renderOrder = 11;
+  fireworksMesh.visible = false;
+  court.add(fireworksMesh, {
     reflect: false
   });
-  const values = [roofPalette.pink, roofPalette.mint, roofPalette.amber, roofPalette.cloud, roofPalette.coral].map(item => newColor(item));
-  let result = 0;
-  let result2 = -100;
+  const palette = [roofPalette.pink, roofPalette.mint, roofPalette.amber, roofPalette.cloud, roofPalette.coral].map(item => newColor(item));
+  let launchCount = 0;
+  let lastLaunchTime = -100;
   return {
     launch() {
-      const value7 = result++ % fireworkSlots;
-      const value8 = (-40 + result * 29 % 74) * fireworkRadians;
-      const value9 = (13 + result * 17 % 11) * fireworkRadians;
-      const value10 = 95 + result * 31 % 40;
-      result2 = sharedSceneUniforms.uTime.value;
-      value5[value7].set(Math.sin(value8) * value10, 3 + Math.tan(value9) * value10, -Math.cos(value8) * value10, result2);
-      const color = values[result * 3 % values.length];
-      value6[value7].set(color.r, color.g, color.b, value10 * (.13 + .02 * (result % 4)));
+      const slot = launchCount++ % fireworkSlots;
+      const azimuth = (-40 + launchCount * 29 % 74) * fireworkRadians;
+      const elevation = (13 + launchCount * 17 % 11) * fireworkRadians;
+      const distance = 95 + launchCount * 31 % 40;
+      lastLaunchTime = sharedSceneUniforms.uTime.value;
+      originsAndTimes[slot].set(Math.sin(azimuth) * distance, 3 + Math.tan(elevation) * distance, -Math.cos(azimuth) * distance, lastLaunchTime);
+      const tint = palette[launchCount * 3 % palette.length];
+      tintsAndSizes[slot].set(tint.r, tint.g, tint.b, distance * (.13 + .02 * (launchCount % 4)));
     },
     update() {
-      const value7 = sharedSceneUniforms.uTime.value - result2;
-      mesh.visible = value7 >= 0 && value7 < fireworkLifetime;
+      const elapsedSeconds = sharedSceneUniforms.uTime.value - lastLaunchTime;
+      fireworksMesh.visible = elapsedSeconds >= 0 && elapsedSeconds < fireworkLifetime;
     }
   };
 }
@@ -2098,16 +2105,17 @@ function puffTexture() {
   dataTexture.needsUpdate = true;
   return dataTexture;
 }
+// Queue a 2048 × 461 cloud texture at detail zero or 4096 × 922 at higher settings and reveal stars as the skyline goes dark.
 function addHeavens(court, uniforms, clouds) {
-  const matches = court.quality.detail > 0;
-  const value = court.own(puffTexture());
-  const value2 = court.own(uniforms.add({
-    w: matches ? 4096 : 2048,
-    h: matches ? 922 : 461,
+  const highDetail = court.quality.detail > 0;
+  const puffTexture2 = court.own(puffTexture());
+  const cloudTarget = court.own(uniforms.add({
+    w: highDetail ? 4096 : 2048,
+    h: highDetail ? 922 : 461,
     aniso: 1,
     uniforms: {
       tPuff: {
-        value
+        value: puffTexture2
       }
     },
     frag: `
@@ -2138,15 +2146,15 @@ function addHeavens(court, uniforms, clouds) {
         outColor = vec4( N.xy * 0.5 + 0.5, H, A ) + ( kHash( gl_FragCoord.xy ) - 0.5 ) / 255.0;
       }`
   }));
-  value2.texture.wrapS = MirroredRepeatWrapping;
-  const value3 = court.own(new ShaderMaterial({
+  cloudTarget.texture.wrapS = MirroredRepeatWrapping;
+  const skyMaterial = court.own(new ShaderMaterial({
     name: "heavens",
     side: BackSide,
     fog: false,
     toneMapped: false,
     uniforms: {
       tClouds: {
-        value: value2.texture
+        value: cloudTarget.texture
       },
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
@@ -2213,12 +2221,12 @@ function addHeavens(court, uniforms, clouds) {
         gl_FragColor = vec4( mix( sky, col, a ) + mix( ${linearRoofColor("#ffb08a", .3)}, uLightsColor * 0.42, uLightsOut ) * beam( r ), 1.0 );
       }`
   }));
-  const mesh = new Mesh(new SphereGeometry(10, 48, 32), value3);
-  mesh.name = "heavens";
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 899;
-  court.add(mesh, {
+  const skyMesh = new Mesh(new SphereGeometry(10, 48, 32), skyMaterial);
+  skyMesh.name = "heavens";
+  skyMesh.frustumCulled = false;
+  skyMesh.matrixAutoUpdate = false;
+  skyMesh.renderOrder = 899;
+  court.add(skyMesh, {
     reflect: false
   });
 }
@@ -2343,69 +2351,70 @@ function addRoofSeat(court, at, yaw, width, color) {
 const collarOutline = [[-.12, 0], [-.07, -.13], [0, -.17], [.07, -.13], [.12, 0], [.24, 0], [.26, -.2], [.33, -.3], [.35, -.86], [-.35, -.86], [-.33, -.3], [-.26, -.2], [-.24, 0]];
 const jerseyOutline = [[-.12, 0], [0, -.06], [.12, 0], [.3, -.03], [.52, -.26], [.4, -.38], [.3, -.27], [.3, -.8], [-.3, -.8], [-.3, -.27], [-.4, -.38], [-.52, -.26], [-.3, -.03]];
 const shortsOutline = [[-.27, 0], [.27, 0], [.36, -.52], [.05, -.56], [0, -.26], [-.05, -.56], [-.36, -.52]];
+// Space the garments along the sagging cable, seed their variations with the pattern and starting Z coordinate and increase sway below the pegs.
 function hangTeamKit(court, from, to, sag, design) {
-  const value = court.std("cloth");
-  const values = addClothesline(court, from, to, {
+  const clothLayer = court.std("cloth");
+  const linePoints = addClothesline(court, from, to, {
     sag,
     r: .007,
     color: "#b9a9c4"
   });
-  const ry = Math.atan2(-(to[2] - from[2]), to[0] - from[0]);
-  const seededRandom = new SeededRandom(`${design}${from[2]}`);
+  const lineYaw = Math.atan2(-(to[2] - from[2]), to[0] - from[0]);
+  const laundryRng = new SeededRandom(`${design}${from[2]}`);
   [...design].forEach((item, index) => {
-    const value2 = (index + .5) / design.length * (values.length - 1);
-    const rounded = Math.floor(value2);
-    const value3 = value2 - rounded;
-    const at = [values[rounded][0] + (values[rounded + 1][0] - values[rounded][0]) * value3, values[rounded][1] + (values[rounded + 1][1] - values[rounded][1]) * value3, values[rounded][2] + (values[rounded + 1][2] - values[rounded][2]) * value3];
+    const value = (index + .5) / design.length * (linePoints.length - 1);
+    const rounded = Math.floor(value);
+    const value2 = value - rounded;
+    const at = [linePoints[rounded][0] + (linePoints[rounded + 1][0] - linePoints[rounded][0]) * value2, linePoints[rounded][1] + (linePoints[rounded + 1][1] - linePoints[rounded][1]) * value2, linePoints[rounded][2] + (linePoints[rounded + 1][2] - linePoints[rounded][2]) * value2];
     const sway = (first, second) => Math.max(0, -second) * .8;
     const options = {
       sway,
       crease: 90,
-      scale: seededRandom.range(.98, 1.12)
+      scale: laundryRng.range(.98, 1.12)
     };
     court.b.group({
       at,
-      ry
+      ry: lineYaw
     }, () => {
       if (item === "S") {
-        const value4 = seededRandom.range(.85, 1.1);
-        const value5 = seededRandom.range(1, 1.45);
-        const [value6, value7] = seededRandom.pick([["#a08cba", "#8f79ab"], ["#c08a74", "#a8705f"], ["#5f8f92", "#4f7c82"], ["#b59a72", "#9c815d"]]);
+        const value3 = laundryRng.range(.85, 1.1);
+        const value4 = laundryRng.range(1, 1.45);
+        const [value5, value6] = laundryRng.pick([["#a08cba", "#8f79ab"], ["#c08a74", "#a8705f"], ["#5f8f92", "#4f7c82"], ["#b59a72", "#9c815d"]]);
         for (let index2 = 0; index2 < 5; index2++) {
-          value.plane(value4 / 5, value5, {
-            at: [(index2 - 2) * (value4 / 5), -value5 / 2, 0],
-            color: index2 % 2 ? value6 : value7,
+          clothLayer.plane(value3 / 5, value4, {
+            at: [(index2 - 2) * (value3 / 5), -value4 / 2, 0],
+            color: index2 % 2 ? value5 : value6,
             seg: .28,
-            sway: (first, second) => Math.max(0, value5 / 2 - second) * .7
+            sway: (first, second) => Math.max(0, value4 / 2 - second) * .7
           });
         }
       } else if (item === "J") {
-        value.prism(collarOutline, .03, {
+        clothLayer.prism(collarOutline, .03, {
           ...options,
           color: index % 3 ? "#6236c0" : "#26a58c"
         });
         for (const item2 of [-1, 1]) {
-          value.box(.035, .52, .036, {
+          clothLayer.box(.035, .52, .036, {
             at: [item2 * .31, -.6, 0],
             color: index % 3 ? "#26a58c" : "#6236c0",
             sway
           });
         }
-        value.box(.68, .05, .036, {
+        clothLayer.box(.68, .05, .036, {
           at: [0, -.8, 0],
           color: "#d8c8dc",
           sway
         });
       } else {
         if (item === "T") {
-          value.prism(jerseyOutline, .03, {
+          clothLayer.prism(jerseyOutline, .03, {
             ...options,
-            color: seededRandom.pick(["#b8862f", "#b04a62", "#9a8fae"])
+            color: laundryRng.pick(["#b8862f", "#b04a62", "#9a8fae"])
           });
         } else {
-          value.prism(shortsOutline, .04, {
+          clothLayer.prism(shortsOutline, .04, {
             ...options,
-            color: seededRandom.pick(["#4a2f8c", "#1f7a70", "#b8862f"])
+            color: laundryRng.pick(["#4a2f8c", "#1f7a70", "#b8862f"])
           });
         }
       }
@@ -2460,151 +2469,152 @@ function addBleachers(court, at, yaw, width) {
     }
   });
 }
+// Stack sixteen 0.55 m lattice sections under a blinking beacon, brace the moving backboard arm separately and return its pivot at 3.6 m.
 const rooftopSupports = hoop => {
   const {
-    c: hoop2,
-    fixed,
-    arm
+    c: court,
+    fixed: fixedLayer,
+    arm: armLayer
   } = hoop;
-  const value = 15.1;
-  const value2 = .27;
-  const value3 = 8.8;
-  const apply = value12 => value12 < 4.35 ? hoop.steel : Math.floor((value12 - 4.35) / 1.1) % 2 ? "#e9dfe4" : "#e2553f";
-  const value4 = .55;
-  const apply2 = (first, second) => [value + (first % 3 === 0 ? -value2 : value2), second, first < 2 ? -value2 : value2];
+  const mastX = 15.1;
+  const mastHalfWidth = .27;
+  const mastHeight = 8.8;
+  const colorAtHeight = value4 => value4 < 4.35 ? hoop.steel : Math.floor((value4 - 4.35) / 1.1) % 2 ? "#e9dfe4" : "#e2553f";
+  const sectionHeight = .55;
+  const mastCorner = (first, second) => [mastX + (first % 3 === 0 ? -mastHalfWidth : mastHalfWidth), second, first < 2 ? -mastHalfWidth : mastHalfWidth];
   for (let index = 0; index < 16; index++) {
-    const value5 = index * value4;
-    const minValue = Math.min(value3, value5 + value4);
-    const color = apply(value5 + .1);
+    const value = index * sectionHeight;
+    const minValue = Math.min(mastHeight, value + sectionHeight);
+    const color = colorAtHeight(value + .1);
     for (let index2 = 0; index2 < 4; index2++) {
-      fixed.pipe(apply2(index2, value5), apply2(index2, minValue), .032, {
+      fixedLayer.pipe(mastCorner(index2, value), mastCorner(index2, minValue), .032, {
         color,
         sides: 6,
         cap: false
       });
-      fixed.pipe(apply2(index2, minValue), apply2((index2 + 1) % 4, minValue), .014, {
+      fixedLayer.pipe(mastCorner(index2, minValue), mastCorner((index2 + 1) % 4, minValue), .014, {
         color,
         sides: 4,
         cap: false
       });
-      fixed.pipe(apply2(index2, index % 2 ? value5 : minValue), apply2((index2 + 1) % 4, index % 2 ? minValue : value5), .013, {
+      fixedLayer.pipe(mastCorner(index2, index % 2 ? value : minValue), mastCorner((index2 + 1) % 4, index % 2 ? minValue : value), .013, {
         color,
         sides: 4,
         cap: false
       });
     }
   }
-  fixed.pipe([value, value3, 0], [value, value3 + .9, 0], .025, {
+  fixedLayer.pipe([mastX, mastHeight, 0], [mastX, mastHeight + .9, 0], .025, {
     color: hoop.steel,
     sides: 6
   });
-  hoop2.std("glow").sphere(.09, {
-    at: [value, value3 + .95, 0],
+  court.std("glow").sphere(.09, {
+    at: [mastX, mastHeight + .95, 0],
     color: newColor("#ff3a24").multiplyScalar(3),
     sides: 10,
     fx: "blink",
     phase: hoop.side * .5,
     survives: 1
   });
-  addHalo(hoop2, hoop2.b.world([value, value3 + .95, 0]), 1.3, "#ff3a24", 1.2, {
+  addHalo(court, court.b.world([mastX, mastHeight + .95, 0]), 1.3, "#ff3a24", 1.2, {
     fx: "blink",
     phase: hoop.side * .5,
     survives: 1,
     core: .6
   });
-  const value6 = hoop2.std("satin");
-  value6.box(.86, 1.75, .86, {
-    at: [value, .98, 0],
+  const paddingLayer = court.std("satin");
+  paddingLayer.box(.86, 1.75, .86, {
+    at: [mastX, .98, 0],
     color: hoop.accent,
     bevel: .07,
     foot: .4
   });
   for (const item of [.4, 1, 1.6]) {
-    value6.box(.875, .05, .875, {
-      at: [value, item, 0],
+    paddingLayer.box(.875, .05, .875, {
+      at: [mastX, item, 0],
       color: roofPalette.steelDark,
       bevel: .02
     });
   }
-  const value7 = value - value2;
-  const value8 = 11.63;
+  const pivotX = mastX - mastHalfWidth;
+  const boardFrameX = 11.63;
   for (const item2 of [-.36, .36]) {
-    arm.pipe([value7, 4.25, item2 * .75], [value8, 3.86, item2], .042, {
+    armLayer.pipe([pivotX, 4.25, item2 * .75], [boardFrameX, 3.86, item2], .042, {
       color: hoop.steel,
       sides: 8
     });
-    arm.pipe([value7, 2.95, item2 * .75], [value8, 3.06, item2], .042, {
+    armLayer.pipe([pivotX, 2.95, item2 * .75], [boardFrameX, 3.06, item2], .042, {
       color: hoop.steel,
       sides: 8
     });
-    const apply3 = (first, second) => second ? 4.25 - .39 * first : 2.95 + .11 * first;
+    const apply = (first, second) => second ? 4.25 - .39 * first : 2.95 + .11 * first;
     for (let index3 = 0; index3 < 6; index3++) {
       const ratio = index3 / 6;
       const ratio2 = (index3 + 1) / 6;
-      const apply4 = value12 => value7 + (value8 - value7) * value12;
-      const apply5 = value12 => item2 * (.75 + .25 * value12);
-      arm.pipe([apply4(ratio), apply3(ratio, index3 % 2 === 0), apply5(ratio)], [apply4(ratio2), apply3(ratio2, index3 % 2 !== 0), apply5(ratio2)], .018, {
+      const apply2 = value4 => pivotX + (boardFrameX - pivotX) * value4;
+      const apply3 = value4 => item2 * (.75 + .25 * value4);
+      armLayer.pipe([apply2(ratio), apply(ratio, index3 % 2 === 0), apply3(ratio)], [apply2(ratio2), apply(ratio2, index3 % 2 !== 0), apply3(ratio2)], .018, {
         color: hoop.accent,
         sides: 5
       });
     }
   }
   for (const item3 of [3.06, 3.46, 3.86]) {
-    arm.box(.05, .055, 1.74, {
-      at: [value8 - .02, item3, 0],
+    armLayer.box(.05, .055, 1.74, {
+      at: [boardFrameX - .02, item3, 0],
       color: hoop.steel,
       bevel: .01
     });
   }
   for (const item4 of [-.72, 0, .72]) {
-    arm.box(.05, 1, .055, {
-      at: [value8 - .02, 3.45, item4],
+    armLayer.box(.05, 1, .055, {
+      at: [boardFrameX - .02, 3.45, item4],
       color: hoop.steel,
       bevel: .01
     });
   }
-  const value9 = hoop2.std("satin");
+  const fixtureLayer = court.std("satin");
   for (let index4 = 0; index4 < 6; index4++) {
     const ry = index4 / 6 * Math.PI * 2 + .4;
-    const value10 = value + Math.sin(ry) * .72;
-    const value11 = Math.cos(ry) * .72;
-    fixed.pipe([value + Math.sin(ry) * .3, 7.5, Math.cos(ry) * .3], [value10, 7.5, value11], .018, {
+    const value2 = mastX + Math.sin(ry) * .72;
+    const value3 = Math.cos(ry) * .72;
+    fixedLayer.pipe([mastX + Math.sin(ry) * .3, 7.5, Math.cos(ry) * .3], [value2, 7.5, value3], .018, {
       color: hoop.steel,
       sides: 5
     });
-    fixed.pipe([value10, 6.75, value11], [value10, 8.2, value11], .022, {
+    fixedLayer.pipe([value2, 6.75, value3], [value2, 8.2, value3], .022, {
       color: hoop.steel,
       sides: 5
     });
-    value9.box(.2, 1.25, .09, {
-      at: [value + Math.sin(ry) * .8, 7.48, Math.cos(ry) * .8],
+    fixtureLayer.box(.2, 1.25, .09, {
+      at: [mastX + Math.sin(ry) * .8, 7.48, Math.cos(ry) * .8],
       ry,
       color: "#cfc6d6",
       bevel: .02,
       seg: .5
     });
   }
-  fixed.pipe([value - value2, 4.98, -.66], [value - value2, 4.98, .66], .03, {
+  fixedLayer.pipe([mastX - mastHalfWidth, 4.98, -.66], [mastX - mastHalfWidth, 4.98, .66], .03, {
     color: hoop.steel,
     sides: 7
   });
   for (const item5 of [-.46, .46]) {
     for (const item6 of [-.17, .17]) {
-      fixed.pipe([value - value2, 4.98, item5 + item6], [value - .5, 4.8, item5 + item6], .016, {
+      fixedLayer.pipe([mastX - mastHalfWidth, 4.98, item5 + item6], [mastX - .5, 4.8, item5 + item6], .016, {
         color: hoop.steel,
         sides: 5
       });
     }
-    hoop2.b.group({
-      at: [value - .52, 4.76, item5],
+    court.b.group({
+      at: [mastX - .52, 4.76, item5],
       rot: [0, 0, -.62]
     }, () => {
-      value9.box(.2, .28, .42, {
+      fixtureLayer.box(.2, .28, .42, {
         color: roofPalette.steelDark,
         bevel: .03,
         seg: .5
       });
-      hoop2.std("glow").box(.02, .22, .35, {
+      court.std("glow").box(.02, .22, .35, {
         at: [-.105, 0, 0],
         color: newColor("#ffd9a8").multiplyScalar(1.7),
         survives: .03,
@@ -2612,26 +2622,26 @@ const rooftopSupports = hoop => {
       });
     });
   }
-  addHalo(hoop2, hoop2.b.world([value - .72, 4.66, 0]), .8, "#ffc58c", .45, {
+  addHalo(court, court.b.world([mastX - .72, 4.66, 0]), .8, "#ffc58c", .45, {
     core: .2
   });
   for (const [item7, item8, item9, color2] of [[5.45, 2.35, .34, "#bdb2c8"], [6.2, -.9, .26, "#c98f9c"]]) {
-    hoop2.b.group({
-      at: [value + Math.sin(item8) * .52, item7, Math.cos(item8) * .52],
+    court.b.group({
+      at: [mastX + Math.sin(item8) * .52, item7, Math.cos(item8) * .52],
       rot: [Math.PI / 2, 0, -item8]
     }, () => {
-      value9.lathe([[item9 * .6, -.16], [item9, -.1], [item9, .12], [item9 * .94, .14], [.01, .17]], {
+      fixtureLayer.lathe([[item9 * .6, -.16], [item9, -.1], [item9, .12], [item9 * .94, .14], [.01, .17]], {
         color: color2,
         sides: 22
       });
-      value9.torus(item9 * .98, .014, {
+      fixtureLayer.torus(item9 * .98, .014, {
         at: [0, .12, 0],
         color: hoop.accent,
         sides: 22
       });
     });
   }
-  return [value7, 3.6, 0];
+  return [pivotX, 3.6, 0];
 };
 const rooftopHoops = {
   support: rooftopSupports,
@@ -2694,6 +2704,7 @@ function fenceRoof(court) {
     });
   }
 }
+// Extend the 48 m wide floor by 8 m on the positive Z side and enclose the roof with four capped plaster parapets one metre high.
 function roofBase(court) {
   court.std("matte").box(48, .3, 8, {
     at: [0, -.15, 17],
@@ -2701,7 +2712,7 @@ function roofBase(court) {
     seg: 2,
     skip: "-y"
   });
-  const options = {
+  const parapetStyle = {
     h: 1,
     d: .36,
     color: rooftopBrick,
@@ -2718,22 +2729,22 @@ function roofBase(court) {
   addWall(court, {
     from: [-23.8, -12.75],
     to: [23.8, -12.75],
-    ...options
+    ...parapetStyle
   });
   addWall(court, {
     from: [23.8, 20.8],
     to: [-23.8, 20.8],
-    ...options
+    ...parapetStyle
   });
   addWall(court, {
     from: [-23.8, 20.6],
     to: [-23.8, -12.6],
-    ...options
+    ...parapetStyle
   });
   addWall(court, {
     from: [23.8, -12.6],
     to: [23.8, 20.6],
-    ...options
+    ...parapetStyle
   });
 }
 function roofSeats(court) {
@@ -3112,8 +3123,9 @@ function rooftopPlanters(court) {
     spacing: 3
   });
 }
+// Hang warm bulbs along the fence and sidelines with a target spacing of 0.86 m and tie the side runs to the hoop towers with short cables.
 function hangRoofLights(court) {
-  const collection = {
+  const bulbOptions = {
     colors: festivalLights,
     gap: .86,
     size: .05,
@@ -3122,35 +3134,35 @@ function hangRoofLights(court) {
     survives: 1.05,
     team: 1
   };
-  const value = 4.18;
-  const value2 = -8.6;
+  const fenceAnchorY = 4.18;
+  const fenceZ = -8.6;
   addStringLights(court, {
-    path: [-13.95, -8.37, -2.79, 2.79, 8.37, 13.95].map(item4 => [item4, value, value2]),
+    path: [-13.95, -8.37, -2.79, 2.79, 8.37, 13.95].map(item4 => [item4, fenceAnchorY, fenceZ]),
     sag: .42,
-    ...collection
+    ...bulbOptions
   });
   addStringLights(court, {
-    path: [[-8.37, value, value2], [-5.3, 3.5, -12.1], [-2.79, value, value2]],
+    path: [[-8.37, fenceAnchorY, fenceZ], [-5.3, 3.5, -12.1], [-2.79, fenceAnchorY, fenceZ]],
     sag: .4,
-    ...collection
+    ...bulbOptions
   });
   addStringLights(court, {
-    path: [[13.95, value, value2], [15.5, 2.95, -9.3]],
+    path: [[13.95, fenceAnchorY, fenceZ], [15.5, 2.95, -9.3]],
     sag: .15,
-    ...collection
+    ...bulbOptions
   });
   for (const item of [-1, 1]) {
     const items = [item * 14.6, 5.3, -1.5];
     const items2 = [item * 14.7, 5.3, 1.5];
     addStringLights(court, {
-      path: [[item * 13.95, value, value2], items],
+      path: [[item * 13.95, fenceAnchorY, fenceZ], items],
       sag: .6,
-      ...collection
+      ...bulbOptions
     });
     addStringLights(court, {
       path: [items2, [item * 14.2, 3.2, 8.7]],
       sag: .6,
-      ...collection
+      ...bulbOptions
     });
     for (const [item2, item3] of [[items, -1], [items2, 1]]) {
       addClothesline(court, item2, [item * 14.83, 5.65, item3 * .27], {
@@ -3169,6 +3181,7 @@ function addRoofLights(court) {
     court.root.add(value.target);
   }
 }
+// Build the deck, fences, furnishings, water tanks, laundry and lights in order, then expose a startle callback that requests a burst from the 26 pigeons.
 function buildRoof(court) {
   roofBase(court);
   fenceRoof(court);
@@ -3184,15 +3197,16 @@ function buildRoof(court) {
     r: .008,
     color: "#2a2142"
   });
-  const value = addPigeons(court, {
+  const pigeons = addPigeons(court, {
     zones: [[-9.5, 1.09, -12.75, 3.4, .1], [9.5, 1.09, -12.75, 3.6, .1], [18.6, 2.86, -10.4, 1.6, .8], [0, 0, 15, 9, 1.6]],
     count: 26,
     color: "#8a86a8"
   });
   return {
-    startle: () => value.burst()
+    startle: () => pigeons.burst()
   };
 }
+// Pair warm key and fill lights with violet fog from 30 to 240 metres and set the rooftop's rim lighting, exposure, bloom and color grade.
 const nineCloudsLook = {
   key: {
     color: "#fff1e4",
@@ -3341,6 +3355,7 @@ const rooftopCrowd = {
     fill: .8
   }]
 };
+// Build the seed 9 rooftop with its rubber floor, bind play and lighting reactions before awaiting the cloud texture queue and schedule 16 seconds of fireworks on a win.
 const buildNineClouds = context => buildCourtFromSpec(context, {
   id: "nineclouds",
   look: nineCloudsLook,
@@ -3373,22 +3388,22 @@ const buildNineClouds = context => buildCourtFromSpec(context, {
     decal: paintCloudCard
   },
   crowd: rooftopCrowd,
-  async build(graphics) {
-    const textureBaker = new TextureBaker(graphics.renderer);
-    const skyline = buildSkyline(graphics);
-    addHeavens(graphics, textureBaker, skyline.dark);
-    const value = addCloudMascot(graphics);
-    const roof = buildRoof(graphics);
-    const value2 = addCableCars(graphics, skyline.dark);
-    const value3 = addFireworks(graphics);
-    const value4 = addBurst(graphics, {
+  async build(court) {
+    const textureQueue = new TextureBaker(court.renderer);
+    const skyline = buildSkyline(court);
+    addHeavens(court, textureQueue, skyline.dark);
+    const mascot = addCloudMascot(court);
+    const rooftop = buildRoof(court);
+    const ropeway = addCableCars(court, skyline.dark);
+    const fireworks = addFireworks(court);
+    const confetti = addBurst(court, {
       kind: "confetti",
       from: [[-9, .6, -8.9, 4.5, .2], [9, .6, -8.9, 4.5, .2]],
       colors: [roofPalette.pink, roofPalette.mint, roofPalette.cloud, roofPalette.amber, roofPalette.violet],
       count: 420,
       velocity: [0, 9, 1.6]
     });
-    addFlock(graphics, {
+    addFlock(court, {
       at: [-3, 13, -44],
       count: 15,
       radius: 9,
@@ -3397,55 +3412,55 @@ const buildNineClouds = context => buildCourtFromSpec(context, {
       color: "#4a3558",
       glide: .55
     });
-    graphics.root.getObjectByName("signs")?.material?.color.set("#b8a2b2");
-    let result = 0;
-    let result2 = 0;
-    let result3 = 0;
-    graphics.onFrame(value5 => {
-      skyline.update(value5);
-      value.update(value5);
-      value2.update(value5);
-      value3.update();
-      result = Math.max(0, result - value5.dt);
-      bakedLightScale.value = 1 - result * (.55 + .45 * Math.sin(value5.time * 47));
-      if (!(result2 <= 0)) {
-        result2 -= value5.dt;
-        result3 -= value5.dt;
-        if (result3 <= 0) {
-          result3 = .42 + .3 * Math.sin(value5.time * 5);
-          value3.launch();
+    court.root.getObjectByName("signs")?.material?.color.set("#b8a2b2");
+    let lampFlickerSeconds = 0;
+    let fireworksSecondsLeft = 0;
+    let secondsToLaunch = 0;
+    court.onFrame(value => {
+      skyline.update(value);
+      mascot.update(value);
+      ropeway.update(value);
+      fireworks.update();
+      lampFlickerSeconds = Math.max(0, lampFlickerSeconds - value.dt);
+      bakedLightScale.value = 1 - lampFlickerSeconds * (.55 + .45 * Math.sin(value.time * 47));
+      if (!(fireworksSecondsLeft <= 0)) {
+        fireworksSecondsLeft -= value.dt;
+        secondsToLaunch -= value.dt;
+        if (secondsToLaunch <= 0) {
+          secondsToLaunch = .42 + .3 * Math.sin(value.time * 5);
+          fireworks.launch();
           skyline.ripple(.8);
         }
       }
     });
-    graphics.on(["dunk", "oop", "poster"], () => {
-      result = .7;
+    court.on(["dunk", "oop", "poster"], () => {
+      lampFlickerSeconds = .7;
       skyline.ripple(1);
-      value.cheer(1);
-      roof.startle();
+      mascot.cheer(1);
+      rooftop.startle();
     });
-    graphics.on("score", () => {
+    court.on("score", () => {
       skyline.ripple(.45);
-      value.cheer(.3);
+      mascot.cheer(.3);
     });
-    graphics.on("block", () => value.wince());
-    graphics.on("ankles", () => value.dizzy());
-    graphics.on("lightsOut", () => {
-      value.wince();
-      roof.startle();
+    court.on("block", () => mascot.wince());
+    court.on("ankles", () => mascot.dizzy());
+    court.on("lightsOut", () => {
+      mascot.wince();
+      rooftop.startle();
     });
-    graphics.on("lightsOn", () => {
-      value.cheer(.7);
+    court.on("lightsOn", () => {
+      mascot.cheer(.7);
       skyline.ripple(1);
     });
-    graphics.on("win", () => {
-      result2 = 16;
-      result3 = .3;
-      value.party(20);
-      value4.fire();
-      roof.startle();
+    court.on("win", () => {
+      fireworksSecondsLeft = 16;
+      secondsToLaunch = .3;
+      mascot.party(20);
+      confetti.fire();
+      rooftop.startle();
     });
-    await textureBaker.run();
+    await textureQueue.run();
   }
 });
 

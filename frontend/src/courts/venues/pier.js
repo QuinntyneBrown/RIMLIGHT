@@ -42,6 +42,7 @@ const wheelCenter = new Vector3(0, 5.1, -36);
 const wheelRadius = 7.6;
 const wheelSpeed = .17;
 const bulbRows = 12;
+// Give each build fresh sun, wheel, wind and team cheer uniforms with all 12 light rows on, zero gust and the bulb chase at its starting phase.
 const pierSunUniforms = () => ({
   uSun: {
     value: new Vector3(0, .07, -1).normalize()
@@ -366,46 +367,47 @@ const stallDepth = 2.7;
 const stallStep = .34;
 const counterHeight = 1.32;
 const awningHeight = 3.25;
-function stallFascia(value, value2, at, value3, value4, value5) {
-  const value6 = value4 * .34;
-  const apply = value10 => value4 - value6 * (2 * value10 / value3) ** 2;
-  const value7 = 14;
-  const items = [[-value3 / 2, 0], [value3 / 2, 0]];
-  for (let index = 0; index <= value7; index++) {
-    const value8 = value3 / 2 - index / value7 * value3;
-    items.push([value8, apply(value8)]);
+// Follow one parabolic arch for the sign outline, the painted decal with optional subtitle and the upper run of row 3 chase bulbs.
+function stallFascia(court, lightBatch, position, width, height, sign) {
+  const edgeDrop = height * .34;
+  const archHeightAt = value2 => height - edgeDrop * (2 * value2 / width) ** 2;
+  const archSegments = 14;
+  const outline = [[-width / 2, 0], [width / 2, 0]];
+  for (let index = 0; index <= archSegments; index++) {
+    const value = width / 2 - index / archSegments * width;
+    outline.push([value, archHeightAt(value)]);
   }
-  const value9 = allocateSign(value, {
-    size: [value3, value4],
+  const decal = allocateSign(court, {
+    size: [width, height],
     kind: "decal",
     ppm: 165,
     draw(drawing, y, z) {
-      const apply2 = value11 => {
+      const apply = value3 => {
         drawing.beginPath();
-        drawing.moveTo(value11, z - value11);
+        drawing.moveTo(value3, z - value3);
         for (let index2 = 0; index2 <= 24; index2++) {
-          const value12 = value11 + index2 / 24 * (y - 2 * value11);
-          drawing.lineTo(value12, z - apply(value12 / 100 - value3 / 2) * 100 + value11);
+          const value4 = value3 + index2 / 24 * (y - 2 * value3);
+          drawing.lineTo(value4, z - archHeightAt(value4 / 100 - width / 2) * 100 + value3);
         }
-        drawing.lineTo(y - value11, z - value11);
+        drawing.lineTo(y - value3, z - value3);
         drawing.closePath();
       };
-      apply2(0);
-      drawing.fillStyle = canvasColor(value5.edge);
+      apply(0);
+      drawing.fillStyle = canvasColor(sign.edge);
       drawing.fill();
-      apply2(9);
-      drawing.fillStyle = canvasColor(value5.bg);
+      apply(9);
+      drawing.fillStyle = canvasColor(sign.bg);
       drawing.fill();
       drawing.save();
-      apply2(9);
+      apply(9);
       drawing.clip();
       drawing.globalAlpha = .16;
-      paintStarburst(drawing, y / 2, z * 1.15, y * .8, 22, value5.fg);
+      paintStarburst(drawing, y / 2, z * 1.15, y * .8, 22, sign.fg);
       drawing.globalAlpha = 1;
       drawing.restore();
-      const value10 = value5.sub ? z * .42 : z * .5;
-      environmentPaintText(drawing, value5.text, y / 2, z * (value5.sub ? .45 : .53), y * .8, value10, {
-        color: value5.fg,
+      const value2 = sign.sub ? z * .42 : z * .5;
+      environmentPaintText(drawing, sign.text, y / 2, z * (sign.sub ? .45 : .53), y * .8, value2, {
+        color: sign.fg,
         width: "condensed",
         shadow: {
           x: 4,
@@ -413,34 +415,34 @@ function stallFascia(value, value2, at, value3, value4, value5) {
           color: pierInk
         }
       });
-      if (value5.sub) {
-        environmentPaintText(drawing, value5.sub, y / 2, z * .755, y * .7, z * .115, {
-          color: value5.edge,
+      if (sign.sub) {
+        environmentPaintText(drawing, sign.sub, y / 2, z * .755, y * .7, z * .115, {
+          color: sign.edge,
           width: "expanded"
         });
       }
     }
   });
-  value.b.group({
-    at
+  court.b.group({
+    at: position
   }, () => {
-    value.std("satin").prism(items, .1, {
-      color: scaleColor(value5.edge, .55),
+    court.std("satin").prism(outline, .1, {
+      color: scaleColor(sign.edge, .55),
       bevel: .015
     });
-    value9.layer.plane(value3, value4, {
-      at: [0, value4 / 2, .062],
-      rect: value9.rect
+    decal.layer.plane(width, height, {
+      at: [0, height / 2, .062],
+      rect: decal.rect
     });
-    const rounded = Math.round(value3 / .27);
+    const rounded = Math.round(width / .27);
     for (let index2 = 0; index2 <= rounded; index2++) {
-      const value10 = -value3 / 2 + .05 + index2 / rounded * (value3 - .1);
-      value2.bulb([value10, apply(value10) - .045, .12], .05, bulbWhite, 3, {
+      const value2 = -width / 2 + .05 + index2 / rounded * (width - .1);
+      lightBatch.bulb([value2, archHeightAt(value2) - .045, .12], .05, bulbWhite, 3, {
         chase: index2 / rounded * 3 % 1
       });
     }
     for (let index3 = 1; index3 < rounded; index3++) {
-      value2.bulb([-value3 / 2 + .05 + index3 / rounded * (value3 - .1), .045, .12], .05, bulbWhite, 3, {
+      lightBatch.bulb([-width / 2 + .05 + index3 / rounded * (width - .1), .045, .12], .05, bulbWhite, 3, {
         chase: index3 / rounded * 3 % 1
       });
     }
@@ -924,6 +926,7 @@ function addChipSign(court, width) {
     }
   });
 }
+// Place three stalls on each side of the steps in a fixed order so each sign stays paired with its goods and the random prize colors repeat for the same seed.
 function buildArcade(court, bulbs) {
   buildKiosk(court, bulbs, {
     x: 10.35,
@@ -1027,72 +1030,73 @@ const bulbTypes = {
 };
 const bulbStride = 16;
 const bulbScale = 6;
+// Pack 16 floats per bulb, cable segment or prize eye into one buffer and keep wheel bulbs relative to the hub so the shader can rotate them while gusts sway slack cables.
 class PierBulbs {
   constructor(court, uniforms) {
     this.c = court;
     this.live = uniforms;
   }
   data = [];
-  bulb(value, value2, value3, value4, value5 = {}) {
-    const value6 = value5.wheel ? value : this.c.b.world(value);
-    const color = newColor(value3);
-    this.data.push(value6[0], value6[1], value6[2], value2, 0, 0, 0, 0, color.r, color.g, color.b, value4 + .02 + this.c.rng.next() * .96, value5.wheel ? bulbTypes.wheel : bulbTypes.hang, value5.survives ?? 0, value5.chase ?? -1, value5.slack ?? 0);
+  bulb(position, radius, color, rowIndex, options = {}) {
+    const instancePosition = options.wheel ? position : this.c.b.world(position);
+    const bulbColor = newColor(color);
+    this.data.push(instancePosition[0], instancePosition[1], instancePosition[2], radius, 0, 0, 0, 0, bulbColor.r, bulbColor.g, bulbColor.b, rowIndex + .02 + this.c.rng.next() * .96, options.wheel ? bulbTypes.wheel : bulbTypes.hang, options.survives ?? 0, options.chase ?? -1, options.slack ?? 0);
   }
-  eye(x, y, z) {
-    const value = this.c.b.world(x);
-    this.data.push(value[0], value[1], value[2], y, 0, 0, 0, 0, 1, 1, 1, Math.min(.99, z), bulbTypes.eye, 0, 0, 0);
+  eye(position, radius, blinkSeed) {
+    const worldPosition = this.c.b.world(position);
+    this.data.push(worldPosition[0], worldPosition[1], worldPosition[2], radius, 0, 0, 0, 0, 1, 1, 1, Math.min(.99, blinkSeed), bulbTypes.eye, 0, 0, 0);
   }
-  cable(value, value2, value3, value4 = 0, value5 = 0, value6 = pierShadow) {
-    const value7 = this.c.b.world(value);
-    const value8 = this.c.b.world(value2);
-    const color = newColor(value6);
-    this.data.push(value7[0], value7[1], value7[2], value3, value8[0], value8[1], value8[2], value5, color.r, color.g, color.b, 0, bulbTypes.cable, 0, 0, value4);
+  cable(start, end, halfWidth, startSlack = 0, endSlack = 0, color = pierShadow) {
+    const worldStart = this.c.b.world(start);
+    const worldEnd = this.c.b.world(end);
+    const cableColor = newColor(color);
+    this.data.push(worldStart[0], worldStart[1], worldStart[2], halfWidth, worldEnd[0], worldEnd[1], worldEnd[2], endSlack, cableColor.r, cableColor.g, cableColor.b, 0, bulbTypes.cable, 0, 0, startSlack);
   }
-  string(values, collection) {
-    const values2 = collection.colors ?? [bulbWhite];
-    const value = collection.size ?? .062;
-    const value2 = collection.slack ?? 1;
-    let result = 0;
-    for (let index = 0; index < values.length - 1; index++) {
-      const [items, items2] = [values[index], values[index + 1]];
+  string(anchors, options) {
+    const colors = options.colors ?? [bulbWhite];
+    const bulbRadius = options.size ?? .062;
+    const slack = options.slack ?? 1;
+    let bulbIndex = 0;
+    for (let index = 0; index < anchors.length - 1; index++) {
+      const [items, items2] = [anchors[index], anchors[index + 1]];
       const distance = Math.hypot(items2[0] - items[0], items2[1] - items[1], items2[2] - items[2]);
-      const values3 = hangingCurve(items, items2, collection.sag ?? distance * .07, Math.max(6, Math.round(distance / .9)));
-      const value3 = values3.length - 1;
-      const apply = value5 => value2 * Math.sin(Math.PI * value5);
-      for (let index2 = 0; index2 < value3; index2++) {
-        this.cable(values3[index2], values3[index2 + 1], collection.cable ?? .011, apply(index2 / value3), apply((index2 + 1) / value3));
+      const values = hangingCurve(items, items2, options.sag ?? distance * .07, Math.max(6, Math.round(distance / .9)));
+      const value = values.length - 1;
+      const apply = value3 => slack * Math.sin(Math.PI * value3);
+      for (let index2 = 0; index2 < value; index2++) {
+        this.cable(values[index2], values[index2 + 1], options.cable ?? .011, apply(index2 / value), apply((index2 + 1) / value));
       }
-      const maxValue = Math.max(1, Math.round(distance / (collection.gap ?? .62)));
+      const maxValue = Math.max(1, Math.round(distance / (options.gap ?? .62)));
       for (let index3 = 0; index3 < maxValue; index3++) {
         const ratio = (index3 + .5) / maxValue;
-        const minValue = Math.min(value3 - 1, Math.floor(ratio * value3));
-        const value4 = ratio * value3 - minValue;
-        const items3 = [values3[minValue][0] + (values3[minValue + 1][0] - values3[minValue][0]) * value4, values3[minValue][1] + (values3[minValue + 1][1] - values3[minValue][1]) * value4 - value * 1.5, values3[minValue][2] + (values3[minValue + 1][2] - values3[minValue][2]) * value4];
-        const color = values2[result % values2.length];
-        this.bulb(items3, value, color, collection.row, {
+        const minValue = Math.min(value - 1, Math.floor(ratio * value));
+        const value2 = ratio * value - minValue;
+        const items3 = [values[minValue][0] + (values[minValue + 1][0] - values[minValue][0]) * value2, values[minValue][1] + (values[minValue + 1][1] - values[minValue][1]) * value2 - bulbRadius * 1.5, values[minValue][2] + (values[minValue + 1][2] - values[minValue][2]) * value2];
+        const color = colors[bulbIndex % colors.length];
+        this.bulb(items3, bulbRadius, color, options.row, {
           slack: apply(ratio)
         });
-        if (collection.light && result % collection.light === 0) {
+        if (options.light && bulbIndex % options.light === 0) {
           this.c.lamps.push({
             at: this.c.b.world(items3),
             color,
-            power: collection.power ?? 3,
+            power: options.power ?? 3,
             range: 7,
             bounce: 0
           });
         }
-        result++;
+        bulbIndex++;
       }
     }
   }
   finish() {
-    const instancedBufferGeometry = new InstancedBufferGeometry();
-    instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-    instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-    const instancedInterleavedBuffer = new InstancedInterleavedBuffer(new Float32Array(this.data), bulbStride);
-    ["aA", "aB", "aC", "aD"].forEach((item, index) => instancedBufferGeometry.setAttribute(item, new InterleavedBufferAttribute(instancedInterleavedBuffer, 4, index * 4)));
-    instancedBufferGeometry.instanceCount = this.data.length / bulbStride;
-    const shaderMaterial = new ShaderMaterial({
+    const geometry = new InstancedBufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+    geometry.setIndex([0, 1, 2, 0, 2, 3]);
+    const instanceBuffer = new InstancedInterleavedBuffer(new Float32Array(this.data), bulbStride);
+    ["aA", "aB", "aC", "aD"].forEach((item, index) => geometry.setAttribute(item, new InterleavedBufferAttribute(instanceBuffer, 4, index * 4)));
+    geometry.instanceCount = this.data.length / bulbStride;
+    const material = new ShaderMaterial({
       name: "pier-bulbs",
       transparent: true,
       depthWrite: false,
@@ -1179,7 +1183,7 @@ class PierBulbs {
           gl_FragColor = vec4( mix( col, uFogC * al, fog * 0.6 ), al );
         }`
     });
-    const mesh = new Mesh(instancedBufferGeometry, shaderMaterial);
+    const mesh = new Mesh(geometry, material);
     mesh.name = "bulbs";
     mesh.frustumCulled = false;
     mesh.matrixAutoUpdate = false;
@@ -1191,6 +1195,7 @@ class PierBulbs {
 }
 const bulbTints = [newColor(blendColors(teamLights.hot, "#ff3000", .2)), newColor(teamLights.cold)];
 const bulbDelay = .09;
+// Preserve stronger fading surges and team cheers, stagger the blackout by 170 ms per row and restore rows in reverse at 76.5 ms intervals while averaging the surge for the shared lamps.
 class PierPower {
   constructor(uniforms) {
     this.live = uniforms;
@@ -1210,12 +1215,12 @@ class PierPower {
     }
   }
   cheer(team, strength) {
-    const target = this.live.uCheer.value;
-    if (target.w * Math.exp((this.cheered - this.now) * 1.7) > strength) {
+    const cheerColorAndStrength = this.live.uCheer.value;
+    if (cheerColorAndStrength.w * Math.exp((this.cheered - this.now) * 1.7) > strength) {
       return;
     }
-    const color = bulbTints[team === 1 ? 1 : 0];
-    target.set(color.r, color.g, color.b, strength);
+    const teamColor = bulbTints[team === 1 ? 1 : 0];
+    cheerColorAndStrength.set(teamColor.r, teamColor.g, teamColor.b, strength);
     this.cheered = this.now;
   }
   off() {
@@ -1230,34 +1235,35 @@ class PierPower {
     this.now = frame.time;
     this.live.uRun.value = (this.live.uRun.value + frame.dt * (.22 + .3 * frame.hype)) % 1;
     this.live.uCheerT.value = frame.time - this.cheered;
-    const value = this.live.uRow.value;
-    const value2 = this.cut >= 0 ? (frame.time - this.cut - .15) / PierPower.STEP : frame.lightsOut * (bulbRows + 1.5);
-    const value3 = this.back >= 0 ? (frame.time - this.back) / (PierPower.STEP * .45) : 1e3;
-    if (value3 > bulbRows + 12) {
+    const rowLevels = this.live.uRow.value;
+    const blackoutProgressRows = this.cut >= 0 ? (frame.time - this.cut - .15) / PierPower.STEP : frame.lightsOut * (bulbRows + 1.5);
+    const restorationProgressRows = this.back >= 0 ? (frame.time - this.back) / (PierPower.STEP * .45) : 1e3;
+    if (restorationProgressRows > bulbRows + 12) {
       this.back = -1;
     }
-    let result = 0;
+    let surgeSum = 0;
     for (let index = 0; index < bulbRows; index++) {
-      let result2;
+      let result;
       if (this.back >= 0) {
-        const value4 = value3 - (bulbRows - 1 - index);
-        result2 = value4 <= 0 ? 0 : 1 + .9 * Math.exp(-value4 * .7) - Math.exp(-value4 * 3);
+        const value = restorationProgressRows - (bulbRows - 1 - index);
+        result = value <= 0 ? 0 : 1 + .9 * Math.exp(-value * .7) - Math.exp(-value * 3);
       } else {
-        const value5 = value2 - index;
-        result2 = value5 <= 0 ? 1 : value5 < .35 ? 1.7 : Math.exp(-(value5 - .35) * 1.5);
+        const value2 = blackoutProgressRows - index;
+        result = value2 <= 0 ? 1 : value2 < .35 ? 1.7 : Math.exp(-(value2 - .35) * 1.5);
       }
-      const value6 = frame.time - this.hit - (bulbRows - 1 - index) * .055;
-      const value7 = value6 < 0 ? 0 : this.power * Math.exp(-value6 * 3);
-      result += value7;
-      value[index] = result2 < .004 ? 0 : result2 * (value6 >= 0 && value6 < bulbDelay ? 1 - Math.min(.92, this.power * 1.3) : 1 + value7);
+      const value3 = frame.time - this.hit - (bulbRows - 1 - index) * .055;
+      const value4 = value3 < 0 ? 0 : this.power * Math.exp(-value3 * 3);
+      surgeSum += value4;
+      rowLevels[index] = result < .004 ? 0 : result * (value3 >= 0 && value3 < bulbDelay ? 1 - Math.min(.92, this.power * 1.3) : 1 + value4);
     }
-    this.glow = result / bulbRows;
+    this.glow = surgeSum / bulbRows;
   }
 }
 const rearRailZ = -8.86;
 const sideRailX = 14.75;
 const railHeight = .86;
 const deckSections = [[pierRearZ, -10.5, -.36], [-10.5, -11.65, -.72], [-11.65, -12.8, -1.08], [-12.8, -14.8, -1.41]];
+// Build four descending timber steps, pilings and rope barriers before adding the court fence, overhead light strings and outer rails.
 function buildPlanks(court, bulbs) {
   court.part({
     at: [0, 0, 0]
@@ -1351,96 +1357,97 @@ function buildPlanks(court, bulbs) {
   addBoardwalkLights(court, bulbs);
 }
 const lampPosts = [-17.6, -11.8, -stallHalfWidth, stallHalfWidth, 11.8, 17.6];
+// Run planks and sagging nets between the back and side posts, lower the central span and place the three rule decals across the back wall.
 function pierRailings(court) {
-  const value = court.std("wood");
-  const value2 = court.std("satin");
-  const value3 = fenceLayer(court, {
+  const woodLayer = court.std("wood");
+  const satinLayer = court.std("satin");
+  const netLayer = fenceLayer(court, {
     mesh: .15,
     gauge: .011
   });
-  const color = scaleColor(seaGreen, .62);
-  const color2 = scaleColor("#d9c39a", .85);
-  const items = [pierCoral, pierCream, pierGold, pierCream];
-  let result = 0;
-  const apply = (x, y, z) => {
+  const netColor = scaleColor(seaGreen, .62);
+  const ropeColor = scaleColor("#d9c39a", .85);
+  const floatColors = [pierCoral, pierCream, pierGold, pierCream];
+  let floatIndex = 0;
+  const addNetSpan = (x, y, z) => {
     const distance = Math.hypot(y[0] - x[0], y[2] - x[2]);
     const values = hangingCurve(x, y, z, Math.max(6, Math.round(distance / .7)));
-    value2.tube(values, .03, {
-      color: color2,
+    satinLayer.tube(values, .03, {
+      color: ropeColor,
       sides: 6,
       seg: 9
     });
-    let result2 = 0;
+    let result = 0;
     for (let index2 = 0; index2 < values.length - 1; index2++) {
-      const [items3, items4] = [values[index2], values[index2 + 1]];
-      const distance2 = Math.hypot(items4[0] - items3[0], items4[2] - items3[2]);
-      const items5 = [-(items4[2] - items3[2]) / distance2, (items4[0] - items3[0]) / distance2];
-      const apply4 = (x2, y2, z2) => value3.v(x2[0], y2, x2[2], items5[0], 0, items5[1], z2, y2 - railHeight);
-      value3.begin({
-        color
+      const [items2, items3] = [values[index2], values[index2 + 1]];
+      const distance2 = Math.hypot(items3[0] - items2[0], items3[2] - items2[2]);
+      const items4 = [-(items3[2] - items2[2]) / distance2, (items3[0] - items2[0]) / distance2];
+      const apply = (x2, y2, z2) => netLayer.v(x2[0], y2, x2[2], items4[0], 0, items4[1], z2, y2 - railHeight);
+      netLayer.begin({
+        color: netColor
       });
-      value3.quad(apply4(items3, railHeight, result2), apply4(items4, railHeight, result2 + distance2), apply4(items4, items4[1], result2 + distance2), apply4(items3, items3[1], result2));
-      value3.end();
-      result2 += distance2;
+      netLayer.quad(apply(items2, railHeight, result), apply(items3, railHeight, result + distance2), apply(items3, items3[1], result + distance2), apply(items2, items2[1], result));
+      netLayer.end();
+      result += distance2;
       if (index2 > 0 && index2 % 2 === 0) {
-        value2.sphere(.085, {
-          at: [items3[0], items3[1] + .02, items3[2]],
-          color: items[result++ % 4],
+        satinLayer.sphere(.085, {
+          at: [items2[0], items2[1] + .02, items2[2]],
+          color: floatColors[floatIndex++ % 4],
           sides: 8,
           scale: [1, .8, 1]
         });
       }
     }
   };
-  const apply2 = (first, second) => {
+  const addPlankWall = (first, second) => {
     for (let index2 = 0; index2 < 4; index2++) {
-      value.beam([first[0], .13 + index2 * .215, first[2]], [second[0], .13 + index2 * .215, second[2]], .05, .2, {
+      woodLayer.beam([first[0], .13 + index2 * .215, first[2]], [second[0], .13 + index2 * .215, second[2]], .05, .2, {
         color: scaleColor(blendColors(pierPlum, pierInk, .35), .95 - index2 * .03),
         jitter: .12
       });
     }
-    value.beam([first[0], railHeight + .02, first[2]], [second[0], railHeight + .02, second[2]], .14, .05, {
+    woodLayer.beam([first[0], railHeight + .02, first[2]], [second[0], railHeight + .02, second[2]], .14, .05, {
       color: scaleColor(pierCream, .62)
     });
   };
-  const apply3 = (x, y, z, w = .12) => {
-    value.cyl(w * 1.12, w * .92, z, {
+  const addFencePost = (x, y, z, w = .12) => {
+    woodLayer.cyl(w * 1.12, w * .92, z, {
       at: [x, 0, y],
       color: scaleColor(railBrown, .9),
       top: scaleColor(driftwood, 1),
       sides: 10,
       foot: .4
     });
-    value2.cyl(w * 1.25, w * 1.25, .07, {
+    satinLayer.cyl(w * 1.25, w * 1.25, .07, {
       at: [x, z - .22, y],
       color: pierInk,
       sides: 10
     });
-    value2.sphere(w * 1.25, {
+    satinLayer.sphere(w * 1.25, {
       at: [x, z + .05, y],
       color: scaleColor(pierCream, .9),
       sides: 10
     });
     for (let index2 = 0; index2 < 4; index2++) {
-      value2.torus(w * 1.04, .016, {
+      satinLayer.torus(w * 1.04, .016, {
         at: [x, z - .42 - index2 * .034, y],
-        color: color2,
+        color: ropeColor,
         sides: 10,
         tube: 4
       });
     }
   };
   for (const lampPost of lampPosts) {
-    apply3(lampPost, rearRailZ, 4.35);
+    addFencePost(lampPost, rearRailZ, 4.35);
   }
   for (let index = 0; index < lampPosts.length - 1; index++) {
     const matches = index === 2;
-    apply([lampPosts[index], matches ? 3.5 : 3.95, rearRailZ], [lampPosts[index + 1], matches ? 3.5 : 3.95, rearRailZ], matches ? 1.9 : .5);
-    apply2([lampPosts[index] + .1, 0, rearRailZ], [lampPosts[index + 1] - .1, 0, rearRailZ]);
+    addNetSpan([lampPosts[index], matches ? 3.5 : 3.95, rearRailZ], [lampPosts[index + 1], matches ? 3.5 : 3.95, rearRailZ], matches ? 1.9 : .5);
+    addPlankWall([lampPosts[index] + .1, 0, rearRailZ], [lampPosts[index + 1] - .1, 0, rearRailZ]);
   }
-  const seededRandom = new SeededRandom("rules");
+  const decalWearRng = new SeededRandom("rules");
   [["NO RUNNING", -8.85], ["NO DIVING", 0], ["NO MERCY", 8.85]].forEach(([item2, item3]) => {
-    const value4 = allocateSign(court, {
+    const value = allocateSign(court, {
       size: [3.6, .5],
       kind: "decal",
       ppm: 110,
@@ -1449,23 +1456,23 @@ function pierRailings(court) {
           color: scaleColor(pierCream, .34),
           width: "expanded"
         });
-        distressPaint(x, y, z, .55, seededRandom);
+        distressPaint(x, y, z, .55, decalWearRng);
       }
     });
-    value4.layer.plane(3.6, .5, {
+    value.layer.plane(3.6, .5, {
       at: [item3, .47, rearRailZ + .05],
-      rect: value4.rect
+      rect: value.rect
     });
   });
   for (const item of [-1, 1]) {
-    const items2 = [rearRailZ, -4.4, 4.4, 9];
-    apply3(item * sideRailX, -4.4, 4.35);
-    apply3(item * sideRailX, 4.4, 4.35);
-    apply3(item * sideRailX, 9, 1.5, .1);
-    apply([item * sideRailX, 3.95, items2[0]], [item * sideRailX, 3.95, items2[1]], .35);
-    apply([item * sideRailX, 3.95, items2[1]], [item * sideRailX, 3.95, items2[2]], .75);
-    apply([item * sideRailX, 3.95, items2[2]], [item * sideRailX, 1.25, items2[3]], .2);
-    apply2([item * sideRailX, 0, rearRailZ + .1], [item * sideRailX, 0, 9]);
+    const items = [rearRailZ, -4.4, 4.4, 9];
+    addFencePost(item * sideRailX, -4.4, 4.35);
+    addFencePost(item * sideRailX, 4.4, 4.35);
+    addFencePost(item * sideRailX, 9, 1.5, .1);
+    addNetSpan([item * sideRailX, 3.95, items[0]], [item * sideRailX, 3.95, items[1]], .35);
+    addNetSpan([item * sideRailX, 3.95, items[1]], [item * sideRailX, 3.95, items[2]], .75);
+    addNetSpan([item * sideRailX, 3.95, items[2]], [item * sideRailX, 1.25, items[3]], .2);
+    addPlankWall([item * sideRailX, 0, rearRailZ + .1], [item * sideRailX, 0, 9]);
   }
 }
 function addOverheadStrings(court, bulbs) {
@@ -2315,6 +2322,7 @@ function paintBoardwalk(ctx) {
   }
   distressPaint(ctx, 2720, 1680, .2, random, true);
 }
+// Define the 40 by 66 metre plank floor and tide mural, cut away the boards over the steps and water and use the shared sun direction and intensity for the glint.
 const plankFloor = uniforms => ({
   surface: "wood",
   size: [deckHalfWidth * 2, 66],
@@ -2451,54 +2459,55 @@ function gullGeometry() {
     idx
   };
 }
+// Seed one gull per perch and return a trigger that starts staggered flights out over the water and back only when more than 13 seconds have elapsed since the last launch.
 function addGulls(court, uniforms) {
-  const value = gullGeometry();
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array(value.pos), 3));
-  instancedBufferGeometry.setAttribute("normal", new BufferAttribute(new Float32Array(value.nrm), 3));
-  instancedBufferGeometry.setAttribute("aCol", new BufferAttribute(new Float32Array(value.col), 3));
-  instancedBufferGeometry.setAttribute("aWing", new BufferAttribute(new Float32Array(value.wing), 2));
-  instancedBufferGeometry.setIndex(value.idx);
-  const float32Array = new Float32Array(uniforms.length * 4);
-  const float32Array2 = new Float32Array(uniforms.length * 4);
+  const gullModel = gullGeometry();
+  const geometry = new InstancedBufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(gullModel.pos), 3));
+  geometry.setAttribute("normal", new BufferAttribute(new Float32Array(gullModel.nrm), 3));
+  geometry.setAttribute("aCol", new BufferAttribute(new Float32Array(gullModel.col), 3));
+  geometry.setAttribute("aWing", new BufferAttribute(new Float32Array(gullModel.wing), 2));
+  geometry.setIndex(gullModel.idx);
+  const positionsAndYaw = new Float32Array(uniforms.length * 4);
+  const flightSeeds = new Float32Array(uniforms.length * 4);
   uniforms.forEach((item, index) => {
-    float32Array.set([item[0], item[1], item[2], court.rng.next() * 6.283], index * 4);
-    float32Array2.set([court.rng.next(), court.rng.next(), court.rng.next(), court.rng.next()], index * 4);
+    positionsAndYaw.set([item[0], item[1], item[2], court.rng.next() * 6.283], index * 4);
+    flightSeeds.set([court.rng.next(), court.rng.next(), court.rng.next(), court.rng.next()], index * 4);
   });
-  instancedBufferGeometry.setAttribute("aAt", new InstancedBufferAttribute(float32Array, 4));
-  instancedBufferGeometry.setAttribute("aRn", new InstancedBufferAttribute(float32Array2, 4));
-  instancedBufferGeometry.instanceCount = uniforms.length;
+  geometry.setAttribute("aAt", new InstancedBufferAttribute(positionsAndYaw, 4));
+  geometry.setAttribute("aRn", new InstancedBufferAttribute(flightSeeds, 4));
+  geometry.instanceCount = uniforms.length;
   const {
-    key,
-    hemi,
-    fill
+    key: keyLight,
+    hemi: hemisphereLight,
+    fill: fillLight
   } = court.look;
-  const uStart = {
+  const flightStart = {
     value: -1e3
   };
-  const shaderMaterial = new ShaderMaterial({
+  const material = new ShaderMaterial({
     name: "gulls",
     side: DoubleSide,
     uniforms: {
       ...pierTimeUniforms(),
-      uStart,
+      uStart: flightStart,
       uKeyD: {
-        value: new Vector3(...key.dir).normalize()
+        value: new Vector3(...keyLight.dir).normalize()
       },
       uKeyC: {
-        value: newColor(key.color).multiplyScalar(key.intensity * .3)
+        value: newColor(keyLight.color).multiplyScalar(keyLight.intensity * .3)
       },
       uFillC: {
-        value: newColor(fill?.color ?? "#ffffff").multiplyScalar((fill?.intensity ?? 0) * .3)
+        value: newColor(fillLight?.color ?? "#ffffff").multiplyScalar((fillLight?.intensity ?? 0) * .3)
       },
       uFillD: {
-        value: new Vector3(...(fill?.dir ?? [0, 1, 0])).normalize()
+        value: new Vector3(...(fillLight?.dir ?? [0, 1, 0])).normalize()
       },
       uUp: {
-        value: newColor(hemi.sky).multiplyScalar(hemi.intensity * .3)
+        value: newColor(hemisphereLight.sky).multiplyScalar(hemisphereLight.intensity * .3)
       },
       uDown: {
-        value: newColor(hemi.ground).multiplyScalar(hemi.intensity * .3)
+        value: newColor(hemisphereLight.ground).multiplyScalar(hemisphereLight.intensity * .3)
       }
     },
     vertexShader: `
@@ -2542,20 +2551,20 @@ function addGulls(court, uniforms) {
         gl_FragColor = vec4( vC * mix( l, uLightsColor * 0.10 + 0.012, uLightsOut ), 1.0 );
       }`
   });
-  const mesh = new Mesh(instancedBufferGeometry, shaderMaterial);
-  mesh.name = "gulls";
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  court.add(mesh, {
+  const gulls = new Mesh(geometry, material);
+  gulls.name = "gulls";
+  gulls.frustumCulled = false;
+  gulls.matrixAutoUpdate = false;
+  court.add(gulls, {
     reflect: false
   });
-  let result = 0;
-  court.onFrame(value2 => {
-    result = value2.time;
+  let timeSeconds = 0;
+  court.onFrame(value => {
+    timeSeconds = value.time;
   });
   return () => {
-    if (result - uStart.value > gullPeriod) {
-      uStart.value = result;
+    if (timeSeconds - flightStart.value > gullPeriod) {
+      flightStart.value = timeSeconds;
     }
   };
 }
@@ -2789,111 +2798,112 @@ function addEclipse(court, uniforms) {
 const coasterPath = [[13.5, 5.2, -36], [17.5, 9.4, -36.4], [21.5, 14.2, -37], [24.4, 14.6, -37.6], [27.6, 9.6, -38.2], [31.5, 4.2, -38.6], [36.5, 3.6, -38.6], [41.5, 7.4, -38.4], [46.5, 11.2, -38.4], [51.5, 8.6, -39], [57, 5.2, -41], [61.5, 6.6, -45.5], [59, 8.4, -50.5], [52, 6.4, -52.2], [44, 9.6, -52], [37, 5.4, -51.6], [30, 8.8, -51.4], [22, 5.2, -50.6], [15, 6.8, -47.6], [11.2, 5.4, -42], [11.4, 4.6, -38]];
 const coasterCars = 6;
 const lapSeconds = 21;
+// Use gravity-based segment travel times to move six cars around a 21-second loop, sharing each car transform with its riders and spacing the cars 2.5 metres apart along the track.
 function addCoaster(court, bulbs) {
-  const catmullRomCurve3 = new CatmullRomCurve3(coasterPath.map(item3 => new Vector3(...item3)), true, "centripetal");
-  const value = 260;
-  const items = catmullRomCurve3.getSpacedPoints(value);
-  const length = catmullRomCurve3.getLength();
-  const value2 = blendColors(pierCream, pierSkyColors.haze, .25);
-  const color = blendColors(pierPlum, pierSkyColors.haze, .35);
-  const vector3 = new Vector3();
-  const vector32 = new Vector3();
+  const trackCurve = new CatmullRomCurve3(coasterPath.map(item3 => new Vector3(...item3)), true, "centripetal");
+  const segmentCount = 260;
+  const trackPoints = trackCurve.getSpacedPoints(segmentCount);
+  const trackLength = trackCurve.getLength();
+  const supportColor = blendColors(pierCream, pierSkyColors.haze, .25);
+  const tieColor = blendColors(pierPlum, pierSkyColors.haze, .35);
+  const horizontalNormal = new Vector3();
+  const trackTangent = new Vector3();
   court.part({
     at: [0, 0, 0],
     cast: false
   }, () => {
-    const value8 = court.std("matte");
-    const apply3 = (value12, value13, value14, color2, value15) => {
-      const items9 = [];
-      for (let index6 = 0; index6 < value; index6 += value15) {
-        vector32.subVectors(items[(index6 + 1) % value], items[(index6 - 1 + value) % value]).normalize();
-        vector3.set(-vector32.z, 0, vector32.x).normalize();
-        items9.push([items[index6].x + vector3.x * value12, items[index6].y + value13, items[index6].z + vector3.z * value12]);
+    const value = court.std("matte");
+    const apply = (value5, value6, value7, color, value8) => {
+      const items4 = [];
+      for (let index6 = 0; index6 < segmentCount; index6 += value8) {
+        trackTangent.subVectors(trackPoints[(index6 + 1) % segmentCount], trackPoints[(index6 - 1 + segmentCount) % segmentCount]).normalize();
+        horizontalNormal.set(-trackTangent.z, 0, trackTangent.x).normalize();
+        items4.push([trackPoints[index6].x + horizontalNormal.x * value5, trackPoints[index6].y + value6, trackPoints[index6].z + horizontalNormal.z * value5]);
       }
-      value8.tube(items9, value14, {
-        color: color2,
+      value.tube(items4, value7, {
+        color,
         sides: 4,
         closed: true,
         seg: 99
       });
     };
     for (const item3 of [-1, 1]) {
-      apply3(item3 * .55, 0, .09, newColor(pierCoral), 2);
-      apply3(item3 * 1, .75, .045, scaleColor(value2, 1), 4);
-      apply3(item3 * .55, -.55, .08, scaleColor(value2, .9), 4);
+      apply(item3 * .55, 0, .09, newColor(pierCoral), 2);
+      apply(item3 * 1, .75, .045, scaleColor(supportColor, 1), 4);
+      apply(item3 * .55, -.55, .08, scaleColor(supportColor, .9), 4);
     }
-    const value9 = 5;
+    const value2 = 5;
     let values = null;
-    for (let index3 = 0; index3 < value; index3 += value9) {
-      const point = items[index3];
-      vector32.subVectors(items[(index3 + 1) % value], items[(index3 - 1 + value) % value]).normalize();
-      vector3.set(-vector32.z, 0, vector32.x).normalize();
-      const value10 = .95 + (point.y - seaLevel) * .07;
-      const apply4 = (first, second) => {
-        const value12 = .85 + (point.y - second) / (point.y - seaLevel) * value10;
-        return [point.x + vector3.x * first * value12, second, point.z + vector3.z * first * value12];
+    for (let index3 = 0; index3 < segmentCount; index3 += value2) {
+      const point = trackPoints[index3];
+      trackTangent.subVectors(trackPoints[(index3 + 1) % segmentCount], trackPoints[(index3 - 1 + segmentCount) % segmentCount]).normalize();
+      horizontalNormal.set(-trackTangent.z, 0, trackTangent.x).normalize();
+      const value3 = .95 + (point.y - seaLevel) * .07;
+      const apply2 = (first, second) => {
+        const value5 = .85 + (point.y - second) / (point.y - seaLevel) * value3;
+        return [point.x + horizontalNormal.x * first * value5, second, point.z + horizontalNormal.z * first * value5];
       };
       const matches = point.z > -45;
       for (const item4 of [-1, 1]) {
-        value8.beam(apply4(item4, seaLevel - .5), apply4(item4, point.y + .8), .17, .17, {
-          color: item4 > 0 || !matches ? value2 : scaleColor(value2, .9),
+        value.beam(apply2(item4, seaLevel - .5), apply2(item4, point.y + .8), .17, .17, {
+          color: item4 > 0 || !matches ? supportColor : scaleColor(supportColor, .9),
           seg: 99
         });
       }
       const maxValue = Math.max(1, Math.floor((point.y - seaLevel) / 2.5));
-      const items6 = [];
+      const items = [];
       for (let index4 = 0; index4 <= maxValue; index4++) {
-        const value11 = seaLevel + .8 + index4 * 2.5;
-        if (value11 > point.y - .4) {
+        const value4 = seaLevel + .8 + index4 * 2.5;
+        if (value4 > point.y - .4) {
           break;
         }
-        value8.beam(apply4(-1, value11), apply4(1, value11), .09, .14, {
-          color: scaleColor(value2, .82),
+        value.beam(apply2(-1, value4), apply2(1, value4), .09, .14, {
+          color: scaleColor(supportColor, .82),
           seg: 99
         });
-        items6.push([new Vector3(...apply4(-1, value11)), new Vector3(...apply4(1, value11))]);
+        items.push([new Vector3(...apply2(-1, value4)), new Vector3(...apply2(1, value4))]);
       }
       if (values && matches) {
-        for (let index5 = 0; index5 < Math.min(values.length, items6.length); index5++) {
-          const [items7, items8] = [values[index5], items6[index5]];
-          value8.beam([items7[1].x, items7[1].y, items7[1].z], [items8[1].x, items8[1].y, items8[1].z], .08, .13, {
-            color: scaleColor(value2, .9),
+        for (let index5 = 0; index5 < Math.min(values.length, items.length); index5++) {
+          const [items2, items3] = [values[index5], items[index5]];
+          value.beam([items2[1].x, items2[1].y, items2[1].z], [items3[1].x, items3[1].y, items3[1].z], .08, .13, {
+            color: scaleColor(supportColor, .9),
             seg: 99
           });
-          if (index5 + 1 < items6.length) {
-            value8.beam([items7[1].x, items7[1].y, items7[1].z], [items6[index5 + 1][1].x, items6[index5 + 1][1].y, items6[index5 + 1][1].z], .05, .11, {
-              color: scaleColor(value2, .82),
+          if (index5 + 1 < items.length) {
+            value.beam([items2[1].x, items2[1].y, items2[1].z], [items[index5 + 1][1].x, items[index5 + 1][1].y, items[index5 + 1][1].z], .05, .11, {
+              color: scaleColor(supportColor, .82),
               seg: 99
             });
           }
           if (index5 + 1 < values.length) {
-            value8.beam([items8[1].x, items8[1].y, items8[1].z], [values[index5 + 1][1].x, values[index5 + 1][1].y, values[index5 + 1][1].z], .05, .11, {
-              color: scaleColor(value2, .82),
+            value.beam([items3[1].x, items3[1].y, items3[1].z], [values[index5 + 1][1].x, values[index5 + 1][1].y, values[index5 + 1][1].z], .05, .11, {
+              color: scaleColor(supportColor, .82),
               seg: 99
             });
           }
         }
       }
-      value8.beam([point.x - vector3.x * 1.05, point.y - .1, point.z - vector3.z * 1.05], [point.x + vector3.x * 1.05, point.y - .1, point.z + vector3.z * 1.05], .14, .1, {
-        color,
+      value.beam([point.x - horizontalNormal.x * 1.05, point.y - .1, point.z - horizontalNormal.z * 1.05], [point.x + horizontalNormal.x * 1.05, point.y - .1, point.z + horizontalNormal.z * 1.05], .14, .1, {
+        color: tieColor,
         seg: 99
       });
-      values = items6;
+      values = items;
     }
   });
-  for (let index = 0; index < value; index += 1) {
-    if (!(items[index].z < -44 && index % 2)) {
-      bulbs.bulb([items[index].x, items[index].y + .82, items[index].z + 1.02], .085, bulbWhite, 1);
+  for (let index = 0; index < segmentCount; index += 1) {
+    if (!(trackPoints[index].z < -44 && index % 2)) {
+      bulbs.bulb([trackPoints[index].x, trackPoints[index].y + .82, trackPoints[index].z + 1.02], .085, bulbWhite, 1);
     }
   }
-  const float32Array = new Float32Array(value + 1);
-  const value3 = Math.max(...items.map(item3 => item3.y)) + 1.6;
-  for (let index2 = 0; index2 < value; index2++) {
-    float32Array[index2 + 1] = float32Array[index2] + length / value / Math.sqrt(2 * 9.8 * (value3 - items[index2].y));
+  const cumulativeTravelTimes = new Float32Array(segmentCount + 1);
+  const energyReferenceHeight = Math.max(...trackPoints.map(item3 => item3.y)) + 1.6;
+  for (let index2 = 0; index2 < segmentCount; index2++) {
+    cumulativeTravelTimes[index2 + 1] = cumulativeTravelTimes[index2] + trackLength / segmentCount / Math.sqrt(2 * 9.8 * (energyReferenceHeight - trackPoints[index2].y));
   }
-  const value4 = float32Array[value];
-  const value5 = court.b.part();
-  value5.layer("car", court.surface({
+  const totalTravelTime = cumulativeTravelTimes[segmentCount];
+  const carBuilder = court.b.part();
+  carBuilder.layer("car", court.surface({
     baked: false
   }), {
     baked: false,
@@ -2903,114 +2913,114 @@ function addCoaster(court, bulbs) {
     top: "#ffffff",
     bevel: .06
   });
-  const apply = value8 => {
+  const finishGeometry = value => {
     const group = new Group();
-    value8.finish(group, null, 0);
+    value.finish(group, null, 0);
     return group.children[0].geometry;
   };
-  const value6 = court.b.part();
-  const value7 = value6.layer("riders", court.surface({
+  const riderBuilder = court.b.part();
+  const riderLayer = riderBuilder.layer("riders", court.surface({
     baked: false
   }), {
     baked: false,
     whole: true
   });
-  const items2 = ["#e0a27c", "#a86a48", "#f0bd98", "#c4825a"];
-  const items3 = ["#7a3f2c", "#4a2c3a", "#e0a850", "#8a3a4a"];
-  const items4 = [pierCream, "#58b5b0", pierGold, pierLilac];
+  const skinColors = ["#e0a27c", "#a86a48", "#f0bd98", "#c4825a"];
+  const hairColors = ["#7a3f2c", "#4a2c3a", "#e0a850", "#8a3a4a"];
+  const shirtColors = [pierCream, "#58b5b0", pierGold, pierLilac];
   [[.2, -.32], [.2, .32], [-.55, -.32], [-.55, .32]].forEach(([item3, item4], index3) => {
-    const color2 = items2[index3];
-    value7.sphere(.175, {
+    const color = skinColors[index3];
+    riderLayer.sphere(.175, {
       at: [item3, 1.36, item4],
-      color: color2,
+      color,
       sides: 7
     });
-    value7.sphere(.19, {
+    riderLayer.sphere(.19, {
       at: [item3 - .05, 1.42, item4],
-      color: items3[index3],
+      color: hairColors[index3],
       sides: 7,
       scale: [1, .85, 1]
     });
-    value7.lathe([[.24, .75], [.25, 1.05], [.09, 1.2]], {
+    riderLayer.lathe([[.24, .75], [.25, 1.05], [.09, 1.2]], {
       at: [item3, 0, item4],
-      color: items4[index3],
+      color: shirtColors[index3],
       sides: 7
     });
     if (index3 < 3) {
       for (const item5 of [-1, 1]) {
-        value7.pipe([item3, 1.1, item4 + item5 * .21], [item3 - .16, 1.66, item4 + item5 * .24], .045, {
-          color: color2,
+        riderLayer.pipe([item3, 1.1, item4 + item5 * .21], [item3 - .16, 1.66, item4 + item5 * .24], .045, {
+          color,
           sides: 4,
           seg: 9
         });
       }
     }
   });
-  const items5 = Array.from({
+  const carInstances = Array.from({
     length: coasterCars
   }, (first, second) => ({
     color: second === 0 ? pierGold : second % 2 ? pierCoral : seaGreen
   }));
-  const instances = buildInstances(apply(value5), court.surface({
+  const train = buildInstances(finishGeometry(carBuilder), court.surface({
     roughness: .4,
     paint: .15,
     baked: false,
     vertexColors: true
-  }), items5, {
+  }), carInstances, {
     cast: false,
     receive: false
   });
-  const instances2 = buildInstances(apply(value6), court.surface({
+  const riders = buildInstances(finishGeometry(riderBuilder), court.surface({
     roughness: .9,
     baked: false,
     vertexColors: true
-  }), items5.map(() => ({
+  }), carInstances.map(() => ({
     color: "#ffffff"
   })), {
     cast: false,
     receive: false
   });
-  instances2.instanceMatrix = instances.instanceMatrix;
-  for (const [item, item2] of [[instances, "coaster:train"], [instances2, "coaster:riders"]]) {
+  riders.instanceMatrix = train.instanceMatrix;
+  for (const [item, item2] of [[train, "coaster:train"], [riders, "coaster:riders"]]) {
     item.name = item2;
     item.frustumCulled = false;
     court.add(item, {
       reflect: false
     });
   }
-  const matrix4 = new Matrix4();
-  const vector33 = new Vector3();
-  const vector34 = new Vector3();
-  const vector35 = new Vector3();
-  const vector36 = new Vector3();
-  const apply2 = value8 => {
+  const carTransform = new Matrix4();
+  const carForward = new Vector3();
+  const carUp = new Vector3();
+  const carSide = new Vector3();
+  const carPosition = new Vector3();
+  const trackIndexAtTime = value => {
     let result = 0;
-    let value9 = value;
-    for (; value9 - result > 1;) {
-      const value10 = result + value9 >> 1;
-      if (float32Array[value10] <= value8) {
-        result = value10;
+    let segmentCount2 = segmentCount;
+    for (; segmentCount2 - result > 1;) {
+      const value2 = result + segmentCount2 >> 1;
+      if (cumulativeTravelTimes[value2] <= value) {
+        result = value2;
       } else {
-        value9 = value10;
+        segmentCount2 = value2;
       }
     }
-    return result + (value8 - float32Array[result]) / (float32Array[result + 1] - float32Array[result]);
+    return result + (value - cumulativeTravelTimes[result]) / (cumulativeTravelTimes[result + 1] - cumulativeTravelTimes[result]);
   };
-  court.onFrame(value8 => {
-    const value9 = apply2((value8.time / lapSeconds % 1 + 1) % 1 * value4);
+  court.onFrame(value => {
+    const value2 = trackIndexAtTime((value.time / lapSeconds % 1 + 1) % 1 * totalTravelTime);
     for (let index3 = 0; index3 < coasterCars; index3++) {
-      const value10 = (value9 - index3 * (2.5 * value / length) + value) % value;
-      const value11 = Math.floor(value10) % value;
-      const item3 = items[value11];
-      const item4 = items[(value11 + 1) % value];
-      vector36.copy(item3).lerp(item4, value10 - Math.floor(value10));
-      vector33.subVectors(items[(value11 + 2) % value], items[(value11 - 1 + value) % value]).normalize();
-      vector35.crossVectors(vector33, vector34.set(0, 1, 0)).normalize();
-      vector34.crossVectors(vector35, vector33);
-      matrix4.makeBasis(vector33, vector34, vector35).setPosition(vector36);
-      instances.setMatrixAt(index3, matrix4);
+      const value3 = (value2 - index3 * (2.5 * segmentCount / trackLength) + segmentCount) % segmentCount;
+      const value4 = Math.floor(value3) % segmentCount;
+      const trackPoint = trackPoints[value4];
+      const trackPoint2 = trackPoints[(value4 + 1) % segmentCount];
+      carPosition.copy(trackPoint).lerp(trackPoint2, value3 - Math.floor(value3));
+      carForward.subVectors(trackPoints[(value4 + 2) % segmentCount], trackPoints[(value4 - 1 + segmentCount) % segmentCount]).normalize();
+      carSide.crossVectors(carForward, carUp.set(0, 1, 0)).normalize();
+      carUp.crossVectors(carSide, carForward);
+      carTransform.makeBasis(carForward, carUp, carSide).setPosition(carPosition);
+      train.setMatrixAt(index3, carTransform);
     }
-    instances.instanceMatrix.needsUpdate = true;
+    train.instanceMatrix.needsUpdate = true;
   });
 }
 function addTowerRide(court, bulbs) {
@@ -3126,35 +3136,36 @@ function addTowerRide(court, bulbs) {
 const highStrikerBase = [6.95, 0, -12.7];
 const strikerHeight = 6.3;
 const strikerLabels = ["PLANKTON", "SHRIMP", "MACKEREL", "MARLIN", "LEVIATHAN"];
+// Animate the bouncing puck, accept only stronger hits until it lands and fire sparks once at the bell for strikes of at least 0.98 strength.
 function addHighStriker(court, bulbs) {
   court.b.group({
     at: highStrikerBase
   }, () => {
-    const value5 = court.std("wood");
-    const value6 = court.std("satin");
-    value5.box(1.25, .34, 1.1, {
+    const value2 = court.std("wood");
+    const value3 = court.std("satin");
+    value2.box(1.25, .34, 1.1, {
       at: [0, .17, .05],
       color: scaleColor(pierPlum, 1.1),
       bevel: .03
     });
-    value6.cyl(.24, .27, .14, {
+    value3.cyl(.24, .27, .14, {
       at: [0, .34, .32],
       color: pierCoral,
       sides: 14,
       bevel: .03
     });
-    value5.box(.74, strikerHeight - .3, .14, {
+    value2.box(.74, strikerHeight - .3, .14, {
       at: [0, strikerHeight / 2 + .2, -.12],
       color: pierCream,
       bevel: .02
     });
     for (const item2 of [-1, 1]) {
-      value6.box(.07, strikerHeight - .2, .2, {
+      value3.box(.07, strikerHeight - .2, .2, {
         at: [item2 * .41, strikerHeight / 2 + .22, -.1],
         color: pierCoral,
         bevel: .015
       });
-      value6.beam([item2 * .42, 2.2, -.2], [item2 * .42, .1, -1], .07, .07, {
+      value3.beam([item2 * .42, 2.2, -.2], [item2 * .42, .1, -1], .07, .07, {
         color: pierShadow
       });
     }
@@ -3183,34 +3194,34 @@ function addHighStriker(court, bulbs) {
         drawing.fillRect(y * .58, 0, y * .16, z);
       }
     });
-    const value7 = Array.from({
+    const value4 = Array.from({
       length: 24
     }, (first, second) => {
-      const value8 = second / 24 * 6.283;
-      const value9 = second % 2 ? .52 : .86;
-      return [Math.cos(value8) * value9, Math.sin(value8) * value9];
+      const value5 = second / 24 * 6.283;
+      const value6 = second % 2 ? .52 : .86;
+      return [Math.cos(value5) * value6, Math.sin(value5) * value6];
     });
-    value6.prism(value7, .08, {
+    value3.prism(value4, .08, {
       at: [0, strikerHeight + .55, -.12],
       color: pierGold,
       bevel: .015
     });
-    value6.cyl(.42, .42, .06, {
+    value3.cyl(.42, .42, .06, {
       at: [0, strikerHeight + .55, -.07],
       rot: [Math.PI / 2, 0, 0],
       color: pierCoral,
       sides: 18
     });
-    value6.lathe([[.27, 0], [.24, .06], [.17, .2], [.08, .27], [.01, .28]], {
+    value3.lathe([[.27, 0], [.24, .06], [.17, .2], [.08, .27], [.01, .28]], {
       at: [.06, strikerHeight + .42, .1],
       color: "#ffcf5a",
       sides: 14
     });
-    value6.pipe([.75, .05, .5], [.5, 1.25, .1], .026, {
+    value3.pipe([.75, .05, .5], [.5, 1.25, .1], .026, {
       color: "#b98a5a",
       sides: 6
     });
-    value6.cyl(.12, .12, .34, {
+    value3.cyl(.12, .12, .34, {
       at: [.78, .02, .38],
       rot: [Math.PI / 2, .4, 0],
       color: pierCoral,
@@ -3229,7 +3240,7 @@ function addHighStriker(court, bulbs) {
     const value = index2 / 12 * 6.283;
     bulbs.bulb([highStrikerBase[0] + Math.cos(value) * .86, strikerHeight + .55 + Math.sin(value) * .86, highStrikerBase[2]], .055, bulbWhite, 3);
   }
-  const value2 = court.part({
+  const puck = court.part({
     at: [highStrikerBase[0] + .11, .5, highStrikerBase[2] + .02],
     cast: false
   }, () => {
@@ -3238,42 +3249,42 @@ function addHighStriker(court, bulbs) {
       bevel: .03
     });
   });
-  const value3 = addBurst(court, {
+  const bellSparks = addBurst(court, {
     kind: "sparks",
     from: [[highStrikerBase[0], strikerHeight + .55, highStrikerBase[2] + .2, .3, .1]],
     count: 70
   });
-  const value4 = .52;
-  let result = 0;
-  let value42 = value4;
-  let enabled = false;
-  let result2 = 0;
-  court.onFrame(value5 => {
-    if (!(value42 <= value4 && result <= 0)) {
-      result -= 9.8 * value5.dt;
-      value42 += result * value5.dt;
-      if (value42 > strikerHeight + .18) {
-        value42 = strikerHeight + .18;
-        result = -Math.abs(result) * .25;
-        if (!enabled) {
-          enabled = true;
-          value3.fire();
+  const restHeight = .52;
+  let verticalVelocity = 0;
+  let puckHeight = restHeight;
+  let suppressBellSparks = false;
+  let peakStrike = 0;
+  court.onFrame(value2 => {
+    if (!(puckHeight <= restHeight && verticalVelocity <= 0)) {
+      verticalVelocity -= 9.8 * value2.dt;
+      puckHeight += verticalVelocity * value2.dt;
+      if (puckHeight > strikerHeight + .18) {
+        puckHeight = strikerHeight + .18;
+        verticalVelocity = -Math.abs(verticalVelocity) * .25;
+        if (!suppressBellSparks) {
+          suppressBellSparks = true;
+          bellSparks.fire();
         }
       }
-      if (value42 < value4) {
-        value42 = value4;
-        result = result < -1.4 ? -result * .28 : 0;
-        result2 = 0;
+      if (puckHeight < restHeight) {
+        puckHeight = restHeight;
+        verticalVelocity = verticalVelocity < -1.4 ? -verticalVelocity * .28 : 0;
+        peakStrike = 0;
       }
-      value2.position.y = value42;
+      puck.position.y = puckHeight;
     }
   });
-  return value5 => {
-    if (!(value5 <= result2)) {
-      result2 = value5;
-      enabled = value5 < .98;
-      result = Math.sqrt(2 * 9.8 * (strikerHeight - value4 + .4) * Math.max(.05, value5)) * (value5 >= .98 ? 1.12 : 1);
-      value42 = Math.max(value42, value4 + .001);
+  return value2 => {
+    if (!(value2 <= peakStrike)) {
+      peakStrike = value2;
+      suppressBellSparks = value2 < .98;
+      verticalVelocity = Math.sqrt(2 * 9.8 * (strikerHeight - restHeight + .4) * Math.max(.05, value2)) * (value2 >= .98 ? 1.12 : 1);
+      puckHeight = Math.max(puckHeight, restHeight + .001);
     }
   };
 }
@@ -3884,25 +3895,26 @@ function addSteamer(court) {
   });
 }
 const sprayJets = [[-3.9, -15.2, 1.7], [3.9, -15.2, 1.7], [-7.4, -17.7, 1.1], [7.4, -17.7, 1.1], [20.9, -4.5, .7], [20.9, 7.5, .7], [-20.9, 1.5, .7], [-20.9, 10, .7]];
+// Seed foam and droplet instances at eight spray sites and return a trigger that can amplify the first four only after more than 3.4 seconds since the previous hit.
 function addSeaSpray(court, uniforms) {
-  const value = Math.max(20, Math.round(84 * court.quality.density)) * sprayJets.length;
-  const float32Array = new Float32Array(value * 4);
-  const float32Array2 = new Float32Array(value * 4);
-  for (let index = 0; index < value; index++) {
-    const value2 = index % sprayJets.length;
-    float32Array.set([...sprayJets[value2], value2], index * 4);
-    float32Array2.set([court.rng.next(), court.rng.next(), court.rng.next(), court.rng.next()], index * 4);
+  const particleCount = Math.max(20, Math.round(84 * court.quality.density)) * sprayJets.length;
+  const spraySites = new Float32Array(particleCount * 4);
+  const particleSeeds = new Float32Array(particleCount * 4);
+  for (let index = 0; index < particleCount; index++) {
+    const value = index % sprayJets.length;
+    spraySites.set([...sprayJets[value], value], index * 4);
+    particleSeeds.set([court.rng.next(), court.rng.next(), court.rng.next(), court.rng.next()], index * 4);
   }
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-  instancedBufferGeometry.setAttribute("aS", new InstancedBufferAttribute(float32Array, 4));
-  instancedBufferGeometry.setAttribute("aR", new InstancedBufferAttribute(float32Array2, 4));
-  instancedBufferGeometry.instanceCount = value;
-  const uHit = {
+  const geometry = new InstancedBufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.setAttribute("aS", new InstancedBufferAttribute(spraySites, 4));
+  geometry.setAttribute("aR", new InstancedBufferAttribute(particleSeeds, 4));
+  geometry.instanceCount = particleCount;
+  const hitTimeAndStrength = {
     value: new Vector2(-1e3, 0)
   };
-  const shaderMaterial = new ShaderMaterial({
+  const material = new ShaderMaterial({
     name: "pier-spray",
     transparent: true,
     depthWrite: false,
@@ -3914,7 +3926,7 @@ function addSeaSpray(court, uniforms) {
       ...latticeUniforms,
       ...pierTimeUniforms(),
       uSun: uniforms.uSun,
-      uHit,
+      uHit: hitTimeAndStrength,
       uPale: {
         value: newColor("#c8b6dc")
       },
@@ -3955,21 +3967,21 @@ function addSeaSpray(court, uniforms) {
         gl_FragColor = vec4( vC.rgb * mix( vec3( 0.62, 0.56, 0.74 ), vec3( 1.08 ), smoothstep( -0.1, 0.6, m + vQ.y * 0.3 ) ) * a, a );
       }`
   });
-  const mesh = new Mesh(instancedBufferGeometry, shaderMaterial);
-  mesh.name = "spray";
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 8;
-  court.add(mesh, {
+  const spray = new Mesh(geometry, material);
+  spray.name = "spray";
+  spray.frustumCulled = false;
+  spray.matrixAutoUpdate = false;
+  spray.renderOrder = 8;
+  court.add(spray, {
     reflect: false
   });
-  let result = 0;
-  court.onFrame(value3 => {
-    result = value3.time;
+  let timeSeconds = 0;
+  court.onFrame(value2 => {
+    timeSeconds = value2.time;
   });
-  return value3 => {
-    if (result - uHit.value.x > 3.4) {
-      uHit.value.set(result, value3);
+  return value2 => {
+    if (timeSeconds - hitTimeAndStrength.value.x > 3.4) {
+      hitTimeAndStrength.value.set(timeSeconds, value2);
     }
   };
 }
@@ -4045,23 +4057,24 @@ function addPierSun(court, uniforms) {
 const tideBoardBase = [-6.98, 0, -13.4];
 const tideDialY = 4.82;
 const tideRadius = .8;
+// Pair the flip scoreboard and NEXT TIDES sign with a swaying needle that eases toward a score difference capped at nine points in either direction.
 function addTideBoard(court, bulbs) {
   court.b.group({
     at: tideBoardBase
   }, () => {
-    const value3 = court.std("wood");
-    const value4 = court.std("satin");
-    value3.box(1.5, .34, 1.1, {
+    const value2 = court.std("wood");
+    const value3 = court.std("satin");
+    value2.box(1.5, .34, 1.1, {
       at: [0, .17, 0],
       color: scaleColor(pierPlum, 1.1),
       bevel: .03
     });
     for (const item of [-1, 1]) {
-      value3.box(.13, 4.6, .13, {
+      value2.box(.13, 4.6, .13, {
         at: [item * .68, 2.5, -.08],
         color: railBrown
       });
-      value4.beam([item * .68, 2, -.12], [item * .68, .1, -.95], .07, .07, {
+      value3.beam([item * .68, 2, -.12], [item * .68, .1, -.95], .07, .07, {
         color: pierShadow
       });
     }
@@ -4072,7 +4085,7 @@ function addTideBoard(court, bulbs) {
       case: scaleColor(pierCoral, .75),
       colors: ["#ff9a3c", "#58b8e8", "#ffd98a"]
     });
-    value3.box(1.46, 1.5, .06, {
+    value2.box(1.46, 1.5, .06, {
       at: [0, 1.36, -.04],
       color: scaleColor(seaGreen, .75),
       bevel: .02
@@ -4090,33 +4103,33 @@ function addTideBoard(court, bulbs) {
           width: "condensed"
         });
         [["LOW", "TOO EARLY"], ["HIGH", "TONIGHT"], ["LOW", "IF YOU MISS"], ["HIGH", "ON A LOB"]].forEach(([item2, item3], index2) => {
-          const value5 = z * (.31 + index2 * .18);
+          const value4 = z * (.31 + index2 * .18);
           drawing.fillStyle = "rgba(244,227,198,0.16)";
-          drawing.fillRect(y * .07, value5 - z * .075, y * .86, z * .15);
-          environmentPaintText(drawing, item2, y * .22, value5, y * .22, z * .095, {
+          drawing.fillRect(y * .07, value4 - z * .075, y * .86, z * .15);
+          environmentPaintText(drawing, item2, y * .22, value4, y * .22, z * .095, {
             color: pierCream,
             width: "condensed"
           });
-          environmentPaintText(drawing, item3, y * .64, value5, y * .5, z * .085, {
+          environmentPaintText(drawing, item3, y * .64, value4, y * .5, z * .085, {
             color: pierCream,
             width: "condensed"
           });
         });
       }
     });
-    value4.cyl(tideRadius + .12, tideRadius + .12, .2, {
+    value3.cyl(tideRadius + .12, tideRadius + .12, .2, {
       at: [0, tideDialY, -.14],
       rot: [Math.PI / 2, 0, 0],
       color: pierCoral,
       sides: 28,
       bevel: .03
     });
-    value4.lathe([[1.06, 0], [.7, .3], [.32, .62], [.03, 1.05]], {
+    value3.lathe([[1.06, 0], [.7, .3], [.32, .62], [.03, 1.05]], {
       at: [0, tideDialY + .72, -.05],
       color: seaGreen,
       sides: 8
     });
-    value4.sphere(.09, {
+    value3.sphere(.09, {
       at: [0, tideDialY + 1.8, -.05],
       color: pierGold,
       sides: 8
@@ -4153,11 +4166,11 @@ function addTideBoard(court, bulbs) {
         drawing.strokeStyle = cssColor(pierInk);
         drawing.lineWidth = 3;
         for (let index3 = 0; index3 <= 12; index3++) {
-          const value5 = Math.PI + index3 / 12 * Math.PI;
-          const value6 = index3 % 3 ? .88 : .8;
+          const value4 = Math.PI + index3 / 12 * Math.PI;
+          const value5 = index3 % 3 ? .88 : .8;
           drawing.beginPath();
-          drawing.moveTo(ratio + Math.cos(value5) * ratio * value6, ratio + Math.sin(value5) * ratio * value6);
-          drawing.lineTo(ratio + Math.cos(value5) * ratio * .95, ratio + Math.sin(value5) * ratio * .95);
+          drawing.moveTo(ratio + Math.cos(value4) * ratio * value5, ratio + Math.sin(value4) * ratio * value5);
+          drawing.lineTo(ratio + Math.cos(value4) * ratio * .95, ratio + Math.sin(value4) * ratio * .95);
           drawing.stroke();
         }
         environmentPaintText(drawing, "LOW", ratio * .38, ratio * 1.3, ratio * .5, ratio * .22, {
@@ -4177,82 +4190,83 @@ function addTideBoard(court, bulbs) {
       chase: index / 16
     });
   }
-  const value2 = court.part({
+  const needle = court.part({
     at: [tideBoardBase[0], tideDialY, tideBoardBase[2] + .13],
     cast: false,
     reflect: false
   }, () => {
-    const value3 = court.std("satin");
-    value3.prism([[-.05, -.16], [.05, -.16], [.035, .42], [.11, .42], [0, .68], [-.11, .42], [-.035, .42]], .03, {
+    const value2 = court.std("satin");
+    value2.prism([[-.05, -.16], [.05, -.16], [.035, .42], [.11, .42], [0, .68], [-.11, .42], [-.035, .42]], .03, {
       color: pierInk
     });
-    value3.cyl(.09, .09, .06, {
+    value2.cyl(.09, .09, .06, {
       rot: [Math.PI / 2, 0, 0],
       color: pierGold,
       sides: 12
     });
   });
-  let result = 0;
-  court.onFrame(value3 => {
-    const maxValue = Math.max(-1, Math.min(1, (value3.score[0] - value3.score[1]) / 9));
-    result += (-maxValue * 1.45 - result) * Math.min(1, value3.dt * 1.5);
-    value2.rotation.z = result + Math.sin(value3.time * .9) * .035 + Math.sin(value3.time * 2.7) * .012;
+  let leadAngle = 0;
+  court.onFrame(value2 => {
+    const maxValue = Math.max(-1, Math.min(1, (value2.score[0] - value2.score[1]) / 9));
+    leadAngle += (-maxValue * 1.45 - leadAngle) * Math.min(1, value2.dt * 1.5);
+    needle.rotation.z = leadAngle + Math.sin(value2.time * .9) * .035 + Math.sin(value2.time * 2.7) * .012;
   });
 }
 const wheelSpokes = 18;
 const wheelCars = 12;
 const wheelHalfDepth = .95;
+// Turn the wheel and its bulbs together at −0.17 radians per second and position 12 independently rocking tubs around the hub at [0, 5.1, -36] with greater sway during gusts.
 function addFerrisWheel(court, bulbs, uniforms) {
   const wheelRadius2 = wheelRadius;
-  const at = [wheelCenter.x, wheelCenter.y, wheelCenter.z];
-  const color = blendColors(pierCoral, pierInk, .25);
-  const color2 = scaleColor(pierCream, .8);
-  const entry = court.part({
-    at,
+  const hubPosition = [wheelCenter.x, wheelCenter.y, wheelCenter.z];
+  const frameColor = blendColors(pierCoral, pierInk, .25);
+  const trimColor = scaleColor(pierCream, .8);
+  const wheel = court.part({
+    at: hubPosition,
     cast: false
   }, () => {
-    const value6 = court.std("satin");
+    const value3 = court.std("satin");
     const apply = (x, y, z) => [Math.cos(y) * x, Math.sin(y) * x, z];
     const rot = [Math.PI / 2, 0, 0];
     for (const item3 of [-wheelHalfDepth, wheelHalfDepth]) {
-      value6.torus(wheelRadius2, .1, {
+      value3.torus(wheelRadius2, .1, {
         at: [0, 0, item3],
         rot,
-        color,
+        color: frameColor,
         sides: 72,
         tube: 6
       });
-      value6.torus(wheelRadius2 - .85, .055, {
+      value3.torus(wheelRadius2 - .85, .055, {
         at: [0, 0, item3],
         rot,
-        color: color2,
+        color: trimColor,
         sides: 72,
         tube: 5
       });
-      value6.torus(wheelRadius2 * .46, .05, {
+      value3.torus(wheelRadius2 * .46, .05, {
         at: [0, 0, item3],
         rot,
-        color,
+        color: frameColor,
         sides: 48,
         tube: 5
       });
       for (let index3 = 0; index3 < wheelSpokes; index3++) {
-        const value7 = index3 / wheelSpokes * Math.PI * 2;
+        const value4 = index3 / wheelSpokes * Math.PI * 2;
         const ratio = Math.PI / wheelSpokes;
-        value6.pipe(apply(.62, value7, item3 * 1.25), apply(wheelRadius2, value7, item3), .045, {
-          color: index3 % 2 ? color2 : color,
+        value3.pipe(apply(.62, value4, item3 * 1.25), apply(wheelRadius2, value4, item3), .045, {
+          color: index3 % 2 ? trimColor : frameColor,
           sides: 5,
           cap: false,
           seg: 99
         });
-        value6.pipe(apply(wheelRadius2 - .85, value7, item3), apply(wheelRadius2, value7 + ratio, item3), .03, {
-          color: color2,
+        value3.pipe(apply(wheelRadius2 - .85, value4, item3), apply(wheelRadius2, value4 + ratio, item3), .03, {
+          color: trimColor,
           sides: 4,
           cap: false,
           seg: 99
         });
-        value6.pipe(apply(wheelRadius2, value7 + ratio, item3), apply(wheelRadius2 - .85, value7 + 2 * ratio, item3), .03, {
-          color: color2,
+        value3.pipe(apply(wheelRadius2, value4 + ratio, item3), apply(wheelRadius2 - .85, value4 + 2 * ratio, item3), .03, {
+          color: trimColor,
           sides: 4,
           cap: false,
           seg: 99
@@ -4260,29 +4274,29 @@ function addFerrisWheel(court, bulbs, uniforms) {
       }
     }
     for (let index4 = 0; index4 < wheelSpokes; index4++) {
-      const value8 = (index4 + .5) / wheelSpokes * Math.PI * 2;
-      value6.pipe(apply(wheelRadius2, value8, -wheelHalfDepth), apply(wheelRadius2, value8, wheelHalfDepth), .05, {
-        color,
+      const value5 = (index4 + .5) / wheelSpokes * Math.PI * 2;
+      value3.pipe(apply(wheelRadius2, value5, -wheelHalfDepth), apply(wheelRadius2, value5, wheelHalfDepth), .05, {
+        color: frameColor,
         sides: 5,
         cap: false,
         seg: 99
       });
-      value6.pipe(apply(wheelRadius2 * .46, value8, -wheelHalfDepth), apply(wheelRadius2 * .46, value8, wheelHalfDepth), .035, {
-        color: color2,
+      value3.pipe(apply(wheelRadius2 * .46, value5, -wheelHalfDepth), apply(wheelRadius2 * .46, value5, wheelHalfDepth), .035, {
+        color: trimColor,
         sides: 4,
         cap: false,
         seg: 99
       });
     }
     for (let index5 = 0; index5 < wheelCars; index5++) {
-      const value9 = index5 / wheelCars * Math.PI * 2;
-      value6.pipe(apply(wheelRadius2 + .02, value9, -wheelHalfDepth - .12), apply(wheelRadius2 + .02, value9, wheelHalfDepth + .12), .075, {
+      const value6 = index5 / wheelCars * Math.PI * 2;
+      value3.pipe(apply(wheelRadius2 + .02, value6, -wheelHalfDepth - .12), apply(wheelRadius2 + .02, value6, wheelHalfDepth + .12), .075, {
         color: pierInk,
         sides: 6,
         seg: 99
       });
     }
-    value6.cyl(.62, .62, wheelHalfDepth * 2.9, {
+    value3.cyl(.62, .62, wheelHalfDepth * 2.9, {
       at: [0, 0, -wheelHalfDepth * 1.45],
       rot,
       color: pierPlum,
@@ -4290,72 +4304,72 @@ function addFerrisWheel(court, bulbs, uniforms) {
       bevel: .05
     });
     for (let index6 = 0; index6 < 16; index6++) {
-      const value10 = index6 / 16 * Math.PI * 2;
-      const value11 = index6 % 2 ? .85 : 1.55;
-      const value12 = .16;
-      value6.prism([[Math.cos(value10 + value12) * .42, Math.sin(value10 + value12) * .42], [Math.cos(value10) * value11, Math.sin(value10) * value11], [Math.cos(value10 - value12) * .42, Math.sin(value10 - value12) * .42]], .05, {
+      const value7 = index6 / 16 * Math.PI * 2;
+      const value8 = index6 % 2 ? .85 : 1.55;
+      const value9 = .16;
+      value3.prism([[Math.cos(value7 + value9) * .42, Math.sin(value7 + value9) * .42], [Math.cos(value7) * value8, Math.sin(value7) * value8], [Math.cos(value7 - value9) * .42, Math.sin(value7 - value9) * .42]], .05, {
         at: [0, 0, wheelHalfDepth * 1.45 + .04],
         color: index6 % 2 ? pierGold : pierCream
       });
     }
-    value6.sphere(.42, {
+    value3.sphere(.42, {
       at: [0, 0, wheelHalfDepth * 1.45],
       color: pierGold,
       sides: 14
     });
   });
-  entry.name = "wheel";
-  const value = wheelSpokes * 4;
-  for (let index = 0; index < value; index++) {
-    const value2 = index / value * Math.PI * 2;
-    uniforms.bulb([Math.cos(value2) * (wheelRadius2 + .02), Math.sin(value2) * (wheelRadius2 + .02), wheelHalfDepth + .16], .125, index % 4 === 0 ? "#ff8f6a" : bulbWhite, 0, {
+  wheel.name = "wheel";
+  const rimBulbCount = wheelSpokes * 4;
+  for (let index = 0; index < rimBulbCount; index++) {
+    const value = index / rimBulbCount * Math.PI * 2;
+    uniforms.bulb([Math.cos(value) * (wheelRadius2 + .02), Math.sin(value) * (wheelRadius2 + .02), wheelHalfDepth + .16], .125, index % 4 === 0 ? "#ff8f6a" : bulbWhite, 0, {
       wheel: true,
       survives: .85,
-      chase: index / value * 6 % 1
+      chase: index / rimBulbCount * 6 % 1
     });
   }
   for (let index2 = 0; index2 < wheelSpokes; index2++) {
-    const value3 = index2 / wheelSpokes * Math.PI * 2;
+    const value2 = index2 / wheelSpokes * Math.PI * 2;
     for (const [item, item2] of [[wheelRadius2 - .85, .1], [wheelRadius2 * .72, .09], [wheelRadius2 * .46, .1], [wheelRadius2 * .27, .085]]) {
-      uniforms.bulb([Math.cos(value3) * item, Math.sin(value3) * item, wheelHalfDepth + .12], item2, bulbWhite, 0, {
+      uniforms.bulb([Math.cos(value2) * item, Math.sin(value2) * item, wheelHalfDepth + .12], item2, bulbWhite, 0, {
         wheel: true,
         survives: .4
       });
     }
   }
-  const value4 = wheelCabin(court);
-  const values = [pierCoral, pierCream, seaGreen, pierGold];
-  const value5 = court.surface({
+  const tubGeometry = wheelCabin(court);
+  const tubColors = [pierCoral, pierCream, seaGreen, pierGold];
+  const tubMaterial = court.surface({
     roughness: .55,
     paint: .2,
     baked: false,
     vertexColors: true
   });
-  const entry2 = buildInstances(value4, value5, Array.from({
+  const tubs = buildInstances(tubGeometry, tubMaterial, Array.from({
     length: wheelCars
   }, (first, second) => ({
-    color: values[second % values.length]
+    color: tubColors[second % tubColors.length]
   })), {
     cast: false,
     receive: false
   });
-  entry2.frustumCulled = false;
-  entry2.name = "wheel:tubs";
-  court.add(entry2, {
+  tubs.frustumCulled = false;
+  tubs.name = "wheel:tubs";
+  court.add(tubs, {
     reflect: false
   });
-  const matrix4 = new Matrix4();
-  court.onFrame(value6 => {
-    const value7 = -value6.time * wheelSpeed;
-    bulbs.uTurn.value = value7;
-    entry.rotation.z = value7;
+  const tubTransform = new Matrix4();
+  court.onFrame(value3 => {
+    const value4 = -value3.time * wheelSpeed;
+    bulbs.uTurn.value = value4;
+    wheel.rotation.z = value4;
     for (let index3 = 0; index3 < wheelCars; index3++) {
-      const value8 = value7 + index3 / wheelCars * Math.PI * 2;
-      const value9 = Math.sin(value6.time * 1.1 + index3 * 2.3) * (.05 + .1 * bulbs.uGust.value) + Math.cos(value8) * .03;
-      matrix4.makeRotationZ(value9).setPosition(wheelCenter.x + Math.cos(value8) * wheelRadius2, wheelCenter.y + Math.sin(value8) * wheelRadius2, wheelCenter.z);
-      entry2.setMatrixAt(index3, matrix4);
+      const value5 = value4 + index3 / wheelCars * Math.PI * 2;
+      const value6 = Math.sin(value3.time * 1.1 + index3 * 2.3) * (.05 + .1 * bulbs.uGust.value) + Math.cos(value5) * .03;
+      tubTransform.makeRotationZ(value6).setPosition(wheelCenter.x + Math.cos(value5) * wheelRadius2, wheelCenter.y + Math.sin(value5) * wheelRadius2, wheelCenter.z);
+      tubs.setMatrixAt(index3, tubTransform);
     }
-    entry2.instanceMatrix.needsUpdate = true;
+    tubs.instanceMatrix.needsUpdate = true;
   });
   buildWheelFrame(court);
 }
@@ -4719,6 +4733,7 @@ const pierCrowd = {
     high: value => Math.abs(value) < stallHalfWidth ? 1.6 + 1.9 * (value / stallHalfWidth) ** 2 : 3.95
   }
 };
+// Build Saltwater Pier with seed 7 and landmark [0, 5, -36], collect all attraction lights before batching them and route play events to gusts, light surges, the strength tester and victory fireworks.
 const buildSaltwaterPier = context => {
   const uniforms = pierSunUniforms();
   const power = new PierPower(uniforms);
@@ -4731,42 +4746,42 @@ const buildSaltwaterPier = context => {
     floor: plankFloor(uniforms),
     hoops: pierHoops,
     crowd: pierCrowd,
-    build(value) {
-      const pierBulbs = new PierBulbs(value, uniforms);
-      addSea(value, uniforms);
-      addEclipse(value, uniforms);
-      addPierSun(value, uniforms);
-      const callback = addSeaSpray(value, uniforms);
-      buildPlanks(value, pierBulbs);
-      addFerrisWheel(value, uniforms, pierBulbs);
-      addCoaster(value, pierBulbs);
-      addTowerRide(value, pierBulbs);
-      buildArcade(value, pierBulbs);
-      const callback2 = addHighStriker(value, pierBulbs);
-      addTideBoard(value, pierBulbs);
-      hangPierFlags(value);
-      addPierFurniture(value, pierBulbs);
-      addCoast(value, pierBulbs);
+    build(court) {
+      const lightBatch = new PierBulbs(court, uniforms);
+      addSea(court, uniforms);
+      addEclipse(court, uniforms);
+      addPierSun(court, uniforms);
+      const triggerSpray = addSeaSpray(court, uniforms);
+      buildPlanks(court, lightBatch);
+      addFerrisWheel(court, uniforms, lightBatch);
+      addCoaster(court, lightBatch);
+      addTowerRide(court, lightBatch);
+      buildArcade(court, lightBatch);
+      const triggerHighStriker = addHighStriker(court, lightBatch);
+      addTideBoard(court, lightBatch);
+      hangPierFlags(court);
+      addPierFurniture(court, lightBatch);
+      addCoast(court, lightBatch);
       for (const item of [-1, 1]) {
-        pierBulbs.bulb([pierRimBrace[0] * item, pierRimBrace[1] - .02, 0], .085, bulbWhite, 11, {
+        lightBatch.bulb([pierRimBrace[0] * item, pierRimBrace[1] - .02, 0], .085, bulbWhite, 11, {
           survives: .9
         });
       }
-      const items = [];
+      const gullPerches = [];
       for (const lampPost of lampPosts) {
-        items.push([lampPost, 4.52, rearRailZ]);
+        gullPerches.push([lampPost, 4.52, rearRailZ]);
       }
-      items.push([-14.75, 4.52, -4.4], [14.75, 4.52, -4.4], [14.42, 5.73, 0], [-14.42, 5.73, 0], [2.9, .62, 9], [-10.35, 4.7, -14], [14.75, 4.65, -13.6]);
-      const callback3 = addGulls(value, items);
-      pierBulbs.finish();
-      const value2 = addBurst(value, {
+      gullPerches.push([-14.75, 4.52, -4.4], [14.75, 4.52, -4.4], [14.42, 5.73, 0], [-14.42, 5.73, 0], [2.9, .62, 9], [-10.35, 4.7, -14], [14.75, 4.65, -13.6]);
+      const startGullFlight = addGulls(court, gullPerches);
+      lightBatch.finish();
+      const winConfetti = addBurst(court, {
         kind: "confetti",
         from: [[-9, 4.6, -8.9, 5, .2], [9, 4.6, -8.9, 5, .2]],
         colors: [pierCream, pierCoral, pierGold, seaGreen],
         velocity: [0, 5.5, 3.2],
         count: 300
       });
-      const items2 = [[-15, 15, -52], [9, 18, -56], [24, 14, -50]].map(([item2, item3, item4]) => addBurst(value, {
+      const fireworkBursts = [[-15, 15, -52], [9, 18, -56], [24, 14, -50]].map(([item2, item3, item4]) => addBurst(court, {
         kind: "sparks",
         from: [[item2, item3, item4, .1, .1]],
         colors: ["#ffe2a0", "#ff8a5a", "#8fe0d8", "#fff2d0"],
@@ -4776,45 +4791,45 @@ const buildSaltwaterPier = context => {
         spread: 6.5,
         life: 2.4
       }));
-      let result = -1;
-      let result2 = 0;
-      const apply = (x, y, z) => {
+      let fireworkIndex = -1;
+      let winningTeam = 0;
+      const reactToPlay = (x, y, z) => {
         uniforms.uGust.value = Math.max(uniforms.uGust.value, y);
         power.surge(y);
         power.cheer(x, y);
-        callback2(z);
+        triggerHighStriker(z);
         if (y > .7) {
-          callback(y);
-          callback3();
+          triggerSpray(y);
+          startGullFlight();
         }
       };
-      const apply2 = value3 => value3.a >= 0 ? teamOf(value3.a) : 1 - teamOf(value3.b);
-      value.on(["dunk", "oop", "poster"], value3 => apply(apply2(value3), 1, 1));
-      value.on("block", value3 => apply(apply2(value3), .85, .8));
-      value.on("ankles", value3 => apply(apply2(value3), .65, .64));
-      value.on("score", value3 => apply(value3.k, .6, .52));
-      value.on("win", value3 => {
-        apply(value3.k, 1, 1);
-        value2.fire();
-        result2 = value3.k;
-        result = 0;
+      const resolvePlayTeam = value => value.a >= 0 ? teamOf(value.a) : 1 - teamOf(value.b);
+      court.on(["dunk", "oop", "poster"], value => reactToPlay(resolvePlayTeam(value), 1, 1));
+      court.on("block", value => reactToPlay(resolvePlayTeam(value), .85, .8));
+      court.on("ankles", value => reactToPlay(resolvePlayTeam(value), .65, .64));
+      court.on("score", value => reactToPlay(value.k, .6, .52));
+      court.on("win", value => {
+        reactToPlay(value.k, 1, 1);
+        winConfetti.fire();
+        winningTeam = value.k;
+        fireworkIndex = 0;
       });
-      value.on("lightsOut", () => {
+      court.on("lightsOut", () => {
         power.off();
-        callback3();
-        callback(.7);
+        startGullFlight();
+        triggerSpray(.7);
       });
-      value.on("lightsOn", () => power.on());
-      let result3 = 0;
-      value.onFrame(value3 => {
-        power.update(value3);
-        uniforms.uGust.value *= Math.exp(-value3.dt * 1.1);
+      court.on("lightsOn", () => power.on());
+      let fireworkDelaySeconds = 0;
+      court.onFrame(value => {
+        power.update(value);
+        uniforms.uGust.value *= Math.exp(-value.dt * 1.1);
         bakedLightScale.value = 1 + .5 * power.glow;
-        if (result >= 0 && (result3 -= value3.dt) <= 0) {
-          items2[result % 3].fire();
-          power.cheer(result2, 1);
-          result3 = .85;
-          result = result < 14 ? result + 1 : -1;
+        if (fireworkIndex >= 0 && (fireworkDelaySeconds -= value.dt) <= 0) {
+          fireworkBursts[fireworkIndex % 3].fire();
+          power.cheer(winningTeam, 1);
+          fireworkDelaySeconds = .85;
+          fireworkIndex = fireworkIndex < 14 ? fireworkIndex + 1 : -1;
         }
       });
     }

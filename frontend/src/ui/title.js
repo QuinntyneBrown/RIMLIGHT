@@ -13,10 +13,10 @@ function TitleScreen() {
     nav: navigation,
     flow: menuFlow
   } = useGameUiContext();
-  const [isLit, setLit] = useState(false);
+  const [isLit2, setLit] = useState(false);
   const activatedRef = useRef(false);
   focusHelper11("title", {
-    lit: isLit
+    lit: isLit2
   });
   const activateTitle = () => {
     if (!activatedRef.current) {
@@ -62,7 +62,7 @@ function TitleScreen() {
     run: activateTitle
   }));
   return jsx(MenuFocusLayer, {
-    class: `title ${isLit ? "is-lit" : ""}`,
+    class: `title ${isLit2 ? "is-lit" : ""}`,
     acts: activationActions,
     onBack: activateTitle,
     children: jsx("div", {
@@ -70,7 +70,7 @@ function TitleScreen() {
       children: [jsx(RimlightWordmark, {}), jsx("div", {
         class: "title-foot",
         children: [jsx(ProgressLamps, {
-          k: isLit ? 1 : 0,
+          k: isLit2 ? 1 : 0,
           class: "pilot"
         }), jsx("p", {
           class: "title-press",
