@@ -26524,16 +26524,61 @@
         "f": "homeCrew"
       }
     },
-    "v6": "lessonHelper1",
-    "_8": "lessonTable1",
-    "nK": "lessonTable2",
-    "iK": "lessonSettings1",
-    "Xqt": "lessonLimit1",
-    "cot": "lessonTable3",
-    "dot": "lessonTable4",
-    "Vqt": "lessonTable5",
-    "uot": "lessonHelper2",
-    "Yqt": "LessonController1",
+    "v6": {
+      "name": "isTeamEvent",
+      "locals": {
+        "e": "event",
+        "t": "observation"
+      }
+    },
+    "_8": "offensiveLessons",
+    "nK": "defensiveLessons",
+    "iK": "lessonTimeouts",
+    "Xqt": "successPauseSeconds",
+    "cot": "tutorialHome",
+    "dot": "tutorialAway",
+    "Vqt": "lessonCast",
+    "uot": {
+      "name": "launchLesson",
+      "locals": {
+        "e": "app",
+        "t": "flow",
+        "s": "defense"
+      }
+    },
+    "Yqt": {
+      "name": "LessonController",
+      "methods": {
+        "constructor": {
+          "t": "app",
+          "s": "flow",
+          "n": "graduate"
+        },
+        "update": {
+          "t": "dt",
+          "s": "scene"
+        },
+        "onEvent": {
+          "t": "event"
+        },
+        "begin": {
+          "t": "scene"
+        },
+        "look": {
+          "t": "dt",
+          "s": "scene"
+        },
+        "count": {
+          "t": "progress"
+        },
+        "show": {
+          "t": "nudge"
+        },
+        "next": {
+          "t": "index"
+        }
+      }
+    },
     "qP": {
       "name": "profileKey",
       "purpose": "Keep the same localStorage key for profile reads and writes even when the keyboard layout version changes.",
@@ -26699,19 +26744,67 @@
         "e": "props"
       }
     },
-    "Fd": "sharedHelper1",
-    "V6": "sharedHelper2",
-    "GR": "sharedHelper3",
-    "aXt": "sharedHelper4",
-    "rXt": "sharedHelper5",
-    "lXt": "sharedSettings1",
-    "Zg": "sharedHelper6",
-    "$R": "sharedHelper7",
-    "fot": "sharedHelper8",
-    "YP": "sharedHelper9",
-    "aK": "sharedTable1",
-    "xE": "sharedSettings2",
-    "hXt": "sharedSettings3",
+    "Fd": {
+      "name": "athleteFocusId",
+      "locals": {
+        "e": "athleteId"
+      }
+    },
+    "V6": {
+      "name": "athleteIdFromFocus",
+      "locals": {
+        "e": "id"
+      }
+    },
+    "GR": {
+      "name": "RosterWall",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "aXt": {
+      "name": "trickName",
+      "locals": {
+        "e": "id"
+      }
+    },
+    "rXt": {
+      "name": "dunkName",
+      "locals": {
+        "e": "id"
+      }
+    },
+    "lXt": "positionNames",
+    "Zg": {
+      "name": "AthleteSheet",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "$R": {
+      "name": "NicknameCard",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "fot": {
+      "name": "CompareRatings",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "YP": {
+      "name": "adjacentCrewMember",
+      "locals": {
+        "e": "crews",
+        "t": "athlete",
+        "s": "direction",
+        "n": "available"
+      }
+    },
+    "aK": "entryTable1",
+    "xE": "entrySettings1",
+    "hXt": "entrySettings2",
     "Ay": {
       "name": "TextEntryDialog",
       "purpose": "Filter typed and on-screen input by kind, require four valid symbols for room codes and pass trimmed text on confirmation or null on cancellation.",
@@ -26744,10 +26837,10 @@
         "M": "codeCells"
       }
     },
-    "rK": "sharedTable2",
-    "lK": "sharedTable3",
-    "cXt": "sharedTable4",
-    "dXt": "sharedTable5",
+    "rK": "sharedTable1",
+    "lK": "sharedTable2",
+    "cXt": "sharedTable3",
+    "dXt": "sharedTable4",
     "uXt": "sharedText1",
     "fXt": "sharedText2",
     "hK": "sharedLimit1",
@@ -27193,71 +27286,216 @@
         "c": "pickRandomAvailableAthlete"
       }
     },
-    "Aot": "appearanceLimit1",
-    "jP": "appearanceTable1",
-    "k6": "appearanceTable2",
-    "ZP": "appearanceTable3",
-    "Tot": "appearanceTable4",
-    "Yl": "appearanceTable5",
-    "JP": "appearanceTable6",
-    "p7": "appearanceText1",
-    "XXt": "appearanceSettings1",
-    "zN": "appearanceHelper1",
-    "dr": "appearanceHelper2",
-    "vn": "appearanceHelper3",
-    "QP": "appearanceTable7",
-    "Nm": "appearanceHelper4",
-    "J8": "appearanceTable8",
-    "_ot": "appearanceHelper5",
-    "VXt": "appearanceHelper6",
-    "Lot": "appearanceResult1",
-    "YXt": "appearanceHelper7",
-    "KXt": "appearanceTable9",
-    "yK": "appearanceObject1",
-    "E8": "appearanceTable10",
-    "Eot": "appearanceSettings2",
-    "jXt": "appearanceObject2",
-    "tz": "appearanceObject3",
-    "ez": "appearanceObject4",
-    "bS": "appearanceObject5",
-    "ZXt": "appearanceObject6",
-    "JXt": "appearanceObject7",
-    "QXt": "appearanceSettings3",
-    "Cot": "appearanceTable11",
-    "Iot": "appearanceTable12",
-    "Pot": "appearanceTable13",
-    "tVt": "appearanceTable14",
-    "zot": "appearanceTable15",
-    "Dot": "appearanceTable16",
-    "Oot": "appearanceTable17",
-    "eVt": "appearanceObject8",
-    "yS": "appearanceHelper8",
-    "Not": "appearanceHelper9",
-    "sVt": "appearanceHelper10",
-    "nVt": "appearanceSettings4",
-    "iVt": "appearanceHelper11",
-    "oVt": "appearanceTable18",
-    "aVt": "appearanceSettings5",
-    "DN": "appearanceTable19",
-    "rVt": "appearanceSettings6",
-    "lVt": "appearanceTable20",
-    "hVt": "appearanceTable21",
-    "cVt": "appearanceTable22",
-    "dVt": "appearanceTable23",
-    "xK": "appearanceValue1",
-    "vK": "appearanceValue2",
-    "kK": "appearanceText2",
-    "Fot": "appearanceText3",
-    "uVt": "appearanceTable24",
-    "fVt": "appearanceTable25",
-    "pVt": "appearanceResult2",
-    "ON": "AppearanceController1",
-    "Fm": "appearanceHelper12",
-    "MK": "appearanceHelper13",
-    "Bot": "appearanceSettings7",
-    "NN": "appearanceHelper14",
-    "SK": "appearanceHelper15",
-    "mVt": "appearanceHelper16",
+    "Aot": "customRosterCapacity",
+    "jP": "skinColors",
+    "k6": "hairColors",
+    "ZP": "irisColors",
+    "Tot": "lipColors",
+    "Yl": "fabricColors",
+    "JP": "hardwareColors",
+    "p7": "bandageColor",
+    "XXt": "optionNames",
+    "zN": {
+      "name": "optionLabel",
+      "locals": {
+        "e": "id"
+      }
+    },
+    "dr": {
+      "name": "asOptions",
+      "locals": {
+        "e": "ids",
+        "t": "labels"
+      }
+    },
+    "vn": {
+      "name": "setOptionalField",
+      "locals": {
+        "e": "record",
+        "t": "key",
+        "s": "value"
+      }
+    },
+    "QP": "accessorySlots",
+    "Nm": "ratingsFromValues",
+    "J8": "ratingPresets",
+    "_ot": "customPlayerId",
+    "VXt": {
+      "name": "makeTwin",
+      "locals": {
+        "e": "source",
+        "t": "customs"
+      }
+    },
+    "Lot": "crewChoices",
+    "YXt": {
+      "name": "sumRatings",
+      "locals": {
+        "e": "stats"
+      }
+    },
+    "KXt": "bodyControls",
+    "yK": "layeredTops",
+    "E8": "commonCutFields",
+    "Eot": "cutFields",
+    "jXt": "longSleeveTops",
+    "tz": "shavedStyles",
+    "ez": "beadedStyles",
+    "bS": "tiedStyles",
+    "ZXt": "edgeStyles",
+    "JXt": "lowShoes",
+    "QXt": "shoeModelNames",
+    "Cot": "moleChoices",
+    "Iot": "bodyMarks",
+    "Pot": "beadChoices",
+    "tVt": "tuckChoices",
+    "zot": "cordChoices",
+    "Dot": "hemLiftChoices",
+    "Oot": "trackFasteners",
+    "eVt": "neckwear",
+    "yS": {
+      "name": "hasAccessory",
+      "locals": {
+        "e": "look"
+      }
+    },
+    "Not": {
+      "name": "fitCollar",
+      "locals": {
+        "e": "look"
+      }
+    },
+    "sVt": {
+      "name": "chooseAccessory",
+      "locals": {
+        "e": "type",
+        "t": "previous",
+        "s": "look"
+      }
+    },
+    "nVt": "accessoryLabels",
+    "iVt": {
+      "name": "accessoryKinds",
+      "locals": {
+        "e": "type"
+      }
+    },
+    "oVt": "outfitPalettes",
+    "aVt": "cutTemplates",
+    "DN": "characterThemes",
+    "rVt": "headPools",
+    "lVt": "texturedHair",
+    "hVt": "flowingHair",
+    "cVt": "shortCuts",
+    "dVt": "longCuts",
+    "xK": "goldMetal",
+    "vK": "silverMetal",
+    "kK": "chalkWhite",
+    "Fot": "charcoal",
+    "uVt": "firstNames",
+    "fVt": "familyNames",
+    "pVt": "minimumDunkRating",
+    "ON": {
+      "name": "CreatorRandom",
+      "methods": {
+        "constructor": {
+          "t": "seed"
+        },
+        "any": {
+          "t": "choices"
+        },
+        "early": {
+          "t": "choices"
+        },
+        "near": {
+          "t": "low",
+          "s": "high"
+        },
+        "is": {
+          "t": "probability"
+        }
+      }
+    },
+    "Fm": {
+      "name": "hasChest",
+      "locals": {
+        "e": "player"
+      }
+    },
+    "MK": {
+      "name": "colorDarkness",
+      "locals": {
+        "e": "hex"
+      }
+    },
+    "Bot": {
+      "name": "sectionRollers",
+      "methods": {
+        "skills": {
+          "e": "random",
+          "t": "player"
+        },
+        "body": {
+          "e": "random",
+          "t": "player"
+        },
+        "skin": {
+          "e": "random",
+          "t": "player"
+        },
+        "face": {
+          "e": "random",
+          "t": "player"
+        },
+        "hair": {
+          "e": "random",
+          "t": "player"
+        },
+        "top": {
+          "e": "random",
+          "t": "player"
+        },
+        "bottom": {
+          "e": "random",
+          "t": "player"
+        },
+        "shoes": {
+          "e": "random",
+          "t": "player"
+        },
+        "extras": {
+          "e": "random",
+          "t": "player"
+        },
+        "moves": {
+          "e": "random",
+          "t": "player"
+        },
+        "name": {
+          "e": "random",
+          "t": "player",
+          "s": "customs"
+        }
+      }
+    },
+    "NN": "creatorSeed",
+    "SK": {
+      "name": "rollAthlete",
+      "locals": {
+        "e": "id",
+        "t": "customs",
+        "s": "seed"
+      }
+    },
+    "mVt": {
+      "name": "rollSection",
+      "locals": {
+        "e": "player",
+        "t": "section",
+        "s": "customs",
+        "n": "seed"
+      }
+    },
     "gVt": {
       "name": "suggestPlayerName",
       "purpose": "Pick a random nickname from the combined nickname lists after filtering to the name prompt's length limit.",
@@ -27413,52 +27651,226 @@
         "s": "setFocusedCourtId"
       }
     },
-    "RVt": "gymSettings1",
-    "AVt": "gymSettings2",
-    "RK": "gymHelper1",
-    "AK": "gymTable1",
-    "m7": "gymTable2",
-    "TVt": "gymSettings3",
-    "_Vt": "gymHelper2",
-    "TK": "gymValue1",
-    "_K": "gymHelper3",
-    "ME": "gymHelper4",
-    "LVt": "gymHelper5",
-    "Hot": "gymText1",
-    "EVt": "gymHelper6",
-    "CVt": "gymHelper7",
-    "xS": "controlsHelper1",
-    "sz": "controlsHelper2",
-    "mu": "controlsHelper3",
-    "Lb": "controlsHelper4",
-    "IVt": "controlsHelper5",
-    "Got": "controlsHelper6",
-    "vS": "controlsHelper7",
-    "Bm": "controlsHelper8",
-    "SE": "controlsHelper9",
-    "Um": "controlsHelper10",
-    "PVt": "controlsHelper11",
-    "LK": "controlsTable1",
-    "Hh": "controlsSettings1",
-    "zVt": "rosterHelper1",
-    "DVt": "rosterHelper2",
-    "OVt": "rosterHelper3",
-    "eM": "rosterTable1",
-    "NVt": "rosterHelper4",
-    "FVt": "rosterHelper5",
-    "BVt": "rosterHelper6",
-    "RE": "editorTable1",
-    "UVt": "editorSettings1",
-    "HVt": "editorObject1",
-    "GVt": "editorHelper1",
-    "$ot": "editorSettings2",
-    "$Vt": "editorTable2",
-    "WVt": "editorTable3",
-    "qVt": "editorSettings3",
-    "XVt": "editorHelper2",
-    "VVt": "editorHelper3",
-    "YVt": "editorHelper4",
-    "KVt": "editorHelper5",
+    "RVt": "directionDescriptions",
+    "AVt": "triggerDescriptions",
+    "RK": {
+      "name": "deviceInstruction",
+      "locals": {
+        "e": "move",
+        "t": "device",
+        "s": "bindings"
+      }
+    },
+    "AK": "flickInput",
+    "m7": "guidePages",
+    "TVt": "moveCatalogs",
+    "_Vt": {
+      "name": "guideMoveName",
+      "locals": {
+        "e": "reference"
+      }
+    },
+    "TK": "lastGuidePage",
+    "_K": {
+      "name": "repeatedInputLabel",
+      "locals": {
+        "e": "inputs"
+      }
+    },
+    "ME": {
+      "name": "MoveCommand",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "LVt": {
+      "name": "MoveGuide",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Hot": "gymStorageKey",
+    "EVt": "OpenGym",
+    "CVt": "readGymPlayer",
+    "xS": {
+      "name": "SwatchRow",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "sz": {
+      "name": "rangeCaption",
+      "locals": {
+        "e": "value",
+        "n": "words"
+      }
+    },
+    "mu": {
+      "name": "RowGroup",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Lb": {
+      "name": "VariantRow",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "IVt": {
+      "name": "NamedRange",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Got": {
+      "name": "OptionGrid",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "vS": {
+      "name": "TextRow",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Bm": {
+      "name": "booleanChoices",
+      "locals": {
+        "e": "off",
+        "t": "on"
+      }
+    },
+    "SE": "indexedChoices",
+    "Um": {
+      "name": "nullableChoices",
+      "locals": {
+        "e": "label",
+        "t": "options",
+        "s": "names"
+      }
+    },
+    "PVt": {
+      "name": "AppearanceControls",
+      "locals": {
+        "e": "section",
+        "t": "look",
+        "s": "put",
+        "n": "onText"
+      }
+    },
+    "LK": "lockerTabs",
+    "Hh": "lockerSelection",
+    "zVt": {
+      "name": "focusCustom",
+      "locals": {
+        "e": "athleteId"
+      }
+    },
+    "DVt": "LockerScreen",
+    "OVt": {
+      "name": "PeopleTab",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "eM": "inspectionViews",
+    "NVt": {
+      "name": "PlayerCard",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "FVt": {
+      "name": "CrewsTab",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "BVt": {
+      "name": "CareerNumbers",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "RE": "creatorSections",
+    "UVt": "firstField",
+    "HVt": "faceFocusFields",
+    "GVt": {
+      "name": "previewRegion",
+      "locals": {
+        "e": "section",
+        "t": "field"
+      }
+    },
+    "$ot": "noAccessory",
+    "$Vt": "beltChoices",
+    "WVt": "pinChoices",
+    "qVt": "textPrompts",
+    "XVt": {
+      "name": "CreatorScreen",
+      "locals": {
+        "e": "props",
+        "t": "nav",
+        "s": "app",
+        "n": "initial",
+        "i": "draft",
+        "o": "setDraft",
+        "a": "currentDraft",
+        "r": "section",
+        "l": "setSection",
+        "h": "field",
+        "c": "setField",
+        "d": "previewStyle",
+        "u": "setPreviewStyle",
+        "f": "textField",
+        "p": "setTextField",
+        "g": "accessorySlot",
+        "w": "setAccessorySlot",
+        "b": "choosingPerk",
+        "x": "setChoosingPerk",
+        "y": "discarding",
+        "v": "setDiscarding",
+        "k": "error",
+        "S": "setError",
+        "R": "undoStack",
+        "M": "menu",
+        "A": "preview",
+        "_": "region",
+        "T": "edit",
+        "E": "commit",
+        "L": "undo",
+        "C": "rollCurrentSection",
+        "I": "surprise",
+        "P": "leave",
+        "z": "save",
+        "D": "selectSection",
+        "B": "nextSection",
+        "N": "sectionLabel",
+        "F": "look",
+        "H": "textRow",
+        "G": "renderFields"
+      }
+    },
+    "VVt": {
+      "name": "AccessoryRow",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "YVt": {
+      "name": "AccessoryEditor",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "KVt": {
+      "name": "PerkPicker",
+      "locals": {
+        "e": "props"
+      }
+    },
     "C8": "afterhoursLimit1",
     "I8": "afterhoursLimit2",
     "jVt": "afterhoursHelper1",
@@ -31020,6 +31432,8 @@
     "ro": "poolCausticsGLSL",
     "qo": {
       "name": "tileFloor",
+      "purpose": "Weave swim lanes through the court markings over a tiled mosaic, animate caustics in puddles and add lane pulses and a glow tied to the water level during Lights Out.",
+      "issue": 52,
       "locals": {
         "o": "level"
       }
@@ -31051,6 +31465,8 @@
     },
     "Wo": {
       "name": "poolTileLayer",
+      "purpose": "Carry the floor caustics across the tiled steps and walls with world coordinates and draw a rippling waterline once the shared level exceeds 0.01 m.",
+      "issue": 52,
       "locals": {
         "o": "court",
         "r": "level"
@@ -31058,11 +31474,16 @@
     },
     "s0": {
       "name": "tilePoolWall",
+      "purpose": "Clip the colored wall bands to the local floor height before adding the navy stripe, recessed gutter and individual coping stones along the span.",
+      "issue": 52,
       "locals": {
         "o": "court",
         "r": "tiles",
         "t": "width",
-        "a": "bottom"
+        "a": "bottom",
+        "s": "addWallBand",
+        "p": "matte",
+        "i": "copingCount"
       }
     },
     "H0": {
@@ -31082,6 +31503,8 @@
     },
     "D0": {
       "name": "laneLabel",
+      "purpose": "Center the depth, end and safety labels in navy within 94 percent of the decal width and 84 percent of its height.",
+      "issue": 52,
       "locals": {
         "o": "text"
       }
@@ -31096,6 +31519,8 @@
     },
     "Ho": {
       "name": "paintDepthGauge",
+      "purpose": "Draw 18 depth ticks at 0.1 m intervals from the bottom of the decal and label every fifth tick to one decimal place.",
+      "issue": 52,
       "locals": {
         "o": "ctx",
         "r": "width",
@@ -31104,11 +31529,17 @@
     },
     "Do": {
       "name": "buildPoolShell",
+      "purpose": "Enclose the basin with four walls, number the lanes in opposite directions at the two ends and add shallow steps, depth signs, lights, ladders, drains and scattered leaves.",
+      "issue": 52,
       "locals": {
         "o": "court",
         "r": "level",
         "t": "tiles",
-        "a": "width"
+        "a": "width",
+        "s": "spanZ",
+        "p": "firstStepZ",
+        "i": "addFarWallSign",
+        "f": "leafLayer"
       }
     },
     "U": "poolTextDensity",
@@ -31237,25 +31668,52 @@
     },
     "Vo": {
       "name": "buildPoolFurniture",
+      "purpose": "Place the bathhouse, lifeguard chair, starting blocks, huts, scoreboard and skyline around the deck, skipping alternate trees at detail zero.",
+      "issue": 52,
       "locals": {
-        "o": "court"
+        "o": "court",
+        "r": "includeAllTrees",
+        "t": "hutAndLoungerColors",
+        "s": "pennantColors",
+        "p": "foliagePalettes",
+        "f": "buildingColors"
       }
     },
     "c0": "plumeX",
     "A0": "plumeLanes",
     "Jo": {
       "name": "addPlumes",
+      "purpose": "Keep the mesh for eight jets and the bucket stream visible until all active groups expire, allowing 2.1 s per jet group and 1.7 s from the delayed start of a pour.",
+      "issue": 52,
       "locals": {
         "o": "court",
-        "r": "level"
+        "r": "level",
+        "t": "plumeInstances",
+        "a": "cylinder",
+        "s": "geometry",
+        "p": "startTimesUniform",
+        "i": "amplitudesUniform",
+        "f": "plumeMaterial",
+        "e": "plumeMesh",
+        "n": "visibleUntil",
+        "d": "startPlumeGroup"
       }
     },
     "Y": "beachBallBands",
     "W": "ballOrigin",
     "ot": {
       "name": "addBeachBall",
+      "purpose": "Launch the idle beach ball in the event's direction along 13 seeded arcs, cueing the crowd at intermediate stops before returning the ball to its starting position.",
+      "issue": 52,
       "locals": {
-        "o": "court"
+        "o": "court",
+        "t": "beachBall",
+        "a": "pathRng",
+        "s": "waypoints",
+        "p": "planPath",
+        "i": "segmentIndex",
+        "f": "flightState",
+        "e": "launchIfIdle"
       }
     },
     "tt": {
@@ -31266,23 +31724,51 @@
     },
     "et": {
       "name": "addBubbles",
+      "purpose": "Scale the bubble count with quality density, use the shared water level for rise distance and show the mesh only when lightsOut exceeds 0.01.",
+      "issue": 52,
       "locals": {
         "o": "court",
-        "r": "level"
+        "r": "level",
+        "t": "bubbleCount",
+        "a": "geometry",
+        "s": "bubbleAttributes",
+        "p": "bubbleRng",
+        "i": "bubbleMaterial",
+        "f": "bubbleMesh"
       }
     },
     "at": {
       "name": "addShoal",
+      "purpose": "Send five groups of fish in alternating directions around three walls, fading each fish near the path ends and as the shared water level drops past it.",
+      "issue": 52,
       "locals": {
         "o": "court",
-        "r": "level"
+        "r": "level",
+        "a": "stripPositions",
+        "s": "stripIndices",
+        "p": "fishCount",
+        "i": "fishPathAttributes",
+        "f": "directionAndPhase",
+        "e": "shoalRng",
+        "n": "cornerRadius",
+        "d": "endWallRun",
+        "c": "pathLength",
+        "u": "geometry",
+        "h": "shoalMaterial",
+        "b": "shoalMesh"
       }
     },
     "st": {
       "name": "addPoolBursts",
+      "purpose": "Select the jets by the sign of the event x coordinate and square their strength for the splash count, skipping scores below two points and firing both ends with confetti on a win.",
+      "issue": 52,
       "locals": {
         "o": "court",
-        "r": "level"
+        "r": "level",
+        "t": "splashByEnd",
+        "a": "metal",
+        "s": "fireJetsAtX",
+        "p": "confetti"
       }
     },
     "rt": {
@@ -31334,9 +31820,21 @@
     "dt": "splashOrigin",
     "pt": {
       "name": "addSplashPlatform",
+      "purpose": "Tip the idle bucket on a dunk, oop, poster or win, starting the pour at 0.38 s, the rim spray at 0.42 s and the impact splash and crowd reaction after 1.12 s.",
+      "issue": 52,
       "locals": {
         "o": "court",
-        "r": "level"
+        "r": "level",
+        "t": "pivotX",
+        "a": "pivotY",
+        "s": "pivotZ",
+        "p": "metal",
+        "i": "bucket",
+        "f": "rimSpray",
+        "e": "impactSplash",
+        "n": "tipTimer",
+        "d": "impactFired",
+        "c": "tipIfIdle"
       }
     },
     "ut": {
@@ -31385,8 +31883,20 @@
     "ht": "towerProfile",
     "mt": {
       "name": "buildDivingTower",
+      "purpose": "Build the DEEP END tower with three curved platforms, lights and a 37-step spiral staircase whose handrail follows the post tops in world space.",
+      "issue": 52,
       "locals": {
-        "o": "court"
+        "o": "court",
+        "r": "matte",
+        "t": "satin",
+        "a": "metal",
+        "s": "getLowerPlatformWidth",
+        "p": "getMiddlePlatformWidth",
+        "i": "getUpperPlatformWidth",
+        "f": "stairCenterX",
+        "e": "stairCenterZ",
+        "n": "stepCount",
+        "d": "handrailPath"
       }
     },
     "j": "poolBoardX",
@@ -31450,9 +31960,21 @@
     "wt": "poolCrowd",
     "zt": {
       "name": "buildDeepEnd",
+      "purpose": "Give each noon court a fresh water level shared by the floor, walls, bubbles and fish, with a target of 0 to 1.96 m over the lightsOut range 0.2 to 0.8 and rise and fall time constants of 0.75 and 0.45 s.",
+      "issue": 52,
       "locals": {
         "o": "context",
         "r": "level"
+      },
+      "methods": {
+        "build": {
+          "t": "court",
+          "a": "plumes"
+        },
+        "update": {
+          "t": "frame",
+          "a": "levelDelta"
+        }
       }
     }
   },
@@ -32224,9 +32746,20 @@
     "ce": "iceSkyGLSL",
     "fe": {
       "name": "addNorthernLights",
+      "purpose": "Draw a sky veil followed by four aurora curtains that share night and surge uniforms, sampling the splines about every 5 metres at low detail and every 3 metres otherwise.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "uniforms"
+        "s": "uniforms",
+        "o": "veilMesh",
+        "i": "heightFractions",
+        "e": "positions",
+        "a": "curtainAttributes",
+        "n": "normalAndWaveAttributes",
+        "r": "triangleIndices",
+        "l": "auroraRng",
+        "c": "curtainGeometry",
+        "f": "curtainMesh"
       }
     },
     "G0": "hexHeight",
@@ -32434,9 +32967,16 @@
     "d0": "craneDark",
     "ge": {
       "name": "buildGantryCrane",
+      "purpose": "Build the crane's 48-metre girder, solid and trussed legs, wheels and rails before adding the travelling hoist and floodlights.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "power"
+        "s": "power",
+        "o": "satinLayer",
+        "i": "girderHeight",
+        "e": "segmentOptions",
+        "a": "girderLength",
+        "n": "metalLayer"
       }
     },
     "ke": {
@@ -32463,20 +33003,38 @@
     "Te": "floodFragmentGLSL",
     "Ce": {
       "name": "addFloodlights",
+      "purpose": "Pack six lamp faces, a glow, a streak, a beam and twelve sparks per bank into one instanced mesh driven by brightness, afterglow and time since shutdown.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "power"
+        "s": "power",
+        "o": "positionsAndSizes",
+        "i": "beamTargetsAndRadii",
+        "e": "kindsBanksAndSeeds",
+        "a": "appendInstance",
+        "n": "housingLayer",
+        "r": "floodGeometry",
+        "l": "floodMesh"
       }
     },
     "qe": "iceHexHeight",
     "Pe": {
       "name": "paintIcebox",
+      "purpose": "Draw the seeded cube pattern, Dock 9 markings and Cold Storage lettering in centimetres from centre court before cutting wear into the mural.",
+      "issue": 57,
       "locals": {
-        "t": "ctx"
+        "t": "ctx",
+        "s": "muralRng",
+        "o": "hexRadius",
+        "i": "hexHalfWidth",
+        "e": "courtHalfLengthCm",
+        "a": "courtHalfWidthCm"
       }
     },
     "ze": {
       "name": "iceCrete",
+      "purpose": "Configure an icecrete floor measuring 84 by 35 metres with orange lines, grit, footprints and windblown snow, leaving mirror selection to the shared floor builder.",
+      "issue": 57,
       "locals": {
         "t": "power"
       }
@@ -32518,8 +33076,11 @@
     },
     "Ee": {
       "name": "addBasketSigns",
+      "purpose": "Build a tilted snow cap in each container support's moving arm geometry, rotating the second by half a turn and restoring the court builder afterwards.",
+      "issue": 57,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "s": "savedBuilder"
       }
     },
     "Oe": {
@@ -32530,9 +33091,15 @@
     },
     "Ie": {
       "name": "addDockBeacon",
+      "purpose": "Rock the buoy and swing its bell with one impulse on a score or seven queued impulses spaced 0.85 seconds apart on a win, starting at zero delay.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "power"
+        "s": "power",
+        "o": "anchorPosition",
+        "i": "buoy",
+        "e": "bell",
+        "a": "bellSwing"
       }
     },
     "He": {
@@ -32676,9 +33243,24 @@
     },
     "Ye": {
       "name": "PortPower",
+      "purpose": "Process due callbacks in reverse insertion order before updating the six floodlight banks, night glow, surge and gust, so queued effects stop when the world stops updating this court.",
+      "issue": 57,
       "methods": {
+        "bind": {
+          "s": "court"
+        },
+        "surge": {
+          "s": "strength"
+        },
+        "after": {
+          "s": "delaySeconds",
+          "o": "callback"
+        },
         "update": {
-          "s": "frame"
+          "s": "frame",
+          "o": "nowSeconds",
+          "i": "secondsSinceSwitch",
+          "e": "totalBrightness"
         }
       }
     },
@@ -32691,10 +33273,17 @@
     },
     "je": {
       "name": "addSnowfall",
+      "purpose": "Wrap three layers of snow around the camera, light the flakes from nearby sources and accumulate wind from the gust uniform without drawing flakes in the mirror.",
+      "issue": 57,
       "locals": {
         "t": "court",
         "s": "power",
-        "o": "options"
+        "o": "options",
+        "i": "flakeCount",
+        "e": "flakeSeeds",
+        "a": "lightCount",
+        "n": "snowfallMesh",
+        "r": "windOffsetUniform"
       }
     },
     "Xe": {
@@ -32705,15 +33294,25 @@
     },
     "Je": {
       "name": "addSkateSpray",
+      "purpose": "Reuse one spray mesh outside the mirror pass, replacing its X, Z, strength and start time on each impact and hiding it after more than 1.4 seconds.",
+      "issue": 57,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "s": "particleCount",
+        "o": "particleSeeds",
+        "i": "sprayGeometry",
+        "e": "impactUniform",
+        "a": "sprayMesh"
       }
     },
     "Ze": {
       "name": "addPowderBurst",
+      "purpose": "Use the shared dust emitter to shake snow off the ledges with a 2.4-second base lifetime and return a trigger that scales the number of particles.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "positions"
+        "s": "positions",
+        "o": "snowBurst"
       }
     },
     "A0": "stackCenterZ",
@@ -32728,8 +33327,13 @@
     },
     "to": {
       "name": "buildYard",
+      "purpose": "Place three containers behind each hoop with decals and lamps, omitting the distant stacks at Z = 32 and 33 metres when detail is zero.",
+      "issue": 57,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "s": "freightDecals",
+        "o": "yardRng",
+        "i": "includeDistantStacks"
       }
     },
     "eo": {
@@ -32747,6 +33351,8 @@
     },
     "lt": {
       "name": "iceLayer",
+      "purpose": "Shade the harbour with drifting ice plates, lowering roughness and darkening open water between plates before adding the night glow.",
+      "issue": 57,
       "locals": {
         "t": "court"
       }
@@ -32767,13 +33373,22 @@
     "so": "iceCrowd",
     "ro": {
       "name": "buildIcePort",
+      "purpose": "Populate the harbour, trigger ground spray on shoves, dives and tricks, and release snow on blocks and twice per win, 2.6 seconds apart.",
+      "issue": 57,
       "locals": {
         "t": "court",
-        "s": "power"
+        "s": "power",
+        "o": "gantryLight",
+        "i": "auroraLight",
+        "e": "baseAuroraColor",
+        "a": "releaseSnow",
+        "n": "sprayIce"
       }
     },
     "po": {
       "name": "buildIcebox",
+      "purpose": "Build The Icebox with container supports and acrylic boards, disable the stock aurora and bind a fresh effects controller before adding the dock scenery.",
+      "issue": 57,
       "locals": {
         "t": "context",
         "s": "power"

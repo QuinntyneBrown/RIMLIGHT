@@ -222,6 +222,7 @@ const poolCausticsGLSL = `
     float d = kVoroEdge( p, vec2( 1e5 ), 0.95 );
     return ( exp( -d * 12.0 ) + 0.2 * exp( -d * 3.4 ) ) * ( 0.4 + 1.2 * kNoise( q * 0.55 + vec2( t * 0.12, -t * 0.2 ) ) );
   }`;
+// Weave swim lanes through the court markings over a tiled mosaic, animate caustics in puddles and add lane pulses and a glow tied to the water level during Lights Out.
 const tileFloor = level => ({
   surface: "tile",
   color: "#86cbc9",
@@ -364,6 +365,7 @@ function ribbonOutline(path, width, steps = 9) {
   }
   return [...items, ...items3, ...items2.reverse()];
 }
+// Carry the floor caustics across the tiled steps and walls with world coordinates and draw a rippling waterline once the shared level exceeds 0.01 m.
 function poolTileLayer(court, level) {
   return court.b.layer("pool", () => modifyShader(court.surface({
     roughness: .24,
@@ -393,8 +395,9 @@ function poolTileLayer(court, level) {
     seg: 1.2
   });
 }
+// Clip the colored wall bands to the local floor height before adding the navy stripe, recessed gutter and individual coping stones along the span.
 function tilePoolWall(court, tiles, width, bottom) {
-  const apply = (x, y, color, top) => {
+  const addWallBand = (x, y, color, top) => {
     if (y <= bottom) {
       return;
     }
@@ -404,9 +407,9 @@ function tilePoolWall(court, tiles, width, bottom) {
       top
     });
   };
-  apply(0, .15, poolPalette.foot);
-  apply(.15, 1.35, "#2b8390", "#3695a1");
-  apply(1.5, 2.1, poolPalette.white, "#cfe0da");
+  addWallBand(0, .15, poolPalette.foot);
+  addWallBand(.15, 1.35, "#2b8390", "#3695a1");
+  addWallBand(1.5, 2.1, poolPalette.white, "#cfe0da");
   tiles.box(width, .15, .03, {
     at: [width / 2, 1.425, .005],
     color: poolPalette.navy,
@@ -419,11 +422,11 @@ function tilePoolWall(court, tiles, width, bottom) {
   tiles.patch([0, 2.1, 0], [width, 2.1, 0], [width, 2.1, -.16], [0, 2.1, -.16], {
     color: "#5f8f92"
   });
-  const value = court.std("matte");
-  const rounded = Math.round(width / 1.05);
-  for (let index = 0; index < rounded; index++) {
-    value.box(width / rounded - .012, .11, .7, {
-      at: [(index + .5) * width / rounded, poolDepth - .055, -.27],
+  const matte = court.std("matte");
+  const copingCount = Math.round(width / 1.05);
+  for (let index = 0; index < copingCount; index++) {
+    matte.box(width / copingCount - .012, .11, .7, {
+      at: [(index + .5) * width / copingCount, poolDepth - .055, -.27],
       color: poolPalette.coping,
       jitter: .07,
       bevel: .032,
@@ -490,6 +493,7 @@ function addPoolLadder(court, x) {
     }
   });
 }
+// Center the depth, end and safety labels in navy within 94 percent of the decal width and 84 percent of its height.
 const laneLabel = text => (x, y, z) => {
   environmentPaintText(x, text, y / 2, z / 2, y * .94, z * .84, {
     color: poolPalette.navy,
@@ -531,6 +535,7 @@ function paintDrain(ctx, width, height) {
   ctx.lineTo(14.5, 14.5);
   ctx.stroke();
 }
+// Draw 18 depth ticks at 0.1 m intervals from the bottom of the decal and label every fifth tick to one decimal place.
 function paintDepthGauge(ctx, width, height) {
   ctx.fillStyle = "#cfe3df";
   for (let index = 1; index <= 18; index++) {
@@ -545,21 +550,22 @@ function paintDepthGauge(ctx, width, height) {
     }
   }
 }
+// Enclose the basin with four walls, number the lanes in opposite directions at the two ends and add shallow steps, depth signs, lights, ladders, drains and scattered leaves.
 function buildPoolShell(court, level) {
   const tiles = poolTileLayer(court, level);
   const width = poolHalfWidth * 2;
   court.b.group({
     at: [-poolHalfWidth, 0, poolWallZ]
   }, () => tilePoolWall(court, tiles, width, 0));
-  const value = deckEdgeX - poolWallZ;
+  const spanZ = deckEdgeX - poolWallZ;
   court.b.group({
     at: [poolHalfWidth, 0, poolWallZ],
     ry: -Math.PI / 2
-  }, () => tilePoolWall(court, tiles, value, 0));
+  }, () => tilePoolWall(court, tiles, spanZ, 0));
   court.b.group({
     at: [-poolHalfWidth, 0, deckEdgeX],
     ry: Math.PI / 2
-  }, () => tilePoolWall(court, tiles, value, 0));
+  }, () => tilePoolWall(court, tiles, spanZ, 0));
   court.b.group({
     at: [poolHalfWidth, 0, deckEdgeX],
     ry: Math.PI
@@ -579,7 +585,7 @@ function buildPoolShell(court, level) {
     }
   }
   for (const item4 of [-1, 1]) {
-    laneOffsets.flatMap(value13 => [value13, -value13]).sort((left, right) => (left - right) * item4).forEach((item17, index3) => {
+    laneOffsets.flatMap(value10 => [value10, -value10]).sort((left, right) => (left - right) * item4).forEach((item17, index3) => {
       court.b.group({
         at: [item4 * poolHalfWidth, 0, item17],
         ry: -item4 * Math.PI / 2
@@ -617,8 +623,8 @@ function buildPoolShell(court, level) {
       });
     });
   }
-  const value2 = -poolWallZ;
-  [[0, .35, value2], [.35, wallBaseHeight, value2 + .62]].forEach(([item17, item18, item19], index3) => {
+  const firstStepZ = -poolWallZ;
+  [[0, .35, firstStepZ], [.35, wallBaseHeight, firstStepZ + .62]].forEach(([item17, item18, item19], index3) => {
     tiles.patch([poolHalfWidth, item17, item19], [-poolHalfWidth, item17, item19], [-poolHalfWidth, item18 - .06, item19], [poolHalfWidth, item18 - .06, item19], {
       color: "#c4dcd8"
     });
@@ -628,9 +634,9 @@ function buildPoolShell(court, level) {
       bevel: .012,
       skip: "-y"
     });
-    const value13 = index3 ? deckEdgeX - item19 - .08 : .55;
-    tiles.ground(width, value13, {
-      at: [0, item18 - .001, item19 + .08 + value13 / 2],
+    const value10 = index3 ? deckEdgeX - item19 - .08 : .55;
+    tiles.ground(width, value10, {
+      at: [0, item18 - .001, item19 + .08 + value10 / 2],
       color: poolPalette.shallow,
       top: poolPalette.shallow,
       seg: 2.4
@@ -665,16 +671,16 @@ function buildPoolShell(court, level) {
   for (const item9 of [-7.95, 7.95]) {
     addPoolLadder(court, item9);
   }
-  const apply = (x, y, z) => addSign(court, {
+  const addFarWallSign = (x, y, z) => addSign(court, {
     kind: "decal",
     at: [x, 1.8, poolWallZ + .004],
     size: [z, .36],
     draw: laneLabel(y),
     ppm: 150
   });
-  apply(-10.2, "2.1 M", 1.15);
-  apply(-3.65, "DEEP END", 2.1);
-  apply(5.9, "2.1 M", 1.15);
+  addFarWallSign(-10.2, "2.1 M", 1.15);
+  addFarWallSign(-3.65, "DEEP END", 2.1);
+  addFarWallSign(5.9, "2.1 M", 1.15);
   for (const item10 of [1.15, 9.05]) {
     addSign(court, {
       kind: "decal",
@@ -743,23 +749,23 @@ function buildPoolShell(court, level) {
       });
     }
   }
-  const value3 = court.std("matte");
+  const leafLayer = court.std("matte");
   for (let index2 = 0; index2 < Math.round(190 * (.4 + .6 * court.quality.density)); index2++) {
-    const value4 = court.rng.chance(.45);
-    const value5 = .06 + court.rng.next() ** 2 * .75;
-    const value6 = court.rng.chance(.4);
-    const value7 = court.rng.sign();
-    const value8 = value4 ? court.rng.next() ** 1.7 * 3.2 : court.rng.range(0, value6 ? 14 : 26);
-    const value9 = value6 ? value7 * (poolHalfWidth - value5) : value7 * (poolHalfWidth - .05 - value8);
-    const value10 = value6 ? poolWallZ + .05 + value8 : poolWallZ + value5;
-    const value11 = court.rng.range(.045, .085);
-    const value12 = value11 * court.rng.range(.38, .6);
+    const value = court.rng.chance(.45);
+    const value2 = .06 + court.rng.next() ** 2 * .75;
+    const value3 = court.rng.chance(.4);
+    const value4 = court.rng.sign();
+    const value5 = value ? court.rng.next() ** 1.7 * 3.2 : court.rng.range(0, value3 ? 14 : 26);
+    const value6 = value3 ? value4 * (poolHalfWidth - value2) : value4 * (poolHalfWidth - .05 - value5);
+    const value7 = value3 ? poolWallZ + .05 + value5 : poolWallZ + value2;
+    const value8 = court.rng.range(.045, .085);
+    const value9 = value8 * court.rng.range(.38, .6);
     court.b.group({
-      at: [value9, .006 + court.rng.next() * .012, value10],
+      at: [value6, .006 + court.rng.next() * .012, value7],
       ry: court.rng.range(0, 6.3),
       rot: [court.rng.gauss() * .12, court.rng.range(0, 6.3), court.rng.gauss() * .16]
     }, () => {
-      value3.patch([0, 0, value11], [value12, .008, 0], [0, 0, -value11], [-value12, .008, 0], {
+      leafLayer.patch([0, 0, value8], [value9, .008, 0], [0, 0, -value8], [-value9, .008, 0], {
         color: court.rng.pick(["#b98a3c", "#a3642f", "#cfa950", "#8b8a3f", "#7d4b2a"]),
         seg: 9
       });
@@ -1533,24 +1539,25 @@ function addIcePopStand(court, x, z, yaw) {
     });
   });
 }
+// Place the bathhouse, lifeguard chair, starting blocks, huts, scoreboard and skyline around the deck, skipping alternate trees at detail zero.
 function buildPoolFurniture(court) {
-  const matches = court.quality.detail > 0;
+  const includeAllTrees = court.quality.detail > 0;
   buildPoolDeck(court);
   buildBaths(court);
   addLifeguardChair(court);
   addStartingBlocks(court);
-  const items = [poolPalette.red, poolPalette.aqua, poolPalette.yellow, "#3f7fc0", poolPalette.orange, poolPalette.pink];
-  [-11.5, -13.4, -15.3, -17.2].forEach((item9, index4) => addChangingHut(court, item9, -16.5 + index4 * .2, .1 + index4 * .04, items[[1, 5, 2, 3][index4]]));
-  [8.3, 10.2].forEach((item9, index4) => addChangingHut(court, item9, -18.6, -.1, items[(index4 * 2 + 2) % 6]));
+  const hutAndLoungerColors = [poolPalette.red, poolPalette.aqua, poolPalette.yellow, "#3f7fc0", poolPalette.orange, poolPalette.pink];
+  [-11.5, -13.4, -15.3, -17.2].forEach((item9, index4) => addChangingHut(court, item9, -16.5 + index4 * .2, .1 + index4 * .04, hutAndLoungerColors[[1, 5, 2, 3][index4]]));
+  [8.3, 10.2].forEach((item9, index4) => addChangingHut(court, item9, -18.6, -.1, hutAndLoungerColors[(index4 * 2 + 2) % 6]));
   for (const item of [-1, 1]) {
     for (let index = 0; index < 4; index++) {
-      addChangingHut(court, item * 21.9, 15.5 - index * 2.15, -item * quarterTurn, items[(index + (item > 0 ? 3 : 0)) % 6], poolDepth);
+      addChangingHut(court, item * 21.9, 15.5 - index * 2.15, -item * quarterTurn, hutAndLoungerColors[(index + (item > 0 ? 3 : 0)) % 6], poolDepth);
     }
   }
   addPumpRoom(court, 19.2, -9.4, -.62);
   addIcePopStand(court, 5.2, 24.4, Math.PI);
   for (let index2 = 0; index2 < 5; index2++) {
-    addChangingHut(court, -4.6 - index2 * 2.05, 24.9, Math.PI, items[(index2 + 1) % 6], poolDepth);
+    addChangingHut(court, -4.6 - index2 * 2.05, 24.9, Math.PI, hutAndLoungerColors[(index2 + 1) % 6], poolDepth);
   }
   addBunting(court, {
     path: [[-14.6, 5.6, 20.4], [0, 5.3, 20.2], [14.6, 5.6, 20.4]],
@@ -1576,7 +1583,7 @@ function buildPoolFurniture(court) {
     });
     if (Math.abs(item9) > 12) {
       for (const item12 of [-.85, .85]) {
-        addLounger(court, item9 + Math.sign(item9) * .4, item11 + item12, -Math.sign(item9) * quarterTurn, items[(index4 + (item12 > 0 ? 1 : 3)) % 6], item10);
+        addLounger(court, item9 + Math.sign(item9) * .4, item11 + item12, -Math.sign(item9) * quarterTurn, hutAndLoungerColors[(index4 + (item12 > 0 ? 1 : 3)) % 6], item10);
       }
     }
   });
@@ -1609,16 +1616,16 @@ function buildPoolFurniture(court) {
       width: "semi-expanded"
     })
   });
-  const colors = [poolPalette.red, poolPalette.paper, poolPalette.yellow, poolPalette.aqua, poolPalette.paper, poolPalette.orange];
+  const pennantColors = [poolPalette.red, poolPalette.paper, poolPalette.yellow, poolPalette.aqua, poolPalette.paper, poolPalette.orange];
   addBunting(court, {
     path: [[-9.64, 6, -9.92], [6.25, 6.15, deependTerraceZ - .75]],
-    colors,
+    colors: pennantColors,
     gap: .42,
     sag: .35
   });
   addBunting(court, {
     path: [[9.4, 7.4, deependTerraceZ - .7], [15.5, 6.4, -10.4], [22.8, 6.3, -6]],
-    colors,
+    colors: pennantColors,
     gap: .42,
     sag: .6
   });
@@ -1628,18 +1635,18 @@ function buildPoolFurniture(court) {
       sides: 8
     });
   }
-  const items2 = [["#5f8f3f", "#79a84a", "#4b7a3c"], ["#6f9a45", "#8db556", "#557f3a"], ["#4f8450", "#6aa05c", "#3f6e46"]];
+  const foliagePalettes = [["#5f8f3f", "#79a84a", "#4b7a3c"], ["#6f9a45", "#8db556", "#557f3a"], ["#4f8450", "#6aa05c", "#3f6e46"]];
   [[-21.5, -22, 9, 3.2, "round"], [-14.6, -25, 9.6, 3.3, "round"], [-6.5, -27, 11.5, 3.2, "round"], [9.6, -24.5, 10.2, 3.2, "round"], [13.6, -26, 8.2, 2.7, "round"], [18.4, -25, 10.4, 3.4, "round"], [24.5, -20, 11.6, 3.4, "round"], [28, -9, 10, 3.2, "round"], [-27, -10, 10.5, 3.3, "round"], [27.5, 3, 11.5, 1.5, "poplar"], [27.5, 7, 12.2, 1.5, "poplar"], [28, 12, 10, 3.2, "round"], [-27.5, 2, 12, 1.5, "poplar"], [-27.8, 6.5, 11.2, 1.5, "poplar"], [-28, 12, 10, 3.2, "round"], [-12, 31, 9.5, 3.3, "round"], [-1, 32, 10.5, 3.3, "round"], [11, 31, 9, 3.2, "round"]].forEach(([item9, item10, item11, item12, item13], ry) => {
-    if (!matches && ry % 2) {
+    if (!includeAllTrees && ry % 2) {
       return;
     }
-    const colors2 = items2[ry % 3];
+    const colors = foliagePalettes[ry % 3];
     if (item13 === "round") {
       addTree(court, {
         at: [item9, poolDepth - .5, item10],
         h: item11,
         r: item12,
-        colors: colors2,
+        colors,
         trunk: "#8d6e52",
         ry,
         blobs: 5,
@@ -1655,14 +1662,14 @@ function buildPoolFurniture(court) {
     addFoliage(court, {
       at: [item9, poolDepth + .6 + item11 * .46, item10],
       r: [item12 * .72, item11 * .46, item12 * .72],
-      colors: colors2,
+      colors,
       leaf: .4,
       sway: .25
     });
     addFoliage(court, {
       at: [item9 + .1, poolDepth + item11 * .34, item10],
       r: [item12 * .95, item11 * .24, item12 * .95],
-      colors: colors2,
+      colors,
       leaf: .4,
       sway: .15
     });
@@ -1671,7 +1678,7 @@ function buildPoolFurniture(court) {
     addShrub(court, {
       at: [item7, terraceHeight, -16],
       size: [item8, .9, .9],
-      colors: items2[1],
+      colors: foliagePalettes[1],
       bloom: {
         color: poolPalette.pink,
         amount: .25
@@ -1682,18 +1689,18 @@ function buildPoolFurniture(court) {
     addShrub(court, {
       at: [-24 + index3 * 6, poolDepth, -23.6],
       size: [6.4, 3.6, 1.8],
-      colors: items2[index3 % 2 ? 1 : 0],
+      colors: foliagePalettes[index3 % 2 ? 1 : 0],
       leaf: .62
     });
   }
-  const items3 = ["#b0684c", "#a85c48", "#c08a62", "#9c6a58"];
+  const buildingColors = ["#b0684c", "#a85c48", "#c08a62", "#9c6a58"];
   [[-25, 9.5, 8], [-15.5, 8.4, 9], [12.6, 9.8, 8.5], [21.5, 8.6, 8], [30.5, 10.2, 9.5]].forEach(([item9, item10, item11], index4) => {
     addBuilding(court, {
       at: [item9, .4, -33 - index4 % 2 * 2],
       w: item11,
       h: item10,
       d: 7,
-      color: items3[index4 % 4],
+      color: buildingColors[index4 % 4],
       lit: 0,
       roof: index4 % 2 ? "none" : "box",
       cornice: "#e2d6c0",
@@ -1720,29 +1727,30 @@ function buildPoolFurniture(court) {
 }
 const plumeX = 13.45;
 const plumeLanes = [-5, -2.9, 2.9, 5];
+// Keep the mesh for eight jets and the bucket stream visible until all active groups expire, allowing 2.1 s per jet group and 1.7 s from the delayed start of a pour.
 function addPlumes(court, level) {
-  const items = [];
+  const plumeInstances = [];
   for (const item of [0, 1]) {
     for (const plumeLane of plumeLanes) {
-      items.push([item ? -plumeX : plumeX, .02, plumeLane, 3.7, .05, .34, Math.abs(plumeLane) > 4 ? .16 : 0, item]);
+      plumeInstances.push([item ? -plumeX : plumeX, .02, plumeLane, 3.7, .05, .34, Math.abs(plumeLane) > 4 ? .16 : 0, item]);
     }
   }
-  items.push([level[0], level[1], level[2], -3.1, .52, .8, 0, 2]);
-  const geometry = court.own(new CylinderGeometry(1, 1, 1, 12, 14, true));
-  const value = court.own(new InstancedBufferGeometry());
-  value.setAttribute("position", geometry.getAttribute("position"));
-  value.setAttribute("uv", geometry.getAttribute("uv"));
-  value.setIndex(geometry.getIndex());
-  value.setAttribute("aAt", new InstancedBufferAttribute(new Float32Array(items.flatMap(values => values.slice(0, 4))), 4));
-  value.setAttribute("aHow", new InstancedBufferAttribute(new Float32Array(items.flatMap(values => values.slice(4))), 4));
-  value.instanceCount = items.length;
-  const uStart = {
+  plumeInstances.push([level[0], level[1], level[2], -3.1, .52, .8, 0, 2]);
+  const cylinder = court.own(new CylinderGeometry(1, 1, 1, 12, 14, true));
+  const geometry = court.own(new InstancedBufferGeometry());
+  geometry.setAttribute("position", cylinder.getAttribute("position"));
+  geometry.setAttribute("uv", cylinder.getAttribute("uv"));
+  geometry.setIndex(cylinder.getIndex());
+  geometry.setAttribute("aAt", new InstancedBufferAttribute(new Float32Array(plumeInstances.flatMap(values => values.slice(0, 4))), 4));
+  geometry.setAttribute("aHow", new InstancedBufferAttribute(new Float32Array(plumeInstances.flatMap(values => values.slice(4))), 4));
+  geometry.instanceCount = plumeInstances.length;
+  const startTimesUniform = {
     value: new Vector3(-99, -99, -99)
   };
-  const uAmp = {
+  const amplitudesUniform = {
     value: new Vector3(0, 0, 0)
   };
-  const value2 = court.own(new ShaderMaterial({
+  const plumeMaterial = court.own(new ShaderMaterial({
     name: "plumes",
     transparent: true,
     depthWrite: false,
@@ -1752,8 +1760,8 @@ function addPlumes(court, level) {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
-      uStart,
-      uAmp
+      uStart: startTimesUniform,
+      uAmp: amplitudesUniform
     },
     vertexShader: `
       #define K_LATTICE
@@ -1796,35 +1804,36 @@ function addPlumes(court, level) {
         #include <colorspace_fragment>
       }`
   }));
-  const mesh = new Mesh(value, value2);
-  mesh.name = "plumes";
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  mesh.renderOrder = 6;
-  court.add(mesh, {
+  const plumeMesh = new Mesh(geometry, plumeMaterial);
+  plumeMesh.name = "plumes";
+  plumeMesh.frustumCulled = false;
+  plumeMesh.visible = false;
+  plumeMesh.renderOrder = 6;
+  court.add(plumeMesh, {
     reflect: false
   });
-  let result = 0;
-  const apply = (x, y, z, w) => {
-    uStart.value[x] = sharedSceneUniforms.uTime.value + z;
-    uAmp.value[x] = y;
-    result = Math.max(result, sharedSceneUniforms.uTime.value + z + w);
-    mesh.visible = true;
+  let visibleUntil = 0;
+  const startPlumeGroup = (x, y, z, w) => {
+    startTimesUniform.value[x] = sharedSceneUniforms.uTime.value + z;
+    amplitudesUniform.value[x] = y;
+    visibleUntil = Math.max(visibleUntil, sharedSceneUniforms.uTime.value + z + w);
+    plumeMesh.visible = true;
   };
   court.onFrame(() => {
-    if (mesh.visible && sharedSceneUniforms.uTime.value > result) {
-      mesh.visible = false;
+    if (plumeMesh.visible && sharedSceneUniforms.uTime.value > visibleUntil) {
+      plumeMesh.visible = false;
     }
   });
   return {
-    jet: (first, second) => apply(first ? "y" : "x", second, 0, 2.1),
-    pour: value3 => apply("z", 1, value3, 1.7)
+    jet: (first, second) => startPlumeGroup(first ? "y" : "x", second, 0, 2.1),
+    pour: value => startPlumeGroup("z", 1, value, 1.7)
   };
 }
 const beachBallBands = 13;
 const ballOrigin = [1.55, poolDepth + .45, -9.45];
+// Launch the idle beach ball in the event's direction along 13 seeded arcs, cueing the crowd at intermediate stops before returning the ball to its starting position.
 function addBeachBall(court) {
-  const mesh = court.part({
+  const beachBall = court.part({
     at: [...ballOrigin],
     reflect: false
   }, () => {
@@ -1852,54 +1861,54 @@ function addBeachBall(court) {
       });
     }
   });
-  const seededRandom = new SeededRandom("beachball");
-  const float32Array = new Float32Array((beachBallBands + 1) * 3);
-  const apply = value => {
+  const pathRng = new SeededRandom("beachball");
+  const waypoints = new Float32Array((beachBallBands + 1) * 3);
+  const planPath = value => {
     for (let index = 0; index <= beachBallBands; index++) {
       const ratio = index / beachBallBands;
       const value2 = index === 0 || index === beachBallBands;
-      float32Array[index * 3] = value2 ? ballOrigin[0] : Math.max(-12.4, Math.min(12.4, ballOrigin[0] + value * 12.5 * Math.sin(ratio * Math.PI * 2) + seededRandom.range(-.8, .8)));
-      float32Array[index * 3 + 1] = value2 ? ballOrigin[1] : 4.35;
-      float32Array[index * 3 + 2] = value2 ? ballOrigin[2] : seededRandom.range(-9.5, -9);
+      waypoints[index * 3] = value2 ? ballOrigin[0] : Math.max(-12.4, Math.min(12.4, ballOrigin[0] + value * 12.5 * Math.sin(ratio * Math.PI * 2) + pathRng.range(-.8, .8)));
+      waypoints[index * 3 + 1] = value2 ? ballOrigin[1] : 4.35;
+      waypoints[index * 3 + 2] = value2 ? ballOrigin[2] : pathRng.range(-9.5, -9);
     }
   };
-  let result = -1;
-  const float64Array = new Float64Array(3);
-  const apply2 = value => {
-    if (!(result >= 0)) {
-      apply(value >= 0 ? 1 : -1);
-      result = 0;
-      float64Array[0] = 0;
-      float64Array[1] = .95;
-      float64Array[2] = 3.2;
+  let segmentIndex = -1;
+  const flightState = new Float64Array(3);
+  const launchIfIdle = value => {
+    if (!(segmentIndex >= 0)) {
+      planPath(value >= 0 ? 1 : -1);
+      segmentIndex = 0;
+      flightState[0] = 0;
+      flightState[1] = .95;
+      flightState[2] = 3.2;
     }
   };
-  court.on(["dunk", "oop", "poster", "ankles", "win"], value => apply2(value.x));
+  court.on(["dunk", "oop", "poster", "ankles", "win"], value => launchIfIdle(value.x));
   court.onFrame(value => {
-    if (result < 0) {
+    if (segmentIndex < 0) {
       return;
     }
-    for (float64Array[0] += value.dt / float64Array[1]; float64Array[0] >= 1;) {
-      float64Array[0] -= 1;
-      result++;
-      if (result >= beachBallBands) {
-        result = -1;
-        mesh.position.set(ballOrigin[0], ballOrigin[1], ballOrigin[2]);
+    for (flightState[0] += value.dt / flightState[1]; flightState[0] >= 1;) {
+      flightState[0] -= 1;
+      segmentIndex++;
+      if (segmentIndex >= beachBallBands) {
+        segmentIndex = -1;
+        beachBall.position.set(ballOrigin[0], ballOrigin[1], ballOrigin[2]);
         return;
       }
-      const value2 = float32Array[result * 3 + 3] - float32Array[result * 3];
-      float64Array[1] = .85 + .07 * Math.abs(value2);
-      float64Array[2] = -value2 * .9;
-      court.crowd?.burst(float32Array[result * 3], float32Array[result * 3 + 2], .3);
+      const value2 = waypoints[segmentIndex * 3 + 3] - waypoints[segmentIndex * 3];
+      flightState[1] = .85 + .07 * Math.abs(value2);
+      flightState[2] = -value2 * .9;
+      court.crowd?.burst(waypoints[segmentIndex * 3], waypoints[segmentIndex * 3 + 2], .3);
     }
-    const value3 = result * 3;
-    const value4 = float64Array[0];
-    const value5 = float32Array[value3 + 1];
-    const value6 = float32Array[value3 + 4];
-    const value7 = 1 + .5 * float64Array[1];
-    mesh.position.set(float32Array[value3] + (float32Array[value3 + 3] - float32Array[value3]) * value4, value5 + (value6 - value5) * value4 + value7 * (1 - (2 * value4 - 1) ** 2), float32Array[value3 + 2] + (float32Array[value3 + 5] - float32Array[value3 + 2]) * value4);
-    mesh.rotation.z += float64Array[2] * value.dt;
-    mesh.rotation.x += .9 * value.dt;
+    const value3 = segmentIndex * 3;
+    const value4 = flightState[0];
+    const waypoint = waypoints[value3 + 1];
+    const waypoint2 = waypoints[value3 + 4];
+    const value5 = 1 + .5 * flightState[1];
+    beachBall.position.set(waypoints[value3] + (waypoints[value3 + 3] - waypoints[value3]) * value4, waypoint + (waypoint2 - waypoint) * value4 + value5 * (1 - (2 * value4 - 1) ** 2), waypoints[value3 + 2] + (waypoints[value3 + 5] - waypoints[value3 + 2]) * value4);
+    beachBall.rotation.z += flightState[2] * value.dt;
+    beachBall.rotation.x += .9 * value.dt;
   });
 }
 function addCrowdShadows(court) {
@@ -1931,26 +1940,27 @@ function addCrowdShadows(court) {
     reflect: false
   });
 }
+// Scale the bubble count with quality density, use the shared water level for rise distance and show the mesh only when lightsOut exceeds 0.01.
 function addBubbles(court, level) {
-  const rounded = Math.round(150 * (.4 + .6 * court.quality.density));
-  const value = court.own(new InstancedBufferGeometry());
-  value.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  value.setIndex([0, 1, 2, 0, 2, 3]);
-  const float32Array = new Float32Array(rounded * 4);
-  const seededRandom = new SeededRandom("bubbles");
-  for (let index = 0; index < rounded; index++) {
-    const value2 = seededRandom.chance(.22);
-    const value3 = seededRandom.chance(.4);
-    const value4 = seededRandom.sign();
-    const value5 = Math.round(seededRandom.range(-6, 6)) * (value3 ? 1.25 : 2.1);
-    float32Array[index * 4] = value2 ? seededRandom.range(-12, 12) : value3 ? value4 * (poolHalfWidth - .35) : value5 + seededRandom.gauss() * .12;
-    float32Array[index * 4 + 1] = value2 ? seededRandom.range(-7.5, 3) : value3 ? value5 * .95 + seededRandom.gauss() * .12 : poolWallZ + .3;
-    float32Array[index * 4 + 2] = seededRandom.next();
-    float32Array[index * 4 + 3] = seededRandom.range(.018, .06) * (value2 ? .75 : 1);
+  const bubbleCount = Math.round(150 * (.4 + .6 * court.quality.density));
+  const geometry = court.own(new InstancedBufferGeometry());
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  const bubbleAttributes = new Float32Array(bubbleCount * 4);
+  const bubbleRng = new SeededRandom("bubbles");
+  for (let index = 0; index < bubbleCount; index++) {
+    const value = bubbleRng.chance(.22);
+    const value2 = bubbleRng.chance(.4);
+    const value3 = bubbleRng.sign();
+    const value4 = Math.round(bubbleRng.range(-6, 6)) * (value2 ? 1.25 : 2.1);
+    bubbleAttributes[index * 4] = value ? bubbleRng.range(-12, 12) : value2 ? value3 * (poolHalfWidth - .35) : value4 + bubbleRng.gauss() * .12;
+    bubbleAttributes[index * 4 + 1] = value ? bubbleRng.range(-7.5, 3) : value2 ? value4 * .95 + bubbleRng.gauss() * .12 : poolWallZ + .3;
+    bubbleAttributes[index * 4 + 2] = bubbleRng.next();
+    bubbleAttributes[index * 4 + 3] = bubbleRng.range(.018, .06) * (value ? .75 : 1);
   }
-  value.setAttribute("aB", new InstancedBufferAttribute(float32Array, 4));
-  value.instanceCount = rounded;
-  const value6 = court.own(new ShaderMaterial({
+  geometry.setAttribute("aB", new InstancedBufferAttribute(bubbleAttributes, 4));
+  geometry.instanceCount = bubbleCount;
+  const bubbleMaterial = court.own(new ShaderMaterial({
     name: "bubbles",
     transparent: true,
     depthWrite: false,
@@ -1977,51 +1987,52 @@ function addBubbles(court, level) {
         gl_FragColor = vec4( ( mix( uLightsColor, vec3( 1.0 ), 0.25 ) * ring * 1.1 + spot * 1.4 ) * vA * uLightsOut, 1.0 );
       }`
   }));
-  const mesh = new Mesh(value, value6);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  mesh.name = "bubbles";
-  mesh.renderOrder = 8;
-  court.add(mesh, {
+  const bubbleMesh = new Mesh(geometry, bubbleMaterial);
+  bubbleMesh.frustumCulled = false;
+  bubbleMesh.visible = false;
+  bubbleMesh.name = "bubbles";
+  bubbleMesh.renderOrder = 8;
+  court.add(bubbleMesh, {
     reflect: false
   });
-  court.onFrame(value7 => {
-    mesh.visible = value7.lightsOut > .01;
+  court.onFrame(value5 => {
+    bubbleMesh.visible = value5.lightsOut > .01;
   });
 }
+// Send five groups of fish in alternating directions around three walls, fading each fish near the path ends and as the shared water level drops past it.
 function addShoal(court, level) {
-  const items = [];
-  const items2 = [];
+  const stripPositions = [];
+  const stripIndices = [];
   for (let index = 0; index <= 12; index++) {
-    if (items.push(index / 12, 1, 0, index / 12, -1, 0), index < 12) {
+    if (stripPositions.push(index / 12, 1, 0, index / 12, -1, 0), index < 12) {
       const value = index * 2;
-      items2.push(value, value + 1, value + 2, value + 1, value + 3, value + 2);
+      stripIndices.push(value, value + 1, value + 2, value + 1, value + 3, value + 2);
     }
   }
-  const rounded = Math.round(34 * (.5 + .5 * court.quality.density));
-  const float32Array = new Float32Array(rounded * 4);
-  const float32Array2 = new Float32Array(rounded * 2);
-  const seededRandom = new SeededRandom("shoal");
-  const value2 = 1.7;
-  const value3 = 11;
-  const value4 = 2 * value3 + Math.PI * value2 + 2 * (poolHalfWidth - value2);
-  for (let index2 = 0; index2 < rounded; index2++) {
-    const value5 = index2 % 5;
-    const rounded2 = Math.floor(index2 / 5);
-    float32Array[index2 * 4] = value5 * .2 + ((rounded2 - 3) * .48 + seededRandom.range(-.08, .08)) / value4;
-    float32Array[index2 * 4 + 1] = (value5 % 2 ? .6 : 1.22) + [0, .2, -.2][rounded2 % 3] + seededRandom.range(-.025, .025);
-    float32Array[index2 * 4 + 2] = .3 + seededRandom.next() * .3;
-    float32Array[index2 * 4 + 3] = seededRandom.range(.34, .6);
-    float32Array2[index2 * 2] = value5 % 2 ? -1 : 1;
-    float32Array2[index2 * 2 + 1] = value5 * .37 + rounded2 * .02;
+  const fishCount = Math.round(34 * (.5 + .5 * court.quality.density));
+  const fishPathAttributes = new Float32Array(fishCount * 4);
+  const directionAndPhase = new Float32Array(fishCount * 2);
+  const shoalRng = new SeededRandom("shoal");
+  const cornerRadius = 1.7;
+  const endWallRun = 11;
+  const pathLength = 2 * endWallRun + Math.PI * cornerRadius + 2 * (poolHalfWidth - cornerRadius);
+  for (let index2 = 0; index2 < fishCount; index2++) {
+    const value2 = index2 % 5;
+    const rounded = Math.floor(index2 / 5);
+    fishPathAttributes[index2 * 4] = value2 * .2 + ((rounded - 3) * .48 + shoalRng.range(-.08, .08)) / pathLength;
+    fishPathAttributes[index2 * 4 + 1] = (value2 % 2 ? .6 : 1.22) + [0, .2, -.2][rounded % 3] + shoalRng.range(-.025, .025);
+    fishPathAttributes[index2 * 4 + 2] = .3 + shoalRng.next() * .3;
+    fishPathAttributes[index2 * 4 + 3] = shoalRng.range(.34, .6);
+    directionAndPhase[index2 * 2] = value2 % 2 ? -1 : 1;
+    directionAndPhase[index2 * 2 + 1] = value2 * .37 + rounded * .02;
   }
-  const value6 = court.own(new InstancedBufferGeometry());
-  value6.setAttribute("position", new Float32BufferAttribute(items, 3));
-  value6.setIndex(items2);
-  value6.setAttribute("aA", new InstancedBufferAttribute(float32Array, 4));
-  value6.setAttribute("aB", new InstancedBufferAttribute(float32Array2, 2));
-  value6.instanceCount = rounded;
-  const value7 = court.own(new ShaderMaterial({
+  const geometry = court.own(new InstancedBufferGeometry());
+  geometry.setAttribute("position", new Float32BufferAttribute(stripPositions, 3));
+  geometry.setIndex(stripIndices);
+  geometry.setAttribute("aA", new InstancedBufferAttribute(fishPathAttributes, 4));
+  geometry.setAttribute("aB", new InstancedBufferAttribute(directionAndPhase, 2));
+  geometry.instanceCount = fishCount;
+  const shoalMaterial = court.own(new ShaderMaterial({
     name: "shoal",
     transparent: true,
     depthWrite: false,
@@ -2035,7 +2046,7 @@ function addShoal(court, level) {
     },
     vertexShader: `
       attribute vec4 aA; attribute vec2 aB; uniform float uTime, uLevel; varying vec2 vQ; varying float vA;
-      const float X = ${poolHalfWidth.toFixed(1)}, Z = ${poolWallZ.toFixed(1)}, R = ${value2.toFixed(1)}, S = ${value3.toFixed(1)}, ALL = ${value4.toFixed(3)};
+      const float X = ${poolHalfWidth.toFixed(1)}, Z = ${poolWallZ.toFixed(1)}, R = ${cornerRadius.toFixed(1)}, S = ${endWallRun.toFixed(1)}, ALL = ${pathLength.toFixed(3)};
       // Along one end, the far wall and the other end, round at the corners. off = distance from the wall.
       vec2 way( float s, float off ) {
         float r = R - off, q = 1.5708 * R, L = 2.0 * ( X - R );
@@ -2064,20 +2075,21 @@ function addShoal(court, level) {
         gl_FragColor = vec4( mix( uLightsColor, vec3( 1.0 ), 0.35 + 0.4 * rim ) * ( 0.3 + 1.5 * rim + 1.6 * eye + ribs ) * vA * uLightsOut, 1.0 );
       }`
   }));
-  const mesh = new Mesh(value6, value7);
-  mesh.name = "shoal";
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  mesh.renderOrder = 7;
-  court.add(mesh, {
+  const shoalMesh = new Mesh(geometry, shoalMaterial);
+  shoalMesh.name = "shoal";
+  shoalMesh.frustumCulled = false;
+  shoalMesh.visible = false;
+  shoalMesh.renderOrder = 7;
+  court.add(shoalMesh, {
     reflect: false
   });
-  court.onFrame(value8 => {
-    mesh.visible = value8.lightsOut > .01;
+  court.onFrame(value3 => {
+    shoalMesh.visible = value3.lightsOut > .01;
   });
 }
+// Select the jets by the sign of the event x coordinate and square their strength for the splash count, skipping scores below two points and firing both ends with confetti on a win.
 function addPoolBursts(court, level) {
-  const items = [1, -1].map(item2 => addBurst(court, {
+  const splashByEnd = [1, -1].map(item2 => addBurst(court, {
     kind: "splash",
     from: plumeLanes.map(item3 => [item2 * plumeX, .3, item3, .1, .1]),
     count: 260,
@@ -2087,10 +2099,10 @@ function addPoolBursts(court, level) {
     life: 1.6,
     colors: ["#e6f8f8", "#a9dfe6"]
   }));
-  const value = court.std("metal");
+  const metal = court.std("metal");
   for (const item of [-1, 1]) {
     for (const plumeLane of plumeLanes) {
-      value.cyl(.1, .085, .025, {
+      metal.cyl(.1, .085, .025, {
         at: [item * plumeX, 0, plumeLane],
         color: poolPalette.steel,
         sides: 14,
@@ -2098,28 +2110,28 @@ function addPoolBursts(court, level) {
       });
     }
   }
-  const apply = (first, second) => {
-    const value3 = first >= 0 ? 0 : 1;
-    level.jet(value3, second);
-    items[value3].fire(second * second);
+  const fireJetsAtX = (first, second) => {
+    const value = first >= 0 ? 0 : 1;
+    level.jet(value, second);
+    splashByEnd[value].fire(second * second);
   };
-  court.on(["dunk", "oop", "poster"], value3 => apply(value3.x, 1));
-  court.on("block", value3 => apply(value3.x, .5));
-  court.on("score", value3 => {
-    if (value3.v >= 2) {
-      apply(value3.x, .6);
+  court.on(["dunk", "oop", "poster"], value => fireJetsAtX(value.x, 1));
+  court.on("block", value => fireJetsAtX(value.x, .5));
+  court.on("score", value => {
+    if (value.v >= 2) {
+      fireJetsAtX(value.x, .6);
     }
   });
-  const value2 = addBurst(court, {
+  const confetti = addBurst(court, {
     kind: "confetti",
     from: [[-9, poolDepth, -9.4, 3, .4], [9, poolDepth, -9.4, 3, .4], [-14.4, poolDepth, 2, .3, 4], [14.4, poolDepth, 2, .3, 4]],
     colors: [poolPalette.red, poolPalette.paper, poolPalette.yellow, poolPalette.aqua, poolPalette.orange],
     count: 420
   });
   court.on("win", () => {
-    value2.fire();
-    apply(1, 1);
-    apply(-1, 1);
+    confetti.fire();
+    fireJetsAtX(1, 1);
+    fireJetsAtX(-1, 1);
   });
 }
 function addPoolEffects(court, level, plumes) {
@@ -2420,82 +2432,83 @@ function animateRiders(court) {
 }
 const splashPlatform = [12.7, 7.35, -11.3];
 const splashOrigin = [splashPlatform[0], splashPlatform[1] - .1, splashPlatform[2] + .85];
+// Tip the idle bucket on a dunk, oop, poster or win, starting the pour at 0.38 s, the rim spray at 0.42 s and the impact splash and crowd reaction after 1.12 s.
 function addSplashPlatform(court, level) {
-  const [splashPlatform2, splashPlatform3, splashPlatform4] = splashPlatform;
-  const value = court.std("metal");
-  value.pipe([splashPlatform2, terraceHeight, splashPlatform4 - 1.95], [splashPlatform2, 8.35, splashPlatform4 - 1.95], .12, {
+  const [pivotX, pivotY, pivotZ] = splashPlatform;
+  const metal = court.std("metal");
+  metal.pipe([pivotX, terraceHeight, pivotZ - 1.95], [pivotX, 8.35, pivotZ - 1.95], .12, {
     color: poolPalette.red,
     sides: 12
   });
-  value.pipe([splashPlatform2, 8.3, splashPlatform4 - 1.95], [splashPlatform2, 8.3, splashPlatform4], .09, {
+  metal.pipe([pivotX, 8.3, pivotZ - 1.95], [pivotX, 8.3, pivotZ], .09, {
     color: poolPalette.red,
     sides: 12
   });
-  value.pipe([splashPlatform2, 7.2, splashPlatform4 - 1.95], [splashPlatform2, 8.28, splashPlatform4 - .9], .05, {
+  metal.pipe([pivotX, 7.2, pivotZ - 1.95], [pivotX, 8.28, pivotZ - .9], .05, {
     color: poolPalette.red,
     sides: 8
   });
-  value.pipe([splashPlatform2 - .98, 8.28, splashPlatform4], [splashPlatform2 + .98, 8.28, splashPlatform4], .07, {
+  metal.pipe([pivotX - .98, 8.28, pivotZ], [pivotX + .98, 8.28, pivotZ], .07, {
     color: poolPalette.red,
     sides: 10
   });
   for (const item of [-.95, .95]) {
-    value.pipe([splashPlatform2 + item, 8.28, splashPlatform4], [splashPlatform2 + item, splashPlatform3, splashPlatform4], .05, {
+    metal.pipe([pivotX + item, 8.28, pivotZ], [pivotX + item, pivotY, pivotZ], .05, {
       color: poolPalette.red,
       sides: 8
     });
   }
-  const value2 = court.part({
-    at: [splashPlatform2, splashPlatform3, splashPlatform4],
+  const bucket = court.part({
+    at: [pivotX, pivotY, pivotZ],
     reflect: false
   }, () => {
-    const value5 = court.std("satin");
-    const apply2 = value7 => .52 + .3 * value7;
-    const value6 = 1.35;
-    const apply3 = (x, y, color) => value5.lathe([[apply2(x), -.8 + x * value6], [apply2(y), -.8 + y * value6]], {
+    const value = court.std("satin");
+    const apply = value3 => .52 + .3 * value3;
+    const value2 = 1.35;
+    const apply2 = (x, y, color) => value.lathe([[apply(x), -.8 + x * value2], [apply(y), -.8 + y * value2]], {
       color,
       sides: 26
     });
-    value5.disc(apply2(0), {
+    value.disc(apply(0), {
       at: [0, -.8, 0],
       rot: [Math.PI, 0, 0],
       color: scaleColor(poolPalette.red, .7),
       sides: 26
     });
-    apply3(0, .22, poolPalette.red);
-    apply3(.22, .42, poolPalette.paper);
-    apply3(.42, .62, poolPalette.red);
-    apply3(.62, .82, poolPalette.paper);
-    apply3(.82, 1, poolPalette.red);
-    value5.lathe([[apply2(1) - .05, -.8 + value6], [apply2(0) - .04, -.72]], {
+    apply2(0, .22, poolPalette.red);
+    apply2(.22, .42, poolPalette.paper);
+    apply2(.42, .62, poolPalette.red);
+    apply2(.62, .82, poolPalette.paper);
+    apply2(.82, 1, poolPalette.red);
+    value.lathe([[apply(1) - .05, -.8 + value2], [apply(0) - .04, -.72]], {
       color: "#8f2a26",
       sides: 26
     });
-    value5.torus(apply2(1), .045, {
-      at: [0, -.8 + value6, 0],
+    value.torus(apply(1), .045, {
+      at: [0, -.8 + value2, 0],
       color: poolPalette.paper,
       sides: 28,
       tube: 6
     });
-    value5.disc(apply2(.8) - .03, {
-      at: [0, -.8 + value6 * .84, 0],
+    value.disc(apply(.8) - .03, {
+      at: [0, -.8 + value2 * .84, 0],
       color: "#58c4d6",
       sides: 22
     });
     for (const item2 of [-.95, .95]) {
-      value5.pipe([item2 * .76, 0, 0], [item2, 0, 0], .06, {
+      value.pipe([item2 * .76, 0, 0], [item2, 0, 0], .06, {
         color: poolPalette.paper,
         sides: 8
       });
     }
   });
-  addHalo(court, [splashPlatform2, splashPlatform3 - .1, splashPlatform4 + .75], 1, "#dffcf6", .006, {
+  addHalo(court, [pivotX, pivotY - .1, pivotZ + .75], 1, "#dffcf6", .006, {
     survives: 40,
     team: 1
   });
-  const value3 = addBurst(court, {
+  const rimSpray = addBurst(court, {
     kind: "splash",
-    from: [0, .28, .56].map(item2 => [splashPlatform2, splashPlatform3 - .05 + item2, splashPlatform4 + .85, .5, .15]),
+    from: [0, .28, .56].map(item2 => [pivotX, pivotY - .05 + item2, pivotZ + .85, .5, .15]),
     count: 220,
     size: .022,
     velocity: [0, -1.2, 1.4],
@@ -2503,9 +2516,9 @@ function addSplashPlatform(court, level) {
     life: 1,
     colors: ["#e6f8f8", "#a9dfe6"]
   });
-  const value4 = addBurst(court, {
+  const impactSplash = addBurst(court, {
     kind: "splash",
-    from: [[splashPlatform2, 4.3, splashPlatform4 + 1.7, 1, .5]],
+    from: [[pivotX, 4.3, pivotZ + 1.7, 1, .5]],
     count: 260,
     size: .02,
     velocity: [0, 3.2, .8],
@@ -2513,33 +2526,33 @@ function addSplashPlatform(court, level) {
     life: 1.1,
     colors: ["#e6f8f8", "#a9dfe6"]
   });
-  const float64Array = new Float64Array([-1]);
-  let enabled = false;
-  const apply = () => {
-    if (float64Array[0] < 0) {
-      float64Array[0] = 0;
-      enabled = false;
+  const tipTimer = new Float64Array([-1]);
+  let impactFired = false;
+  const tipIfIdle = () => {
+    if (tipTimer[0] < 0) {
+      tipTimer[0] = 0;
+      impactFired = false;
       level.pour(.38);
     }
   };
-  court.on(["dunk", "oop", "poster", "win"], apply);
-  court.onFrame(value5 => {
-    let result = .05 * Math.sin(value5.time * .8) + .02 * Math.sin(value5.time * 2.1);
-    if (float64Array[0] >= 0) {
-      const value6 = float64Array[0];
-      const value7 = value6 + value5.dt;
-      if (value6 < .42 && value7 >= .42) {
-        value3.fire();
+  court.on(["dunk", "oop", "poster", "win"], tipIfIdle);
+  court.onFrame(value => {
+    let result = .05 * Math.sin(value.time * .8) + .02 * Math.sin(value.time * 2.1);
+    if (tipTimer[0] >= 0) {
+      const value2 = tipTimer[0];
+      const value3 = value2 + value.dt;
+      if (value2 < .42 && value3 >= .42) {
+        rimSpray.fire();
       }
-      if (!enabled && value7 > 1.12) {
-        enabled = true;
-        value4.fire();
-        court.crowd?.burst(splashPlatform2, splashPlatform4, .8);
+      if (!impactFired && value3 > 1.12) {
+        impactFired = true;
+        impactSplash.fire();
+        court.crowd?.burst(pivotX, pivotZ, .8);
       }
-      result += value7 < .55 ? 2.05 * (value7 / .55) ** 2 : 2.05 * Math.exp(-(value7 - .55) * 1.15) * Math.cos(Math.max(0, value7 - 1.35) * 3.4) * (value7 < 1.35 ? Math.exp((value7 - .55) * 1.15) : Math.exp(.92));
-      float64Array[0] = value7 > 6.5 ? -1 : value7;
+      result += value3 < .55 ? 2.05 * (value3 / .55) ** 2 : 2.05 * Math.exp(-(value3 - .55) * 1.15) * Math.cos(Math.max(0, value3 - 1.35) * 3.4) * (value3 < 1.35 ? Math.exp((value3 - .55) * 1.15) : Math.exp(.92));
+      tipTimer[0] = value3 > 6.5 ? -1 : value3;
     }
-    value2.rotation.x = result;
+    bucket.rotation.x = result;
   });
 }
 function buildWaterSlide(court, level) {
@@ -2611,11 +2624,12 @@ const towerProfile = (() => {
   const value2 = smoothPath([[1.72, 10.62, 0], [.85, 10, 0], [-.1, 8.4, 0], [-.75, 6, 0], [-1.2, 3, 0], [-1.55, 0, 0]], 18);
   return [...value, ...value2].map(item => [item[0], item[1]]);
 })();
+// Build the DEEP END tower with three curved platforms, lights and a 37-step spiral staircase whose handrail follows the post tops in world space.
 function buildDivingTower(court) {
-  const value = court.std("matte");
-  const value2 = court.std("satin");
-  const value3 = court.std("metal");
-  value.box(3.7, .3, 1.5, {
+  const matte = court.std("matte");
+  const satin = court.std("satin");
+  const metal = court.std("metal");
+  matte.box(3.7, .3, 1.5, {
     at: [towerBase[0], poolDepth + .13, towerBase[2]],
     ry: towerAngle,
     color: poolPalette.concreteShade,
@@ -2625,93 +2639,93 @@ function buildDivingTower(court) {
     at: towerBase,
     ry: towerAngle
   }, () => {
-    value.prism(towerProfile, .74, {
+    matte.prism(towerProfile, .74, {
       color: poolPalette.concrete,
       bevel: .05,
       foot: .25
     });
-    value2.tube(smoothPath([[1.27, .3, 0], [.98, 2.2, 0], [.91, 4.6, 0], [1.08, 6.9, 0], [1.58, 9, 0], [2.06, 10.2, 0]], 26), .085, {
+    satin.tube(smoothPath([[1.27, .3, 0], [.98, 2.2, 0], [.91, 4.6, 0], [1.08, 6.9, 0], [1.58, 9, 0], [2.06, 10.2, 0]], 26), .085, {
       color: poolPalette.red,
       sides: 8
     });
     ["D", "E", "E", "P", "E", "N", "D"].forEach((item5, index2) => {
-      const value6 = 5.62 - index2 * .7 - (index2 > 3 ? .24 : 0);
-      const value7 = .02 + Math.max(0, value6 - 4) * .05;
+      const value2 = 5.62 - index2 * .7 - (index2 > 3 ? .24 : 0);
+      const value3 = .02 + Math.max(0, value2 - 4) * .05;
       for (const item6 of [1, -1]) {
-        poolLetters(court, item5, [value7, value6, item6 * .374], {
+        poolLetters(court, item5, [value3, value2, item6 * .374], {
           ry: item6 > 0 ? 0 : Math.PI,
           size: .94
         });
       }
     });
   });
-  const apply = value6 => 1.75 + .35 * value6 * value6;
-  const apply2 = value6 => 1.7 - .15 * value6;
-  const apply3 = value6 => 1.6 - .1 * value6;
-  buildDivingBoard(court, lowBoard, apply, lowBoardHeight, .24);
-  buildDivingBoard(court, middleBoard, apply2, middleBoardHeight, .22);
-  buildDivingBoard(court, highBoard, apply3, highBoardHeight, .2);
-  addBoardStripes(court, lowBoard, apply, lowBoardHeight, .06, .82);
-  addBoardStripes(court, middleBoard, apply2, middleBoardHeight, .12, .74);
-  addBoardStripes(court, highBoard, apply3, highBoardHeight, .1, .8);
+  const getLowerPlatformWidth = value2 => 1.75 + .35 * value2 * value2;
+  const getMiddlePlatformWidth = value2 => 1.7 - .15 * value2;
+  const getUpperPlatformWidth = value2 => 1.6 - .1 * value2;
+  buildDivingBoard(court, lowBoard, getLowerPlatformWidth, lowBoardHeight, .24);
+  buildDivingBoard(court, middleBoard, getMiddlePlatformWidth, middleBoardHeight, .22);
+  buildDivingBoard(court, highBoard, getUpperPlatformWidth, highBoardHeight, .2);
+  addBoardStripes(court, lowBoard, getLowerPlatformWidth, lowBoardHeight, .06, .82);
+  addBoardStripes(court, middleBoard, getMiddlePlatformWidth, middleBoardHeight, .12, .74);
+  addBoardStripes(court, highBoard, getUpperPlatformWidth, highBoardHeight, .1, .8);
   for (const [item, item2] of [[-15.9, -.95], [-15.9, .8]]) {
-    value.pipe([item + .15, poolDepth, item2], [-14.75, lowBoardHeight - .3, -.12], .15, {
+    matte.pipe([item + .15, poolDepth, item2], [-14.75, lowBoardHeight - .3, -.12], .15, {
       r1: .1,
       sides: 12,
       color: poolPalette.concrete,
       foot: .35
     });
-    value.cyl(.3, .26, .12, {
+    matte.cyl(.3, .26, .12, {
       at: [item + .15, poolDepth, item2],
       sides: 14,
       color: poolPalette.concreteShade,
       bevel: .02
     });
   }
-  value.cyl(.24, .42, .3, {
+  matte.cyl(.24, .42, .3, {
     at: [-14.75, lowBoardHeight - .5, -.12],
     sides: 14,
     color: poolPalette.concreteShade
   });
-  value.cyl(.24, .2, lowBoardHeight - poolDepth - .5, {
+  matte.cyl(.24, .2, lowBoardHeight - poolDepth - .5, {
     at: [-16.72, poolDepth, -6.2],
     sides: 16,
     color: poolPalette.concrete,
     foot: .3
   });
-  const [items, items2] = [-17.3, -11.3];
-  const value4 = 37;
-  value3.pipe([items, poolDepth, items2], [items, highBoardHeight + 1.1, items2], .11, {
+  const [stairCenterX, stairCenterZ] = [-17.3, -11.3];
+  const stepCount = 37;
+  metal.pipe([stairCenterX, poolDepth, stairCenterZ], [stairCenterX, highBoardHeight + 1.1, stairCenterZ], .11, {
     color: "#e9ece6",
     sides: 12,
     foot: .3
   });
-  const items3 = [];
-  for (let index = 0; index < value4; index++) {
+  const handrailPath = [];
+  for (let index = 0; index < stepCount; index++) {
     const ry = -.6 + index * .36;
-    const value5 = poolDepth + (index + 1) / value4 * (highBoardHeight - poolDepth);
+    const value = poolDepth + (index + 1) / stepCount * (highBoardHeight - poolDepth);
     court.b.group({
-      at: [items, value5, items2],
+      at: [stairCenterX, value, stairCenterZ],
       ry
     }, () => {
-      value.box(.95, .05, .3, {
+      matte.box(.95, .05, .3, {
         at: [.56, -.025, 0],
         color: index % 2 ? "#dfe3dc" : "#cdd4cd",
         bevel: .01
       });
-      value3.pipe([1, 0, 0], [1, .95, 0], .014, {
+      metal.pipe([1, 0, 0], [1, .95, 0], .014, {
         color: "#f2f4f0",
         sides: 5
       });
-      items3.push(court.b.world([1, .95, 0]));
+      handrailPath.push(court.b.world([1, .95, 0]));
     });
   }
-  value3.tube(items3, .024, {
+  metal.tube(handrailPath, .024, {
     color: "#f2f4f0",
     sides: 6
   });
   for (const item3 of [lowBoardHeight, middleBoardHeight, highBoardHeight]) {
-    value.box(1.9, .14, 1, {
+    matte.box(1.9, .14, 1, {
       at: [-15.6, item3 - .09, -11.35],
       ry: -.05,
       color: poolPalette.concrete,
@@ -3088,6 +3102,7 @@ const poolCrowd = {
     high: poolDepth
   }
 };
+// Give each noon court a fresh water level shared by the floor, walls, bubbles and fish, with a target of 0 to 1.96 m over the lightsOut range 0.2 to 0.8 and rise and fall time constants of 0.75 and 0.45 s.
 const buildDeepEnd = context => {
   const level = {
     value: 0
@@ -3145,14 +3160,14 @@ const buildDeepEnd = context => {
       }
     },
     crowd: poolCrowd,
-    build(value) {
-      buildPoolShell(value, level);
-      buildDivingTower(value);
-      buildPoolFurniture(value);
-      const value2 = addPlumes(value, splashOrigin);
-      buildWaterSlide(value, value2);
-      addPoolEffects(value, level, value2);
-      addFlock(value, {
+    build(court) {
+      buildPoolShell(court, level);
+      buildDivingTower(court);
+      buildPoolFurniture(court);
+      const plumes = addPlumes(court, splashOrigin);
+      buildWaterSlide(court, plumes);
+      addPoolEffects(court, level, plumes);
+      addFlock(court, {
         at: [2, 17, -34],
         count: 9,
         radius: 16,
@@ -3162,10 +3177,10 @@ const buildDeepEnd = context => {
         glide: .7
       });
     },
-    update(value) {
-      const value2 = 1.96 * Math.min(1, Math.max(0, (value.lightsOut - .2) / .6)) - level.value;
-      if (Math.abs(value2) > 1e-4) {
-        level.value += value2 * (1 - Math.exp(-value.dt / (value2 > 0 ? .75 : .45)));
+    update(frame) {
+      const levelDelta = 1.96 * Math.min(1, Math.max(0, (frame.lightsOut - .2) / .6)) - level.value;
+      if (Math.abs(levelDelta) > 1e-4) {
+        level.value += levelDelta * (1 - Math.exp(-frame.dt / (levelDelta > 0 ? .75 : .45)));
       }
     }
   });

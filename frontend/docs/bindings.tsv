@@ -358,7 +358,7 @@ deepend	15	No	paintMosaic	courts/venues/deepend.js	3573	4384
 deepend	16	so	poolPuddles	courts/venues/deepend.js	4390	4530	
 deepend	17	e0	poolFloat	courts/venues/deepend.js	4531	4549	
 deepend	18	ro	poolCausticsGLSL	courts/venues/deepend.js	4550	4943	
-deepend	19	qo	tileFloor	courts/venues/deepend.js	4944	8306	
+deepend	19	qo	tileFloor	courts/venues/deepend.js	4944	8306	52
 deepend	20	m	poolDepth	courts/venues/deepend.js	8307	8312	
 deepend	21	x	terraceHeight	courts/venues/deepend.js	8313	8316	
 deepend	22	w	poolWallZ	courts/venues/deepend.js	8317	8323	
@@ -370,14 +370,14 @@ deepend	27	no	laneOffsets	courts/venues/deepend.js	8350	8367
 deepend	28	l	poolPalette	courts/venues/deepend.js	8368	8699	
 deepend	29	n0	horizontalPrism	courts/venues/deepend.js	8700	8776	
 deepend	30	u0	ribbonOutline	courts/venues/deepend.js	8777	9237	
-deepend	31	Wo	poolTileLayer	courts/venues/deepend.js	9237	10575	
-deepend	32	s0	tilePoolWall	courts/venues/deepend.js	10575	11172	
+deepend	31	Wo	poolTileLayer	courts/venues/deepend.js	9237	10575	52
+deepend	32	s0	tilePoolWall	courts/venues/deepend.js	10575	11172	52
 deepend	33	H0	addPoolLight	courts/venues/deepend.js	11172	11634	
 deepend	34	Fo	addPoolLadder	courts/venues/deepend.js	11634	11981	
-deepend	35	D0	laneLabel	courts/venues/deepend.js	11987	12062	
+deepend	35	D0	laneLabel	courts/venues/deepend.js	11987	12062	52
 deepend	36	Bo	paintDrain	courts/venues/deepend.js	12063	12663	
-deepend	37	Ho	paintDepthGauge	courts/venues/deepend.js	12663	12887	
-deepend	38	Do	buildPoolShell	courts/venues/deepend.js	12887	16364	
+deepend	37	Ho	paintDepthGauge	courts/venues/deepend.js	12663	12887	52
+deepend	38	Do	buildPoolShell	courts/venues/deepend.js	12887	16364	52
 deepend	39	U	poolTextDensity	courts/venues/deepend.js	16370	16375	
 deepend	40	_0	poolSigns	courts/venues/deepend.js	16376	16634	
 deepend	41	h0	poolAtlasWidth	courts/venues/deepend.js	16635	16642	
@@ -400,17 +400,17 @@ deepend	57	T0	startingBlockX	courts/venues/deepend.js	23964	23972
 deepend	58	jo	addStartingBlocks	courts/venues/deepend.js	23973	24381	
 deepend	59	$o	addPumpRoom	courts/venues/deepend.js	24381	25767	
 deepend	60	Yo	addIcePopStand	courts/venues/deepend.js	25767	26565	
-deepend	61	Vo	buildPoolFurniture	courts/venues/deepend.js	26565	30338	
+deepend	61	Vo	buildPoolFurniture	courts/venues/deepend.js	26565	30338	52
 deepend	62	c0	plumeX	courts/venues/deepend.js	30344	30352	
 deepend	63	A0	plumeLanes	courts/venues/deepend.js	30353	30371	
-deepend	64	Jo	addPlumes	courts/venues/deepend.js	30372	33984	
+deepend	64	Jo	addPlumes	courts/venues/deepend.js	30372	33984	52
 deepend	65	Y	beachBallBands	courts/venues/deepend.js	33990	33994	
 deepend	66	W	ballOrigin	courts/venues/deepend.js	33995	34015	
-deepend	67	ot	addBeachBall	courts/venues/deepend.js	34016	35240	
+deepend	67	ot	addBeachBall	courts/venues/deepend.js	34016	35240	52
 deepend	68	tt	addCrowdShadows	courts/venues/deepend.js	35240	35852	
-deepend	69	et	addBubbles	courts/venues/deepend.js	35852	37784	
-deepend	70	at	addShoal	courts/venues/deepend.js	37784	41127	
-deepend	71	st	addPoolBursts	courts/venues/deepend.js	41127	41810	
+deepend	69	et	addBubbles	courts/venues/deepend.js	35852	37784	52
+deepend	70	at	addShoal	courts/venues/deepend.js	37784	41127	52
+deepend	71	st	addPoolBursts	courts/venues/deepend.js	41127	41810	52
 deepend	72	rt	addPoolEffects	courts/venues/deepend.js	41810	41865	
 deepend	73	L	slideCenter	courts/venues/deepend.js	41871	41883	
 deepend	74	L0	slideRadius	courts/venues/deepend.js	41884	41891	
@@ -427,7 +427,7 @@ deepend	85	X0	queueSeconds	courts/venues/deepend.js	45430	45436
 deepend	86	ft	animateRiders	courts/venues/deepend.js	45437	46466	
 deepend	87	l0	splashPlatform	courts/venues/deepend.js	46472	46492	
 deepend	88	dt	splashOrigin	courts/venues/deepend.js	46493	46522	
-deepend	89	pt	addSplashPlatform	courts/venues/deepend.js	46523	48338	
+deepend	89	pt	addSplashPlatform	courts/venues/deepend.js	46523	48338	52
 deepend	90	ut	buildWaterSlide	courts/venues/deepend.js	48338	48381	
 deepend	91	M	lowBoardHeight	courts/venues/deepend.js	48387	48393	
 deepend	92	z	middleBoardHeight	courts/venues/deepend.js	48394	48400	
@@ -441,7 +441,7 @@ deepend	99	y0	buildDivingBoard	courts/venues/deepend.js	48662	49121
 deepend	100	g0	prismOptions	courts/venues/deepend.js	49127	49163	
 deepend	101	x0	addBoardStripes	courts/venues/deepend.js	49164	49537	
 deepend	102	ht	towerProfile	courts/venues/deepend.js	49543	49765	
-deepend	103	mt	buildDivingTower	courts/venues/deepend.js	49766	51580	
+deepend	103	mt	buildDivingTower	courts/venues/deepend.js	49766	51580	52
 deepend	104	j	poolBoardX	courts/venues/deepend.js	51586	51615	
 deepend	105	X	poolBoardY	courts/venues/deepend.js	51616	51643	
 deepend	106	G0	buildPoolBoard	courts/venues/deepend.js	51644	51929	
@@ -456,7 +456,7 @@ deepend	114	_	poolSideSeats	courts/venues/deepend.js	54203	54270
 deepend	115	G	poolEndSeats	courts/venues/deepend.js	54271	54373	
 deepend	116	w0	poolSpectator	courts/venues/deepend.js	54374	54435	
 deepend	117	wt	poolCrowd	courts/venues/deepend.js	54436	56815	
-deepend	118	zt	buildDeepEnd	courts/venues/deepend.js	56816	57728	
+deepend	118	zt	buildDeepEnd	courts/venues/deepend.js	56816	57728	52
 glasshouse	5	z	glassSteel	courts/venues/glasshouse.js	583	594	
 glasshouse	6	ht	shadedSteel	courts/venues/glasshouse.js	595	607	
 glasshouse	7	V	agedBrass	courts/venues/glasshouse.js	608	619	
@@ -637,7 +637,7 @@ icebox	31	ne	auroraRibbons	courts/venues/icebox.js	1677	2131
 icebox	32	ie	auroraVertexGLSL	courts/venues/icebox.js	2132	3432	
 icebox	33	le	auroraFragmentGLSL	courts/venues/icebox.js	3433	5383	
 icebox	34	ce	iceSkyGLSL	courts/venues/icebox.js	5384	6576	
-icebox	35	fe	addNorthernLights	courts/venues/icebox.js	6577	8226	
+icebox	35	fe	addNorthernLights	courts/venues/icebox.js	6577	8226	57
 icebox	36	G0	hexHeight	courts/venues/icebox.js	8232	8249	
 icebox	37	I	paintIcePolygon	courts/venues/icebox.js	8250	8374	
 icebox	38	x0	paintIceCube	courts/venues/icebox.js	8375	9335	
@@ -678,24 +678,24 @@ icebox	70	E	craneBottomY	courts/venues/icebox.js	30598	30620
 icebox	70	N	craneTopY	courts/venues/icebox.js	30598	30620	
 icebox	71	c0	craneBlue	courts/venues/icebox.js	30621	30632	
 icebox	72	d0	craneDark	courts/venues/icebox.js	30633	30643	
-icebox	73	ge	buildGantryCrane	courts/venues/icebox.js	30644	32931	
+icebox	73	ge	buildGantryCrane	courts/venues/icebox.js	30644	32931	57
 icebox	74	ke	addCraneCab	courts/venues/icebox.js	32931	33495	
 icebox	75	we	paintPortName	courts/venues/icebox.js	33495	33942	
 icebox	76	Me	animateCrane	courts/venues/icebox.js	33942	35033	
 icebox	77	Se	floodVertexGLSL	courts/venues/icebox.js	35039	37223	
 icebox	78	Te	floodFragmentGLSL	courts/venues/icebox.js	37224	37985	
-icebox	79	Ce	addFloodlights	courts/venues/icebox.js	37986	39300	
+icebox	79	Ce	addFloodlights	courts/venues/icebox.js	37986	39300	57
 icebox	80	qe	iceHexHeight	courts/venues/icebox.js	39306	39323	
-icebox	81	Pe	paintIcebox	courts/venues/icebox.js	39324	40839	
-icebox	82	ze	iceCrete	courts/venues/icebox.js	40839	46676	
+icebox	81	Pe	paintIcebox	courts/venues/icebox.js	39324	40839	57
+icebox	82	ze	iceCrete	courts/venues/icebox.js	40839	46676	57
 icebox	83	Ae	addStorageSigns	courts/venues/icebox.js	46676	48439	
 icebox	84	Le	stackPallets	courts/venues/icebox.js	48439	49085	
 icebox	85	st	buildStall	courts/venues/icebox.js	49085	50297	
 icebox	86	Re	addSoupStand	courts/venues/icebox.js	50297	53589	
 icebox	87	Ne	buildVendorRow	courts/venues/icebox.js	53589	54212	
-icebox	88	Ee	addBasketSigns	courts/venues/icebox.js	54212	54389	
+icebox	88	Ee	addBasketSigns	courts/venues/icebox.js	54212	54389	57
 icebox	89	Oe	addCargoMascot	courts/venues/icebox.js	54389	57503	
-icebox	90	Ie	addDockBeacon	courts/venues/icebox.js	57503	59644	
+icebox	90	Ie	addDockBeacon	courts/venues/icebox.js	57503	59644	57
 icebox	91	He	addSnowBarricades	courts/venues/icebox.js	59644	60603	
 icebox	92	y0	bowHeight	courts/venues/icebox.js	60609	60619	
 icebox	93	rt	hullWaterline	courts/venues/icebox.js	60620	60627	
@@ -720,24 +720,24 @@ icebox	111	Qe	addBollard	courts/venues/icebox.js	70074	70405
 icebox	112	Ve	blackoutDelays	courts/venues/icebox.js	70411	70439	
 icebox	113	it	restoreDelays	courts/venues/icebox.js	70440	70466	
 icebox	114	I0	easePort	courts/venues/icebox.js	70467	70507	
-icebox	115	Ye	PortPower	courts/venues/icebox.js	70508	72031	
+icebox	115	Ye	PortPower	courts/venues/icebox.js	70508	72031	57
 icebox	116	U0	particleQuad	courts/venues/icebox.js	72037	72270	
-icebox	117	je	addSnowfall	courts/venues/icebox.js	72271	75265	
+icebox	117	je	addSnowfall	courts/venues/icebox.js	72271	75265	57
 icebox	118	Xe	addColdBreath	courts/venues/icebox.js	75265	77131	
-icebox	119	Je	addSkateSpray	courts/venues/icebox.js	77131	78899	
-icebox	120	Ze	addPowderBurst	courts/venues/icebox.js	78899	79073	
+icebox	119	Je	addSkateSpray	courts/venues/icebox.js	77131	78899	57
+icebox	120	Ze	addPowderBurst	courts/venues/icebox.js	78899	79073	57
 icebox	121	A0	stackCenterZ	courts/venues/icebox.js	79079	79087	
 icebox	122	e0	stackContainers	courts/venues/icebox.js	79088	79507	
-icebox	123	to	buildYard	courts/venues/icebox.js	79507	82719	
+icebox	123	to	buildYard	courts/venues/icebox.js	79507	82719	57
 icebox	124	eo	buildSideIce	courts/venues/icebox.js	82719	83675	
 icebox	125	oo	freezeWalls	courts/venues/icebox.js	83675	84232	
-icebox	126	lt	iceLayer	courts/venues/icebox.js	84232	85454	
+icebox	126	lt	iceLayer	courts/venues/icebox.js	84232	85454	57
 icebox	127	ao	buildGlaciers	courts/venues/icebox.js	85454	87133	
 icebox	128	z	containerSeatY	courts/venues/icebox.js	87139	87145	
 icebox	129	ct	sideSeatRows	courts/venues/icebox.js	87146	87287	
 icebox	130	so	iceCrowd	courts/venues/icebox.js	87288	88940	
-icebox	131	ro	buildIcePort	courts/venues/icebox.js	88941	90377	
-icebox	132	po	buildIcebox	courts/venues/icebox.js	90383	90836	
+icebox	131	ro	buildIcePort	courts/venues/icebox.js	88941	90377	57
+icebox	132	po	buildIcebox	courts/venues/icebox.js	90383	90836	57
 index	825	Dc	ratingKeys	catalog/rules.js	577060	577140	11
 index	826	ze	inputButtons	catalog/rules.js	577141	577253	
 index	827	w2	neutralCommand	catalog/rules.js	577254	577303	
@@ -6051,16 +6051,16 @@ index	6260	_u	loadingSettings3	ui/loading.js	3609478	3609594
 index	6261	$qt	loadingHelper6	ui/loading.js	3609595	3610341	
 index	6262	Wqt	LoadingOverlay	ui/loading.js	3610341	3610643	5
 index	6263	qqt	CourtLoadingScreen	ui/loading.js	3610643	3612187	9
-index	6264	v6	lessonHelper1	gym/lesson.js	3612193	3612227	
-index	6265	_8	lessonTable1	gym/lesson.js	3612228	3614063	
-index	6266	nK	lessonTable2	gym/lesson.js	3614064	3614757	
-index	6267	iK	lessonSettings1	gym/lesson.js	3614758	3614789	
-index	6268	Xqt	lessonLimit1	gym/lesson.js	3614790	3614798	
-index	6269	cot	lessonTable3	gym/lesson.js	3614799	3614831	
-index	6270	dot	lessonTable4	gym/lesson.js	3614832	3614870	
-index	6271	Vqt	lessonTable5	gym/lesson.js	3614871	3614890	
-index	6272	uot	lessonHelper2	gym/lesson.js	3614891	3615155	
-index	6273	Yqt	LessonController1	gym/lesson.js	3615155	3617824	
+index	6264	v6	isTeamEvent	modes/gym/lesson.js	3612193	3612227	
+index	6265	_8	offensiveLessons	modes/gym/lesson.js	3612228	3614063	
+index	6266	nK	defensiveLessons	modes/gym/lesson.js	3614064	3614757	
+index	6267	iK	lessonTimeouts	modes/gym/lesson.js	3614758	3614789	
+index	6268	Xqt	successPauseSeconds	modes/gym/lesson.js	3614790	3614798	
+index	6269	cot	tutorialHome	modes/gym/lesson.js	3614799	3614831	
+index	6270	dot	tutorialAway	modes/gym/lesson.js	3614832	3614870	
+index	6271	Vqt	lessonCast	modes/gym/lesson.js	3614871	3614890	
+index	6272	uot	launchLesson	modes/gym/lesson.js	3614891	3615155	
+index	6273	Yqt	LessonController	modes/gym/lesson.js	3615155	3617824	
 index	6274	qP	profileKey	profile/storage.js	3617830	3617854	16
 index	6275	Kqt	maxCustomPlayers	profile/storage.js	3617855	3617861	16
 index	6276	wS	portraitCacheKey	profile/storage.js	3617862	3617884	16
@@ -6083,25 +6083,25 @@ index	6292	nXt	savePlayerProfile	profile/storage.js	3621280	3621443	6
 index	6293	Ry	portraitKey	athletes/portraits.js	3621443	3621629	
 index	6294	iXt	readPortraits	athletes/portraits.js	3621629	3621964	
 index	6295	oXt	savePortraits	athletes/portraits.js	3621964	3622094	
-index	6296	La	MenuSlab	ui/shared.js	3622100	3622295	17
-index	6297	Fd	sharedHelper1	ui/shared.js	3622296	3622310	
-index	6298	V6	sharedHelper2	ui/shared.js	3622311	3622351	
-index	6299	GR	sharedHelper3	ui/shared.js	3622352	3623508	
-index	6300	aXt	sharedHelper4	ui/shared.js	3623514	3623551	
-index	6301	rXt	sharedHelper5	ui/shared.js	3623552	3623589	
-index	6302	lXt	sharedSettings1	ui/shared.js	3623590	3623631	
-index	6303	Zg	sharedHelper6	ui/shared.js	3623632	3624466	
-index	6304	$R	sharedHelper7	ui/shared.js	3624466	3624677	
-index	6305	fot	sharedHelper8	ui/shared.js	3624677	3625128	
-index	6306	YP	sharedHelper9	ui/shared.js	3625128	3625298	
-index	6307	aK	sharedTable1	ui/shared.js	3625304	3625359	
-index	6308	xE	sharedSettings2	ui/shared.js	3625360	3625531	
-index	6309	hXt	sharedSettings3	ui/shared.js	3625532	3625647	
-index	6310	Ay	TextEntryDialog	ui/shared.js	3625648	3628564	112
-index	6311	rK	sharedTable2	ui/shared.js	3628570	3628582	
-index	6312	lK	sharedTable3	ui/shared.js	3628583	3628595	
-index	6313	cXt	sharedTable4	ui/shared.js	3628596	3628688	
-index	6314	dXt	sharedTable5	ui/shared.js	3628689	3628923	
+index	6296	La	MenuSlab	ui/shared/slab.js	3622100	3622295	17
+index	6297	Fd	athleteFocusId	ui/shared/roster-wall.js	3622296	3622310	
+index	6298	V6	athleteIdFromFocus	ui/shared/roster-wall.js	3622311	3622351	
+index	6299	GR	RosterWall	ui/shared/roster-wall.js	3622352	3623508	
+index	6300	aXt	trickName	ui/shared/player.js	3623514	3623551	
+index	6301	rXt	dunkName	ui/shared/player.js	3623552	3623589	
+index	6302	lXt	positionNames	ui/shared/player.js	3623590	3623631	
+index	6303	Zg	AthleteSheet	ui/shared/player.js	3623632	3624466	
+index	6304	$R	NicknameCard	ui/shared/player.js	3624466	3624677	
+index	6305	fot	CompareRatings	ui/shared/compare.js	3624677	3625128	
+index	6306	YP	adjacentCrewMember	ui/shared/roster-wall.js	3625128	3625298	
+index	6307	aK	entryTable1	ui/shared/entry.js	3625304	3625359	
+index	6308	xE	entrySettings1	ui/shared/entry.js	3625360	3625531	
+index	6309	hXt	entrySettings2	ui/shared/entry.js	3625532	3625647	
+index	6310	Ay	TextEntryDialog	ui/shared/entry.js	3625648	3628564	112
+index	6311	rK	sharedTable1	ui/shared.js	3628570	3628582	
+index	6312	lK	sharedTable2	ui/shared.js	3628583	3628595	
+index	6313	cXt	sharedTable3	ui/shared.js	3628596	3628688	
+index	6314	dXt	sharedTable4	ui/shared.js	3628689	3628923	
 index	6315	uXt	sharedText1	ui/shared.js	3628924	3629052	
 index	6316	fXt	sharedText2	ui/shared.js	3629053	3629074	
 index	6317	hK	sharedLimit1	ui/shared.js	3629075	3629080	
@@ -6171,72 +6171,72 @@ index	6380	Mot	RulesPanel	modes/pickup/rules-panel.js	3661980	3663358
 index	6381	qXt	CourtSelection	modes/pickup/courts.js	3663358	3664660	
 index	6382	Sot	CourtStrip	modes/pickup/courts.js	3664660	3665948	
 index	6383	Rot	AthletePicker	ui/shared/picker.js	3665948	3667318	115
-index	6384	Aot	appearanceLimit1	locker/appearance.js	3667324	3667330	
-index	6385	jP	appearanceTable1	locker/appearance.js	3667331	3667455	
-index	6386	k6	appearanceTable2	locker/appearance.js	3667456	3667650	
-index	6387	ZP	appearanceTable3	locker/appearance.js	3667651	3667735	
-index	6388	Tot	appearanceTable4	locker/appearance.js	3667736	3667801	
-index	6389	Yl	appearanceTable5	locker/appearance.js	3667802	3668066	
-index	6390	JP	appearanceTable6	locker/appearance.js	3668067	3668111	
-index	6391	p7	appearanceText1	locker/appearance.js	3668112	3668124	
-index	6392	XXt	appearanceSettings1	locker/appearance.js	3668125	3669319	
-index	6393	zN	appearanceHelper1	locker/appearance.js	3669320	3669381	
-index	6394	dr	appearanceHelper2	locker/appearance.js	3669382	3669430	
-index	6395	vn	appearanceHelper3	locker/appearance.js	3669431	3669482	
-index	6396	QP	appearanceTable7	locker/appearance.js	3669483	3670363	
-index	6397	Nm	appearanceHelper4	locker/appearance.js	3670364	3670418	
-index	6398	J8	appearanceTable8	locker/appearance.js	3670419	3670838	
-index	6399	_ot	appearanceHelper5	locker/appearance.js	3670839	3670897	
-index	6400	VXt	appearanceHelper6	locker/appearance.js	3670898	3671076	
-index	6401	Lot	appearanceResult1	locker/appearance.js	3671082	3671149	
-index	6402	YXt	appearanceHelper7	locker/appearance.js	3671150	3671183	
-index	6403	KXt	appearanceTable9	locker/appearance.js	3671184	3671453	
-index	6404	yK	appearanceObject1	locker/appearance.js	3671454	3671501	
-index	6405	E8	appearanceTable10	locker/appearance.js	3671502	3671553	
-index	6406	Eot	appearanceSettings2	locker/appearance.js	3671554	3671954	
-index	6407	jXt	appearanceObject2	locker/appearance.js	3671955	3672006	
-index	6408	tz	appearanceObject3	locker/appearance.js	3672007	3672074	
-index	6409	ez	appearanceObject4	locker/appearance.js	3672075	3672144	
-index	6410	bS	appearanceObject5	locker/appearance.js	3672145	3672215	
-index	6411	ZXt	appearanceObject6	locker/appearance.js	3672216	3672274	
-index	6412	JXt	appearanceObject7	locker/appearance.js	3672275	3672304	
-index	6413	QXt	appearanceSettings3	locker/appearance.js	3672305	3672432	
-index	6414	Cot	appearanceTable11	locker/appearance.js	3672433	3672814	
-index	6415	Iot	appearanceTable12	locker/appearance.js	3672815	3673470	
-index	6416	Pot	appearanceTable13	locker/appearance.js	3673471	3673717	
-index	6417	tVt	appearanceTable14	locker/appearance.js	3673718	3673871	
-index	6418	zot	appearanceTable15	locker/appearance.js	3673872	3673991	
-index	6419	Dot	appearanceTable16	locker/appearance.js	3673992	3674148	
-index	6420	Oot	appearanceTable17	locker/appearance.js	3674149	3674347	
-index	6421	eVt	appearanceObject8	locker/appearance.js	3674348	3674398	
-index	6422	yS	appearanceHelper8	locker/appearance.js	3674399	3674445	
-index	6423	Not	appearanceHelper9	locker/appearance.js	3674446	3674516	
-index	6424	sVt	appearanceHelper10	locker/appearance.js	3674517	3674679	
-index	6425	nVt	appearanceSettings4	locker/appearance.js	3674685	3674872	
-index	6426	iVt	appearanceHelper11	locker/appearance.js	3674873	3674966	
-index	6427	oVt	appearanceTable18	locker/appearance.js	3674967	3675908	
-index	6428	aVt	appearanceSettings5	locker/appearance.js	3675909	3676333	
-index	6429	DN	appearanceTable19	locker/appearance.js	3676334	3684963	
-index	6430	rVt	appearanceSettings6	locker/appearance.js	3684964	3685338	
-index	6431	lVt	appearanceTable20	locker/appearance.js	3685339	3685485	
-index	6432	hVt	appearanceTable21	locker/appearance.js	3685486	3685631	
-index	6433	cVt	appearanceTable22	locker/appearance.js	3685632	3685703	
-index	6434	dVt	appearanceTable23	locker/appearance.js	3685704	3685768	
-index	6435	xK	appearanceValue1	locker/appearance.js	3685769	3685779	
-index	6435	vK	appearanceValue2	locker/appearance.js	3685769	3685779	
-index	6436	kK	appearanceText2	locker/appearance.js	3685780	3685792	
-index	6437	Fot	appearanceText3	locker/appearance.js	3685793	3685806	
-index	6438	uVt	appearanceTable24	locker/appearance.js	3685807	3686019	
-index	6439	fVt	appearanceTable25	locker/appearance.js	3686020	3686195	
-index	6440	pVt	appearanceResult2	locker/appearance.js	3686196	3686230	
-index	6441	ON	AppearanceController1	locker/appearance.js	3686231	3686529	
-index	6442	Fm	appearanceHelper12	locker/appearance.js	3686535	3686556	
-index	6443	MK	appearanceHelper13	locker/appearance.js	3686557	3686659	
-index	6444	Bot	appearanceSettings7	locker/appearance.js	3686660	3692935	
-index	6445	NN	appearanceHelper14	locker/appearance.js	3692936	3692974	
-index	6446	SK	appearanceHelper15	locker/appearance.js	3692975	3693149	
-index	6447	mVt	appearanceHelper16	locker/appearance.js	3693149	3693358	
-index	6448	gVt	suggestPlayerName	locker/appearance.js	3693364	3693434	112
+index	6384	Aot	customRosterCapacity	modes/locker/customs.js	3667324	3667330	
+index	6385	jP	skinColors	modes/creator/draft/colors.js	3667331	3667455	
+index	6386	k6	hairColors	modes/creator/draft/colors.js	3667456	3667650	
+index	6387	ZP	irisColors	modes/creator/draft/colors.js	3667651	3667735	
+index	6388	Tot	lipColors	modes/creator/draft/colors.js	3667736	3667801	
+index	6389	Yl	fabricColors	modes/creator/draft/colors.js	3667802	3668066	
+index	6390	JP	hardwareColors	modes/creator/draft/colors.js	3668067	3668111	
+index	6391	p7	bandageColor	modes/creator/draft/colors.js	3668112	3668124	
+index	6392	XXt	optionNames	modes/creator/draft/options.js	3668125	3669319	
+index	6393	zN	optionLabel	modes/creator/draft/options.js	3669320	3669381	
+index	6394	dr	asOptions	modes/creator/draft/options.js	3669382	3669430	
+index	6395	vn	setOptionalField	modes/creator/draft/options.js	3669431	3669482	
+index	6396	QP	accessorySlots	modes/creator/draft/accessories.js	3669483	3670363	
+index	6397	Nm	ratingsFromValues	modes/creator/draft/presets.js	3670364	3670418	
+index	6398	J8	ratingPresets	modes/creator/draft/presets.js	3670419	3670838	
+index	6399	_ot	customPlayerId	modes/locker/customs.js	3670839	3670897	
+index	6400	VXt	makeTwin	modes/locker/customs.js	3670898	3671076	
+index	6401	Lot	crewChoices	modes/creator/draft/presets.js	3671082	3671149	
+index	6402	YXt	sumRatings	modes/creator/draft/presets.js	3671150	3671183	
+index	6403	KXt	bodyControls	modes/creator/draft/presets.js	3671184	3671453	
+index	6404	yK	layeredTops	modes/creator/draft/style.js	3671454	3671501	
+index	6405	E8	commonCutFields	modes/creator/draft/style.js	3671502	3671553	
+index	6406	Eot	cutFields	modes/creator/draft/style.js	3671554	3671954	
+index	6407	jXt	longSleeveTops	modes/creator/draft/style.js	3671955	3672006	
+index	6408	tz	shavedStyles	modes/creator/draft/style.js	3672007	3672074	
+index	6409	ez	beadedStyles	modes/creator/draft/style.js	3672075	3672144	
+index	6410	bS	tiedStyles	modes/creator/draft/style.js	3672145	3672215	
+index	6411	ZXt	edgeStyles	modes/creator/draft/style.js	3672216	3672274	
+index	6412	JXt	lowShoes	modes/creator/draft/style.js	3672275	3672304	
+index	6413	QXt	shoeModelNames	modes/creator/draft/style.js	3672305	3672432	
+index	6414	Cot	moleChoices	modes/creator/draft/style.js	3672433	3672814	
+index	6415	Iot	bodyMarks	modes/creator/draft/style.js	3672815	3673470	
+index	6416	Pot	beadChoices	modes/creator/draft/style.js	3673471	3673717	
+index	6417	tVt	tuckChoices	modes/creator/draft/style.js	3673718	3673871	
+index	6418	zot	cordChoices	modes/creator/draft/style.js	3673872	3673991	
+index	6419	Dot	hemLiftChoices	modes/creator/draft/style.js	3673992	3674148	
+index	6420	Oot	trackFasteners	modes/creator/draft/style.js	3674149	3674347	
+index	6421	eVt	neckwear	modes/creator/draft/accessories.js	3674348	3674398	
+index	6422	yS	hasAccessory	modes/creator/draft/accessories.js	3674399	3674445	
+index	6423	Not	fitCollar	modes/creator/draft/accessories.js	3674446	3674516	
+index	6424	sVt	chooseAccessory	modes/creator/draft/accessories.js	3674517	3674679	
+index	6425	nVt	accessoryLabels	modes/creator/draft/accessories.js	3674685	3674872	
+index	6426	iVt	accessoryKinds	modes/creator/draft/accessories.js	3674873	3674966	
+index	6427	oVt	outfitPalettes	modes/creator/draft/themes.js	3674967	3675908	
+index	6428	aVt	cutTemplates	modes/creator/draft/themes.js	3675909	3676333	
+index	6429	DN	characterThemes	modes/creator/draft/themes.js	3676334	3684963	
+index	6430	rVt	headPools	modes/creator/draft/themes.js	3684964	3685338	
+index	6431	lVt	texturedHair	modes/creator/draft/themes.js	3685339	3685485	
+index	6432	hVt	flowingHair	modes/creator/draft/themes.js	3685486	3685631	
+index	6433	cVt	shortCuts	modes/creator/draft/themes.js	3685632	3685703	
+index	6434	dVt	longCuts	modes/creator/draft/themes.js	3685704	3685768	
+index	6435	xK	goldMetal	modes/creator/draft/themes.js	3685769	3685779	
+index	6435	vK	silverMetal	modes/creator/draft/themes.js	3685769	3685779	
+index	6436	kK	chalkWhite	modes/creator/draft/themes.js	3685780	3685792	
+index	6437	Fot	charcoal	modes/creator/draft/themes.js	3685793	3685806	
+index	6438	uVt	firstNames	modes/creator/draft/themes.js	3685807	3686019	
+index	6439	fVt	familyNames	modes/creator/draft/themes.js	3686020	3686195	
+index	6440	pVt	minimumDunkRating	modes/creator/draft/themes.js	3686196	3686230	
+index	6441	ON	CreatorRandom	modes/creator/draft/random.js	3686231	3686529	
+index	6442	Fm	hasChest	modes/creator/draft/roll.js	3686535	3686556	
+index	6443	MK	colorDarkness	modes/creator/draft/roll.js	3686557	3686659	
+index	6444	Bot	sectionRollers	modes/creator/draft/roll.js	3686660	3692935	
+index	6445	NN	creatorSeed	modes/creator/draft/roll.js	3692936	3692974	
+index	6446	SK	rollAthlete	modes/creator/draft/roll.js	3692975	3693149	
+index	6447	mVt	rollSection	modes/creator/draft/roll.js	3693149	3693358	
+index	6448	gVt	suggestPlayerName	modes/creator/draft/roll.js	3693364	3693434	112
 index	6449	Uot	getRoomReloadAction	ui/online.js	3693435	3693520	112
 index	6450	wVt	roomPhaseLabels	ui/online.js	3693521	3693608	112
 index	6451	bVt	OnlineDirectoryScreen	ui/online.js	3693609	3698070	112
@@ -6247,52 +6247,52 @@ index	6455	vVt	lobbyTeamZeroLabelWidths	ui/online.js	3698944	3698961	115
 index	6456	kVt	LobbyScreen	ui/online.js	3698962	3709116	115
 index	6457	MVt	formatSpectatorSummary	ui/online.js	3709122	3709266	115
 index	6458	SVt	LobbyCourtPicker	ui/online.js	3709267	3709594	115
-index	6459	RVt	gymSettings1	ui/gym.js	3709600	3709730	
-index	6460	AVt	gymSettings2	ui/gym.js	3709731	3709786	
-index	6461	RK	gymHelper1	ui/gym.js	3709787	3709899	
-index	6462	AK	gymTable1	ui/gym.js	3709905	3709928	
-index	6463	m7	gymTable2	ui/gym.js	3709929	3721195	
-index	6464	TVt	gymSettings3	ui/gym.js	3721196	3721250	
-index	6465	_Vt	gymHelper2	ui/gym.js	3721251	3721325	
-index	6466	TK	gymValue1	ui/gym.js	3721330	3721341	
-index	6467	_K	gymHelper3	ui/gym.js	3721348	3721426	
-index	6468	ME	gymHelper4	ui/gym.js	3721427	3721731	
-index	6469	LVt	gymHelper5	ui/gym.js	3721731	3723672	
-index	6470	Hot	gymText1	ui/gym.js	3723678	3723696	
-index	6471	EVt	gymHelper6	ui/gym.js	3723697	3726273	
-index	6472	CVt	gymHelper7	ui/gym.js	3726273	3726345	
-index	6473	xS	controlsHelper1	ui/locker/controls.js	3726345	3726974	
-index	6474	sz	controlsHelper2	ui/locker/controls.js	3726980	3727071	
-index	6475	mu	controlsHelper3	ui/locker/controls.js	3727072	3727125	
-index	6476	Lb	controlsHelper4	ui/locker/controls.js	3727126	3727417	
-index	6477	IVt	controlsHelper5	ui/locker/controls.js	3727417	3727630	
-index	6478	Got	controlsHelper6	ui/locker/controls.js	3727630	3727885	
-index	6479	vS	controlsHelper7	ui/locker/controls.js	3727885	3728096	
-index	6480	Bm	controlsHelper8	ui/locker/controls.js	3728102	3728143	
-index	6481	SE	controlsHelper9	ui/locker/controls.js	3728144	3728184	
-index	6482	Um	controlsHelper10	ui/locker/controls.js	3728185	3728228	
-index	6483	PVt	controlsHelper11	ui/locker/controls.js	3728229	3736150	
-index	6484	LK	controlsTable1	ui/locker/controls.js	3736156	3736244	
-index	6485	Hh	controlsSettings1	ui/locker/controls.js	3736245	3736277	
-index	6486	zVt	rosterHelper1	ui/locker/roster.js	3736278	3736311	
-index	6487	DVt	rosterHelper2	ui/locker/roster.js	3736312	3736798	
-index	6488	OVt	rosterHelper3	ui/locker/roster.js	3736798	3737979	
-index	6489	eM	rosterTable1	ui/locker/roster.js	3737985	3738137	
-index	6490	NVt	rosterHelper4	ui/locker/roster.js	3738138	3740102	
-index	6491	FVt	rosterHelper5	ui/locker/roster.js	3740102	3741194	
-index	6492	BVt	rosterHelper6	ui/locker/roster.js	3741194	3742067	
-index	6493	RE	editorTable1	ui/locker/editor.js	3742073	3742356	
-index	6494	UVt	editorSettings1	ui/locker/editor.js	3742357	3742505	
-index	6495	HVt	editorObject1	ui/locker/editor.js	3742506	3742614	
-index	6496	GVt	editorHelper1	ui/locker/editor.js	3742615	3742717	
-index	6497	$ot	editorSettings2	ui/locker/editor.js	3742718	3742748	
-index	6498	$Vt	editorTable2	ui/locker/editor.js	3742749	3742926	
-index	6499	WVt	editorTable3	ui/locker/editor.js	3742927	3742962	
-index	6500	qVt	editorSettings3	ui/locker/editor.js	3742963	3743475	
-index	6501	XVt	editorHelper2	ui/locker/editor.js	3743476	3750823	
-index	6502	VVt	editorHelper3	ui/locker/editor.js	3750823	3751553	
-index	6503	YVt	editorHelper4	ui/locker/editor.js	3751553	3752382	
-index	6504	KVt	editorHelper5	ui/locker/editor.js	3752382	3752871	
+index	6459	RVt	directionDescriptions	modes/gym/moves.js	3709600	3709730	
+index	6460	AVt	triggerDescriptions	modes/gym/moves.js	3709731	3709786	
+index	6461	RK	deviceInstruction	modes/gym/moves.js	3709787	3709899	
+index	6462	AK	flickInput	modes/gym/moves.js	3709905	3709928	
+index	6463	m7	guidePages	modes/gym/moves.js	3709929	3721195	
+index	6464	TVt	moveCatalogs	modes/gym/moves.js	3721196	3721250	
+index	6465	_Vt	guideMoveName	modes/gym/moves.js	3721251	3721325	
+index	6466	TK	lastGuidePage	modes/gym/guide.js	3721330	3721341	
+index	6467	_K	repeatedInputLabel	modes/gym/guide.js	3721348	3721426	
+index	6468	ME	MoveCommand	modes/gym/guide.js	3721427	3721731	
+index	6469	LVt	MoveGuide	modes/gym/guide.js	3721731	3723672	
+index	6470	Hot	gymStorageKey	modes/gym/screen.js	3723678	3723696	
+index	6471	EVt	OpenGym	modes/gym/screen.js	3723697	3726273	
+index	6472	CVt	readGymPlayer	modes/gym/screen.js	3726273	3726345	
+index	6473	xS	SwatchRow	modes/creator/controls.js	3726345	3726974	
+index	6474	sz	rangeCaption	modes/creator/controls.js	3726980	3727071	
+index	6475	mu	RowGroup	modes/creator/controls.js	3727072	3727125	
+index	6476	Lb	VariantRow	modes/creator/controls.js	3727126	3727417	
+index	6477	IVt	NamedRange	modes/creator/controls.js	3727417	3727630	
+index	6478	Got	OptionGrid	modes/creator/controls.js	3727630	3727885	
+index	6479	vS	TextRow	modes/creator/controls.js	3727885	3728096	
+index	6480	Bm	booleanChoices	modes/creator/controls.js	3728102	3728143	
+index	6481	SE	indexedChoices	modes/creator/controls.js	3728144	3728184	
+index	6482	Um	nullableChoices	modes/creator/controls.js	3728185	3728228	
+index	6483	PVt	AppearanceControls	modes/creator/appearance.js	3728229	3736150	
+index	6484	LK	lockerTabs	modes/locker/selection.js	3736156	3736244	
+index	6485	Hh	lockerSelection	modes/locker/selection.js	3736245	3736277	
+index	6486	zVt	focusCustom	modes/locker/selection.js	3736278	3736311	
+index	6487	DVt	LockerScreen	modes/locker/people.js	3736312	3736798	
+index	6488	OVt	PeopleTab	modes/locker/people.js	3736798	3737979	
+index	6489	eM	inspectionViews	modes/locker/card.js	3737985	3738137	
+index	6490	NVt	PlayerCard	modes/locker/card.js	3738138	3740102	
+index	6491	FVt	CrewsTab	modes/locker/crews.js	3740102	3741194	
+index	6492	BVt	CareerNumbers	modes/locker/numbers.js	3741194	3742067	
+index	6493	RE	creatorSections	modes/creator/sections.js	3742073	3742356	
+index	6494	UVt	firstField	modes/creator/sections.js	3742357	3742505	
+index	6495	HVt	faceFocusFields	modes/creator/sections.js	3742506	3742614	
+index	6496	GVt	previewRegion	modes/creator/sections.js	3742615	3742717	
+index	6497	$ot	noAccessory	modes/creator/sections.js	3742718	3742748	
+index	6498	$Vt	beltChoices	modes/creator/sections.js	3742749	3742926	
+index	6499	WVt	pinChoices	modes/creator/sections.js	3742927	3742962	
+index	6500	qVt	textPrompts	modes/creator/sections.js	3742963	3743475	
+index	6501	XVt	CreatorScreen	modes/creator/editor.js	3743476	3750823	
+index	6502	VVt	AccessoryRow	modes/creator/accessories.js	3750823	3751553	
+index	6503	YVt	AccessoryEditor	modes/creator/accessories.js	3751553	3752382	
+index	6504	KVt	PerkPicker	modes/creator/perks.js	3752382	3752871	
 index	6505	C8	afterhoursLimit1	ui/afterhours.js	3752877	3752882	
 index	6506	I8	afterhoursLimit2	ui/afterhours.js	3752883	3752890	
 index	6507	jVt	afterhoursHelper1	ui/afterhours.js	3752891	3752906	

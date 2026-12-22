@@ -4,7 +4,7 @@ import { MenuFocusLayer, useGameApp } from '../../../ui/navigation/focus.js'
 import { teamLabels } from '../../../presentation/teams.js'
 import { crewForAthlete } from '../../../ui/shared/ratings.js'
 import { jsx } from 'preact/jsx-runtime'
-import { sharedHelper8 } from '../../../ui/shared.js'
+import { CompareRatings } from '../../../ui/shared/compare.js'
 import { PregameRivalries } from './rivalry.js'
 import { MenuButton } from '../../../ui/shared/controls.js'
 
@@ -39,7 +39,7 @@ function TeamComparison(props) {
       a: "confirm",
       label: "Select"
     }],
-    children: [apply(props.hot, "hot"), apply(props.cold, "cold"), jsx(sharedHelper8, {
+    children: [apply(props.hot, "hot"), apply(props.cold, "cold"), jsx(CompareRatings, {
       hot: props.hot,
       cold: props.cold
     }), jsx(PregameRivalries, {

@@ -314,7 +314,7 @@ function keepCourtLifecycle(file,ast) {
 async function emit(file,writer) {
   // Keep the app and resource owners with explicit cancellation in ordinary source.
   // The binding index still records the original declarations.
-  if(['courts/scene.js','athletes/pool.js','audio/bank.js','app/open-match.js','app/interruptions.js'].includes(file)){
+  if(['courts/scene.js','athletes/pool.js','audio/bank.js','app/open-match.js','app/interruptions.js','ui/match/pause/menu.js'].includes(file)){
     write(file, readFileSync(here('../../src/'+file),'utf8'))
     return
   }

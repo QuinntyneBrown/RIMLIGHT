@@ -2,7 +2,7 @@
 
 import { MenuFocusLayer, focusHelper10, focusHelper11, useChangeSubscription, useGameApp, useGameUiContext } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { MenuSlab, TextEntryDialog, sharedLimit1, sharedTable2, sharedTable3, sharedTable4, sharedTable5, sharedText1, sharedText2 } from './shared.js'
+import { sharedLimit1, sharedTable1, sharedTable2, sharedTable3, sharedTable4, sharedText1, sharedText2 } from './shared.js'
 import { jsx } from 'preact/jsx-runtime'
 import { classNames, cssVariables } from './shared/styles.js'
 import { Fragment } from 'preact'
@@ -11,8 +11,10 @@ import { ActionHints, MenuButton } from './shared/controls.js'
 import { OptionRow, SliderRow, toggleOptions } from './shared/options.js'
 import { defaultSettings } from '../profile/storage.js'
 import { TabStrip, cycleSelection } from './shared/tabs.js'
+import { MenuSlab } from './shared/slab.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
 import { ConfirmDialog } from './shared/confirmation.js'
+import { TextEntryDialog } from './shared/entry.js'
 import { RimlightWordmark } from './loading.js'
 import { MusicCredits } from './music/credits.js'
 
@@ -86,7 +88,7 @@ function ControllerTest(props) {
     result = requestAnimationFrame(apply);
     return () => cancelAnimationFrame(result);
   }, []);
-  const [leftStickCenter, dPadCenter] = connectedPad?.glyphs === "playstation" ? [sharedTable3, sharedTable2] : [sharedTable2, sharedTable3];
+  const [leftStickCenter, dPadCenter] = connectedPad?.glyphs === "playstation" ? [sharedTable2, sharedTable1] : [sharedTable1, sharedTable2];
   const renderStick = (x, y, z) => jsx("g", {
     transform: `translate(${y[0]} ${y[1]})`,
     children: [jsx("circle", {
@@ -126,7 +128,7 @@ function ControllerTest(props) {
           ref: diagramRef,
           viewBox: "0 0 420 276",
           "aria-hidden": "true",
-          children: [sharedTable5.map(([item, item2]) => jsx("path", {
+          children: [sharedTable4.map(([item, item2]) => jsx("path", {
             class: "part",
             "data-b": item,
             d: item2
@@ -141,7 +143,7 @@ function ControllerTest(props) {
               transform: `rotate(${index * 90})`,
               d: sharedText2
             }, item))
-          }), sharedTable4.map(([item, cx, cy, item2]) => jsx("circle", {
+          }), sharedTable3.map(([item, cx, cy, item2]) => jsx("circle", {
             class: "part",
             "data-b": item,
             cx,

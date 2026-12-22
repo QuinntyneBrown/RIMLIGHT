@@ -7,10 +7,10 @@ import { TeamSelection } from '../modes/pickup/seats.js'
 import { DraftScreen } from '../modes/pickup/draft/screen.js'
 import { CourtSelection } from '../modes/pickup/courts.js'
 import { afterhoursHelper10, afterhoursHelper5, afterhoursHelper7, afterhoursHelper8, afterhoursHelper9 } from './afterhours.js'
-import { gymHelper6 } from './gym.js'
+import { OpenGym } from '../modes/gym/screen.js'
 import { LobbyScreen, OnlineDirectoryScreen } from './online.js'
-import { rosterHelper2 } from './locker/roster.js'
-import { editorHelper2 } from './locker/editor.js'
+import { LockerScreen } from '../modes/locker/people.js'
+import { CreatorScreen } from '../modes/creator/editor.js'
 import { SettingsDoors, SettingsOverlay, SettingsScreen } from './settings.js'
 import { GameUiContext, menuFocus, useChangeSubscription, useGameApp, useGameUiContext } from './navigation/focus.js'
 import { useEffect } from 'preact/hooks'
@@ -24,7 +24,7 @@ import { normalizeRoomCode } from '../online/protocol.js'
 import { LoadingOverlay, LoadingStore } from './loading.js'
 import { pauseActions } from './match/pause/actions.js'
 import { createMatchHud } from './hud/overlay.js'
-import { LessonController1 } from '../gym/lesson.js'
+import { LessonController } from '../modes/gym/lesson.js'
 import { seasonHelper12, seasonHelper14, seasonHelper2, seasonSettings1 } from '../campaign/season.js'
 import { applyAdaptiveResult } from '../modes/pickup/difficulty.js'
 import {beginMount} from './navigation/lifetime.js'
@@ -57,15 +57,15 @@ function renderMenuScreen(route) {
     case "ending":
       return jsx(afterhoursHelper10, {});
     case "gym":
-      return jsx(gymHelper6, {});
+      return jsx(OpenGym, {});
     case "online":
       return jsx(OnlineDirectoryScreen, {});
     case "lobby":
       return jsx(LobbyScreen, {});
     case "locker":
-      return jsx(rosterHelper2, {});
+      return jsx(LockerScreen, {});
     case "creator":
-      return jsx(editorHelper2, {
+      return jsx(CreatorScreen, {
         id: route.id
       });
     case "settings":
@@ -198,7 +198,7 @@ function mountGameUi(uiRoot, app) {
   mount.release(settingsToggle.on(() => uiRoot.classList.toggle("at-settings", settingsToggle.settings)));
   const matchHud = createMatchHud(hudHost, app);
   matchHud.show(false);
-  const tutorial = new LessonController1(app, flow, () => {
+  const tutorial = new LessonController(app, flow, () => {
     app.updateProfile({
       tutorialDone: true
     });

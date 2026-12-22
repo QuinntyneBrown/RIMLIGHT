@@ -1,28 +1,10 @@
 // Moves guide and gym selectors. See issues 105.
 
-import { tuningDunk } from '../match/attributes.js'
-import { teamSpecials } from '../catalog/lookups.js'
-import { alleyOops, dunks, jumpShots, layups, passes, tricks } from '../catalog/moves.js'
-import { MenuFocusLayer, focusHelper10, focusHelper11, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
-import { jsx } from 'preact/jsx-runtime'
-import { moveGlyph } from './hud/glyphs.js'
-import { InputGlyph, MenuButton } from './shared/controls.js'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { cycleSelection } from './shared/tabs.js'
-import { MenuSlab } from './shared.js'
-import { classNames, cssVariables } from './shared/styles.js'
-import { FittedMenuText, loadingHelper1 } from './loading.js'
-import { Fragment } from 'preact'
-import { launchPractice, practiceTeams } from '../modes/gym/practice.js'
-import { lessonHelper2, lessonTable5 } from '../gym/lesson.js'
-import { SideSelection } from '../modes/pickup/seats.js'
-import { WordMenu } from './shared/words.js'
-import { athleteAccent } from './shared/ratings.js'
-import { AthletePortrait } from './shared/athletes.js'
-import { OptionRow } from './shared/options.js'
-import { AthletePicker } from './shared/picker.js'
+import { tuningDunk } from '../../match/attributes.js'
+import { teamSpecials } from '../../catalog/lookups.js'
+import { alleyOops, dunks, jumpShots, layups, passes, tricks } from '../../catalog/moves.js'
 
-const gymSettings1 = {
+const directionDescriptions = {
   toward: "At the rim",
   side: "To the side",
   away: "Away from the rim",
@@ -30,23 +12,23 @@ const gymSettings1 = {
   mate: "At a teammate",
   any: "Any direction"
 };
-const gymSettings2 = {
+const triggerDescriptions = {
   tap: "Tap",
   hold: "Hold",
   release: "Hold, then let go"
 };
-function gymHelper1(x, y, z) {
-  const value = x.on?.[y];
+function deviceInstruction(move, device, bindings) {
+  const value = move.on?.[device];
   if (value) {
-    if (value.while && !z[y][value.while[0]]?.includes(value.while[1])) {
+    if (value.while && !bindings[device][value.while[0]]?.includes(value.while[1])) {
       return null;
     }
     return value.text;
   }
   return null;
 }
-const gymTable1 = ["trick", "PadFlick"];
-const gymTable2 = [{
+const flickInput = ["trick", "PadFlick"];
+const guidePages = [{
   id: "feet",
   title: "Getting around",
   when: "Any time",
@@ -237,7 +219,7 @@ const gymTable2 = [{
     },
     pad: {
       text: "Or flick the other stick: one flick, one trick, that way.",
-      while: gymTable1
+      while: flickInput
     }
   },
   moves: [{
@@ -276,7 +258,7 @@ const gymTable2 = [{
     on: {
       pad: {
         text: "Only on the button. A flick always has a direction.",
-        while: gymTable1
+        while: flickInput
       }
     }
   }, {
@@ -521,7 +503,7 @@ const gymTable2 = [{
     tip: "Everything stops. Online it goes on without you."
   }]
 }];
-const gymSettings3 = {
+const moveCatalogs = {
   trick: tricks,
   shot: jumpShots,
   layup: layups,
@@ -529,354 +511,9 @@ const gymSettings3 = {
   oop: alleyOops,
   pass: passes
 };
-const gymHelper2 = value => {
-  const [value2, value3] = value.split(":");
-  return gymSettings3[value2].find(record => record.id === value3)?.name ?? "";
+const guideMoveName = reference => {
+  const [value, value2] = reference.split(":");
+  return moveCatalogs[value].find(record => record.id === value2)?.name ?? "";
 };
-let gymValue1 = gymTable2[0].id;
-const gymHelper3 = values => values.length < 2 ? "" : values.every(item => String(item) === String(values[0])) ? `x${values.length}` : "last";
-function gymHelper4(value) {
-  const value2 = useGameApp();
-  const apply = value3 => value3 === "move" ? jsx("span", {
-    class: "m-glyph",
-    dangerouslySetInnerHTML: {
-      __html: moveGlyph(value2)
-    }
-  }, value3) : jsx(InputGlyph, {
-    a: value3
-  }, value3);
-  return jsx("span", {
-    class: "moves-press",
-    children: value.press.map((item, index) => jsx("span", {
-      children: (typeof item == "string" ? [item] : [...item]).map((item2, index2) => [index2 > 0 && jsx("i", {
-        children: "+"
-      }, `p${index2}`), apply(item2)])
-    }, index))
-  });
-}
-function gymHelper5(value) {
-  const value2 = useGameApp();
-  const {
-    compact
-  } = useMenuViewport();
-  focusHelper10();
-  const [value3, setValue] = useState(gymValue1);
-  const value4 = gymTable2.find(record => record.id === value3);
-  const [value5, onFocus] = useState(value4.moves[0].id);
-  const entry = value4.moves.find(record => record.id === value5) ?? value4.moves[0];
-  const ref = useRef(null);
-  const {
-    kind
-  } = value2.input.active;
-  const bindings = value2.input.getBindings();
-  const apply = value7 => {
-    if (value7 !== value3) {
-      value2.audio.ui("toggle");
-      gymValue1 = value7;
-      setValue(value7);
-    }
-  };
-  const apply2 = value7 => apply(cycleSelection(gymTable2.map(record => record.id), value3, value7));
-  useLayoutEffect(() => {
-    ref.current?.focus(value4.moves[0].id);
-  }, [value3]);
-  const values = [...new Set((entry.makes ?? []).map(gymHelper2).filter(item => item && item !== entry.name))];
-  const value6 = gymHelper1(entry, kind, bindings);
-  const items = [gymHelper1(value4, kind, bindings), ...value4.notes].filter(item => !!item);
-  return jsx(MenuFocusLayer, {
-    class: "moves over",
-    initial: value4.moves[0].id,
-    onBack: value.onBack,
-    onFocus,
-    handle: current => {
-      ref.current = current;
-    },
-    acts: [{
-      a: "back",
-      label: "Back",
-      run: value.onBack
-    }, {
-      a: "tabL",
-      b: "tabR",
-      label: "Next page",
-      run: () => apply2(-1)
-    }, {
-      a: "tabR",
-      label: "",
-      quiet: true,
-      run: () => apply2(1)
-    }],
-    children: [jsx("div", {
-      class: "moves-shade"
-    }), jsx(MenuSlab, {
-      side: "l",
-      w: compact ? 1060 : 1100
-    }), jsx("h1", {
-      class: "m-title moves-title",
-      children: "The moves"
-    }), jsx("nav", {
-      class: "moves-rail",
-      children: gymTable2.map(record => jsx("button", {
-        type: "button",
-        tabIndex: -1,
-        class: classNames(record.id === value3 && "on"),
-        onClick: () => apply(record.id),
-        children: record.title
-      }, record.id))
-    }), jsx("div", {
-      class: "m-rows moves-rows",
-      "data-wrap": "y",
-      "data-scroll": true,
-      children: [jsx("p", {
-        children: value4.when
-      }), value4.moves.map(record => jsx(MenuButton, {
-        id: record.id,
-        class: "m-row",
-        snd: "none",
-        onClick: () => {},
-        children: [jsx("span", {
-          class: "m-opt-k",
-          children: record.name
-        }), gymHelper3(record.actions) && jsx("em", {
-          children: gymHelper3(record.actions)
-        }), jsx(gymHelper4, {
-          press: record.actions.slice(-1)
-        })]
-      }, record.id))]
-    }, value3), jsx("div", {
-      class: "moves-about",
-      children: items.map(children => jsx("p", {
-        children
-      }, children))
-    }), jsx("article", {
-      class: "moves-one",
-      children: [jsx("div", {
-        class: "moves-name",
-        children: jsx(FittedMenuText, {
-          text: entry.name,
-          max: 150,
-          class: "nick-word"
-        })
-      }), jsx("p", {
-        class: "moves-how",
-        children: [jsx("b", {
-          children: gymSettings2[entry.touch]
-        }), entry.way && jsx("span", {
-          children: gymSettings1[entry.way]
-        }), entry.or && jsx("span", {
-          class: "moves-or",
-          children: ["or ", jsx(gymHelper4, {
-            press: entry.or
-          })]
-        })]
-      }), entry.actions.length > 1 && jsx(gymHelper4, {
-        press: entry.actions
-      }), jsx("p", {
-        class: "moves-tip",
-        children: [entry.tip, value6 && jsx(Fragment, {
-          children: [" ", value6]
-        })]
-      }), values.length > 0 && jsx("p", {
-        class: "moves-makes",
-        children: values.length > 6 ? `${values.slice(0, 6).join(", ")} and ${values.length - 6} more` : values.join(", ")
-      })]
-    }, value5)]
-  });
-}
-const gymText1 = "rimlight.gym";
-function gymHelper6() {
-  const value = useGameUiContext();
-  const {
-    nav,
-    flow
-  } = value;
-  const app = useGameApp();
-  const enabled = !app.profile.tutorialDone;
-  const [value2] = useState(flow.graduated);
-  const [value3, onFocus] = useState(enabled ? "lesson" : "court");
-  const [value4, setValue] = useState("none");
-  const [start, setValue2] = useState(() => {
-    const value7 = gymHelper7();
-    if ([...app.roster, ...app.profile.customs].some(record => record.id === value7)) {
-      return value7;
-    }
-    return app.roster[1].id;
-  });
-  const [value5, onChange] = useState("underline");
-  const value6 = app.character(start);
-  const cast = (value4 === "court" ? practiceTeams(app, start, value5).flat() : value3 === "lesson" ? lessonTable5 : []).map(item => app.character(item));
-  focusHelper11(value4 === "court" ? "court" : "title", value4 === "court" ? {
-    court: value5,
-    cast
-  } : {
-    lit: true,
-    padL: 760,
-    cast
-  });
-  const onPick = value7 => {
-    flow.graduated = false;
-    if (value7 === "lesson") {
-      app.audio.ui("start");
-      lessonHelper2(app, flow);
-    } else {
-      if (value7 === "court") {
-        setValue("court");
-      } else {
-        if (value7 === "moves") {
-          setValue("moves");
-        } else {
-          SideSelection(value);
-        }
-      }
-    }
-  };
-  const onClick = () => {
-    app.audio.ui("start");
-    try {
-      localStorage.setItem(gymText1, start);
-    } catch {}
-    launchPractice(app, flow, start, value5);
-  };
-  const apply = () => setValue("none");
-  return jsx(Fragment, {
-    children: [jsx(MenuFocusLayer, {
-      class: "gym",
-      name: "gym",
-      initial: value3,
-      handle: value7 => {
-        if (value2) {
-          value7.focus("play");
-        }
-      },
-      onFocus,
-      onBack: () => {
-        flow.graduated = false;
-        nav.back();
-      },
-      acts: [{
-        a: "back",
-        label: "Menu",
-        run: () => {
-          flow.graduated = false;
-          nav.back();
-        }
-      }, {
-        a: "confirm",
-        label: "Select"
-      }],
-      children: [jsx("div", {
-        class: "menu-shade"
-      }), jsx("h1", {
-        class: "m-title gym-title",
-        children: value2 ? "You will do" : "Open gym"
-      }), jsx("p", {
-        class: "gym-say",
-        children: value2 ? "You can run, jump and turn the lights off. Now go lose to somebody real." : enabled ? "Eleven things to learn. Four minutes. Five if you argue." : "The janitor left at nine. The door never closed right, so here we are."
-      }), jsx(WordMenu, {
-        class: classNames("gym-list", value4 === "court" && "idle"),
-        size: 140,
-        at: value3,
-        onPick,
-        items: [{
-          id: "lesson",
-          word: "The lesson",
-          line: "Walk, shoot, embarrass somebody, fly.",
-          note: enabled ? "Start here" : "Passed"
-        }, {
-          id: "court",
-          word: "Shoot around",
-          line: "Two on your side. Three who judge."
-        }, {
-          id: "moves",
-          word: "The moves",
-          line: "Every button, every trick, nobody laughing."
-        }, ...(value2 ? [{
-          id: "play",
-          word: "A real one",
-          line: "Pick a side. They won't be nice about it."
-        }] : [])]
-      })]
-    }), value4 === "court" && jsx(MenuFocusLayer, {
-      class: "drawer",
-      initial: "go",
-      onBack: apply,
-      acts: [{
-        a: "back",
-        label: "Back",
-        run: apply
-      }, {
-        a: "left",
-        b: "right",
-        label: "Change"
-      }, {
-        a: "confirm",
-        label: "Select"
-      }],
-      children: [jsx(loadingHelper1, {
-        c: app.courts.find(record => record.id === value5)
-      }), jsx("div", {
-        class: "drawer-shade light",
-        onClick: apply
-      }), jsx(MenuSlab, {
-        side: "r",
-        w: 760,
-        class: "drawer-slab gym-setup",
-        children: [jsx("h2", {
-          class: "m-title",
-          children: "Shoot around"
-        }), jsx(MenuButton, {
-          id: "who",
-          class: "gym-who",
-          style: cssVariables({
-            "--c": athleteAccent(app.crews, value6)
-          }),
-          onClick: () => setValue("who"),
-          children: [jsx(AthletePortrait, {
-            c: value6
-          }), jsx("span", {
-            children: ["Who", jsx("b", {
-              children: value6.nick
-            })]
-          })]
-        }), jsx("div", {
-          class: "m-rows",
-          children: jsx(OptionRow, {
-            id: "where",
-            label: "Where",
-            value: value5,
-            options: app.courts.map(record => ({
-              v: record.id,
-              label: record.name
-            })),
-            onChange
-          })
-        }), jsx(MenuButton, {
-          id: "go",
-          class: "m-cta",
-          snd: "none",
-          onClick,
-          children: "Get the ball"
-        })]
-      })]
-    }), value4 === "who" && jsx(AthletePicker, {
-      title: "Who are you",
-      start,
-      onBack: () => setValue("court"),
-      onPick: record => {
-        setValue2(record.id);
-        setValue("court");
-      }
-    }), value4 === "moves" && jsx(gymHelper5, {
-      onBack: apply
-    })]
-  });
-}
-function gymHelper7() {
-  try {
-    return localStorage.getItem(gymText1) ?? "";
-  } catch {
-    return "";
-  }
-}
 
-export { gymHelper6 }
+export { deviceInstruction, directionDescriptions, guideMoveName, guidePages, triggerDescriptions }

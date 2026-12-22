@@ -1,0 +1,47 @@
+// Editor history, validation and save controls. See issues 103, 104.
+
+import { useState } from 'preact/hooks'
+import { jsx } from 'preact/jsx-runtime'
+import { MenuFocusLayer } from '../../ui/navigation/focus.js'
+import { perkIds, perks } from '../../catalog/roster.js'
+import { OptionGrid } from './controls.js'
+
+function PerkPicker(props) {
+  const [value, setValue] = useState(props.value);
+  return jsx(MenuFocusLayer, {
+    class: "creator-sub",
+    initial: `perk:${props.value}`,
+    onBack: props.onClose,
+    onFocus: values => setValue(values.slice(5)),
+    acts: [{
+      a: "back",
+      label: "Never mind",
+      run: props.onClose
+    }, {
+      a: "confirm",
+      label: "Take it"
+    }],
+    children: jsx("div", {
+      class: "m-rows creator-rows",
+      "data-scroll": true,
+      "data-look": true,
+      children: [jsx("h2", {
+        children: perks[value].name
+      }), jsx("p", {
+        class: "perk-text",
+        children: perks[value].text
+      }), jsx(OptionGrid, {
+        id: "perk",
+        cols: 2,
+        items: perkIds.map(item => ({
+          v: item,
+          label: perks[item].name
+        })),
+        value: props.value,
+        onPick: props.onPick
+      })]
+    })
+  });
+}
+
+export { PerkPicker }

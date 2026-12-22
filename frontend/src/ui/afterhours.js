@@ -8,15 +8,18 @@ import { classNames, cssVariables } from './shared/styles.js'
 import { seasonHelper1, seasonHelper10, seasonHelper11, seasonHelper12, seasonHelper13, seasonHelper15, seasonHelper2, seasonHelper4, seasonHelper5, seasonHelper6, seasonHelper8, seasonHelper9, seasonSettings1, seasonTable1, seasonTable4, seasonTable5 } from '../campaign/season.js'
 import { athleteAccent, crewForAthlete } from './shared/ratings.js'
 import { Fragment } from 'preact'
-import { MenuSlab, sharedHelper1, sharedHelper2, sharedHelper3, sharedHelper6, sharedHelper7, sharedHelper8 } from './shared.js'
+import { MenuSlab } from './shared/slab.js'
 import { FittedMenuText } from './loading.js'
 import { AthletePortrait } from './shared/athletes.js'
 import { difficultyNames } from '../catalog/rules.js'
 import { ConfirmDialog } from './shared/confirmation.js'
+import { RosterWall, athleteFocusId, athleteIdFromFocus } from './shared/roster-wall.js'
 import { MenuButton } from './shared/controls.js'
 import { iconsHelper1 } from './icons.js'
 import { OptionRow } from './shared/options.js'
+import { AthleteSheet, NicknameCard } from './shared/player.js'
 import { launchSetup } from '../modes/pickup/setup.js'
+import { CompareRatings } from './shared/compare.js'
 import { WordMenu } from './shared/words.js'
 
 const afterhoursLimit1 = 33;
@@ -975,7 +978,7 @@ function afterhoursHelper7() {
       return;
     }
     setValue(value.slice(0, -1));
-    ref.current?.focus(sharedHelper1(value4));
+    ref.current?.focus(athleteFocusId(value4));
   };
   return jsx(MenuFocusLayer, {
     class: "start",
@@ -988,12 +991,12 @@ function afterhoursHelper7() {
       label: "Select"
     }],
     onBack: apply,
-    initial: sharedHelper1(value2),
+    initial: athleteFocusId(value2),
     handle: current => {
       ref.current = current;
     },
     onFocus: value4 => {
-      const value5 = sharedHelper2(value4);
+      const value5 = athleteIdFromFocus(value4);
       if (value5) {
         setValue2(value5);
       }
@@ -1010,7 +1013,7 @@ function afterhoursHelper7() {
     }), jsx("p", {
       class: "start-text",
       children: "The city cuts the court lights at ten. Ten blocks, ten crews, one breaker. Bring three. One from each crew at most, or they start talking."
-    }), jsx(sharedHelper3, {
+    }), jsx(RosterWall, {
       class: classNames("start-wall", app.profile.customs.length < 3 && "even"),
       crews: app.crews.filter(record => seasonTable4.includes(record.id)),
       customs: app.profile.customs,
@@ -1050,7 +1053,7 @@ function afterhoursHelper7() {
         onClick,
         children: value.length < 3 ? `${["Three", "Two", "One"][value.length]} to go` : "Hit the street"
       })]
-    }), jsx(sharedHelper6, {
+    }), jsx(AthleteSheet, {
       c: focus,
       class: "side-sheet hot"
     }), jsx("div", {
@@ -1058,7 +1061,7 @@ function afterhoursHelper7() {
       style: cssVariables({
         "--c": athleteAccent(app.crews, focus)
       }),
-      children: jsx(sharedHelper7, {
+      children: jsx(NicknameCard, {
         c: focus
       })
     })]
@@ -1159,7 +1162,7 @@ function afterhoursHelper8(value) {
       children: jsx("q", {
         children: seasonHelper2(circuit, value.court) ? "Again? You already have the lights. This is just rude." : value4.intro
       })
-    }), jsx(sharedHelper8, {
+    }), jsx(CompareRatings, {
       hot,
       cold
     }), values.length > 0 && jsx("div", {
@@ -1255,7 +1258,7 @@ function afterhoursHelper9(value) {
       children: [jsx(MenuSlab, {
         side: "r",
         w: 470
-      }), jsx(sharedHelper6, {
+      }), jsx(AthleteSheet, {
         c: value3,
         class: "side-sheet hot"
       })]

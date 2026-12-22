@@ -6,7 +6,7 @@ Open Gym provides a guided lesson, a free practice session called Shoot Around a
 
 ## Description
 
-`EVt` initially focuses the lesson until `profile.tutorialDone` is true. `LVt` reads move categories from `m7` and labels actions from the active device and `getBindings()`. The same guide is available during a pause.
+`EVt` initially focuses the lesson until `profile.tutorialDone` is true. `LVt` reads move categories from `m7` and labels actions from the active device and `getBindings()`. The export previews a short list on the Moves row in Pause. Back from that preview resumes play. To meet L2-037, the recovered Pause menu preserves the preview on focus and opens the nine-page guide on selection. Back from the guide returns to the Moves row and leaves the local session paused. Both paths read current bindings. See [Pause menu](../../../../frontend/src/ui/match/pause/menu.js) and [Open Gym checks](../../../../frontend/tests/modes/gym.test.mjs).
 
 **Shoot Around.** `CVt` reads the last athlete ID from `rimlight.gym`. `EVt` checks the roster and customs, defaults to the second built-in athlete and starts on The Underline. `_it` fills the chosen athlete’s side with two crew members and finds a different opposing crew, preferring the selected court’s residents. `Lit` starts `practice` with one human. The clock stays at zero and the score cannot end play.
 

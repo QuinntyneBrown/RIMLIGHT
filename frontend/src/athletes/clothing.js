@@ -3579,7 +3579,7 @@ const clothingHelper22 = value => {
 const clothingHelper23 = value => value - Math.floor(value) < .5 ? -1 : 1;
 // Fit the upper to the leg in foot space using 128 samples around the sole and 24 intervals from sole to collar.
 class ShoeLast {
-  constructor(form, metersPerCm, floorY, soleRise, fitCollar, legField) {
+  constructor(form, metersPerCm, floorY, soleRise, fitCollar2, legField) {
     this.u = metersPerCm;
     this.yb = floorY;
     this.spring = soleRise;
@@ -3624,7 +3624,7 @@ class ShoeLast {
     const makeProfile = (first, second = false) => clothingHelper21(form.net.map(item29 => [item29[0], item29[first]]), second);
     const profiles = [1, 2, 3, 4, 5, 6].map(item29 => makeProfile(item29));
     const fittedCollar = [-1, 1].map(item29 => {
-      const items7 = form.net.map(item30 => item30[0] > .31 ? [item30[7] * item29, item30[9]] : fitCollar(item30[7] * item29, item30[8], item30[9], this.pad(item30[0])));
+      const items7 = form.net.map(item30 => item30[0] > .31 ? [item30[7] * item29, item30[9]] : fitCollar2(item30[7] * item29, item30[8], item30[9], this.pad(item30[0])));
       return [clothingHelper21(items7.map((item30, index28) => [form.net[index28][0], item30[0]]), true), clothingHelper21(items7.map((item30, index28) => [form.net[index28][0], item30[1]]))];
     });
     const collarX = makeProfile(7, true);
@@ -6985,7 +6985,7 @@ function* buildAthleteShoes(outfit, athlete, hemDistance, includeRight) {
   };
   const footToThigh = outfit.skel.bind[facesValue1.thighL].clone().invert().multiply(footBind).elements;
   const legField = (x, y, z) => body.leg(footToThigh[0] * x + footToThigh[4] * y + footToThigh[8] * z + footToThigh[12], footToThigh[1] * x + footToThigh[5] * y + footToThigh[9] * z + footToThigh[13], footToThigh[2] * x + footToThigh[6] * y + footToThigh[10] * z + footToThigh[14]);
-  const fitCollar = (x, y, z, w) => {
+  const fitCollar2 = (x, y, z, w) => {
     const value = floorY + y * metersPerCm;
     let result = x * metersPerCm;
     let result2 = z * metersPerCm;
@@ -7013,7 +7013,7 @@ function* buildAthleteShoes(outfit, athlete, hemDistance, includeRight) {
   }
   const models = clothingSettings21[shoes.type];
   const model = models[(shoes.model ?? idHash) % models.length];
-  const last = new ShoeLast(model.form, metersPerCm, floorY, soleRise, fitCollar, legField);
+  const last = new ShoeLast(model.form, metersPerCm, floorY, soleRise, fitCollar2, legField);
   const thigh = body.d.thigh;
   const shin = body.d.shin;
   const hemLimitY = hemDistance > thigh + shin * .5 ? thigh + shin - hemDistance - .003 * height : 9;

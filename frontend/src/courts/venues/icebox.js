@@ -170,8 +170,9 @@ const iceSkyGLSL = `
     // LIGHTS OUT: what is left of the old colour keeps the new one from standing alone.
     gl_FragColor = vec4( mix( acc, acc * 0.42 + uLightsColor * dot( acc, vec3( 0.16 ) ), uNight ) * 0.46 * ( 1.0 + 0.2 * uHype + 0.5 * uSurge ), 1.0 );
   }`;
+// Draw a sky veil followed by four aurora curtains that share night and surge uniforms, sampling the splines about every 5 metres at low detail and every 3 metres otherwise.
 function addNorthernLights(court, uniforms) {
-  const mesh = new Mesh(new SphereGeometry(10, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), new ShaderMaterial({
+  const veilMesh = new Mesh(new SphereGeometry(10, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), new ShaderMaterial({
     name: "veil",
     fragmentShader: iceSkyGLSL,
     transparent: true,
@@ -194,22 +195,22 @@ function addNorthernLights(court, uniforms) {
       }
     }
   }));
-  mesh.name = "veil";
-  mesh.renderOrder = -51;
-  mesh.frustumCulled = false;
-  court.add(mesh);
-  const values = [0, .03, .08, .16, .28, .45, .7, 1];
-  const values2 = [];
-  const items = [];
-  const items2 = [];
-  const items3 = [];
-  const seededRandom = new SeededRandom("aurora");
+  veilMesh.name = "veil";
+  veilMesh.renderOrder = -51;
+  veilMesh.frustumCulled = false;
+  court.add(veilMesh);
+  const heightFractions = [0, .03, .08, .16, .28, .45, .7, 1];
+  const positions = [];
+  const curtainAttributes = [];
+  const normalAndWaveAttributes = [];
+  const triangleIndices = [];
+  const auroraRng = new SeededRandom("aurora");
   for (const auroraRibbon of auroraRibbons) {
     const catmullRomCurve3 = new CatmullRomCurve3(auroraRibbon.path.map(([item, item2]) => new Vector3(item, 0, item2)), false, "centripetal");
     const length = catmullRomCurve3.getLength();
     const rounded = Math.round(length / (court.quality.detail ? 3 : 5));
-    const value = seededRandom.next();
-    const ratio = values2.length / 3;
+    const value = auroraRng.next();
+    const ratio = positions.length / 3;
     const vector3 = new Vector3();
     const vector32 = new Vector3();
     for (let index = 0; index <= rounded; index++) {
@@ -217,26 +218,26 @@ function addNorthernLights(court, uniforms) {
       catmullRomCurve3.getPointAt(ratio2, vector3);
       catmullRomCurve3.getTangentAt(ratio2, vector32);
       const minValue = Math.min(1, Math.min(ratio2, 1 - ratio2) * 7);
-      for (const value2 of values) {
-        values2.push(vector3.x, auroraRibbon.y, vector3.z);
-        items.push(ratio2 * length, value2, auroraRibbon.h, value);
-        items2.push(-vector32.z, vector32.x, auroraRibbon.k * minValue * minValue * (3 - 2 * minValue), auroraRibbon.wave);
+      for (const heightFraction of heightFractions) {
+        positions.push(vector3.x, auroraRibbon.y, vector3.z);
+        curtainAttributes.push(ratio2 * length, heightFraction, auroraRibbon.h, value);
+        normalAndWaveAttributes.push(-vector32.z, vector32.x, auroraRibbon.k * minValue * minValue * (3 - 2 * minValue), auroraRibbon.wave);
       }
     }
-    const length2 = values.length;
+    const length2 = heightFractions.length;
     for (let index2 = 0; index2 < rounded; index2++) {
       for (let index3 = 0; index3 < length2 - 1; index3++) {
-        const value3 = ratio + index2 * length2 + index3;
-        items3.push(value3, value3 + length2, value3 + length2 + 1, value3, value3 + length2 + 1, value3 + 1);
+        const value2 = ratio + index2 * length2 + index3;
+        triangleIndices.push(value2, value2 + length2, value2 + length2 + 1, value2, value2 + length2 + 1, value2 + 1);
       }
     }
   }
-  const bufferGeometry = new BufferGeometry();
-  bufferGeometry.setAttribute("position", new Float32BufferAttribute(values2, 3));
-  bufferGeometry.setAttribute("aR", new Float32BufferAttribute(items, 4));
-  bufferGeometry.setAttribute("aN", new Float32BufferAttribute(items2, 4));
-  bufferGeometry.setIndex(items3);
-  const mesh2 = new Mesh(bufferGeometry, new ShaderMaterial({
+  const curtainGeometry = new BufferGeometry();
+  curtainGeometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  curtainGeometry.setAttribute("aR", new Float32BufferAttribute(curtainAttributes, 4));
+  curtainGeometry.setAttribute("aN", new Float32BufferAttribute(normalAndWaveAttributes, 4));
+  curtainGeometry.setIndex(triangleIndices);
+  const curtainMesh = new Mesh(curtainGeometry, new ShaderMaterial({
     name: "aurora",
     vertexShader: auroraVertexGLSL,
     fragmentShader: auroraFragmentGLSL,
@@ -263,10 +264,10 @@ function addNorthernLights(court, uniforms) {
       }
     }
   }));
-  mesh2.name = "aurora";
-  mesh2.renderOrder = -50;
-  mesh2.frustumCulled = false;
-  court.add(mesh2);
+  curtainMesh.name = "aurora";
+  curtainMesh.renderOrder = -50;
+  curtainMesh.frustumCulled = false;
+  court.add(curtainMesh);
 }
 const hexHeight = Math.sqrt(3) / 2;
 const paintIcePolygon = (ctx, points, color, strength = 1) => {
@@ -1191,35 +1192,36 @@ const {
 } = craneLayout;
 const craneBlue = scaleColor(cargoOrange, .82);
 const craneDark = scaleColor(cargoOrange, .5);
+// Build the crane's 48-metre girder, solid and trussed legs, wheels and rails before adding the travelling hoist and floodlights.
 function buildGantryCrane(court, power) {
-  const layer = court.std("satin");
-  const value = craneTopY - craneBottomY;
-  const options = {
+  const satinLayer = court.std("satin");
+  const girderHeight = craneTopY - craneBottomY;
+  const segmentOptions = {
     seg: 5
   };
-  const value2 = 48;
-  layer.box(value2, value, 1.9, {
+  const girderLength = 48;
+  satinLayer.box(girderLength, girderHeight, 1.9, {
     at: [0, (craneBottomY + craneTopY) / 2, craneZ],
     color: craneBlue,
     foot: .25,
     seg: 3
   });
   for (const item of [craneBottomY, craneTopY]) {
-    layer.box(value2 + .3, .16, 2.3, {
+    satinLayer.box(girderLength + .3, .16, 2.3, {
       at: [0, item, craneZ],
       color: craneDark,
-      ...options
+      ...segmentOptions
     });
   }
   for (let index = 0; index <= 28; index++) {
-    layer.box(.11, value - .2, .12, {
-      at: [-value2 / 2 + index * value2 / 28, (craneBottomY + craneTopY) / 2, craneZ + 1],
+    satinLayer.box(.11, girderHeight - .2, .12, {
+      at: [-girderLength / 2 + index * girderLength / 28, (craneBottomY + craneTopY) / 2, craneZ + 1],
       color: craneDark,
       seg: 9
     });
   }
   addRailing(court, {
-    path: [[-value2 / 2, craneTopY + .08, craneZ + 1.05], [value2 / 2, craneTopY + .08, craneZ + 1.05]],
+    path: [[-girderLength / 2, craneTopY + .08, craneZ + 1.05], [girderLength / 2, craneTopY + .08, craneZ + 1.05]],
     h: 1.05,
     style: "lines",
     color: "#c98a4a",
@@ -1228,20 +1230,20 @@ function buildGantryCrane(court, power) {
   });
   addSnowDrift(court, {
     at: [0, craneTopY + .08, craneZ],
-    w: value2,
+    w: girderLength,
     d: 1.7,
     h: .3,
     detail: 1
   });
   for (const item2 of [-1, 1]) {
-    layer.box(.2, value + .5, 2.3, {
-      at: [item2 * value2 / 2, (craneBottomY + craneTopY) / 2, craneZ],
+    satinLayer.box(.2, girderHeight + .5, 2.3, {
+      at: [item2 * girderLength / 2, (craneBottomY + craneTopY) / 2, craneZ],
       color: safetyAmber,
-      ...options
+      ...segmentOptions
     });
   }
   for (const item3 of [-1, 1]) {
-    layer.beam([craneX, craneBottomY, craneZ + item3 * 1.3], [craneX, 2.4, craneZ + item3 * 5.6], 1.5, 1.25, {
+    satinLayer.beam([craneX, craneBottomY, craneZ + item3 * 1.3], [craneX, 2.4, craneZ + item3 * 5.6], 1.5, 1.25, {
       color: craneBlue,
       foot: .35,
       seg: 2
@@ -1254,19 +1256,19 @@ function buildGantryCrane(court, power) {
       chord: .12,
       brace: .07,
       style: "angle",
-      layer
+      layer: satinLayer
     });
   }
   for (const item4 of [-1, 1]) {
-    layer.beam([item4 * craneX, 8.6, craneZ - 3.6], [item4 * craneX, 8.6, craneZ + 3.6], .6, .7, {
+    satinLayer.beam([item4 * craneX, 8.6, craneZ - 3.6], [item4 * craneX, 8.6, craneZ + 3.6], .6, .7, {
       color: craneDark,
-      ...options
+      ...segmentOptions
     });
-    layer.beam([item4 * (craneX - .2), craneBottomY - 3, craneZ + 1.4], [item4 * (craneX - 4.2), craneBottomY - .1, craneZ + .8], .42, .42, {
+    satinLayer.beam([item4 * (craneX - .2), craneBottomY - 3, craneZ + 1.4], [item4 * (craneX - 4.2), craneBottomY - .1, craneZ + .8], .42, .42, {
       color: craneBlue,
-      ...options
+      ...segmentOptions
     });
-    layer.box(1.15, 1.25, 15, {
+    satinLayer.box(1.15, 1.25, 15, {
       at: [item4 * craneX, 2.05, craneZ],
       color: craneBlue,
       foot: .3,
@@ -1280,18 +1282,18 @@ function buildGantryCrane(court, power) {
       detail: 1
     });
     for (let index2 = 0; index2 < 4; index2++) {
-      layer.box(1.2, .3, .06, {
+      satinLayer.box(1.2, .3, .06, {
         at: [item4 * craneX, 1.55 + index2 * .32, craneZ + 7.54],
         rot: [0, 0, .5],
         color: index2 % 2 ? iceInk : safetyAmber,
-        ...options
+        ...segmentOptions
       });
     }
     for (const item5 of [-5.2, 5.2]) {
-      layer.box(.9, .7, 3.6, {
+      satinLayer.box(.9, .7, 3.6, {
         at: [item4 * craneX, 1.1, craneZ + item5],
         color: "#26333d",
-        ...options
+        ...segmentOptions
       });
       for (const item6 of [-1.2, -.4, .4, 1.2]) {
         court.std("metal").cyl(.36, .36, .26, {
@@ -1302,7 +1304,7 @@ function buildGantryCrane(court, power) {
         });
       }
     }
-    layer.box(.35, .12, 40, {
+    satinLayer.box(.35, .12, 40, {
       at: [item4 * craneX, .05, craneZ + 6],
       color: "#54636d",
       seg: 9
@@ -1316,28 +1318,28 @@ function buildGantryCrane(court, power) {
       angle: 60
     });
   }
-  const value3 = court.std("metal");
+  const metalLayer = court.std("metal");
   for (const item7 of [-.24, .24]) {
-    value3.beam([craneX + item7, 2.6, craneZ + 6.5], [craneX + item7, craneBottomY, craneZ + 2.3], .05, .05, {
+    metalLayer.beam([craneX + item7, 2.6, craneZ + 6.5], [craneX + item7, craneBottomY, craneZ + 2.3], .05, .05, {
       color: "#b9a37a",
       seg: 9
     });
   }
   for (let index3 = 0; index3 < 22; index3++) {
     const ratio = (index3 + .5) / 22;
-    value3.box(.48, .035, .035, {
+    metalLayer.box(.48, .035, .035, {
       at: [craneX, 2.6 + (craneBottomY - 2.6) * ratio, craneZ + 6.5 - 4.2 * ratio],
       color: "#b9a37a",
       seg: 9
     });
   }
-  layer.box(5, 1.9, 2.4, {
+  satinLayer.box(5, 1.9, 2.4, {
     at: [craneX - 1.4, craneTopY + 1.05, craneZ - .4],
     color: craneBlue,
     foot: .3,
     seg: 3
   });
-  layer.box(5.2, .14, 2.6, {
+  satinLayer.box(5.2, .14, 2.6, {
     at: [craneX - 1.4, craneTopY + 2.03, craneZ - .4],
     color: craneDark,
     seg: 9
@@ -1349,7 +1351,7 @@ function buildGantryCrane(court, power) {
       survives: .5
     });
   }
-  layer.cyl(.14, .12, 1.5, {
+  satinLayer.cyl(.14, .12, 1.5, {
     at: [craneX + .6, craneTopY + 2.05, craneZ - .8],
     color: craneDark,
     sides: 8
@@ -1364,7 +1366,7 @@ function buildGantryCrane(court, power) {
   paintPortName(court);
   animateCrane(court, power);
   addFloodlights(court, power);
-  for (const item8 of [-value2 / 2, 0, value2 / 2]) {
+  for (const item8 of [-girderLength / 2, 0, girderLength / 2]) {
     court.std("glow").sphere(.13, {
       at: [item8, craneTopY + 1.3, craneZ + 1.05],
       color: "#ff5038",
@@ -1565,29 +1567,30 @@ const floodVertexGLSL = `
     }
     gl_Position = projectionMatrix * v;
   }`;
+// Pack six lamp faces, a glow, a streak, a beam and twelve sparks per bank into one instanced mesh driven by brightness, afterglow and time since shutdown.
 function addFloodlights(court, power) {
-  const items = [];
-  const items2 = [];
-  const items3 = [];
-  const apply = (value2, value3, value4, value5, value6 = 0, value7 = [0, 0, 0], value8 = 0) => {
-    items.push(value2[0], value2[1], value2[2], value3);
-    items2.push(value7[0], value7[1], value7[2], value8);
-    items3.push(value4, value5, value6);
+  const positionsAndSizes = [];
+  const beamTargetsAndRadii = [];
+  const kindsBanksAndSeeds = [];
+  const appendInstance = (value, value2, value3, value4, value5 = 0, value6 = [0, 0, 0], value7 = 0) => {
+    positionsAndSizes.push(value[0], value[1], value[2], value2);
+    beamTargetsAndRadii.push(value6[0], value6[1], value6[2], value7);
+    kindsBanksAndSeeds.push(value3, value4, value5);
   };
-  const value = court.std("satin");
+  const housingLayer = court.std("satin");
   floodBanks.forEach((item, index) => {
-    value.box(3.5, .14, .2, {
+    housingLayer.box(3.5, .14, .2, {
       at: [item[0], item[1] + .98, item[2] - .35],
       color: "#2a3740",
       seg: 9
     });
-    value.box(3.5, .14, .2, {
+    housingLayer.box(3.5, .14, .2, {
       at: [item[0], item[1] - .98, item[2] - .35],
       color: "#2a3740",
       seg: 9
     });
     for (const item2 of [-1, 1]) {
-      value.box(.16, 2.1, .16, {
+      housingLayer.box(.16, 2.1, .16, {
         at: [item[0] + item2 * 1.72, item[1], item[2] - .35],
         color: "#2a3740",
         seg: 9
@@ -1595,32 +1598,32 @@ function addFloodlights(court, power) {
     }
     for (let index2 = 0; index2 < 3; index2++) {
       for (let index3 = 0; index3 < 2; index3++) {
-        const items4 = [item[0] + (index2 - 1) * 1.1, item[1] + (index3 - .5) * .98, item[2]];
-        value.box(.94, .82, .42, {
-          at: [items4[0], items4[1], items4[2] - .26],
+        const items = [item[0] + (index2 - 1) * 1.1, item[1] + (index3 - .5) * .98, item[2]];
+        housingLayer.box(.94, .82, .42, {
+          at: [items[0], items[1], items[2] - .26],
           rot: [.34, 0, 0],
           color: "#1b252d",
           seg: 9
         });
-        apply(items4, .4, 0, index);
+        appendInstance(items, .4, 0, index);
       }
     }
-    apply([item[0], item[1], item[2] + .4], 5.4, 1, index);
-    apply([item[0], item[1], item[2] + .4], 5.2, 2, index);
-    const items5 = [item[0] * 1.12 + (index % 2 ? 3 : -3), 0, -34];
-    apply([item[0], item[1], item[2] + .2], .9, 3, index, 0, items5, 6.8);
+    appendInstance([item[0], item[1], item[2] + .4], 5.4, 1, index);
+    appendInstance([item[0], item[1], item[2] + .4], 5.2, 2, index);
+    const items2 = [item[0] * 1.12 + (index % 2 ? 3 : -3), 0, -34];
+    appendInstance([item[0], item[1], item[2] + .2], .9, 3, index, 0, items2, 6.8);
     for (let index4 = 0; index4 < 12; index4++) {
-      apply(item, 1, 4, index, index4 + index * 13);
+      appendInstance(item, 1, 4, index, index4 + index * 13);
     }
   });
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-  instancedBufferGeometry.setAttribute("aAt", new InstancedBufferAttribute(new Float32Array(items), 4));
-  instancedBufferGeometry.setAttribute("aBeam", new InstancedBufferAttribute(new Float32Array(items2), 4));
-  instancedBufferGeometry.setAttribute("aK", new InstancedBufferAttribute(new Float32Array(items3), 3));
-  instancedBufferGeometry.instanceCount = items3.length / 3;
-  const mesh = new Mesh(instancedBufferGeometry, new ShaderMaterial({
+  const floodGeometry = new InstancedBufferGeometry();
+  floodGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  floodGeometry.setIndex([0, 1, 2, 0, 2, 3]);
+  floodGeometry.setAttribute("aAt", new InstancedBufferAttribute(new Float32Array(positionsAndSizes), 4));
+  floodGeometry.setAttribute("aBeam", new InstancedBufferAttribute(new Float32Array(beamTargetsAndRadii), 4));
+  floodGeometry.setAttribute("aK", new InstancedBufferAttribute(new Float32Array(kindsBanksAndSeeds), 3));
+  floodGeometry.instanceCount = kindsBanksAndSeeds.length / 3;
+  const floodMesh = new Mesh(floodGeometry, new ShaderMaterial({
     name: "floods",
     vertexShader: floodVertexGLSL,
     fragmentShader: floodFragmentGLSL,
@@ -1634,32 +1637,33 @@ function addFloodlights(court, power) {
       uNight: power.uNight
     }
   }));
-  mesh.name = "floods";
-  mesh.renderOrder = 12;
-  mesh.frustumCulled = false;
-  court.add(mesh);
+  floodMesh.name = "floods";
+  floodMesh.renderOrder = 12;
+  floodMesh.frustumCulled = false;
+  court.add(floodMesh);
 }
 const iceHexHeight = Math.sqrt(3) / 2;
+// Draw the seeded cube pattern, Dock 9 markings and Cold Storage lettering in centimetres from centre court before cutting wear into the mural.
 function paintIcebox(ctx) {
-  const seededRandom = new SeededRandom("floor");
-  const value = 142;
-  const value2 = value * iceHexHeight;
+  const muralRng = new SeededRandom("floor");
+  const hexRadius = 142;
+  const hexHalfWidth = hexRadius * iceHexHeight;
   for (let index = -5; index <= 5; index++) {
     for (let index2 = -6; index2 <= 6; index2++) {
-      const value3 = index2 * value2 * 2 + (index & 1 ? value2 : 0);
-      const value4 = index * value * 1.5;
-      const value5 = .85 + seededRandom.next() * .3;
-      paintIcePolygon(ctx, [[value3, value4 - value], [value3 + value2, value4 - value / 2], [value3, value4], [value3 - value2, value4 - value / 2]], "#6f93ac", .2 * value5);
-      paintIcePolygon(ctx, [[value3 + value2, value4 - value / 2], [value3 + value2, value4 + value / 2], [value3, value4 + value], [value3, value4]], "#0c1c2b", .26 * value5);
-      paintIcePolygon(ctx, [[value3 - value2, value4 - value / 2], [value3, value4], [value3, value4 + value], [value3 - value2, value4 + value / 2]], "#223a50", .16 * value5);
+      const value = index2 * hexHalfWidth * 2 + (index & 1 ? hexHalfWidth : 0);
+      const value2 = index * hexRadius * 1.5;
+      const value3 = .85 + muralRng.next() * .3;
+      paintIcePolygon(ctx, [[value, value2 - hexRadius], [value + hexHalfWidth, value2 - hexRadius / 2], [value, value2], [value - hexHalfWidth, value2 - hexRadius / 2]], "#6f93ac", .2 * value3);
+      paintIcePolygon(ctx, [[value + hexHalfWidth, value2 - hexRadius / 2], [value + hexHalfWidth, value2 + hexRadius / 2], [value, value2 + hexRadius], [value, value2]], "#0c1c2b", .26 * value3);
+      paintIcePolygon(ctx, [[value - hexHalfWidth, value2 - hexRadius / 2], [value, value2], [value, value2 + hexRadius], [value - hexHalfWidth, value2 + hexRadius / 2]], "#223a50", .16 * value3);
     }
   }
-  const value6 = courtDimensions.halfLength * 100;
-  const value7 = courtDimensions.halfWidth * 100;
+  const courtHalfLengthCm = courtDimensions.halfLength * 100;
+  const courtHalfWidthCm = courtDimensions.halfWidth * 100;
   ctx.fillStyle = cssColor("#0e2031", .9);
   ctx.beginPath();
   ctx.rect(-1370, -840, 2740, 1680);
-  ctx.rect(-value6, -value7, 2 * value6, 2 * value7);
+  ctx.rect(-courtHalfLengthCm, -courtHalfWidthCm, 2 * courtHalfLengthCm, 2 * courtHalfWidthCm);
   ctx.fill("evenodd");
   environmentPaintText(ctx, "THE ICEBOX", 0, 772, 1180, 92, {
     color: "#9fc4d3",
@@ -1692,21 +1696,21 @@ function paintIcebox(ctx) {
     ctx.save();
     ctx.globalAlpha = .34;
     for (const item3 of [-1, 1]) {
-      const value8 = item * 960;
-      const value9 = item3 * 520;
+      const value4 = item * 960;
+      const value5 = item3 * 520;
       ctx.strokeStyle = "#86aabc";
       ctx.lineWidth = 7;
       ctx.lineCap = "butt";
       for (const item4 of [-1, 1]) {
         for (const item5 of [-1, 1]) {
           ctx.beginPath();
-          ctx.moveTo(value8 + item4 * 170, value9 + item5 * 68);
-          ctx.lineTo(value8 + item4 * 170, value9 + item5 * 110);
-          ctx.lineTo(value8 + item4 * 128, value9 + item5 * 110);
+          ctx.moveTo(value4 + item4 * 170, value5 + item5 * 68);
+          ctx.lineTo(value4 + item4 * 170, value5 + item5 * 110);
+          ctx.lineTo(value4 + item4 * 128, value5 + item5 * 110);
           ctx.stroke();
         }
       }
-      environmentPaintText(ctx, `${item < 0 ? "A" : "B"}${item3 < 0 ? "01" : "02"}`, value8, value9, 210, 92, {
+      environmentPaintText(ctx, `${item < 0 ? "A" : "B"}${item3 < 0 ? "01" : "02"}`, value4, value5, 210, 92, {
         color: "#86aabc"
       });
     }
@@ -1725,8 +1729,9 @@ function paintIcebox(ctx) {
     ink: iceInk
   });
   ctx.restore();
-  distressPaint(ctx, 2740, 1680, .2, seededRandom, true);
+  distressPaint(ctx, 2740, 1680, .2, muralRng, true);
 }
+// Configure an icecrete floor measuring 84 by 35 metres with orange lines, grit, footprints and windblown snow, leaving mirror selection to the shared floor builder.
 function iceCrete(power) {
   return {
     surface: "icecrete",
@@ -2376,8 +2381,9 @@ function buildVendorRow(court) {
     draw
   });
 }
+// Build a tilted snow cap in each container support's moving arm geometry, rotating the second by half a turn and restoring the court builder afterwards.
 function addBasketSigns(court) {
-  const value = court.b;
+  const savedBuilder = court.b;
   court.hoops.builders.forEach((item, index) => {
     court.b = item;
     item.group({
@@ -2392,7 +2398,7 @@ function addBasketSigns(court) {
       seed: 40 + index
     }));
   });
-  court.b = value;
+  court.b = savedBuilder;
 }
 function addCargoMascot(court) {
   const at = [0, 0, -15.6];
@@ -2618,10 +2624,11 @@ function addCargoMascot(court) {
     mesh2.rotation.y = value.time * 5.2;
   });
 }
+// Rock the buoy and swing its bell with one impulse on a score or seven queued impulses spaced 0.85 seconds apart on a win, starting at zero delay.
 function addDockBeacon(court, power) {
-  const at = [-4.6, waterLevel, -19.9];
-  const mesh = court.part({
-    at,
+  const anchorPosition = [-4.6, waterLevel, -19.9];
+  const buoy = court.part({
+    at: anchorPosition,
     cast: false
   }, () => {
     const value = court.std("satin");
@@ -2713,8 +2720,8 @@ function addDockBeacon(court, power) {
       seed: 52
     });
   });
-  const mesh2 = court.part({
-    at,
+  const bell = court.part({
+    at: anchorPosition,
     cast: false
   }, () => {
     court.std("metal").lathe([[.02, 0], [.1, -.02], [.15, -.12], [.18, -.3], [.26, -.44], [.27, -.48], [.22, -.47]], {
@@ -2728,18 +2735,18 @@ function addDockBeacon(court, power) {
       sides: 8
     });
   });
-  mesh2.matrixAutoUpdate = mesh.matrixAutoUpdate = true;
-  const options = {
+  bell.matrixAutoUpdate = buoy.matrixAutoUpdate = true;
+  const bellSwing = {
     angle: 0,
     v: 0
   };
   court.on("score", () => {
-    options.v += 7.5;
+    bellSwing.v += 7.5;
   });
   court.on("win", () => {
     for (let index = 0; index < 7; index++) {
       power.after(index * .85, () => {
-        options.v += 5.5;
+        bellSwing.v += 5.5;
       });
     }
   });
@@ -2747,17 +2754,17 @@ function addDockBeacon(court, power) {
     const time = value.time;
     const value2 = .045 * Math.sin(time * .72) + .02 * Math.sin(time * 1.31);
     const value3 = .05 * Math.sin(time * .57 + 1);
-    mesh.rotation.set(value2, .12 * Math.sin(time * .13), value3);
-    mesh.position.y = waterLevel + .05 * Math.sin(time * .72 + .8);
+    buoy.rotation.set(value2, .12 * Math.sin(time * .13), value3);
+    buoy.position.y = waterLevel + .05 * Math.sin(time * .72 + .8);
     const minValue = Math.min(value.dt, .05);
-    options.v += (-26 * Math.sin(options.angle) - .9 * options.v + 1.1 * Math.sin(time * .72)) * minValue;
-    options.angle += options.v * minValue;
-    if (Math.abs(options.angle) > .62) {
-      options.angle = .62 * Math.sign(options.angle);
-      options.v *= -.45;
+    bellSwing.v += (-26 * Math.sin(bellSwing.angle) - .9 * bellSwing.v + 1.1 * Math.sin(time * .72)) * minValue;
+    bellSwing.angle += bellSwing.v * minValue;
+    if (Math.abs(bellSwing.angle) > .62) {
+      bellSwing.angle = .62 * Math.sign(bellSwing.angle);
+      bellSwing.v *= -.45;
     }
-    mesh2.position.set(at[0] + 2.85 * -value3, mesh.position.y + 2.85, at[2] + 2.85 * value2);
-    mesh2.rotation.set(.2 * Math.sin(time * .9), 0, options.angle);
+    bell.position.set(anchorPosition[0] + 2.85 * -value3, buoy.position.y + 2.85, anchorPosition[2] + 2.85 * value2);
+    bell.rotation.set(.2 * Math.sin(time * .9), 0, bellSwing.angle);
   });
 }
 function addSnowBarricades(court) {
@@ -3353,6 +3360,7 @@ function addBollard(court, at) {
 const blackoutDelays = [.05, .34, .6, .86, 1.1, 1.42];
 const restoreDelays = [.1, .22, .34, .46, .6, .78];
 const easePort = (current, target, rate, dt) => current + (target - current) * (1 - Math.exp(-rate * dt));
+// Process due callbacks in reverse insertion order before updating the six floodlight banks, night glow, surge and gust, so queued effects stop when the world stops updating this court.
 class PortPower {
   uBank = {
     value: floodBanks.map(() => new Vector3(1, 1, 99))
@@ -3370,79 +3378,79 @@ class PortPower {
   since = -100;
   dead = floodBanks.map(() => false);
   timers = [];
-  bind(value) {
+  bind(court) {
     nightUniform.value = 0;
-    value.on("lightsOut", () => {
+    court.on("lightsOut", () => {
       this.dark = true;
       this.since = this.time;
     });
-    value.on(["lightsOn"], () => {
+    court.on(["lightsOn"], () => {
       this.dark = false;
       this.since = this.time;
     });
-    value.on(["dunk", "oop", "poster"], () => {
+    court.on(["dunk", "oop", "poster"], () => {
       this.surge(1);
     });
-    value.on("score", value2 => {
-      if (value2.v >= 4) {
+    court.on("score", value => {
+      if (value.v >= 4) {
         this.surge(.6);
       }
     });
-    value.on("win", () => {
+    court.on("win", () => {
       this.surge(1.4);
     });
   }
-  surge(value) {
-    this.uSurge.value = Math.max(this.uSurge.value, value);
+  surge(strength) {
+    this.uSurge.value = Math.max(this.uSurge.value, strength);
   }
-  after(first, fn) {
+  after(delaySeconds, callback) {
     this.timers.push({
-      at: this.time + first,
-      fn
+      at: this.time + delaySeconds,
+      fn: callback
     });
   }
   update(frame) {
-    const value = this.time = frame.time;
+    const nowSeconds = this.time = frame.time;
     for (let index = this.timers.length - 1; index >= 0; index--) {
       const timer = this.timers[index];
-      if (timer.at <= value) {
+      if (timer.at <= nowSeconds) {
         this.timers.splice(index, 1);
         timer.fn();
       }
     }
-    const value2 = value - this.since;
-    if (value2 > 2.5 && frame.lightsOut > .97 !== this.dark) {
+    const secondsSinceSwitch = nowSeconds - this.since;
+    if (secondsSinceSwitch > 2.5 && frame.lightsOut > .97 !== this.dark) {
       this.dark = frame.lightsOut > .97;
       this.since = -100;
     }
-    let result = 0;
+    let totalBrightness = 0;
     for (let index2 = 0; index2 < floodBanks.length; index2++) {
       const point = this.uBank.value[index2];
-      const value3 = 1 - MathUtils.clamp(frame.lightsOut * 1.7 - .7 * MathUtils.smoothstep(floodBanks[index2][0], -26, 26), 0, 1);
-      let result2 = this.dark ? value2 < blackoutDelays[index2] ? 1 : 0 : value2 < 2.5 ? value2 < restoreDelays[index2] ? 0 : 1 : value3;
-      if (!this.dark && value2 < 2.5 && result2) {
-        const value4 = value2 - restoreDelays[index2];
-        result2 = value4 < .08 ? .7 : value4 < .16 ? .1 : Math.min(1, .35 + value4 * .7);
+      const value = 1 - MathUtils.clamp(frame.lightsOut * 1.7 - .7 * MathUtils.smoothstep(floodBanks[index2][0], -26, 26), 0, 1);
+      let result = this.dark ? secondsSinceSwitch < blackoutDelays[index2] ? 1 : 0 : secondsSinceSwitch < 2.5 ? secondsSinceSwitch < restoreDelays[index2] ? 0 : 1 : value;
+      if (!this.dark && secondsSinceSwitch < 2.5 && result) {
+        const value2 = secondsSinceSwitch - restoreDelays[index2];
+        result = value2 < .08 ? .7 : value2 < .16 ? .1 : Math.min(1, .35 + value2 * .7);
       }
-      if (!result2 && !this.dead[index2]) {
+      if (!result && !this.dead[index2]) {
         this.dead[index2] = true;
         point.z = 0;
         point.y = 1;
       }
-      if (result2) {
+      if (result) {
         this.dead[index2] = false;
       }
       point.z += frame.dt;
-      point.x = result2 ? result2 * (1 + .012 * Math.sin(value * 61 + index2 * 9)) : easePort(point.x, 0, 26, frame.dt);
-      point.y = result2 ? 1 : Math.max(0, point.y - frame.dt * .55);
-      if (!result2 && this.dark && value2 > 5) {
+      point.x = result ? result * (1 + .012 * Math.sin(nowSeconds * 61 + index2 * 9)) : easePort(point.x, 0, 26, frame.dt);
+      point.y = result ? 1 : Math.max(0, point.y - frame.dt * .55);
+      if (!result && this.dark && secondsSinceSwitch > 5) {
         point.y = 0;
       }
-      result += point.x;
+      totalBrightness += point.x;
     }
-    this.flood = result / floodBanks.length;
+    this.flood = totalBrightness / floodBanks.length;
     this.uNight.value = easePort(this.uNight.value, this.dark ? 1 : frame.lightsOut * .85, this.dark ? 1.6 : 2.4, frame.dt);
-    if (this.dark && value2 > 50) {
+    if (this.dark && secondsSinceSwitch > 50) {
       this.uNight.value = 1;
     }
     this.uSurge.value = Math.max(0, this.uSurge.value - frame.dt * .42);
@@ -3459,15 +3467,16 @@ const particleQuad = (count, attributes) => {
   instancedBufferGeometry.instanceCount = count;
   return instancedBufferGeometry;
 };
+// Wrap three layers of snow around the camera, light the flakes from nearby sources and accumulate wind from the gust uniform without drawing flakes in the mirror.
 function addSnowfall(court, power, options) {
-  const rounded = Math.round(7600 * (.3 + .7 * court.quality.density));
-  const float32Array = new Float32Array(rounded * 4);
-  for (let index = 0; index < float32Array.length; index++) {
-    float32Array[index] = court.rng.next();
+  const flakeCount = Math.round(7600 * (.3 + .7 * court.quality.density));
+  const flakeSeeds = new Float32Array(flakeCount * 4);
+  for (let index = 0; index < flakeSeeds.length; index++) {
+    flakeSeeds[index] = court.rng.next();
   }
-  const length = options.length;
-  const mesh = new Mesh(particleQuad(rounded, {
-    aP: [float32Array, 4]
+  const lightCount = options.length;
+  const snowfallMesh = new Mesh(particleQuad(flakeCount, {
+    aP: [flakeSeeds, 4]
   }), new ShaderMaterial({
     name: "snowfall",
     transparent: true,
@@ -3492,7 +3501,7 @@ function addSnowfall(court, power, options) {
       }
     },
     vertexShader: `
-      attribute vec4 aP; varying vec2 vQ; varying vec4 vC; uniform float uTime, uLightsOut, uGust, uNight, uWind; uniform vec3 uLightsColor; uniform vec4 uL[ ${length} ], uC[ ${length} ];
+      attribute vec4 aP; varying vec2 vQ; varying vec4 vC; uniform float uTime, uLightsOut, uGust, uNight, uWind; uniform vec3 uLightsColor; uniform vec4 uL[ ${lightCount} ], uC[ ${lightCount} ];
       ${latticeNoiseGLSL}
       void main() {
         // Three sizes of box that travel with the view: a few big flakes near the lens, a curtain of small ones far away.
@@ -3504,7 +3513,7 @@ function addSnowfall(court, power, options) {
         p = mid + ( fract( ( p - mid ) / box + 0.5 ) - 0.5 ) * box;
         vec4 v = viewMatrix * vec4( p, 1.0 ); float d = -v.z, s = ( layer > 1.5 ? 0.052 : layer > 0.5 ? 0.031 : 0.016 ) * ( 0.6 + 0.8 * r );
         vec3 light = vec3( 0.34, 0.43, 0.52 ) * mix( 1.0, 0.25, uLightsOut ) + uLightsColor * 0.36 * uNight;
-        for ( int i = 0; i < ${length}; i++ ) {
+        for ( int i = 0; i < ${lightCount}; i++ ) {
           vec3 q = uL[ i ].xyz - p; float k = 1.0 - smoothstep( 0.0, 1.0, clamp( uLightsOut * 1.7 - 0.7 * smoothstep( -26.0, 26.0, uL[ i ].x ), 0.0, 1.0 ) ) * ( 1.0 - uC[ i ].w );
           float near1 = 1.0 / ( 1.0 + dot( q, q ) * uL[ i ].w ); light += uC[ i ].rgb * k * near1 * near1;
         }
@@ -3516,15 +3525,15 @@ function addSnowfall(court, power, options) {
       varying vec2 vQ; varying vec4 vC;
       void main() { float m = smoothstep( 1.0, 0.25, length( vQ ) ); if ( m <= 0.0 ) discard; gl_FragColor = vec4( vC.rgb, vC.a * m ); }`
   }));
-  mesh.name = "snowfall";
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 14;
-  court.add(mesh, {
+  snowfallMesh.name = "snowfall";
+  snowfallMesh.frustumCulled = false;
+  snowfallMesh.renderOrder = 14;
+  court.add(snowfallMesh, {
     reflect: false
   });
-  const entry = mesh.material.uniforms.uWind;
+  const windOffsetUniform = snowfallMesh.material.uniforms.uWind;
   court.onFrame(value => {
-    entry.value += value.dt * (.55 + 1.5 * power.uGust.value);
+    windOffsetUniform.value += value.dt * (.55 + 1.5 * power.uGust.value);
   });
 }
 function addColdBreath(court) {
@@ -3574,19 +3583,20 @@ function addColdBreath(court) {
     reflect: false
   });
 }
+// Reuse one spray mesh outside the mirror pass, replacing its X, Z, strength and start time on each impact and hiding it after more than 1.4 seconds.
 function addSkateSpray(court) {
-  const rounded = Math.round(150 * (.4 + .6 * court.quality.density));
-  const float32Array = new Float32Array(rounded * 4);
-  for (let index = 0; index < float32Array.length; index++) {
-    float32Array[index] = court.rng.next();
+  const particleCount = Math.round(150 * (.4 + .6 * court.quality.density));
+  const particleSeeds = new Float32Array(particleCount * 4);
+  for (let index = 0; index < particleSeeds.length; index++) {
+    particleSeeds[index] = court.rng.next();
   }
-  const value = particleQuad(rounded, {
-    aP: [float32Array, 4]
+  const sprayGeometry = particleQuad(particleCount, {
+    aP: [particleSeeds, 4]
   });
-  const uAt = {
+  const impactUniform = {
     value: new Vector4(0, 0, 0, -100)
   };
-  const mesh = new Mesh(value, new ShaderMaterial({
+  const sprayMesh = new Mesh(sprayGeometry, new ShaderMaterial({
     name: "spray",
     transparent: true,
     depthWrite: false,
@@ -3594,7 +3604,7 @@ function addSkateSpray(court) {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
-      uAt
+      uAt: impactUniform
     },
     vertexShader: `
       attribute vec4 aP; varying vec2 vQ; varying vec4 vC; uniform float uTime, uLightsOut; uniform vec4 uAt; uniform vec3 uLightsColor;
@@ -3609,25 +3619,26 @@ function addSkateSpray(court) {
       varying vec2 vQ; varying vec4 vC;
       void main() { float m = max( 0.0, 1.0 - length( vQ ) ); gl_FragColor = vec4( vC.rgb, vC.a * min( 1.0, m * 2.0 ) ); }`
   }));
-  mesh.name = "spray";
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 15;
-  mesh.visible = false;
-  court.add(mesh, {
+  sprayMesh.name = "spray";
+  sprayMesh.frustumCulled = false;
+  sprayMesh.renderOrder = 15;
+  sprayMesh.visible = false;
+  court.add(sprayMesh, {
     reflect: false
   });
   court.onFrame(() => {
-    if (mesh.visible && sharedSceneUniforms.uTime.value - uAt.value.w > 1.4) {
-      mesh.visible = false;
+    if (sprayMesh.visible && sharedSceneUniforms.uTime.value - impactUniform.value.w > 1.4) {
+      sprayMesh.visible = false;
     }
   });
   return (point, second = 1) => {
-    uAt.value.set(point.x, point.z, second, sharedSceneUniforms.uTime.value);
-    mesh.visible = true;
+    impactUniform.value.set(point.x, point.z, second, sharedSceneUniforms.uTime.value);
+    sprayMesh.visible = true;
   };
 }
+// Use the shared dust emitter to shake snow off the ledges with a 2.4-second base lifetime and return a trigger that scales the number of particles.
 function addPowderBurst(court, positions) {
-  const value = addBurst(court, {
+  const snowBurst = addBurst(court, {
     kind: "dust",
     from: positions,
     count: 260,
@@ -3637,7 +3648,7 @@ function addPowderBurst(court, positions) {
     spread: .35,
     life: 2.4
   });
-  return (value2 = 1) => value.fire(value2);
+  return (value = 1) => snowBurst.fire(value);
 }
 const stackCenterZ = storageRowZ - containerWidth / 2;
 function stackContainers(court, at, random, stack) {
@@ -3661,10 +3672,11 @@ function stackContainers(court, at, random, stack) {
     });
   }
 }
+// Place three containers behind each hoop with decals and lamps, omitting the distant stacks at Z = 32 and 33 metres when detail is zero.
 function buildYard(court) {
-  const containerSigns = makeContainerSigns(court);
-  const seededRandom = new SeededRandom("yard");
-  const matches = court.quality.detail > 0;
+  const freightDecals = makeContainerSigns(court);
+  const yardRng = new SeededRandom("yard");
+  const includeDistantStacks = court.quality.detail > 0;
   for (const item of [-1, 1]) {
     const value = item * (containerRowX + containerWidth / 2);
     const value2 = item < 0 ? ["#1d3a52", portNavy, "#2c5068"] : ["#24475f", portNavy, "#1b4650"];
@@ -3676,7 +3688,7 @@ function buildYard(court) {
       skip: index3 === 1 ? "+x-x" : index3 === 0 == item > 0 ? "+x" : "-x",
       snow: 0
     }));
-    for (const [item2, item3] of [[-6.06, containerSigns.lines[item < 0 ? 2 : 0]], [6.06, containerSigns.lines[item < 0 ? 4 : 1]]]) {
+    for (const [item2, item3] of [[-6.06, freightDecals.lines[item < 0 ? 2 : 0]], [6.06, freightDecals.lines[item < 0 ? 4 : 1]]]) {
       item3.layer.plane(4.2, 1.2, {
         at: [item * (containerRowX - .02), 1.42, item2],
         ry: -item * Math.PI / 2,
@@ -3684,10 +3696,10 @@ function buildYard(court) {
         seg: 2
       });
     }
-    containerSigns.fragile.layer.plane(1.62, .9, {
+    freightDecals.fragile.layer.plane(1.62, .9, {
       at: [item * (containerRowX - .02), 1.5, item * 1.9],
       ry: -item * Math.PI / 2,
-      rect: containerSigns.fragile.rect
+      rect: freightDecals.fragile.rect
     });
     for (const item4 of [-5.1, 5.1]) {
       const value3 = court.std("satin");
@@ -3726,7 +3738,7 @@ function buildYard(court) {
     }
     const value4 = item * 19.4;
     for (const item5 of [-6.3, 6.3]) {
-      stackContainers(court, containerSigns, seededRandom, {
+      stackContainers(court, freightDecals, yardRng, {
         at: [value4, 0, item5],
         n: 3,
         ry: -item * Math.PI / 2,
@@ -3773,7 +3785,7 @@ function buildYard(court) {
       addHalo(court, [value4 - item * 2.5, 8.42, index2 * 3.2], .9, glacierWhite, .28);
     }
     for (const item6 of [-12.6, 0, 12.6]) {
-      stackContainers(court, containerSigns, seededRandom, {
+      stackContainers(court, freightDecals, yardRng, {
         at: [item * 24.2, 0, item6],
         n: 5,
         ry: Math.PI / 2,
@@ -3783,7 +3795,7 @@ function buildYard(court) {
       });
     }
     for (const item7 of [-18, -5.5, 7, 19.5]) {
-      stackContainers(court, containerSigns, seededRandom, {
+      stackContainers(court, freightDecals, yardRng, {
         at: [item * 30.4, 0, item7],
         n: 7,
         ry: Math.PI / 2,
@@ -3800,7 +3812,7 @@ function buildYard(court) {
       ry: item < 0 ? Math.PI : 0,
       skip: "+y",
       snow: 0,
-      mark: containerSigns.lines[3]
+      mark: freightDecals.lines[3]
     });
     addContainer(court, {
       at: [item * 14.95, containerHeight, stackCenterZ],
@@ -3810,7 +3822,7 @@ function buildYard(court) {
       ry: item < 0 ? 0 : Math.PI,
       snow: .18
     });
-    stackContainers(court, containerSigns, seededRandom, {
+    stackContainers(court, freightDecals, yardRng, {
       at: [item * 21.2, 0, stackCenterZ],
       n: 3,
       len: 20,
@@ -3818,7 +3830,7 @@ function buildYard(court) {
       mark: 1,
       colors: item < 0 ? ["#7a3a22", "#1d3a52", "#4c6b7e"] : ["#2c5068", "#8a3d18", "#14283a"]
     });
-    stackContainers(court, containerSigns, seededRandom, {
+    stackContainers(court, freightDecals, yardRng, {
       at: [item * 27.4, 0, stackCenterZ],
       n: 4,
       len: 20,
@@ -3826,7 +3838,7 @@ function buildYard(court) {
     });
     const items = [[21.6, -21.6, 1, 20], [28, -21.6, 3, 20], [34.6, -21.6, 4, 20], [25, -27, 2, 40], [38.4, -27, 5, 40], [27.4, -33.5, 3, 40], [40.6, -33.5, 6, 40], [24.4, -41, 3, 40], [37.6, -41, 5, 40], [50.6, -41, 8, 40], [28.4, -51, 4, 40], [41.6, -51, 6, 40], [54.6, -51, 9, 40], [26, -80, 5, 40], [39.4, -80, 7, 40], [52.6, -80, 9, 40], [65.8, -80, 9, 40]];
     for (const [item8, item9, item10, len] of items) {
-      stackContainers(court, containerSigns, seededRandom, {
+      stackContainers(court, freightDecals, yardRng, {
         at: [item * item8, 0, item9],
         n: item10,
         len,
@@ -3836,8 +3848,8 @@ function buildYard(court) {
       });
     }
     for (const [item11, item12, item13, len2] of [[3.2, 21.2, 1, 20], [9.6, 21.2, 2, 20], [16, 21.4, 2, 20], [22.4, 21.2, 3, 20], [6.12, 25.4, 4, 40], [18.6, 25.6, 5, 40], [31.4, 24, 6, 40], [8, 32, 6, 40], [21, 33, 8, 40]]) {
-      if (!(!matches && item12 > 30)) {
-        stackContainers(court, containerSigns, seededRandom, {
+      if (!(!includeDistantStacks && item12 > 30)) {
+        stackContainers(court, freightDecals, yardRng, {
           at: [item * item11, 0, item12],
           n: item13,
           len: len2,
@@ -3973,6 +3985,7 @@ function freezeWalls(court) {
     });
   }
 }
+// Shade the harbour with drifting ice plates, lowering roughness and darkening open water between plates before adding the night glow.
 function iceLayer(court) {
   return court.b.layer("ice", () => modifyShader(court.surface({
     roughness: .9,
@@ -4269,6 +4282,7 @@ const iceCrowd = {
     spacing: .8
   }]
 };
+// Populate the harbour, trigger ground spray on shoves, dives and tricks, and release snow on blocks and twice per win, 2.6 seconds apart.
 function buildIcePort(court, power) {
   buildGlaciers(court);
   buildYard(court);
@@ -4327,43 +4341,44 @@ function buildIcePort(court, power) {
       entry.material.color.set("#7d909c");
     }
   });
-  const value = court.practical(new DirectionalLight(glacierWhite, 1), 1);
-  value.position.set(3, 17, -46);
-  const value2 = court.practical(new DirectionalLight("#5affc0", 1.35), 1);
-  value2.position.set(-14, 30, -16);
-  const color = new Color("#5affc0");
-  const callback = addPowderBurst(court, [...[-1, 1].flatMap(value3 => [[value3 * 8.6, 2.8, storageRowZ + .1, 2.9, .1], [value3 * 14.9, 5.35, storageRowZ + .1, 2.9, .1], [value3 * (containerRowX - .05), 2.75, 0, .1, 8.8], [value3 * 13.6, 4.5, 0, 1, .18]]), [0, 4.2, -8.6, 13.5, .1], [0, 4.2, -8.6, 13.5, .1]]);
-  const callback2 = addSkateSpray(court);
+  const gantryLight = court.practical(new DirectionalLight(glacierWhite, 1), 1);
+  gantryLight.position.set(3, 17, -46);
+  const auroraLight = court.practical(new DirectionalLight("#5affc0", 1.35), 1);
+  auroraLight.position.set(-14, 30, -16);
+  const baseAuroraColor = new Color("#5affc0");
+  const releaseSnow = addPowderBurst(court, [...[-1, 1].flatMap(value => [[value * 8.6, 2.8, storageRowZ + .1, 2.9, .1], [value * 14.9, 5.35, storageRowZ + .1, 2.9, .1], [value * (containerRowX - .05), 2.75, 0, .1, 8.8], [value * 13.6, 4.5, 0, 1, .18]]), [0, 4.2, -8.6, 13.5, .1], [0, 4.2, -8.6, 13.5, .1]]);
+  const sprayIce = addSkateSpray(court);
   court.on(["dunk", "oop", "poster"], () => {
-    callback(1);
+    releaseSnow(1);
   });
   court.on("block", () => {
-    callback(.35);
+    releaseSnow(.35);
   });
-  court.on(["ankles", "stumble"], value3 => {
-    callback2(value3, 1);
+  court.on(["ankles", "stumble"], value => {
+    sprayIce(value, 1);
   });
-  court.on("shove", value3 => {
-    callback2(value3, .8);
+  court.on("shove", value => {
+    sprayIce(value, .8);
   });
-  court.on("dive", value3 => {
-    callback2(value3, .9);
+  court.on("dive", value => {
+    sprayIce(value, .9);
   });
-  court.on("trick", value3 => {
-    callback2(value3, .35);
+  court.on("trick", value => {
+    sprayIce(value, .35);
   });
   court.on("win", () => {
-    callback(1);
-    power.after(2.6, () => callback(1));
+    releaseSnow(1);
+    power.after(2.6, () => releaseSnow(1));
   });
-  court.onFrame(value3 => {
-    power.update(value3);
-    court.dim(value, power.flood);
-    value2.color.copy(color).lerp(value3.lightsColor, power.uNight.value);
-    court.dim(value2, power.uNight.value * (.85 + .15 * Math.sin(value3.time * .9)) + .14 + .25 * power.uSurge.value);
-    bakedLightScale.value = 1 - .3 * Math.max(0, power.uSurge.value - .7) * (.5 + .5 * Math.sin(value3.time * 16));
+  court.onFrame(value => {
+    power.update(value);
+    court.dim(gantryLight, power.flood);
+    auroraLight.color.copy(baseAuroraColor).lerp(value.lightsColor, power.uNight.value);
+    court.dim(auroraLight, power.uNight.value * (.85 + .15 * Math.sin(value.time * .9)) + .14 + .25 * power.uSurge.value);
+    bakedLightScale.value = 1 - .3 * Math.max(0, power.uSurge.value - .7) * (.5 + .5 * Math.sin(value.time * 16));
   });
 }
+// Build The Icebox with container supports and acrylic boards, disable the stock aurora and bind a fresh effects controller before adding the dock scenery.
 const buildIcebox = context => {
   const power = new PortPower();
   return buildCourtFromSpec(context, {

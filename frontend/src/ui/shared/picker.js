@@ -2,10 +2,12 @@
 
 import { MenuFocusLayer, focusHelper11, useGameApp } from '../navigation/focus.js'
 import { useMemo, useRef, useState } from 'preact/hooks'
-import { MenuSlab, sharedHelper1, sharedHelper2, sharedHelper3, sharedHelper6, sharedHelper7, sharedHelper9 } from '../shared.js'
+import { RosterWall, adjacentCrewMember, athleteFocusId, athleteIdFromFocus } from './roster-wall.js'
 import { jsx } from 'preact/jsx-runtime'
 import { cssVariables } from './styles.js'
+import { MenuSlab } from './slab.js'
 import { InputGlyph, MenuButton } from './controls.js'
+import { AthleteSheet, NicknameCard } from './player.js'
 import { athleteAccent } from './ratings.js'
 
 // Treat both team indices, including zero, as taken so direct selection plays an error sound and random selection skips claimed athletes.
@@ -31,8 +33,8 @@ function AthletePicker(props) {
     props.onPick(record);
   };
   const moveBetweenCrews = value => {
-    const value2 = sharedHelper9(app.crews, previewAthlete, value, () => true);
-    if (value2 && menuHandleRef.current?.focus(sharedHelper1(value2))) {
+    const value2 = adjacentCrewMember(app.crews, previewAthlete, value, () => true);
+    if (value2 && menuHandleRef.current?.focus(athleteFocusId(value2))) {
       app.audio.ui("move");
     }
   };
@@ -42,13 +44,13 @@ function AthletePicker(props) {
   };
   return jsx(MenuFocusLayer, {
     class: "draft over",
-    initial: sharedHelper1(initialAthlete.id),
+    initial: athleteFocusId(initialAthlete.id),
     onBack: props.onBack,
     handle: current => {
       menuHandleRef.current = current;
     },
     onFocus: value => {
-      const value2 = sharedHelper2(value);
+      const value2 = athleteIdFromFocus(value);
       if (value2) {
         setFocusedAthleteId(value2);
       }
@@ -90,7 +92,7 @@ function AthletePicker(props) {
     }), jsx("h1", {
       class: "m-title pickone-title",
       children: props.title
-    }), jsx(sharedHelper3, {
+    }), jsx(RosterWall, {
       class: "pickone-wall",
       crews: app.crews,
       customs: app.profile.customs,
@@ -106,7 +108,7 @@ function AthletePicker(props) {
           a: "info"
         }), "Surprise me"]
       })
-    }), jsx(sharedHelper6, {
+    }), jsx(AthleteSheet, {
       c: previewAthlete,
       class: `side-sheet ${props.tone ?? "hot"}`
     }), jsx("div", {
@@ -114,7 +116,7 @@ function AthletePicker(props) {
       style: cssVariables({
         "--c": athleteAccent(app.crews, previewAthlete)
       }),
-      children: jsx(sharedHelper7, {
+      children: jsx(NicknameCard, {
         c: previewAthlete
       })
     })]

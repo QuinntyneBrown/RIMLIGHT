@@ -1,13 +1,13 @@
 // Lesson objectives, progression and timings. See issues 106.
 
-import { matchPhases, teamOf } from '../catalog/rules.js'
-import { launchSetup } from '../modes/pickup/setup.js'
-import { streetRules } from '../modes/pickup/rules.js'
-import { hideLessonPrompt, showLessonPrompt } from '../ui/hud/lesson.js'
-import { lengthXZ } from '../match/math.js'
+import { matchPhases, teamOf } from '../../catalog/rules.js'
+import { launchSetup } from '../pickup/setup.js'
+import { streetRules } from '../pickup/rules.js'
+import { hideLessonPrompt, showLessonPrompt } from '../../ui/hud/lesson.js'
+import { lengthXZ } from '../../match/math.js'
 
-const lessonHelper1 = (first, second) => first.a >= 0 && teamOf(first.a) === second.team;
-const lessonTable1 = [{
+const isTeamEvent = (event, observation) => event.a >= 0 && teamOf(event.a) === observation.team;
+const offensiveLessons = [{
   id: "move",
   title: "Walk around",
   text: "Nobody here will stop you.",
@@ -29,7 +29,7 @@ const lessonTable1 = [{
   text: "Hold it. Let go at the top of the jump.",
   actions: ["shoot"],
   need: 2,
-  on: (event, second) => lessonHelper1(event, second) && (event.type === "release" && event.k <= 1 || event.type === "dunk") ? 1 : 0,
+  on: (event, second) => isTeamEvent(event, second) && (event.type === "release" && event.k <= 1 || event.type === "dunk") ? 1 : 0,
   nudge: "Walk closer. Hold, wait for the top, let go."
 }, {
   id: "pass",
@@ -46,7 +46,7 @@ const lessonTable1 = [{
   text: "A direction and the button. Never the same twice.",
   actions: [["move", "trick"]],
   need: 3,
-  on: (event, second) => event.type === "trick" && lessonHelper1(event, second) ? event.v : 0,
+  on: (event, second) => event.type === "trick" && isTeamEvent(event, second) ? event.v : 0,
   nudge: "Press the next one while the first is still going. Left, then back, then right."
 }, {
   id: "dunk",
@@ -54,7 +54,7 @@ const lessonTable1 = [{
   text: "Run at the rim. Keep running, then take off.",
   actions: [["move", "turbo", "shoot"]],
   need: 1,
-  on: (event, second) => (event.type === "dunk" || event.type === "oop") && lessonHelper1(event, second) ? 1 : 0,
+  on: (event, second) => (event.type === "dunk" || event.type === "oop") && isTeamEvent(event, second) ? 1 : 0,
   nudge: "Start from further out, sprint, and press it two steps before the rim."
 }, {
   id: "lob",
@@ -62,7 +62,7 @@ const lessonTable1 = [{
   text: "A live ring around a teammate? Throw. They finish it.",
   actions: ["lob"],
   need: 1,
-  on: (event, second) => event.type === "oop" && lessonHelper1(event, second) ? 1 : 0,
+  on: (event, second) => event.type === "oop" && isTeamEvent(event, second) ? 1 : 0,
   nudge: "Wait until one of them runs at the rim. Then press it once."
 }, {
   id: "lights",
@@ -74,7 +74,7 @@ const lessonTable1 = [{
   on: (event, second) => (event.type === "lightsOut" || event.type === "special") && event.k === second.team ? 5 : 0,
   nudge: "Three different tricks, then a dunk. Do it again. The tube remembers."
 }];
-const lessonTable2 = [{
+const defensiveLessons = [{
   id: "stance",
   title: "Get low",
   text: "Stay between them and the rim.",
@@ -88,7 +88,7 @@ const lessonTable2 = [{
   text: "Reach when the ball is on your side. Miss, and they're gone.",
   actions: ["trick"],
   need: 1,
-  on: (event, second) => (event.type === "steal" || event.type === "intercept") && lessonHelper1(event, second) ? 1 : 0,
+  on: (event, second) => (event.type === "steal" || event.type === "intercept") && isTeamEvent(event, second) ? 1 : 0,
   nudge: "Get within an arm of whoever has it. Then press once."
 }, {
   id: "block",
@@ -96,30 +96,30 @@ const lessonTable2 = [{
   text: "Jump with the shooter, not after. Send it back or spoil it.",
   actions: ["shoot"],
   need: 1,
-  on: (event, second) => event.type === "block" && lessonHelper1(event, second) || event.type === "release" && event.b >= 0 && teamOf(event.b) === second.team && event.v < .55 ? 1 : 0,
+  on: (event, second) => event.type === "block" && isTeamEvent(event, second) || event.type === "release" && event.b >= 0 && teamOf(event.b) === second.team && event.v < .55 ? 1 : 0,
   nudge: "Stay close and go up when they do."
 }];
-const lessonSettings1 = {
+const lessonTimeouts = {
   ball: [26, 95],
   stops: [13, 42]
 };
-const lessonLimit1 = 1.15;
-const lessonTable3 = ["express", "ledge", "trovao"];
-const lessonTable4 = ["funnelcake", "whistle", "antenna"];
-const lessonTable5 = [...lessonTable3, ...lessonTable4];
-function lessonHelper2(app, y, z = 0) {
-  launchSetup(app, y, {
+const successPauseSeconds = 1.15;
+const tutorialHome = ["express", "ledge", "trovao"];
+const tutorialAway = ["funnelcake", "whistle", "antenna"];
+const lessonCast = [...tutorialHome, ...tutorialAway];
+function launchLesson(app, flow, defense = 0) {
+  launchSetup(app, flow, {
     mode: "tutorial",
     court: "underline",
-    home: lessonTable3,
-    away: z ? ["whistle", "antenna", "satellite"] : lessonTable4,
+    home: tutorialHome,
+    away: defense ? ["whistle", "antenna", "satellite"] : tutorialAway,
     rules: {
       ...streetRules,
       target: 21,
       houseRule: false,
       difficulty: 0,
-      practice: z === 0,
-      lightsOut: z === 0
+      practice: defense === 0,
+      lightsOut: defense === 0
     },
     humans: [{
       device: app.input.active.id,
@@ -128,14 +128,14 @@ function lessonHelper2(app, y, z = 0) {
     }]
   });
 }
-class LessonController1 {
+class LessonController {
   constructor(app, flow, graduate) {
     this.app = app;
     this.flow = flow;
     this.graduate = graduate;
   }
   cfg = null;
-  steps = lessonTable1;
+  steps = offensiveLessons;
   i = 0;
   done = 0;
   t = 0;
@@ -157,26 +157,26 @@ class LessonController1 {
       this.see = null;
     }
   }
-  update(first, context) {
-    if (context.cfg !== this.cfg) {
-      this.begin(context);
+  update(dt, scene) {
+    if (scene.cfg !== this.cfg) {
+      this.begin(scene);
     }
     if (this.app.match?.paused || this.over) {
       return;
     }
-    const value4 = this.look(first, context);
+    const value4 = this.look(dt, scene);
     if (!value4.live) {
       return;
     }
     if (this.rest > 0) {
-      this.rest -= first;
+      this.rest -= dt;
       if (this.rest <= 0) {
         this.next();
       }
       return;
     }
-    const ours = this.steps === lessonTable2 && context.view.poss === value4.team;
-    this.flip = ours === this.ours ? 0 : this.flip + first;
+    const ours = this.steps === defensiveLessons && scene.view.poss === value4.team;
+    this.flip = ours === this.ours ? 0 : this.flip + dt;
     if (this.flip > .5) {
       this.ours = ours;
       this.flip = 0;
@@ -186,7 +186,7 @@ class LessonController1 {
       return;
     }
     const step = this.steps[this.i];
-    this.t += first;
+    this.t += dt;
     if (step.at) {
       this.count(Math.floor(step.at(value4) + 1e-6));
     }
@@ -197,7 +197,7 @@ class LessonController1 {
     if (this.t > patience2) {
       this.count(step.need);
     } else {
-      if (this.t > patience && this.t - first <= patience) {
+      if (this.t > patience && this.t - dt <= patience) {
         this.show(step.nudge);
       }
     }
@@ -216,9 +216,9 @@ class LessonController1 {
       this.count(record.id === "trick" || record.id === "lights" ? value4 : this.done + value4);
     }
   }
-  begin(context) {
-    this.cfg = context.cfg;
-    this.steps = context.cfg.rules.practice ? lessonTable1 : lessonTable2;
+  begin(scene) {
+    this.cfg = scene.cfg;
+    this.steps = scene.cfg.rules.practice ? offensiveLessons : defensiveLessons;
     this.i = 0;
     this.over = false;
     this.ours = false;
@@ -226,15 +226,15 @@ class LessonController1 {
     this.see = null;
     this.next(0);
   }
-  look(first, context) {
-    const state = context.view;
+  look(dt, scene) {
+    const state = scene.view;
     const me = state.slots[0].athlete;
     const athlete = state.athletes[me];
     const live = state.phase === matchPhases.Live || state.phase === matchPhases.Scored || state.phase === matchPhases.Inbound;
     const see = this.see ?? {
-      v: context,
+      v: scene,
       me,
-      team: context.cfg.slots[0].team,
+      team: scene.cfg.slots[0].team,
       live,
       walked: 0,
       ran: 0,
@@ -247,41 +247,41 @@ class LessonController1 {
         see.walked += value4;
       }
       if (athlete.sprinting) {
-        see.ran += first;
+        see.ran += dt;
       }
       if (athlete.stance && !this.ours) {
-        see.low += first;
+        see.low += dt;
       }
     }
     this.x = athlete.x;
     this.z = athlete.z;
-    see.v = context;
+    see.v = scene;
     see.me = me;
     see.live = live;
     this.see = see;
     return see;
   }
   get patience() {
-    if (this.steps === lessonTable1) {
-      return lessonSettings1.ball;
+    if (this.steps === offensiveLessons) {
+      return lessonTimeouts.ball;
     }
-    return lessonSettings1.stops;
+    return lessonTimeouts.stops;
   }
-  count(value4) {
+  count(progress) {
     const {
       need
     } = this.steps[this.i];
-    const done = Math.min(need, Math.max(this.done, value4));
+    const done = Math.min(need, Math.max(this.done, progress));
     if (done !== this.done) {
       this.done = done;
       this.show();
       this.app.audio.ui(done >= need ? "ready" : "lock");
       if (done >= need) {
-        this.rest = lessonLimit1;
+        this.rest = successPauseSeconds;
       }
     }
   }
-  show(value4) {
+  show(nudge) {
     if (this.ours && this.rest <= 0) {
       showLessonPrompt({
         title: "Your ball",
@@ -294,17 +294,17 @@ class LessonController1 {
     const step = this.steps[this.i];
     showLessonPrompt({
       title: step.title,
-      text: value4 ?? (this.t > this.patience[0] ? step.nudge : step.text),
+      text: nudge ?? (this.t > this.patience[0] ? step.nudge : step.text),
       actions: this.app.input.active.kind === "pad" && step.pad || step.actions,
       progress: {
         done: this.done,
         total: step.need
       },
-      tone: this.steps === lessonTable1 ? "hot" : "cold"
+      tone: this.steps === offensiveLessons ? "hot" : "cold"
     });
   }
-  next(value4 = this.i + 1) {
-    this.i = value4;
+  next(index16 = this.i + 1) {
+    this.i = index16;
     this.done = 0;
     this.t = 0;
     this.rest = 0;
@@ -316,19 +316,19 @@ class LessonController1 {
         passer: -1
       });
     }
-    if (value4 < this.steps.length) {
+    if (index16 < this.steps.length) {
       this.show();
       return;
     }
     this.over = true;
-    if (this.steps === lessonTable1) {
+    if (this.steps === offensiveLessons) {
       showLessonPrompt({
         title: "Now they want it",
         text: "Same court. This time they play back."
       });
       setTimeout(() => {
         if (this.over && this.cfg) {
-          lessonHelper2(this.app, this.flow, 1);
+          launchLesson(this.app, this.flow, 1);
         }
       }, 1900);
     } else {
@@ -345,4 +345,4 @@ class LessonController1 {
   }
 }
 
-export { LessonController1, lessonHelper2, lessonTable5 }
+export { LessonController, launchLesson, lessonCast }

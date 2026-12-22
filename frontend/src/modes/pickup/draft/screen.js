@@ -6,15 +6,17 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { draftOrder, lineupForTeam, nextDraftTeam, nextDrafter, pickAtTurn, pickedBy, picksForTeam } from './order.js'
 import { featuredRosterIndex } from '../limits.js'
 import { fillComputerTeam, pickComputerAthlete } from './computer.js'
-import { MenuSlab, sharedHelper1, sharedHelper2, sharedHelper3, sharedHelper6, sharedHelper7, sharedHelper9 } from '../../../ui/shared.js'
+import { RosterWall, adjacentCrewMember, athleteFocusId, athleteIdFromFocus } from '../../../ui/shared/roster-wall.js'
 import { athleteAccent, crewForAthlete } from '../../../ui/shared/ratings.js'
 import { jsx } from 'preact/jsx-runtime'
 import { TeamComparison } from './compare.js'
 import { classNames, cssVariables } from '../../../ui/shared/styles.js'
+import { MenuSlab } from '../../../ui/shared/slab.js'
 import { FittedMenuText } from '../../../ui/loading.js'
 import { AthletePortrait } from '../../../ui/shared/athletes.js'
 import { InputGlyph, MenuButton } from '../../../ui/shared/controls.js'
 import { iconsHelper1 } from '../../../ui/icons.js'
+import { AthleteSheet, NicknameCard } from '../../../ui/shared/player.js'
 
 const positionChoices = [{
   v: null,
@@ -125,15 +127,15 @@ function DraftScreen() {
       return;
     }
     const value11 = matches ? apply3(entry.device) : "0";
-    const record2 = apply(sharedHelper2(ref4.current(value11) ?? "") ?? undefined);
+    const record2 = apply(athleteIdFromFocus(ref4.current(value11) ?? "") ?? undefined);
     const apply14 = value13 => pickedBy(value3, value13) === null && (!value4 || apply(value13).pos === value4);
     if (!record2 || pickedBy(value3, record2.id) === null) {
       return;
     }
-    const value12 = crewForAthlete(app.crews, record2)?.members.find(apply14) ?? sharedHelper9(app.crews, record2, 1, apply14);
+    const value12 = crewForAthlete(app.crews, record2)?.members.find(apply14) ?? adjacentCrewMember(app.crews, record2, 1, apply14);
     if (value12) {
       ref3.current = true;
-      ref4.focus(sharedHelper1(value12), value11);
+      ref4.focus(athleteFocusId(value12), value11);
       ref3.current = false;
     }
   }, [value3]);
@@ -238,11 +240,11 @@ function DraftScreen() {
   const apply13 = value11 => {
     const value12 = matches ? apply3(menuFocus.source) : "0";
     const ref4 = ref2.current;
-    const value13 = sharedHelper9(app.crews, apply(sharedHelper2(ref4?.current(value12) ?? "") ?? undefined), value11, value14 => {
+    const value13 = adjacentCrewMember(app.crews, apply(athleteIdFromFocus(ref4?.current(value12) ?? "") ?? undefined), value11, value14 => {
       const value15 = apply(value14);
       return (!value4 || value15.pos === value4) && pickedBy(ref.current, value14) === null;
     });
-    if (ref4 && value13 && ref4.focus(sharedHelper1(value13), value12)) {
+    if (ref4 && value13 && ref4.focus(athleteFocusId(value13), value12)) {
       app.audio.ui("move");
     }
   };
@@ -330,11 +332,11 @@ function DraftScreen() {
     handle: current => {
       ref2.current = current;
       for (const value11 in value6) {
-        current.focus(sharedHelper1(value6[value11]), value11);
+        current.focus(athleteFocusId(value6[value11]), value11);
       }
     },
     onFocus: (x, y, z) => {
-      const value11 = sharedHelper2(x);
+      const value11 = athleteIdFromFocus(x);
       if (value11) {
         setValue5(value12 => value12[z] === value11 ? value12 : {
           ...value12,
@@ -385,7 +387,7 @@ function DraftScreen() {
         },
         children: item.label
       }, item.label))]
-    }), jsx(sharedHelper3, {
+    }), jsx(RosterWall, {
       class: classNames("draft-wall", !entry && "waiting"),
       crews: app.crews,
       customs: app.profile.customs,
@@ -430,7 +432,7 @@ function DraftScreen() {
           n: "plus"
         }), "Second player"]
       })]
-    }), jsx(sharedHelper6, {
+    }), jsx(AthleteSheet, {
       c: record,
       class: `side-sheet ${(pickedBy(value3, record.id) ?? team) === 0 ? "hot" : "cold"}`
     }), jsx("div", {
@@ -438,7 +440,7 @@ function DraftScreen() {
       style: cssVariables({
         "--c": athleteAccent(app.crews, record)
       }),
-      children: [jsx(sharedHelper7, {
+      children: [jsx(NicknameCard, {
         c: record
       }), value5 === record.id && jsx("q", {
         class: "tagline",
