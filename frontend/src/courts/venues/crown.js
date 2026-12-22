@@ -4,7 +4,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, CanvasTextur
 import { appendChunk, cssColor, latticeNoiseGLSL, latticeUniforms, modifyShader, prependChunk } from '../../render/geometry.js'
 import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
 import { SeededRandom, newColor, scaleColor } from '../../presentation/focus.js'
-import { buildCourtFromSpec, paintText } from '../shared/environment.js'
+import { buildCourtFromSpec, environmentPaintText } from '../shared/environment.js'
 import { bakedLightScale, makeGlowMaterial, smoothPath } from '../shared/primitives.js'
 import { courtDimensions, teamLights } from '../../catalog/rules.js'
 import { addBurst, addHalo, addParticles } from '../shared/hoops.js'
@@ -266,7 +266,7 @@ function paintCrownBadge(ctx) {
   }
   const value = 422;
   const apply = (first, second) => {
-    const apply2 = value3 => paintText(ctx, value3, 0, 0, 40, 27, {
+    const apply2 = value3 => environmentPaintText(ctx, value3, 0, 0, 40, 27, {
       weight: 700,
       width: "expanded",
       color: electricGold
@@ -294,7 +294,7 @@ function paintCrownBadge(ctx) {
   ctx.restore();
 }
 function paintPowerFloor(ctx) {
-  paintText(ctx, "MUNICIPAL POWER", 0, -772, 560, 60, {
+  environmentPaintText(ctx, "MUNICIPAL POWER", 0, -772, 560, 60, {
     weight: 800,
     width: "expanded",
     color: electricGold
@@ -321,7 +321,7 @@ function paintMessages(ctx) {
     const ratio = ribbonWidth / value2;
     for (let index2 = 0; index2 < value2; index2++) {
       const value3 = (index2 + .5) * ratio;
-      const value4 = paintText(ctx, values, value3, value, ratio - 210, 84, {
+      const value4 = environmentPaintText(ctx, values, value3, value, ratio - 210, 84, {
         weight: 800,
         width: "expanded",
         color: "#ffe9b0"
@@ -347,22 +347,22 @@ function paintRibbonScore(ctx, unused, names, score) {
   ctx.fillRect(0, 0, ribbonWidth, ribbonHeight);
   const centerY = ribbonHeight / 2;
   const centerX = ribbonWidth / 2;
-  paintText(ctx, names[0], centerX - 560, centerY, 500, 78, {
+  environmentPaintText(ctx, names[0], centerX - 560, centerY, 500, 78, {
     weight: 800,
     width: "expanded",
     color: score[0]
   });
-  paintText(ctx, names[1], centerX + 560, centerY, 500, 78, {
+  environmentPaintText(ctx, names[1], centerX + 560, centerY, 500, 78, {
     weight: 800,
     width: "expanded",
     color: score[1]
   });
-  paintText(ctx, String(unused[0]), centerX - 165, centerY, 210, 104, {
+  environmentPaintText(ctx, String(unused[0]), centerX - 165, centerY, 210, 104, {
     weight: 900,
     width: "semi-expanded",
     color: "#fff4d8"
   });
-  paintText(ctx, String(unused[1]), centerX + 165, centerY, 210, 104, {
+  environmentPaintText(ctx, String(unused[1]), centerX + 165, centerY, 210, 104, {
     weight: 900,
     width: "semi-expanded",
     color: "#fff4d8"
@@ -372,7 +372,7 @@ function paintRibbonScore(ctx, unused, names, score) {
   paintCrown(ctx, ribbonWidth, centerY + 8, 112, electricGold);
 }
 const cloudSpan = 120;
-const cloudHeight = 15;
+const crownCloudHeight = 15;
 const cloudLayers = 3;
 const cloudOrbits = [[47, -3.4, .66, 1.5], [66, -1.9, .86, 1.15], [92, -.2, 1.12, .9], [130, 3, 1.5, .7], [182, 7.2, 2.1, .5], [256, 13, 3, .36], [350, 23, 4.3, .24]];
 const cloudDirections = [[25, 21, 0, 41], [-35, 19, 1, 36], [78, 22, 2, 40], [-88, 21, 3, 41], [128, 20, 1, 34], [-140, 22, 0, 38]];
@@ -395,13 +395,13 @@ function cloudCluster(random, place, x, y, z, radius) {
     const value4 = x + radius * .84 * Math.cos(value) * Math.cos(value2);
     const value5 = y + radius * .84 * Math.sin(value) * Math.cos(value2);
     const value6 = z + radius * .84 * Math.sin(value2);
-    if (!(value5 + value3 > cloudHeight * .985)) {
+    if (!(value5 + value3 > crownCloudHeight * .985)) {
       place(value4, value5, value6, value3);
       for (let index2 = 0; index2 < 4; index2++) {
         const value7 = random.range(0, 1) * Math.PI;
         const value8 = random.range(-.1, .9);
         const value9 = value3 * random.range(.26, .46);
-        if (value5 + value3 + value9 < cloudHeight * .985) {
+        if (value5 + value3 + value9 < crownCloudHeight * .985) {
           place(value4 + value3 * .86 * Math.cos(value7) * Math.cos(value8), value5 + value3 * .86 * Math.sin(value7) * Math.cos(value8), value6 + value3 * .86 * Math.sin(value8), value9);
         }
       }
@@ -418,7 +418,7 @@ function thunderHeads(random, layer, points) {
       const value4 = 9.6 * (1 - ratio) * (1 - ratio * .35) + 3.2 + 1.5 * Math.max(0, ratio - .6);
       const value5 = 3.7 - 1.2 * ratio;
       const maxValue = Math.max(2, Math.round(value4 * 2 / (value5 * 1.25)));
-      const value6 = .6 + ratio * (cloudHeight - value5 - 1.6);
+      const value6 = .6 + ratio * (crownCloudHeight - value5 - 1.6);
       for (let index3 = 0; index3 < maxValue; index3++) {
         cloudCluster(random, value, value2 + value3 * ratio + ((index3 + .5) / maxValue - .5) * 2 * value4 * random.range(.82, 1), value6 - Math.abs((index3 + .5) / maxValue - .5) * 2.6 * (.4 + ratio) + random.range(-.5, .5), random.range(-1.2, 1.2), value5 * random.range(.8, 1.12));
       }
@@ -433,7 +433,7 @@ function cloudSheet(random, layer, points) {
   const value = 9;
   for (let index2 = 0; index2 < value; index2++) {
     const ratio = (index2 + random.range(-.3, .3)) * cloudSpan / value;
-    const value2 = cloudHeight * (.34 + .58 * Math.pow(random.next(), 1.2));
+    const value2 = crownCloudHeight * (.34 + .58 * Math.pow(random.next(), 1.2));
     const value3 = value2 * random.range(.55, .95) + 2;
     const value4 = 5;
     for (let index3 = 0; index3 < value4; index3++) {
@@ -469,7 +469,7 @@ async function bakeClouds(court) {
     vertexShader: `attribute vec4 aBall; attribute float aRow; varying vec2 vQ; flat varying vec4 vB; varying vec2 vP;
       void main() {
         vQ = position.xy * 1.2; vB = aBall; vP = aBall.xy + vQ * aBall.w;
-        vec2 uv = vec2( vP.x / ${cloudSpan.toFixed(1)}, vP.y / ${cloudHeight.toFixed(1)} );
+        vec2 uv = vec2( vP.x / ${cloudSpan.toFixed(1)}, vP.y / ${crownCloudHeight.toFixed(1)} );
         // Keep to the row: what would leave it at the bottom is squeezed onto its edge.
         uv.y = ( clamp( uv.y, 0.0, 1.0 ) + aRow ) / ${cloudLayers.toFixed(1)};
         gl_Position = vec4( uv * 2.0 - 1.0, 0.0, 1.0 );
@@ -573,12 +573,12 @@ async function buildCloudDeck(court) {
   for (let index = ringSpecs.length - 1; index >= 0; index--) {
     if (index === ringSpecs.length - 2) {
       cloudDirections.forEach(([item, item2, item3, item4], index2) => {
-        const value4 = item2 * Math.PI / 180 * cloudRadius / (cloudSpan / 4) * cloudHeight;
+        const value4 = item2 * Math.PI / 180 * cloudRadius / (cloudSpan / 4) * crownCloudHeight;
         appendCloudStrip(cloudRadius, (item - item2 / 2) / 360, (item + item2 / 2) / 360, item4 - value4, item4, 1, value5 => (item3 + .004 + value5 * .992) / 4, 0, cloudLayers - 1, 7 + index2, value4, 12);
       });
     }
     const [ringSpec, ringSpec2, ringSpec3, ringSpec4] = ringSpecs[index];
-    const value = cloudHeight * ringSpec3;
+    const value = crownCloudHeight * ringSpec3;
     const value2 = ringSpec2 - value * .97;
     const maxValue = Math.max(2, Math.round(2 * Math.PI * ringSpec / (cloudSpan * ringSpec3)));
     const value3 = ringRandom.next();
@@ -2413,7 +2413,7 @@ function addDrones(court) {
   const dronesPerGlyph = Math.floor(droneCount * .19);
   const digitPoints = Array.from({
     length: 10
-  }, (first, second) => sampleGlyphPoints(value16 => paintText(value16, String(second), 0, 0, 3.7, 6.3, {
+  }, (first, second) => sampleGlyphPoints(value16 => environmentPaintText(value16, String(second), 0, 0, 3.7, 6.3, {
     weight: 800,
     width: "normal",
     color: "#fff"

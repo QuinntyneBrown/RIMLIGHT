@@ -24494,239 +24494,845 @@
     "pe": "iconsHelper5",
     "t$t": "iconsText1",
     "To": "iconsHelper6",
-    "Pl": "ScoreController1",
-    "Gi": "ScoreController2",
-    "qd": "ScoreController3",
-    "L3": "ScoreController4",
-    "vf": "ScoreController5",
-    "e$t": "scoreHelper1",
-    "n2": "scoreHelper2",
-    "JL": "scoreHelper3",
-    "cS": "scoreHelper4",
-    "Pit": "scoreHelper5",
-    "dd": "scoreHelper6",
-    "rp": "scoreHelper7",
-    "Hk": "scoreHelper8",
-    "sr": "scoreHelper9",
-    "Mg": "scoreHelper10",
-    "o3": "scoreHelper11",
-    "DR": "scoreHelper12",
-    "Ba": "scoreHelper13",
-    "lY": "scoreHelper14",
-    "hY": "scoreHelper15",
-    "s$t": "scoreHelper16",
-    "n$t": "scoreHelper17",
-    "cY": "scoreSettings1",
-    "dY": "scoreSettings2",
-    "Dm": "scoreSettings3",
-    "i$t": "scoreHelper18",
-    "o$t": "scoreHelper19",
-    "Sy": "scoreHelper20",
-    "uY": "scoreObject1",
-    "T2": "scoreHelper21",
-    "bN": "scoreHelper22",
-    "fY": "scoreSettings4",
-    "IP": "scoreHelper23",
-    "PP": "scoreHelper24",
-    "a$t": "scoreLimit1",
-    "QL": "scoreLimit2",
-    "ba": "scoreLimit3",
-    "r$t": "scoreLimit4",
-    "pY": "scoreValue1",
-    "tE": "scoreHelper25",
-    "l$t": "ScoreController6",
-    "yN": "scoreText1",
-    "h$t": "scoreText2",
-    "c$t": "scoreLimit5",
-    "eE": "scoreValue2",
-    "mY": "scoreText3",
-    "Gk": "scoreObject2",
-    "gY": "scoreObject3",
-    "sE": "scoreHelper26",
-    "zit": "scoreHelper27",
-    "d$t": "scoreHelper28",
-    "a4": "scoreHelper29",
-    "OR": "scoreHelper30",
-    "NR": "scoreHelper31",
-    "u$t": "scoreHelper32",
-    "nE": "scoreHelper33",
-    "wY": "scoreHelper34",
-    "_b": "scoreValue3",
-    "zP": "scoreObject4",
-    "dS": "scoreValue4",
-    "Dit": "scoreHelper35",
-    "Oit": "scoreHelper36",
-    "Nit": "scoreHelper37",
-    "hn": "scoreHelper38",
-    "f$t": "scoreHelper39",
-    "bY": "scoreHelper40",
-    "ic": "scoreHelper41",
-    "a3": "ScoreController7",
-    "p$t": "scoreHelper42",
-    "yY": "scoreObject5",
-    "xY": "scoreHelper43",
-    "j8": "scoreLimit6",
-    "DP": "scoreLimit7",
-    "m$t": "scoreTable1",
-    "g$t": "scoreTable2",
-    "iE": "scoreLimit8",
-    "vY": "scoreHelper44",
-    "w$t": "scoreHelper45",
-    "kY": "ScoreController8",
-    "MY": "ScoreController9",
-    "b$t": "ScoreController10",
-    "SY": "scoreTable3",
-    "y$t": "scoreTable4",
-    "aa": "scoreHelper46",
-    "R8": "scoreSettings5",
-    "oE": "scoreHelper47",
-    "x$t": "ScoreController11",
-    "OP": "calloutsHelper1",
-    "zr": "calloutsHelper2",
-    "v$t": "calloutsHelper3",
-    "xN": "calloutsHelper4",
-    "NP": "calloutsValue1",
-    "FP": "calloutsHelper5",
-    "E3": "calloutsHelper6",
-    "aE": "calloutsHelper7",
-    "y6": "calloutsLimit1",
-    "x6": "calloutsLimit2",
-    "RY": "calloutsObject1",
-    "Fit": "calloutsHelper8",
-    "Bit": "CalloutsController1",
-    "k$t": "calloutsSettings1",
-    "Uit": "CalloutsController2",
-    "M$t": "calloutsSettings2",
-    "vN": "CalloutsController3",
-    "Ga": "calloutsHelper9",
-    "S$t": "calloutsHelper10",
-    "BP": "calloutsText1",
-    "FR": "calloutsText2",
-    "Wc": "CalloutsController4",
-    "Xd": "calloutsHelper11",
-    "R$t": "calloutsTable1",
-    "AY": "calloutsSettings3",
-    "A$t": "CalloutsController5",
-    "T$t": "CalloutsController6",
-    "_$t": "CalloutsController7",
-    "L$t": "CalloutsController8",
-    "E$t": "CalloutsController9",
-    "C$t": "CalloutsController10",
-    "I$t": "CalloutsController11",
-    "P$t": "CalloutsController12",
-    "TY": "CalloutsController13",
-    "z$t": "CalloutsController14",
-    "D$t": "CalloutsController15",
-    "O$t": "CalloutsController16",
-    "rE": "calloutsLimit3",
-    "lE": "calloutsLimit4",
-    "_Y": "calloutsLimit5",
-    "Hit": "calloutsLimit6",
-    "UP": "calloutsLimit7",
-    "LY": "calloutsHelper12",
-    "EY": "calloutsLimit8",
-    "N$t": "CalloutsController17",
-    "Git": "calloutsTable2",
-    "Nu": "CalloutsController18",
-    "F$t": "calloutsHelper13",
-    "ya": "calloutsHelper14",
-    "ls": "calloutsHelper15",
-    "rs": "calloutsSettings4",
-    "Om": "calloutsResult1",
-    "B$t": "calloutsResult2",
-    "A8": "calloutsSettings5",
-    "Z4": "calloutsTable3",
-    "U$t": "calloutsSettings6",
-    "H$t": "calloutsLimit9",
-    "G$t": "calloutsLimit10",
-    "$k": "calloutsSettings7",
-    "$$t": "calloutsObject2",
-    "W$t": "calloutsLimit11",
-    "hE": "calloutsLimit12",
-    "Wk": "CalloutsController19",
-    "q$t": "CalloutsController20",
-    "CY": "indicatorsObject1",
-    "X$t": "indicatorsLimit1",
-    "V$t": "IndicatorsController1",
-    "Y$t": "IndicatorsController2",
-    "IY": "IndicatorsController3",
-    "K$t": "IndicatorsController4",
-    "j$t": "indicatorsSettings1",
-    "d7": "indicatorsTable1",
-    "$it": "indicatorsText1",
-    "Z$t": "indicatorsLimit2",
-    "J$t": "indicatorsLimit3",
-    "Q$t": "indicatorsLimit4",
-    "tWt": "indicatorsLimit5",
-    "cE": "indicatorsLimit6",
-    "eWt": "IndicatorsController5",
-    "sWt": "IndicatorsController6",
-    "nWt": "IndicatorsController7",
-    "iWt": "indicatorsHelper1",
-    "Mo": "commentaryHelper1",
-    "Wit": "commentaryTable1",
-    "oWt": "commentaryTable2",
-    "sd": "commentaryHelper2",
-    "dE": "commentaryHelper3",
-    "qit": "commentaryText1",
-    "aWt": "commentarySource1",
-    "rWt": "commentaryValue1",
-    "T8": "commentaryHelper4",
-    "lWt": "commentarySettings1",
-    "hWt": "commentaryTable3",
-    "r2": "commentaryHelper5",
-    "cWt": "commentarySettings2",
-    "dWt": "commentarySource2",
-    "PY": "commentaryObject1",
-    "L5": "commentaryHelper6",
-    "zY": "commentaryHelper7",
-    "Ls": "commentaryLimit1",
-    "DY": "commentaryHelper8",
-    "uWt": "commentaryLimit2",
-    "fWt": "commentarySettings3",
-    "pWt": "commentarySettings4",
-    "mWt": "commentaryHelper9",
-    "gWt": "commentaryHelper10",
-    "OY": "CommentaryController1",
-    "Xit": "commentaryHelper11",
-    "Vit": "commentaryText2",
-    "Yit": "commentaryLimit3",
-    "BR": "commentaryHelper12",
-    "uS": "commentaryHelper13",
-    "uE": "commentaryHelper14",
-    "kN": "commentaryHelper15",
-    "wWt": "commentaryLimit4",
-    "bWt": "commentaryLimit5",
-    "fE": "commentaryLimit6",
-    "yWt": "commentaryLimit7",
-    "xWt": "commentaryTable4",
-    "vWt": "commentaryTable5",
-    "MN": "commentaryHelper16",
-    "kWt": "CommentaryController2",
-    "xa": "commentarySettings5",
-    "NY": "commentaryHelper17",
-    "MWt": "commentaryHelper18",
-    "SWt": "CommentaryController3",
-    "RWt": "commentaryLimit8",
-    "AWt": "commentaryText3",
-    "FY": "commentaryLimit9",
-    "TWt": "commentaryLimit10",
-    "_Wt": "CommentaryController4",
-    "LWt": "commentaryHelper19",
-    "BY": "commentaryHelper20",
-    "lr": "commentaryHelper21",
-    "hr": "commentarySettings6",
-    "EWt": "StatisticsController1",
-    "qk": "statisticsTable1",
-    "CWt": "statisticsTable2",
-    "IWt": "statisticsHelper1",
-    "HP": "statisticsHelper2",
-    "GP": "statisticsHelper3",
-    "PWt": "statisticsTable3",
-    "Kit": "statisticsHelper4",
-    "zWt": "statisticsLimit1",
-    "SN": "statisticsHelper5",
-    "DWt": "StatisticsController2",
+    "Pl": {
+      "name": "TextSlot",
+      "methods": {
+        "constructor": {
+          "t": "node"
+        },
+        "set": {
+          "t": "text"
+        }
+      }
+    },
+    "Gi": {
+      "name": "ClassFlag",
+      "methods": {
+        "constructor": {
+          "t": "node",
+          "s": "className"
+        },
+        "set": {
+          "t": "enabled"
+        }
+      }
+    },
+    "qd": {
+      "name": "StyleProperty",
+      "methods": {
+        "constructor": {
+          "t": "node",
+          "s": "property"
+        },
+        "set": {
+          "t": "value"
+        }
+      }
+    },
+    "L3": {
+      "name": "ScreenTransform",
+      "methods": {
+        "constructor": {
+          "t": "node"
+        }
+      }
+    },
+    "vf": {
+      "name": "Visibility",
+      "methods": {
+        "constructor": {
+          "t": "node"
+        }
+      }
+    },
+    "e$t": {
+      "name": "hudUnit",
+      "locals": {
+        "e": "hudScale"
+      }
+    },
+    "n2": {
+      "name": "escapeText",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "JL": {
+      "name": "hexChannel",
+      "locals": {
+        "e": "channel"
+      }
+    },
+    "cS": {
+      "name": "rgbChannels",
+      "locals": {
+        "e": "color"
+      }
+    },
+    "Pit": {
+      "name": "rgbHex",
+      "locals": {
+        "e": "red",
+        "t": "green",
+        "s": "blue"
+      }
+    },
+    "dd": {
+      "name": "mixHex",
+      "locals": {
+        "e": "from",
+        "t": "to",
+        "s": "weight"
+      }
+    },
+    "rp": {
+      "name": "rgbaCss",
+      "locals": {
+        "e": "color",
+        "t": "alpha"
+      }
+    },
+    "Hk": {
+      "name": "shadeTeam",
+      "locals": {
+        "e": "color"
+      }
+    },
+    "sr": {
+      "name": "teamCaption",
+      "locals": {
+        "e": "app",
+        "t": "config",
+        "s": "team"
+      }
+    },
+    "Mg": {
+      "name": "playerDevice",
+      "locals": {
+        "e": "app",
+        "t": "scene",
+        "s": "athleteId"
+      }
+    },
+    "o3": {
+      "name": "localSeatIds",
+      "locals": {
+        "e": "scene"
+      }
+    },
+    "DR": {
+      "name": "seatColor",
+      "locals": {
+        "e": "environment",
+        "t": "config",
+        "s": "seat"
+      }
+    },
+    "Ba": {
+      "name": "athleteCaption",
+      "locals": {
+        "e": "config",
+        "t": "index"
+      }
+    },
+    "lY": {
+      "name": "localPlayer",
+      "locals": {
+        "e": "scene",
+        "t": "athleteId"
+      }
+    },
+    "hY": {
+      "name": "localTeam",
+      "locals": {
+        "e": "scene",
+        "t": "team"
+      }
+    },
+    "s$t": {
+      "name": "applyTeamPalette",
+      "locals": {
+        "e": "element",
+        "t": "palette"
+      }
+    },
+    "n$t": "defaultPalette",
+    "cY": "mouseAliases",
+    "dY": "buttonShapes",
+    "Dm": "directionAngles",
+    "i$t": {
+      "name": "mouseGlyph",
+      "locals": {
+        "e": "button"
+      }
+    },
+    "o$t": {
+      "name": "directionGlyph",
+      "locals": {
+        "e": "angle"
+      }
+    },
+    "Sy": {
+      "name": "glyphMarkup",
+      "locals": {
+        "e": "label",
+        "t": "device"
+      }
+    },
+    "uY": "glyphCache",
+    "T2": {
+      "name": "actionGlyph",
+      "locals": {
+        "e": "app",
+        "t": "action",
+        "s": "device"
+      }
+    },
+    "bN": {
+      "name": "moveGlyph",
+      "locals": {
+        "e": "app",
+        "t": "device"
+      }
+    },
+    "fY": "specialPaths",
+    "IP": {
+      "name": "specialIcon",
+      "locals": {
+        "e": "special"
+      }
+    },
+    "PP": {
+      "name": "specialName",
+      "locals": {
+        "e": "special"
+      }
+    },
+    "a$t": "surgeLayer",
+    "QL": "tubeSegments",
+    "ba": "tubeWidth",
+    "r$t": "brushWidth",
+    "pY": "tubeStep",
+    "tE": {
+      "name": "tubeCanvas",
+      "locals": {
+        "e": "width",
+        "t": "height"
+      }
+    },
+    "l$t": "VoltageTube",
+    "yN": "scriptFace",
+    "h$t": "labelFace",
+    "c$t": "labelStretch",
+    "eE": "metricsContext",
+    "mY": "measuredFace",
+    "Gk": "wordMetrics",
+    "gY": "measuredGlyphs",
+    "sE": {
+      "name": "measureWord",
+      "locals": {
+        "e": "font",
+        "t": "text"
+      }
+    },
+    "zit": {
+      "name": "measurePhrase",
+      "locals": {
+        "e": "font",
+        "t": "text"
+      }
+    },
+    "d$t": {
+      "name": "premeasureText",
+      "locals": {
+        "e": "scriptLines",
+        "t": "labels"
+      }
+    },
+    "a4": {
+      "name": "scriptWidth",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "OR": {
+      "name": "labelWidth",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "NR": {
+      "name": "liftDescenders",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "u$t": {
+      "name": "balanceScript",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "nE": {
+      "name": "wrapLabels",
+      "locals": {
+        "e": "words",
+        "t": "width"
+      }
+    },
+    "wY": {
+      "name": "balanceLabel",
+      "locals": {
+        "e": "text",
+        "t": "width"
+      }
+    },
+    "_b": "measureHost",
+    "zP": "labelCache",
+    "dS": "measureBatch",
+    "Dit": {
+      "name": "labelSpacing",
+      "locals": {
+        "e": "size"
+      }
+    },
+    "Oit": {
+      "name": "styleProbe",
+      "locals": {
+        "e": "probe"
+      }
+    },
+    "Nit": "makeProbe",
+    "hn": {
+      "name": "measuredWidth",
+      "locals": {
+        "e": "text",
+        "t": "size",
+        "s": "weight",
+        "n": "script"
+      }
+    },
+    "f$t": "removeProbe",
+    "bY": {
+      "name": "measureTogether",
+      "locals": {
+        "e": "measure"
+      }
+    },
+    "ic": {
+      "name": "fitLabel",
+      "locals": {
+        "e": "text",
+        "t": "width",
+        "s": "height",
+        "n": "weight",
+        "i": "limit"
+      }
+    },
+    "a3": "InkLetters",
+    "p$t": "halftoneTile",
+    "yY": "paintedTiles",
+    "xY": {
+      "name": "decorateTeams",
+      "locals": {
+        "e": "roots",
+        "t": "palette"
+      }
+    },
+    "j8": "scoreHalfWidth",
+    "DP": "scoreHeight",
+    "m$t": "wingPoints",
+    "g$t": "centerPoints",
+    "iE": "wingInset",
+    "vY": {
+      "name": "polygonPoints",
+      "locals": {
+        "e": "points",
+        "t": "sign"
+      }
+    },
+    "w$t": {
+      "name": "buildWing",
+      "locals": {
+        "e": "side"
+      }
+    },
+    "kY": "RollingDigit",
+    "MY": "TeamWing",
+    "b$t": {
+      "name": "MatchScoreboard",
+      "methods": {
+        "constructor": {
+          "t": "host",
+          "s": "env"
+        },
+        "update": {
+          "t": "dt",
+          "s": "scene"
+        }
+      }
+    },
+    "SY": "flightSamples",
+    "y$t": "forecastSeconds",
+    "aa": {
+      "name": "overlapArea",
+      "locals": {
+        "e": "first",
+        "t": "second"
+      }
+    },
+    "R8": "scratchBox",
+    "oE": {
+      "name": "boundsAt",
+      "locals": {
+        "e": "x",
+        "t": "y",
+        "s": "width",
+        "n": "height"
+      }
+    },
+    "x$t": {
+      "name": "ScreenLayout",
+      "methods": {
+        "update": {
+          "t": "scene",
+          "s": "dt"
+        }
+      }
+    },
+    "OP": {
+      "name": "lineId",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "zr": {
+      "name": "eventSeed",
+      "locals": {
+        "e": "event"
+      }
+    },
+    "v$t": {
+      "name": "typographicQuotes",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "xN": {
+      "name": "parseLines",
+      "locals": {
+        "e": "script"
+      }
+    },
+    "NP": "lowerLimbTerms",
+    "FP": {
+      "name": "refersToLegs",
+      "locals": {
+        "e": "line"
+      }
+    },
+    "E3": {
+      "name": "hasBlade",
+      "locals": {
+        "e": "roster"
+      }
+    },
+    "aE": {
+      "name": "fillLine",
+      "locals": {
+        "e": "text",
+        "t": "vars"
+      }
+    },
+    "y6": "cloudWidth",
+    "x6": "cloudHeight",
+    "RY": "cloudsByColor",
+    "Fit": "cloudCanvas",
+    "Bit": "PaintCloud",
+    "k$t": "dripOffsets",
+    "Uit": "PaintDrips",
+    "M$t": "brushStrokes",
+    "vN": "BrushStroke",
+    "Ga": "paintText",
+    "S$t": {
+      "name": "stripAccent",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "BP": "cardEnter",
+    "FR": "cardExit",
+    "Wc": "CalloutCard",
+    "Xd": {
+      "name": "inkNode",
+      "locals": {
+        "e": "root",
+        "t": "className"
+      }
+    },
+    "R$t": "calloutStyles",
+    "AY": "flourishes",
+    "A$t": "PosterCard",
+    "T$t": "SignCard",
+    "_$t": "PasteCard",
+    "L$t": "LabelCard",
+    "E$t": "SlipCard",
+    "C$t": "DotCard",
+    "I$t": "TapeCard",
+    "P$t": "ArcCard",
+    "TY": "LampCard",
+    "z$t": "PowerCard",
+    "D$t": "WinCard",
+    "O$t": "RibbonCard",
+    "rE": "trickRows",
+    "lE": "chainLifetime",
+    "_Y": "maximumMultiplier",
+    "Hit": "mediumChain",
+    "UP": "longChain",
+    "LY": "chainScale",
+    "EY": "maximumChainScale",
+    "N$t": {
+      "name": "ComboCard",
+      "methods": {
+        "onTrick": {
+          "t": "event",
+          "s": "scene"
+        },
+        "step": {
+          "t": "scene",
+          "s": "id"
+        }
+      }
+    },
+    "Git": "rotations",
+    "Nu": "PhraseRotation",
+    "F$t": "resetPhrases",
+    "ya": {
+      "name": "fillCallout",
+      "locals": {
+        "e": "template",
+        "t": "fields"
+      }
+    },
+    "ls": "phrases",
+    "rs": "calloutPhrases",
+    "Om": "ankleCaptions",
+    "B$t": "fakeReplies",
+    "A8": "finishPhrases",
+    "Z4": "calloutLanes",
+    "U$t": "calloutCooldowns",
+    "H$t": "laneRest",
+    "G$t": "retryWindow",
+    "$k": "eventOffsets",
+    "$$t": "contactActions",
+    "W$t": "fullChain",
+    "hE": "linksBeforeFull",
+    "Wk": "CalloutLane",
+    "q$t": {
+      "name": "CalloutDirector",
+      "methods": {
+        "onEvent": {
+          "t": "event",
+          "s": "scene"
+        },
+        "update": {
+          "t": "dt",
+          "s": "scene"
+        }
+      }
+    },
+    "CY": "obscuringActions",
+    "X$t": "targetLife",
+    "V$t": "PlayerTag",
+    "Y$t": "PlayerShout",
+    "IY": "DirectionArrow",
+    "K$t": {
+      "name": "PlayerIndicators",
+      "methods": {
+        "onEvent": {
+          "t": "event",
+          "s": "scene"
+        },
+        "update": {
+          "t": "dt",
+          "s": "scene"
+        }
+      }
+    },
+    "j$t": "learningChecks",
+    "d7": "hintCatalog",
+    "$it": "learnedKey",
+    "Z$t": "hintMinimumSeconds",
+    "J$t": "hintMaximumSeconds",
+    "Q$t": "markLearnedSeconds",
+    "tWt": "hintRepeatLimit",
+    "cE": "hintCapacity",
+    "eWt": "HintCard",
+    "sWt": "HintProgress",
+    "nWt": {
+      "name": "TeachingPrompts",
+      "methods": {
+        "update": {
+          "t": "dt",
+          "s": "scene",
+          "n": "loud"
+        }
+      }
+    },
+    "iWt": "readLearnedHints",
+    "Mo": {
+      "name": "dialoguePair",
+      "locals": {
+        "e": "first",
+        "t": "second",
+        "s": "about",
+        "n": "page"
+      }
+    },
+    "Wit": "rivalries",
+    "oWt": "friendships",
+    "sd": {
+      "name": "rivalryFor",
+      "locals": {
+        "e": "first",
+        "t": "second"
+      }
+    },
+    "dE": {
+      "name": "friendshipFor",
+      "locals": {
+        "e": "first",
+        "t": "second"
+      }
+    },
+    "qit": "announcerName",
+    "aWt": "announcerScript",
+    "rWt": "announcerCache",
+    "T8": "announcerLines",
+    "lWt": "nicknames",
+    "hWt": "numberWords",
+    "r2": {
+      "name": "spokenNumber",
+      "locals": {
+        "e": "number"
+      }
+    },
+    "cWt": "athleteScripts",
+    "dWt": "customScript",
+    "PY": "scriptCache",
+    "L5": {
+      "name": "athleteLines",
+      "locals": {
+        "e": "athleteId"
+      }
+    },
+    "zY": {
+      "name": "speechLevel",
+      "locals": {
+        "e": "setting"
+      }
+    },
+    "Ls": "speechTicks",
+    "DY": {
+      "name": "phraseTicks",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "uWt": "replyDelayTicks",
+    "fWt": "momentRules",
+    "pWt": "fallbackLines",
+    "mWt": {
+      "name": "lineCooldown",
+      "locals": {
+        "e": "level",
+        "t": "weight"
+      }
+    },
+    "gWt": "newNight",
+    "OY": {
+      "name": "CommentaryDirector",
+      "methods": {
+        "constructor": {
+          "t": "config",
+          "s": "crews",
+          "n": "settings"
+        },
+        "pick": {
+          "t": "choices",
+          "s": "vars",
+          "n": "includeRecent"
+        },
+        "say": {
+          "t": "who",
+          "s": "category",
+          "n": "other",
+          "i": "allowRecent",
+          "o": "preview"
+        },
+        "exchange": {
+          "t": "pair",
+          "s": "tag",
+          "n": "source",
+          "i": "who",
+          "o": "other"
+        },
+        "open": {
+          "t": "tick",
+          "s": "start",
+          "n": "weight"
+        },
+        "stage": {
+          "t": "tick",
+          "s": "phrases",
+          "n": "weight",
+          "i": "start",
+          "o": "lifetime"
+        },
+        "moment": {
+          "t": "kind",
+          "s": "star",
+          "n": "other",
+          "i": "tick"
+        },
+        "onScore": {
+          "t": "event",
+          "s": "state"
+        },
+        "onMiss": {
+          "t": "event",
+          "s": "state"
+        },
+        "onSteal": {
+          "t": "event",
+          "s": "state"
+        },
+        "onBlock": {
+          "t": "event",
+          "s": "state"
+        },
+        "onAnkles": {
+          "t": "event",
+          "s": "state"
+        },
+        "onWin": {
+          "t": "event",
+          "s": "state"
+        },
+        "update": {
+          "t": "state"
+        },
+        "hold": {
+          "t": "tick"
+        }
+      }
+    },
+    "Xit": {
+      "name": "chooseDuel",
+      "locals": {
+        "e": "left",
+        "t": "right",
+        "s": "seed",
+        "n": "recent"
+      }
+    },
+    "Vit": "recentLinesKey",
+    "Yit": "recentLinesLimit",
+    "BR": "readRecentLines",
+    "uS": {
+      "name": "rememberLines",
+      "locals": {
+        "e": "recent"
+      }
+    },
+    "uE": {
+      "name": "displaySeconds",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "kN": {
+      "name": "readSeconds",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "wWt": "balloonHeading",
+    "bWt": "balloonPadding",
+    "fE": "balloonTail",
+    "yWt": "balloonLeading",
+    "xWt": "balloonOffsets",
+    "vWt": "balloonSides",
+    "MN": {
+      "name": "layoutSpeech",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "kWt": "SpeechBubble",
+    "xa": "speechBounds",
+    "NY": "insetSpeech",
+    "MWt": "visibleSpeech",
+    "SWt": "SpeechBubbles",
+    "RWt": "introSeconds",
+    "AWt": "introEasing",
+    "FY": "introInMs",
+    "TWt": "introOutMs",
+    "_Wt": {
+      "name": "MatchIntroduction",
+      "methods": {
+        "build": {
+          "t": "scene",
+          "s": "second"
+        }
+      }
+    },
+    "LWt": "splitComment",
+    "BY": "renderComment",
+    "lr": "commentPhrases",
+    "hr": "headlinePhrases",
+    "EWt": "MatchHighlights",
+    "qk": "boxColumns",
+    "CWt": "sumKeys",
+    "IWt": {
+      "name": "totalStats",
+      "locals": {
+        "e": "rows"
+      }
+    },
+    "HP": {
+      "name": "performanceRating",
+      "locals": {
+        "e": "stats"
+      }
+    },
+    "GP": "mostValuablePlayer",
+    "PWt": "standoutBenchmarks",
+    "Kit": {
+      "name": "standoutStats",
+      "locals": {
+        "e": "stats",
+        "t": "opponent"
+      }
+    },
+    "zWt": "boxNameWidth",
+    "SN": {
+      "name": "BoxScore",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "DWt": {
+      "name": "LiveBoxScore",
+      "methods": {
+        "update": {
+          "t": "dt",
+          "s": "visible",
+          "n": "scene",
+          "i": "colors"
+        }
+      }
+    },
     "ts": "pauseHelper1",
     "Sn": "pauseHelper2",
     "y1": "pauseHelper3",
@@ -24792,26 +25398,31 @@
         "i": "lampIndex"
       }
     },
-    "Qit": "pauseHelper15",
-    "NWt": "pauseLimit1",
-    "FWt": "pauseObject1",
-    "TN": "pauseHelper16",
-    "BWt": "pauseHelper17",
-    "UWt": "pauseHelper18",
+    "Qit": "usePlayback",
+    "NWt": "songLabelMilliseconds",
+    "FWt": "suppressedSongScreens",
+    "TN": {
+      "name": "NowPlaying",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "BWt": "ChooseMusic",
+    "UWt": "pauseHelper15",
     "HWt": "pauseSettings2",
-    "HY": "pauseHelper19",
+    "HY": "pauseHelper16",
     "GWt": {
       "name": "MusicCredits",
       "purpose": "Show each track title, preferred credit or fallback artist, licence and source link in catalogue order, then link the CC BY 4.0 and CC0 1.0 terms.",
       "issue": 19
     },
     "$P": "pauseActions",
-    "GY": "pauseHelper20",
-    "pE": "pauseHelper21",
-    "Xk": "pauseHelper22",
+    "GY": "pauseHelper17",
+    "pE": "pauseHelper18",
+    "Xk": "pauseHelper19",
     "$Wt": "pauseTable2",
     "WWt": "pauseTable3",
-    "qWt": "pauseHelper23",
+    "qWt": "pauseHelper20",
     "tot": {
       "name": "MatchOverlayProvider",
       "purpose": "Provide the app to the pause and results subtrees mounted in their own Preact hosts without carrying over menu navigation or flow state.",
@@ -24820,14 +25431,14 @@
         "e": "props"
       }
     },
-    "eot": "pauseHelper24",
-    "$Y": "pauseHelper25",
+    "eot": "pauseHelper21",
+    "$Y": "pauseHelper22",
     "WP": "pauseText1",
-    "XWt": "pauseHelper26",
-    "Vk": "pauseHelper27",
+    "XWt": "pauseHelper23",
+    "Vk": "pauseHelper24",
     "VWt": "pauseTable4",
-    "YWt": "pauseHelper28",
-    "KWt": "pauseHelper29",
+    "YWt": "pauseHelper25",
+    "KWt": "pauseHelper26",
     "jWt": "PauseController1",
     "mE": "resultsLimit1",
     "gE": "resultsLimit2",
@@ -24869,32 +25480,81 @@
     "pS": "resultsText2",
     "mqt": "resultsHelper21",
     "gqt": "ResultsController2",
-    "mS": "overlayValue1",
-    "gS": "overlayValue2",
-    "Jh": "overlayValue3",
-    "Ap": "overlayValue4",
-    "ZY": "overlayValue5",
-    "wqt": "overlayHelper1",
-    "aot": "overlayHelper2",
-    "bqt": "overlayHelper3",
-    "Z8": "overlayHelper4",
-    "yqt": "overlayHelper5",
-    "rot": "overlayHelper6",
-    "JY": "overlayHelper7",
-    "lot": "overlayObject1",
-    "xqt": "overlayObject2",
-    "QY": "overlayLimit1",
-    "wE": "overlayLimit2",
-    "tK": "overlayLimit3",
-    "vqt": "overlayLimit4",
-    "kqt": "overlayLimit5",
-    "Mqt": "overlayLimit6",
-    "eK": "overlayLimit7",
-    "Sqt": "overlayLimit8",
-    "sK": "overlayText1",
-    "Rqt": "OverlayController1",
-    "Aqt": "overlayHelper8",
-    "Tqt": "overlayHelper9",
+    "mS": "tutorialApp",
+    "gS": "tutorialRoot",
+    "Jh": "tutorialCard",
+    "Ap": "tutorialLesson",
+    "ZY": "unsubscribeTutorial",
+    "wqt": {
+      "name": "glyphForInstruction",
+      "locals": {
+        "e": "action"
+      }
+    },
+    "aot": {
+      "name": "actionChords",
+      "locals": {
+        "e": "lesson"
+      }
+    },
+    "bqt": {
+      "name": "mountLessonPrompt",
+      "locals": {
+        "e": "root",
+        "t": "app"
+      }
+    },
+    "Z8": {
+      "name": "showLessonPrompt",
+      "locals": {
+        "e": "lesson"
+      }
+    },
+    "yqt": "hideLessonPrompt",
+    "rot": "dismissLesson",
+    "JY": {
+      "name": "nearTheRim",
+      "locals": {
+        "e": "scene"
+      }
+    },
+    "lot": "attentionEvents",
+    "xqt": "interruptingEvents",
+    "QY": "bigFinishThreshold",
+    "wE": "delayedSpeechFrames",
+    "tK": "cutFrames",
+    "vqt": "holdFrames",
+    "kqt": "dunkAirTime",
+    "Mqt": "impactAirTime",
+    "eK": "namingDelay",
+    "Sqt": "maxNamingAttempts",
+    "sK": "lastLineup",
+    "Rqt": {
+      "name": "CommentaryOverlay",
+      "methods": {
+        "update": {
+          "t": "dt",
+          "s": "scene"
+        },
+        "onEvent": {
+          "t": "event",
+          "s": "scene"
+        }
+      }
+    },
+    "Aqt": {
+      "name": "isReplaying",
+      "locals": {
+        "e": "scene"
+      }
+    },
+    "Tqt": {
+      "name": "createMatchHud",
+      "locals": {
+        "e": "host",
+        "t": "app"
+      }
+    },
     "EN": "loadingHelper1",
     "_qt": "loadingHelper2",
     "Lqt": "loadingTable1",
@@ -28020,7 +28680,7 @@
       "issue": 46
     },
     "xi": {
-      "name": "paintText",
+      "name": "environmentPaintText",
       "purpose": "Center the measured ink bounds in the requested box, preserve aspect ratio unless stretched and return the scaled ink width after drawing shadow, outline and fill.",
       "issue": 46,
       "locals": {
@@ -28816,7 +29476,7 @@
       }
     },
     "vt": "cloudSpan",
-    "Rt": "cloudHeight",
+    "Rt": "crownCloudHeight",
     "bt": "cloudLayers",
     "ve": "cloudOrbits",
     "De": "cloudDirections",
@@ -31084,6 +31744,8 @@
     "ft": "terrainShapes",
     "gt": {
       "name": "addTerrain",
+      "purpose": "Generate seeded ridges with one segment per degree at normal detail or one per two degrees at low detail, keeping at least eight and deriving the culling box from the vertices.",
+      "issue": 48,
       "locals": {
         "o": "court",
         "t": "options",
@@ -31092,7 +31754,31 @@
         "i": "stroke",
         "n": "form",
         "u": "defaults",
-        "c": "layers"
+        "c": "layers",
+        "s": "innerRadius",
+        "l": "outerRadius",
+        "h": "startRadians",
+        "v": "endRadians",
+        "b": "nearHeight",
+        "d": "farHeight",
+        "w": "featureSpan",
+        "L": "origin",
+        "J": "noise",
+        "x": "arcSegments",
+        "M": "verticesPerRow",
+        "z": "positions",
+        "F": "ridgeCoordinates",
+        "K": "hazeAndLayer",
+        "P": "indices",
+        "f": "geometry",
+        "A": "floatAttribute",
+        "q": "keyLight",
+        "V": "hemisphereLight",
+        "B": "lights",
+        "G": "lampColors",
+        "O": "rockColor",
+        "Q": "material",
+        "I": "ridgeMesh"
       }
     }
   },
@@ -31780,13 +32466,20 @@
   "lights": {
     "v": {
       "name": "addFixture",
+      "purpose": "Aim the lamp by transforming two points into world space and share a phase between the optional halo and beam even when lamp power is zero.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "at",
         "s": "options",
         "c": "world",
         "t": "direction",
-        "n": "magnitude"
+        "n": "magnitude",
+        "i": "worldAimPoint",
+        "r": "worldDirection",
+        "h": "angleDegrees",
+        "o": "phase",
+        "l": "beamLength"
       }
     },
     "b": {
@@ -31798,26 +32491,37 @@
     },
     "L": {
       "name": "addPendantLamp",
+      "purpose": "Build a tube, cage, bulb or shade in the hanging fixture's transform and synchronize the glowing surface with the attached light.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "options",
         "s": "radius",
         "c": "metalColor",
         "t": "metal",
-        "n": "glow"
+        "n": "glow",
+        "i": "glowEffects"
       }
     },
     "A": {
       "name": "addStreetLamp",
+      "purpose": "Mount a globe, shade, floodlights or streetlight arms on a pole and use only the head at index floor(heads / 2) to light a flood bank.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "options",
         "s": "height",
-        "c": "metalColor"
+        "c": "metalColor",
+        "t": "armLength",
+        "n": "metalLayer",
+        "i": "glowLayer",
+        "r": "glowEffects"
       }
     },
     "B": {
       "name": "addStringLights",
+      "purpose": "Keep colors and chase phases continuous across sagging cable spans and optionally register a lamp at bulb indices 1, 4, 7 and so on.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "options",
@@ -31829,6 +32533,8 @@
     },
     "C": {
       "name": "addLightStrip",
+      "purpose": "Repeat the chase effect every six units along the path and place optional lamps at 1.5-unit intervals starting 0.75 units into each segment.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "path",
@@ -31840,6 +32546,8 @@
     },
     "D": {
       "name": "addFireGlow",
+      "purpose": "Pair an orange world-space lamp of range eight with a twinkling halo attached to the fire's local position.",
+      "issue": 48,
       "locals": {
         "a": "court",
         "e": "at",
@@ -33105,6 +33813,8 @@
     "K": "birdFragmentGLSL",
     "G": {
       "name": "addFlock",
+      "purpose": "Seed four values per bird for the flight shader, convert orbit speed to angular speed and bound the flock around its center for court culling.",
+      "issue": 48,
       "locals": {
         "t": "court",
         "e": "options",
@@ -33112,28 +33822,43 @@
         "n": "geometry",
         "a": "instances",
         "o": "radius",
-        "c": "material"
+        "c": "material",
+        "v": "flockMesh",
+        "r": "horizontalExtent"
       }
     },
     "H": {
       "name": "addPigeons",
+      "purpose": "Cycle through ground zones to place pigeons and ignore repeated bursts until more than half a second after the flight duration.",
+      "issue": 48,
       "locals": {
         "t": "court",
         "e": "options",
         "u": "count",
         "n": "geometry",
         "a": "origins",
-        "o": "flights"
+        "o": "flights",
+        "c": "startTimeUniform",
+        "v": "returnSeconds",
+        "r": "material",
+        "s": "pigeonMesh"
       }
     },
     "D": {
       "name": "addMovingLights",
+      "purpose": "Move additive light sprites along a timed route, reversing alternate instances when a return color is supplied and padding the endpoint bounds by two units.",
+      "issue": 48,
       "locals": {
         "t": "court",
         "e": "options",
         "u": "count",
         "n": "geometry",
-        "a": "instances"
+        "a": "instances",
+        "o": "startPoint",
+        "c": "endPoint",
+        "v": "routeLengthOrOne",
+        "r": "material",
+        "s": "lightsMesh"
       }
     }
   },
@@ -34237,6 +34962,8 @@
     },
     "W": {
       "name": "addFoliage",
+      "purpose": "Scatter swaying leaves and optional blossoms over a shaded ellipsoid, multiplying even an explicit leaf count by (1 + density) / 2.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34245,11 +34972,16 @@
         "e": "radiusX",
         "p": "radiusY",
         "i": "radiusZ",
-        "r": "leafSize"
+        "r": "leafSize",
+        "u": "densityFactor",
+        "c": "leafCount",
+        "f": "sway"
       }
     },
     "O": {
       "name": "addTree",
+      "purpose": "Place narrowing tiers of foliage on a pine or branch from a curved trunk to seeded canopy clusters for round, umbrella and column trees.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34273,6 +35005,8 @@
     },
     "Q": {
       "name": "addPalm",
+      "purpose": "Fan alternating high and low fronds from the leaning trunk with fifteen leaflet pairs per frond and increasing sway toward the tips.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34280,11 +35014,14 @@
         "o": "lean",
         "e": "radius",
         "p": "fronds",
-        "i": "colors"
+        "i": "colors",
+        "r": "rng"
       }
     },
     "R": {
       "name": "addFern",
+      "purpose": "Spiral curved fronds around the base with seeded variation in length and lift, placing eleven opposing leaflet pairs along each curve.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34296,6 +35033,8 @@
     },
     "S": {
       "name": "addTropicalPlant",
+      "purpose": "Grow curved stems at staggered heights and form each leaf from two strips with either smooth paddle edges or alternating notches.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34308,6 +35047,8 @@
     },
     "V": {
       "name": "addShrub",
+      "purpose": "Use the shared prop transform to position a single domed foliage cluster with its center at 46 percent of the shrub height.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
@@ -34318,10 +35059,15 @@
     },
     "X": {
       "name": "addGrass",
+      "purpose": "Scale tuft count by quality before applying the local mask, then emit four triangular blades per accepted tuft with zero sway at the roots.",
+      "issue": 48,
       "locals": {
         "s": "court",
         "t": "options",
-        "l": "count"
+        "l": "count",
+        "o": "bladeHeight",
+        "e": "rng",
+        "p": "bladeColors"
       }
     }
   },
@@ -34639,6 +35385,8 @@
     },
     "w": {
       "name": "addTruss",
+      "purpose": "Align four corner chords with a three-dimensional span and alternate diagonal braces across equal bays on all four faces.",
+      "issue": 48,
       "locals": {
         "M": "court",
         "t": "from",
@@ -34652,11 +35400,15 @@
         "u": "dz",
         "i": "length",
         "s": "bays",
-        "r": "color"
+        "r": "color",
+        "d": "chordSize",
+        "l": "braceSize"
       }
     },
     "I": {
       "name": "addGirder",
+      "purpose": "Span the horizontal distance at the endpoints' mean height and place rivets on the front face, both faces or neither.",
+      "issue": 48,
       "locals": {
         "M": "court",
         "t": "from",
@@ -34669,11 +35421,14 @@
         "x": "dx",
         "u": "dz",
         "i": "length",
-        "s": "thickness"
+        "s": "thickness",
+        "r": "segmentLength"
       }
     },
     "P": {
       "name": "addSteelColumn",
+      "purpose": "Build a solid web or alternating diagonal lacing between the column faces, with optional paint band, rivets, braced foot and head brackets.",
+      "issue": 48,
       "locals": {
         "M": "court",
         "t": "options",
@@ -34681,7 +35436,9 @@
         "o": "width",
         "e": "depth",
         "n": "height",
-        "f": "color"
+        "f": "color",
+        "b": "rivetColor",
+        "x": "segmentLength"
       }
     }
   },

@@ -4,7 +4,7 @@ import { roundedRectangle, smoothPath } from '../shared/primitives.js'
 import { SeededRandom, newColor, scaleColor } from '../../presentation/focus.js'
 import { appendChunk, latticeNoiseGLSL, latticeUniforms, makeCanvasTexture, modifyShader, prependChunk, varyColor } from '../../render/geometry.js'
 import { addBurst, addCaustics, addHalo } from '../shared/hoops.js'
-import { addScoreboard, addSign, buildCourtFromSpec, paintText, skyPresets } from '../shared/environment.js'
+import { addScoreboard, addSign, buildCourtFromSpec, environmentPaintText, skyPresets } from '../shared/environment.js'
 import { addRailing, addUmbrella, addWall, patternLayer } from '../props/props.js'
 import { addLightStrip } from '../props/lights.js'
 import { addBunting, addFlag } from '../props/cloth.js'
@@ -491,7 +491,7 @@ function addPoolLadder(court, x) {
   });
 }
 const laneLabel = text => (x, y, z) => {
-  paintText(x, text, y / 2, z / 2, y * .94, z * .84, {
+  environmentPaintText(x, text, y / 2, z / 2, y * .94, z * .84, {
     color: poolPalette.navy,
     width: "expanded"
   });
@@ -538,7 +538,7 @@ function paintDepthGauge(ctx, width, height) {
     const matches = index % 5 === 0;
     ctx.fillRect(0, value - (matches ? 1.4 : .8), matches ? width * .42 : width * .24, matches ? 2.8 : 1.6);
     if (matches) {
-      paintText(ctx, (index / 10).toFixed(1), width * .74, value, width * .46, 12, {
+      environmentPaintText(ctx, (index / 10).toFixed(1), width * .74, value, width * .46, 12, {
         color: "#cfe3df",
         width: "semi-expanded"
       });
@@ -609,7 +609,7 @@ function buildPoolShell(court, level) {
             x.beginPath();
             x.arc(y / 2, z / 2, y * .46, 0, 7);
             x.stroke();
-            paintText(x, String(index3 + 1), y / 2, z / 2, y * .6, z * .62, {
+            environmentPaintText(x, String(index3 + 1), y / 2, z / 2, y * .6, z * .62, {
               color: poolPalette.navy
             });
           }
@@ -643,7 +643,7 @@ function buildPoolShell(court, level) {
     size: [9.2, 1.5],
     ppm: 46,
     tint: "#8fb9bd",
-    draw: (x, y, z) => paintText(x, "SHALLOW END", y / 2, z / 2, y * .98, z * .94, {
+    draw: (x, y, z) => environmentPaintText(x, "SHALLOW END", y / 2, z / 2, y * .98, z * .94, {
       color: poolPalette.navy,
       width: "expanded"
     })
@@ -827,7 +827,7 @@ function poolLetters(court, label, at, options = {}) {
   const value = court.b.layer("lettering", () => {
     const map = court.own(makeCanvasTexture(Math.round(poolAtlasWidth * poolTextDensity), Math.round(poolAtlasHeight * poolTextDensity), value4 => {
       for (const [item, item2] of Object.entries(poolSigns)) {
-        paintText(value4, item, (item2.x + item2.w / 2) * poolTextDensity, (item2.y + item2.h / 2) * poolTextDensity, item2.w * .97 * poolTextDensity, item2.h * .94 * poolTextDensity, {
+        environmentPaintText(value4, item, (item2.x + item2.w / 2) * poolTextDensity, (item2.y + item2.h / 2) * poolTextDensity, item2.w * .97 * poolTextDensity, item2.h * .94 * poolTextDensity, {
           color: item2.color,
           width: "expanded"
         });
@@ -1361,7 +1361,7 @@ function addStartingBlocks(court) {
         at: [0, .22, .304],
         size: [.34, .34],
         ppm: 160,
-        draw: (x, y, z) => paintText(x, String(index + 1), y / 2, z / 2, y * .9, z * .96, {
+        draw: (x, y, z) => environmentPaintText(x, String(index + 1), y / 2, z / 2, y * .9, z * .96, {
           color: poolPalette.red
         })
       });
@@ -1445,7 +1445,7 @@ function addPumpRoom(court, x, z, yaw) {
       at: [-.8, 2.3, 1.325],
       size: [1.9, .36],
       ppm: 120,
-      draw: (x2, y, z2) => paintText(x2, "PUMP ROOM", y / 2, z2 / 2, y * .96, z2 * .86, {
+      draw: (x2, y, z2) => environmentPaintText(x2, "PUMP ROOM", y / 2, z2 / 2, y * .96, z2 * .86, {
         color: poolPalette.paper,
         width: "expanded"
       })
@@ -1459,10 +1459,10 @@ function addPumpRoom(court, x, z, yaw) {
       draw: (drawing, y, z2) => {
         drawing.fillStyle = "#c9a26a";
         drawing.fillRect(0, 0, y, z2);
-        paintText(drawing, "BACK IN", y / 2, z2 * .32, y * .8, z2 * .3, {
+        environmentPaintText(drawing, "BACK IN", y / 2, z2 * .32, y * .8, z2 * .3, {
           color: "#2b2018"
         });
-        paintText(drawing, "5 MIN", y / 2, z2 * .68, y * .7, z2 * .34, {
+        environmentPaintText(drawing, "5 MIN", y / 2, z2 * .68, y * .7, z2 * .34, {
           color: poolPalette.red
         });
       }
@@ -1525,7 +1525,7 @@ function addIcePopStand(court, x, z, yaw) {
       draw: (drawing, y, z2) => {
         drawing.fillStyle = poolPalette.paper;
         drawing.fillRect(0, 0, y, z2);
-        paintText(drawing, "ICE POPS", y / 2, z2 / 2, y * .9, z2 * .62, {
+        environmentPaintText(drawing, "ICE POPS", y / 2, z2 / 2, y * .9, z2 * .62, {
           color: poolPalette.red,
           width: "expanded"
         });
@@ -1604,7 +1604,7 @@ function buildPoolFurniture(court) {
     at: [7.8, 7.74, deependTerraceZ - .614],
     size: [3.2, .3],
     ppm: 120,
-    draw: (x, y, z) => paintText(x, "LOSERS SHOWER FIRST", y / 2, z / 2, y, z * .9, {
+    draw: (x, y, z) => environmentPaintText(x, "LOSERS SHOWER FIRST", y / 2, z / 2, y, z * .9, {
       color: poolPalette.paper,
       width: "semi-expanded"
     })
@@ -2848,7 +2848,7 @@ function poolSupports(hoop) {
 function paintPoolRules(ctx, size) {
   ctx.fillStyle = poolPalette.red;
   ctx.fillRect(-92, -55, 184, 24);
-  paintText(ctx, size ? "NO DIVING" : "NO RUNNING", 0, -42.6, 158, 14, {
+  environmentPaintText(ctx, size ? "NO DIVING" : "NO RUNNING", 0, -42.6, 158, 14, {
     color: poolPalette.paper,
     width: "expanded"
   });

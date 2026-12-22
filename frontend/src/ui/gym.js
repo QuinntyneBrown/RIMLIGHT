@@ -5,7 +5,7 @@ import { teamSpecials } from '../catalog/lookups.js'
 import { alleyOops, dunks, jumpShots, layups, passes, tricks } from '../catalog/moves.js'
 import { MenuFocusLayer, focusHelper10, focusHelper12, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
-import { scoreHelper22 } from './hud/score.js'
+import { moveGlyph } from './hud/glyphs.js'
 import { AthletePortrait, OptionRow, WordMenu, pauseHelper1, pauseHelper2, pauseHelper3, pauseHelper5, pauseHelper7, pauseHelper9 } from './pause.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { MenuSlab } from './shared.js'
@@ -534,7 +534,7 @@ function gymHelper4(value) {
   const apply = value3 => value3 === "move" ? jsx("span", {
     class: "m-glyph",
     dangerouslySetInnerHTML: {
-      __html: scoreHelper22(value2)
+      __html: moveGlyph(value2)
     }
   }, value3) : jsx(pauseHelper3, {
     a: value3

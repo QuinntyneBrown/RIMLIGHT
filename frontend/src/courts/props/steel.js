@@ -29,6 +29,7 @@ function addRivets(layer, from, to, normal, options = {}) {
   }
   layer.end();
 }
+// Align four corner chords with a three-dimensional span and alternate diagonal braces across equal bays on all four faces.
 function addTruss(court, from, to, options = {}) {
   const metal = options.layer ?? court.std("metal");
   const height = options.h ?? .6;
@@ -39,8 +40,8 @@ function addTruss(court, from, to, options = {}) {
   const length = Math.hypot(dx, dy, dz);
   const bays = Math.max(1, Math.round(length / (options.bay ?? height)));
   const color = options.color ?? "#8d959c";
-  const value = options.chord ?? .05;
-  const value2 = options.brace ?? .028;
+  const chordSize = options.chord ?? .05;
+  const braceSize = options.brace ?? .028;
   court.b.group({
     at: from,
     rot: [-Math.asin(dy / length), Math.atan2(dx, dz), 0]
@@ -56,27 +57,28 @@ function addTruss(court, from, to, options = {}) {
     });
     for (const item of [-width / 2, width / 2]) {
       for (const item2 of [-height / 2, height / 2]) {
-        apply([item, item2, 0], [item, item2, length], value);
+        apply([item, item2, 0], [item, item2, length], chordSize);
       }
     }
     for (let index = 0; index <= bays; index++) {
-      const value3 = index / bays * length;
-      const value4 = (index + 1) / bays * length;
+      const value = index / bays * length;
+      const value2 = (index + 1) / bays * length;
       for (const item3 of [-width / 2, width / 2]) {
-        apply([item3, -height / 2, value3], [item3, height / 2, value3], value2);
+        apply([item3, -height / 2, value], [item3, height / 2, value], braceSize);
         if (index < bays) {
-          apply([item3, index % 2 ? -height / 2 : height / 2, value3], [item3, index % 2 ? height / 2 : -height / 2, value4], value2);
+          apply([item3, index % 2 ? -height / 2 : height / 2, value], [item3, index % 2 ? height / 2 : -height / 2, value2], braceSize);
         }
       }
       for (const item4 of [-height / 2, height / 2]) {
-        apply([-width / 2, item4, value3], [width / 2, item4, value3], value2);
+        apply([-width / 2, item4, value], [width / 2, item4, value], braceSize);
         if (index < bays) {
-          apply([index % 2 ? -width / 2 : width / 2, item4, value3], [index % 2 ? width / 2 : -width / 2, item4, value4], value2);
+          apply([index % 2 ? -width / 2 : width / 2, item4, value], [index % 2 ? width / 2 : -width / 2, item4, value2], braceSize);
         }
       }
     }
   });
 }
+// Span the horizontal distance at the endpoints' mean height and place rivets on the front face, both faces or neither.
 function addGirder(court, from, to, options = {}) {
   const metal = options.layer ?? court.std("metal");
   const height = options.h ?? .9;
@@ -86,7 +88,7 @@ function addGirder(court, from, to, options = {}) {
   const dz = to[2] - from[2];
   const length = Math.hypot(dx, dz);
   const thickness = options.t ?? .05;
-  const seg = options.seg ?? 1;
+  const segmentLength = options.seg ?? 1;
   court.b.group({
     at: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2],
     ry: Math.atan2(-dz, dx)
@@ -94,20 +96,20 @@ function addGirder(court, from, to, options = {}) {
     metal.box(length, height - thickness, thickness * .6, {
       color,
       foot: .12,
-      seg
+      seg: segmentLength
     });
     for (const item of [1, -1]) {
       metal.box(length, thickness, width, {
         at: [0, item * (height - thickness) / 2, 0],
         color: scaleColor(color, item > 0 ? 1.05 : .95),
-        bevel: seg > 1.5 ? 0 : .008,
-        seg
+        bevel: segmentLength > 1.5 ? 0 : .008,
+        seg: segmentLength
       });
       for (const item2 of [1, -1]) {
         metal.box(length, .09, .02, {
           at: [0, item * (height / 2 - thickness - .045), item2 * (thickness * .3 + .01)],
           color,
-          seg: seg * 1.4
+          seg: segmentLength * 1.4
         });
       }
     }
@@ -120,8 +122,8 @@ function addGirder(court, from, to, options = {}) {
         metal.box(.075, height - .12, width * .42, {
           at: [value3, 0, item3 * width * .23],
           color: scaleColor(color, .94),
-          bevel: seg > 1.5 ? 0 : .006,
-          seg: seg * 1.4
+          bevel: segmentLength > 1.5 ? 0 : .006,
+          seg: segmentLength * 1.4
         });
         if (value2.includes(item3)) {
           addRivets(metal, [value3, -height / 2 + .14, item3 * (width * .44 + .002)], [value3, height / 2 - .14, item3 * (width * .44 + .002)], [0, 0, item3], {
@@ -143,14 +145,15 @@ function addGirder(court, from, to, options = {}) {
     }
   });
 }
+// Build a solid web or alternating diagonal lacing between the column faces, with optional paint band, rivets, braced foot and head brackets.
 function addSteelColumn(court, options) {
   const metal = options.layer ?? court.std("metal");
   const width = options.w ?? .62;
   const depth = options.d ?? .5;
   const height = options.h;
   const color = options.color ?? "#3f5a52";
-  const color2 = scaleColor(color, 1.2);
-  const seg = Math.max(.8, height / (options.rivet === false ? 4 : 6));
+  const rivetColor = scaleColor(color, 1.2);
+  const segmentLength = Math.max(.8, height / (options.rivet === false ? 4 : 6));
   court.b.group({
     at: options.at,
     ry: options.ry,
@@ -158,23 +161,23 @@ function addSteelColumn(court, options) {
     scale: options.scale
   }, () => {
     const value = options.band ? [[0, options.band.h, options.band.color], [options.band.h, height, color]] : [[0, height, color]];
-    for (const [item, item2, color3] of value) {
+    for (const [item, item2, color2] of value) {
       const ratio = (item + item2) / 2;
       const value2 = item2 - item;
       for (const item3 of [1, -1]) {
         metal.box(width, value2, .035, {
           at: [0, ratio, item3 * (depth / 2 - .018)],
-          color: color3,
+          color: color2,
           bevel: .008,
           foot: item ? 0 : .4,
-          seg
+          seg: segmentLength
         });
       }
       if (!options.laced) {
         metal.box(.04, value2, depth - .06, {
           at: [0, ratio, 0],
-          color: scaleColor(color3, .8),
-          seg,
+          color: scaleColor(color2, .8),
+          seg: segmentLength,
           foot: item ? 0 : .4
         });
       }
@@ -182,8 +185,8 @@ function addSteelColumn(court, options) {
         for (const item5 of [1, -1]) {
           metal.box(.02, value2, .1, {
             at: [item4 * (width / 2 - .012), ratio, item5 * (depth / 2 - .08)],
-            color: scaleColor(color3, .9),
-            seg
+            color: scaleColor(color2, .9),
+            seg: segmentLength
           });
         }
       }
@@ -207,7 +210,7 @@ function addSteelColumn(court, options) {
       for (const item7 of [1, -1]) {
         for (const item8 of [1, -1]) {
           addRivets(metal, [item8 * (width / 2 - .05 * value3), .5, item7 * (depth / 2)], [item8 * (width / 2 - .05 * value3), height - .3, item7 * (depth / 2)], [0, 0, item7], {
-            color: color2,
+            color: rivetColor,
             pitch: .17 * value3,
             r: .018 * value3
           });
@@ -239,7 +242,7 @@ function addSteelColumn(court, options) {
         }));
         if (options.rivet !== false) {
           addRivets(metal, [-width * .7, .05, item9 * depth * .72], [width * .7, .05, item9 * depth * .72], [0, 1, 0], {
-            color: color2,
+            color: rivetColor,
             pitch: .3,
             r: .03
           });

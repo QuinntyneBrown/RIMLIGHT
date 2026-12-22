@@ -8,7 +8,7 @@ import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentat
 import { addBunting, addClothesline, addLaundry } from '../props/cloth.js'
 import { addAwning } from '../props/city.js'
 import { addFoliage, addGrass, addPalm, addTree, addTropicalPlant } from '../props/plants.js'
-import { addSign, buildCourtFromSpec, paintStarburst, paintText, skyPresets } from '../shared/environment.js'
+import { addSign, buildCourtFromSpec, environmentPaintText, paintStarburst, skyPresets } from '../shared/environment.js'
 import { addStool, addTable, addUmbrella, fenceLayer } from '../props/props.js'
 import { addTerrain } from '../props/land.js'
 import { addBurst } from '../shared/hoops.js'
@@ -3335,7 +3335,7 @@ function addCourtFences(court) {
       depth: 0,
       draw: (x, y, z) => {
         paintStepSign(x, y, z);
-        paintText(x, options[item], y * (item === "r" ? .44 : .52), z * .52, item === "r" ? 430 : 330, 60, {
+        environmentPaintText(x, options[item], y * (item === "r" ? .44 : .52), z * .52, item === "r" ? 430 : 330, 60, {
           color: "#5f9fb8",
           width: "expanded"
         });
@@ -3373,11 +3373,11 @@ function addCourtFences(court) {
       drawing.strokeStyle = morroPalette.coral;
       drawing.lineWidth = 3;
       drawing.strokeRect(4, 4, y - 8, z - 8);
-      paintText(drawing, "STEP 212", y / 2, z * .38, y - 26, 15, {
+      environmentPaintText(drawing, "STEP 212", y / 2, z * .38, y - 26, 15, {
         color: morroPalette.ink,
         width: "expanded"
       });
-      paintText(drawing, "OF 400", y / 2, z * .7, y - 60, 9, {
+      environmentPaintText(drawing, "OF 400", y / 2, z * .7, y - 60, 9, {
         color: morroPalette.coral,
         width: "expanded"
       });
@@ -3558,7 +3558,7 @@ function juiceStand(court, at, yaw) {
       size: [1.4, .34],
       kind: "decal",
       ppm: 150,
-      draw: (x, y, z) => paintText(x, "SUCO GELADO", y / 2, z / 2, y - 12, 20, {
+      draw: (x, y, z) => environmentPaintText(x, "SUCO GELADO", y / 2, z / 2, y - 12, 20, {
         color: morroPalette.ink
       })
     });
@@ -3984,7 +3984,7 @@ function buildMorroScene(court) {
       drawing.strokeStyle = morroPalette.sun;
       drawing.lineWidth = 3;
       drawing.strokeRect(6, 6, y - 12, z - 12);
-      paintText(drawing, "KITE CLUB", y / 2, z * .52, y - 90, 40, {
+      environmentPaintText(drawing, "KITE CLUB", y / 2, z * .52, y - 90, 40, {
         color: morroPalette.sun,
         width: "expanded"
       });

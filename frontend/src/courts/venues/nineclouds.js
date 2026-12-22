@@ -1,7 +1,7 @@
 // venue or props. See issues 053.
 
 import { SeededRandom, newColor, scaleColor } from '../../presentation/focus.js'
-import { addNeon, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintHalftone, paintTag, paintText } from '../shared/environment.js'
+import { addNeon, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintHalftone, paintTag } from '../shared/environment.js'
 import { AdditiveBlending, BackSide, Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, CustomBlending, DataTexture, DoubleSide, Float32BufferAttribute, FloatType, Group, InstancedBufferAttribute, InstancedBufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, Mesh, MirroredRepeatWrapping, OneFactor, OneMinusSrcAlphaFactor, RGBAFormat, ShaderMaterial, Sphere, SphereGeometry, SpotLight, Vector2, Vector3, Vector4 } from 'three'
 import { bakedLightScale, smoothPath } from '../shared/primitives.js'
 import { TextureBaker, latticeNoiseGLSL, makeCanvasTexture, varyColor } from '../../render/geometry.js'
@@ -129,7 +129,7 @@ function paintRooftop(ctx) {
   paintHalftone(ctx, -170, -20, 340, 190, "#5a3a78", 17, 0, .9);
   ctx.restore();
   paintClouds(ctx, 0, 78, 262, 176, ["#a79ad6", "#c3b2dd", "#e0a9b8"], "nine3");
-  paintText(ctx, "9", 2, 6, 74, 104, {
+  environmentPaintText(ctx, "9", 2, 6, 74, 104, {
     color: "#2c2358"
   });
 }
@@ -166,7 +166,7 @@ function paintRoofSign(ctx, width, height, index) {
   ctx.fillRect(0, 0, width, height);
   paintClouds(ctx, width * .2, height, width * .42, height * .78, sign.clouds, `s${index}`);
   paintClouds(ctx, width * .83, height, width * .36, height * .62, sign.clouds, `t${index}`);
-  paintText(ctx, sign.text, width * .5, height * .56, width * .56, height * .36, {
+  environmentPaintText(ctx, sign.text, width * .5, height * .56, width * .56, height * .36, {
     color: sign.ink,
     width: "expanded"
   });
@@ -195,7 +195,7 @@ function paintRadioAd(ctx, width, height) {
   ctx.fillRect(0, 0, width, height);
   paintClouds(ctx, width * .16, height, width * .34, height * .86, ["#2b2259", "#3a2d6c"], "w0");
   paintClouds(ctx, width * .86, height, width * .3, height * .66, ["#1b4653", "#235a63"], "w1");
-  paintText(ctx, "CLOUD REPORT", width * .5, height * .42, width * .88, height * .5, {
+  environmentPaintText(ctx, "CLOUD REPORT", width * .5, height * .42, width * .88, height * .5, {
     color: "#c9a0a8",
     stretch: true,
     shadow: {
@@ -204,7 +204,7 @@ function paintRadioAd(ctx, width, height) {
       y: 3
     }
   });
-  paintText(ctx, "NIGHTLY   ELEVEN LISTENERS", width * .5, height * .84, width * .6, height * .11, {
+  environmentPaintText(ctx, "NIGHTLY   ELEVEN LISTENERS", width * .5, height * .84, width * .6, height * .11, {
     color: "#a08ac0",
     width: "expanded"
   });
@@ -252,15 +252,15 @@ function paintElevator(ctx, width, height) {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#231a3c";
   ctx.fillRect(5, 5, width - 10, height * .5);
-  paintText(ctx, "ELEVATOR", width / 2, height * .17, width * .8, height * .17, {
+  environmentPaintText(ctx, "ELEVATOR", width / 2, height * .17, width * .8, height * .17, {
     color: "#e8c15a",
     stretch: true
   });
-  paintText(ctx, "IS BROKEN", width / 2, height * .38, width * .8, height * .17, {
+  environmentPaintText(ctx, "IS BROKEN", width / 2, height * .38, width * .8, height * .17, {
     color: "#e8c15a",
     stretch: true
   });
-  paintText(ctx, "SO IS YOUR JUMPER", width / 2, height * .74, width * .84, height * .2, {
+  environmentPaintText(ctx, "SO IS YOUR JUMPER", width / 2, height * .74, width * .84, height * .2, {
     color: "#231a3c",
     stretch: true
   });
@@ -960,14 +960,14 @@ const neonPanel = (ctx, x, y, width, height) => {
 };
 function neonCaption(ctx, text, x, y, width, height, color, weight = "normal") {
   startGlow(ctx, color, 15);
-  paintText(ctx, text, x, y, width, height, {
+  environmentPaintText(ctx, text, x, y, width, height, {
     color,
     width: weight,
     weight: 700
   });
   stopGlow(ctx);
   ctx.globalAlpha = .45;
-  paintText(ctx, text, x, y, width, height, {
+  environmentPaintText(ctx, text, x, y, width, height, {
     color: "#ffffff",
     width: weight,
     weight: 500

@@ -4,7 +4,7 @@ import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
 import { appendChunk, cssColor, latticeNoiseGLSL, latticeUniforms, modifyShader, prependChunk, varyColor } from '../../render/geometry.js'
 import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, MathUtils, Mesh, ShaderMaterial, SphereGeometry, Vector3, Vector4 } from 'three'
 import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentation/focus.js'
-import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, paintText, skyPresets } from '../shared/environment.js'
+import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, skyPresets } from '../shared/environment.js'
 import { addBarrel, addCrate, addPallet, addRailing, fenceLayer } from '../props/props.js'
 import { addTruss } from '../props/steel.js'
 import { addBurst, addHalo, addLightCone, addParticles, addSmoke, addSparks, addSteam } from '../shared/hoops.js'
@@ -304,7 +304,7 @@ function paintIceCube(ctx, x, y, size, options = {}) {
   ctx.restore();
   ctx.save();
   ctx.transform(hexHeight, -.5, 0, 1, 0, 0);
-  paintText(ctx, options.num ?? "9", size * .5, size * .52, size * .62, size * .66, {
+  environmentPaintText(ctx, options.num ?? "9", size * .5, size * .52, size * .62, size * .66, {
     color
   });
   ctx.restore();
@@ -454,11 +454,11 @@ function paintWinterPoster(ctx, width, height, random) {
       y: 11
     }
   };
-  paintText(ctx, "SUN", width * .155, height * .45, width * .23, height * .36, {
+  environmentPaintText(ctx, "SUN", width * .155, height * .45, width * .23, height * .36, {
     color: "#ffc04a",
     ...options
   });
-  paintText(ctx, "ON ICE", width * .84, height * .45, width * .27, height * .36, {
+  environmentPaintText(ctx, "ON ICE", width * .84, height * .45, width * .27, height * .36, {
     color: "#bfeaf4",
     stroke: options.stroke,
     shadow: {
@@ -467,7 +467,7 @@ function paintWinterPoster(ctx, width, height, random) {
       y: 11
     }
   });
-  paintText(ctx, "BACK IN FEBRUARY", width * .84, height * .685, width * .27, height * .075, {
+  environmentPaintText(ctx, "BACK IN FEBRUARY", width * .84, height * .685, width * .27, height * .075, {
     color: frostGrey,
     width: "expanded",
     stretch: true
@@ -546,7 +546,7 @@ function paintColdStorage(ctx, width, height, random) {
     }
   }
   ctx.stroke();
-  paintText(ctx, "COLD STORAGE", width * .5, height * .235, width * .93, height * .33, {
+  environmentPaintText(ctx, "COLD STORAGE", width * .5, height * .235, width * .93, height * .33, {
     color: "#d2eef5",
     stroke: {
       color: iceInk,
@@ -565,7 +565,7 @@ function paintColdStorage(ctx, width, height, random) {
     length: height * .09,
     width: 7
   });
-  paintText(ctx, "NO SUN  NO PROBLEM", width * .5, height * .53, width * .36, height * .07, {
+  environmentPaintText(ctx, "NO SUN  NO PROBLEM", width * .5, height * .53, width * .36, height * .07, {
     color: "#ffd9a6",
     width: "expanded"
   });
@@ -576,16 +576,16 @@ const icePosters = {
   sun: (drawing, y, z) => {
     drawing.fillStyle = "#07151f";
     drawing.fillRect(0, 0, y, z);
-    paintText(drawing, "NEXT SUNRISE", y * .5, z * .2, y * .86, z * .18, {
+    environmentPaintText(drawing, "NEXT SUNRISE", y * .5, z * .2, y * .86, z * .18, {
       color: "#86d8ea",
       width: "expanded"
     });
-    paintText(drawing, "FEB 4", y * .5, z * .6, y * .84, z * .44, {
+    environmentPaintText(drawing, "FEB 4", y * .5, z * .6, y * .84, z * .44, {
       color: "#ffb450",
       width: "expanded",
       stretch: true
     });
-    paintText(drawing, "WEATHER PERMITTING", y * .5, z * .91, y * .7, z * .08, {
+    environmentPaintText(drawing, "WEATHER PERMITTING", y * .5, z * .91, y * .7, z * .08, {
       color: "#5f8ea0",
       width: "expanded"
     });
@@ -594,11 +594,11 @@ const icePosters = {
     drawing.fillStyle = cssColor(blendColors(portNavy, "#000000", .2));
     drawing.fillRect(0, 0, y, z);
     paintIceCube(drawing, z * .5, z * .5, z * .38);
-    paintText(drawing, "KEEP FROZEN", y * .5 + z * .42, z * .36, y - z * 1.15, z * .34, {
+    environmentPaintText(drawing, "KEEP FROZEN", y * .5 + z * .42, z * .36, y - z * 1.15, z * .34, {
       color: iceBlue,
       width: "expanded"
     });
-    paintText(drawing, "THIS SIDE UP, ANKLES DOWN", y * .5 + z * .42, z * .72, y - z * 1.2, z * .14, {
+    environmentPaintText(drawing, "THIS SIDE UP, ANKLES DOWN", y * .5 + z * .42, z * .72, y - z * 1.2, z * .14, {
       color: "#d9a060",
       width: "expanded"
     });
@@ -1098,7 +1098,7 @@ function makeContainerSigns(court) {
   });
   return {
     lines: [apply("varrow", 4.2, 1.2, 78, (x, y, z) => {
-      paintText(x, "VARROW LINE", y * .58, z * .5, y * .76, z * .46, {
+      environmentPaintText(x, "VARROW LINE", y * .58, z * .5, y * .76, z * .46, {
         color: craneGrey,
         width: "expanded"
       });
@@ -1112,11 +1112,11 @@ function makeContainerSigns(court) {
         x.stroke();
       }
     }), apply("sunk", 4.2, 1.2, 78, (x, y, z) => {
-      paintText(x, "SUNK COST", y * .5, z * .36, y * .9, z * .5, {
+      environmentPaintText(x, "SUNK COST", y * .5, z * .36, y * .9, z * .5, {
         color: craneGrey,
         width: "expanded"
       });
-      paintText(x, "OCEAN FREIGHT", y * .5, z * .8, y * .8, z * .2, {
+      environmentPaintText(x, "OCEAN FREIGHT", y * .5, z * .8, y * .8, z * .2, {
         color: craneGrey,
         width: "expanded"
       });
@@ -1125,18 +1125,18 @@ function makeContainerSigns(court) {
       x.beginPath();
       x.arc(z * .5, z * .5, z * .4, 0, 7);
       x.fill();
-      paintText(x, "M", z * .5, z * .5, z * .5, z * .44, {
+      environmentPaintText(x, "M", z * .5, z * .5, z * .5, z * .44, {
         color: portNavy
       });
-      paintText(x, "MOTHBALL", y * .63, z * .38, y * .66, z * .44, {
+      environmentPaintText(x, "MOTHBALL", y * .63, z * .38, y * .66, z * .44, {
         color: craneGrey
       });
-      paintText(x, "WINTER STORAGE", y * .63, z * .76, y * .66, z * .2, {
+      environmentPaintText(x, "WINTER STORAGE", y * .63, z * .76, y * .66, z * .2, {
         color: craneGrey,
         width: "expanded"
       });
     }), apply("brine", 4.2, 1.2, 78, (x, y, z) => {
-      paintText(x, "BRINE & SONS", y * .5, z * .5, y * .94, z * .62, {
+      environmentPaintText(x, "BRINE & SONS", y * .5, z * .5, y * .94, z * .62, {
         color: craneGrey,
         width: "condensed",
         stretch: true
@@ -1149,17 +1149,17 @@ function makeContainerSigns(court) {
       drawing.lineTo(96, z * .86);
       drawing.lineTo(52, z * .62);
       drawing.fill();
-      paintText(drawing, "TRUE NORTH", y * .62, z * .5, y * .68, z * .5, {
+      environmentPaintText(drawing, "TRUE NORTH", y * .62, z * .5, y * .68, z * .5, {
         color: craneGrey,
         skew: .18
       });
     })],
     id: apply("id", 1.5, .72, 120, (x, y, z) => {
-      paintText(x, "PVRU 904 112  7", y * .5, z * .18, y * .96, z * .24, {
+      environmentPaintText(x, "PVRU 904 112  7", y * .5, z * .18, y * .96, z * .24, {
         color: craneGrey,
         weight: 700
       });
-      ["MAX GW   30 480 KG", "TARE      2 230 KG", "ONE WAY UP, MOSTLY"].forEach((item, index) => paintText(x, item, y * .5, z * (.48 + index * .2), y * .9, z * .13, {
+      ["MAX GW   30 480 KG", "TARE      2 230 KG", "ONE WAY UP, MOSTLY"].forEach((item, index) => environmentPaintText(x, item, y * .5, z * (.48 + index * .2), y * .9, z * .13, {
         color: craneGrey,
         weight: 600
       }));
@@ -1169,12 +1169,12 @@ function makeContainerSigns(court) {
       drawing.fillRect(0, 0, y, z * .5);
       drawing.fillStyle = snowWhite;
       drawing.fillRect(0, z * .5, y, z * .5);
-      paintText(drawing, "MARKED FRAGILE.", y * .5, z * .25, y * .88, z * .28, {
+      environmentPaintText(drawing, "MARKED FRAGILE.", y * .5, z * .25, y * .88, z * .28, {
         color: snowWhite,
         width: "condensed",
         stretch: true
       });
-      paintText(drawing, "THROWN ANYWAY.", y * .5, z * .75, y * .88, z * .28, {
+      environmentPaintText(drawing, "THROWN ANYWAY.", y * .5, z * .75, y * .88, z * .28, {
         color: iceInk,
         width: "condensed",
         stretch: true
@@ -1452,7 +1452,7 @@ function paintPortName(court) {
         drawing.strokeStyle = "#7f9fb0";
         drawing.lineWidth = 7;
         drawing.strokeRect(9, 9, y2 - 18, z2 - 18);
-        paintText(drawing, x, y2 / 2, z2 / 2, y2 * .9, z2 * .6, {
+        environmentPaintText(drawing, x, y2 / 2, z2 / 2, y2 * .9, z2 * .6, {
           color: "#dfeaee",
           width: "expanded",
           stretch: true
@@ -1661,19 +1661,19 @@ function paintIcebox(ctx) {
   ctx.rect(-1370, -840, 2740, 1680);
   ctx.rect(-value6, -value7, 2 * value6, 2 * value7);
   ctx.fill("evenodd");
-  paintText(ctx, "THE ICEBOX", 0, 772, 1180, 92, {
+  environmentPaintText(ctx, "THE ICEBOX", 0, 772, 1180, 92, {
     color: "#9fc4d3",
     width: "expanded"
   });
-  paintText(ctx, "DOCK 9", -940, 772, 380, 84, {
+  environmentPaintText(ctx, "DOCK 9", -940, 772, 380, 84, {
     color: "#c85a20",
     width: "expanded"
   });
-  paintText(ctx, "DOCK 9", 940, 772, 380, 84, {
+  environmentPaintText(ctx, "DOCK 9", 940, 772, 380, 84, {
     color: "#c85a20",
     width: "expanded"
   });
-  paintText(ctx, "COLD STORAGE", 0, -770, 900, 80, {
+  environmentPaintText(ctx, "COLD STORAGE", 0, -770, 900, 80, {
     color: "#b9521e",
     width: "expanded"
   });
@@ -1681,7 +1681,7 @@ function paintIcebox(ctx) {
     ctx.save();
     ctx.translate(item * 1312, 0);
     ctx.rotate(-item * Math.PI / 2);
-    paintText(ctx, "PORT VARROW", 0, 0, 900, 74, {
+    environmentPaintText(ctx, "PORT VARROW", 0, 0, 900, 74, {
       color: "#7da3b4",
       width: "expanded"
     });
@@ -1706,7 +1706,7 @@ function paintIcebox(ctx) {
           ctx.stroke();
         }
       }
-      paintText(ctx, `${item < 0 ? "A" : "B"}${item3 < 0 ? "01" : "02"}`, value8, value9, 210, 92, {
+      environmentPaintText(ctx, `${item < 0 ? "A" : "B"}${item3 < 0 ? "01" : "02"}`, value8, value9, 210, 92, {
         color: "#86aabc"
       });
     }
@@ -1899,7 +1899,7 @@ function addStorageSigns(court) {
         right: "#24435a",
         ink: "#0c1a26"
       });
-      paintText(x, "COLD STORAGE", y * .5 + z * .5, z * .52, y - z * 1.5, z * .62, {
+      environmentPaintText(x, "COLD STORAGE", y * .5 + z * .5, z * .52, y - z * 1.5, z * .62, {
         color: "#34546c",
         width: "expanded"
       });
@@ -1911,7 +1911,7 @@ function addStorageSigns(court) {
     ppm: 100,
     draw: (x, y, z) => {
       paintStripes(x, 0, z * .2, y * .2, z * .6, 14, "#7a4a16", "#0d1a26");
-      paintText(x, "KEEP OFF THE ICE", y * .62, z * .52, y * .7, z * .5, {
+      environmentPaintText(x, "KEEP OFF THE ICE", y * .62, z * .52, y * .7, z * .5, {
         color: "#34546c",
         width: "expanded"
       });
@@ -3014,7 +3014,7 @@ function addShipName(court) {
     size: [6.9, 1.1],
     ppm: 100,
     draw: (x, y, z) => {
-      paintText(x, "LONG SUMMER", y / 2, z / 2, y * .97, z * .9, {
+      environmentPaintText(x, "LONG SUMMER", y / 2, z / 2, y * .97, z * .9, {
         color: "#ced9dd",
         width: "expanded",
         stretch: true
@@ -3088,7 +3088,7 @@ function addShipName(court) {
     size: [.7, 3.4],
     ppm: 110,
     draw: (x, y, z) => {
-      ["5M", "8", "6", "4", "2", "4M", "8", "6"].forEach((item4, index) => paintText(x, item4, y * .5, 22 + index * (z - 44) / 7, y * .8, 21, {
+      ["5M", "8", "6", "4", "2", "4M", "8", "6"].forEach((item4, index) => environmentPaintText(x, item4, y * .5, 22 + index * (z - 44) / 7, y * .8, 21, {
         color: "#c4d0d4",
         weight: 800
       }));
@@ -4390,7 +4390,7 @@ const buildIcebox = context => {
       },
       decal: value => {
         paintIceCube(value, -77, -39, 9);
-        paintText(value, "DOCK 9", 68, -42, 30, 8, {
+        environmentPaintText(value, "DOCK 9", 68, -42, 30, 8, {
           color: "#d4581a",
           width: "expanded"
         });

@@ -4,21 +4,22 @@ import { addHalo, addLightCone } from '../shared/hoops.js'
 import { blendColors, newColor, scaleColor } from '../../presentation/focus.js'
 import { hangingCurve, smoothPath } from '../shared/primitives.js'
 
+// Aim the lamp by transforming two points into world space and share a phase between the optional halo and beam even when lamp power is zero.
 function addFixture(court, at, options) {
   const world = court.b.world(at);
   const direction = options.dir ?? [0, -1, 0];
   const magnitude = Math.hypot(direction[0], direction[1], direction[2]) || 1;
-  const value = court.b.world([at[0] + direction[0] / magnitude, at[1] + direction[1] / magnitude, at[2] + direction[2] / magnitude]);
-  const dir = [value[0] - world[0], value[1] - world[1], value[2] - world[2]];
-  const angle = options.angle ?? 62;
+  const worldAimPoint = court.b.world([at[0] + direction[0] / magnitude, at[1] + direction[1] / magnitude, at[2] + direction[2] / magnitude]);
+  const worldDirection = [worldAimPoint[0] - world[0], worldAimPoint[1] - world[1], worldAimPoint[2] - world[2]];
+  const angleDegrees = options.angle ?? 62;
   if ((options.power ?? 12) > 0) {
     court.lamps.push({
       at: world,
       color: options.color,
       power: options.power ?? 12,
       range: options.range ?? 11,
-      dir,
-      angle,
+      dir: worldDirection,
+      angle: angleDegrees,
       soft: .7
     });
   }
@@ -31,14 +32,14 @@ function addFixture(court, at, options) {
       team: options.team
     });
   }
-  const value2 = options.beam ?? 3.2;
-  if (value2 > 0) {
-    const ratio = value2 / magnitude;
+  const beamLength = options.beam ?? 3.2;
+  if (beamLength > 0) {
+    const ratio = beamLength / magnitude;
     addLightCone(court, {
       at,
       to: [at[0] + direction[0] * ratio, at[1] + direction[1] * ratio, at[2] + direction[2] * ratio],
       r0: options.r0 ?? .14,
-      r: options.beamR ?? value2 * Math.tan(Math.min(48, angle * .62) * .01745),
+      r: options.beamR ?? beamLength * Math.tan(Math.min(48, angleDegrees * .62) * .01745),
       color: options.color,
       intensity: options.beamK ?? .3,
       fx: options.fx,
@@ -49,12 +50,13 @@ function addFixture(court, at, options) {
   }
 }
 const tintLamp = (color, intensity) => blendColors(color, "#ffffff", .35).multiplyScalar(intensity);
+// Build a tube, cage, bulb or shade in the hanging fixture's transform and synchronize the glowing surface with the attached light.
 function addPendantLamp(court, options) {
   const radius = options.r ?? .26;
   const metalColor = options.metal ?? "#2e3336";
   const metal = court.std("metal");
   const glow = court.std("glow");
-  const options2 = {
+  const glowEffects = {
     fx: options.fx,
     phase: options.phase ?? court.rng.next(),
     survives: options.survives,
@@ -83,7 +85,7 @@ function addPendantLamp(court, options) {
         at: [0, .02, 0],
         color: tintLamp(options.color, 4),
         bevel: .012,
-        ...options2
+        ...glowEffects
       });
     } else if (options.style === "cage") {
       metal.lathe([[.05, .2], [.09, .16], [.1, .1]], {
@@ -93,7 +95,7 @@ function addPendantLamp(court, options) {
       glow.lathe([[.02, -.12], [.062, -.09], [.072, .02], [.07, .1]], {
         color: tintLamp(options.color, 5),
         sides: 12,
-        ...options2
+        ...glowEffects
       });
       for (let index = 0; index < 6; index++) {
         const value2 = index * 1.047;
@@ -113,7 +115,7 @@ function addPendantLamp(court, options) {
         glow.sphere(.055, {
           color: tintLamp(options.color, 6),
           sides: 10,
-          ...options2
+          ...glowEffects
         });
       } else {
         metal.lathe([[radius, 0], [radius * 1.03, .012], [radius * .8, radius * .22], [radius * .34, radius * .5], [radius * .24, radius * .82], [.02, radius * .86]], {
@@ -123,30 +125,31 @@ function addPendantLamp(court, options) {
         glow.lathe([[radius * .3, radius * .44], [radius * .78, radius * .2], [radius * .985, .004]], {
           color: tintLamp(options.color, .9),
           sides: 20,
-          ...options2
+          ...glowEffects
         });
         glow.sphere(radius * .3, {
           at: [0, radius * .2, 0],
           color: tintLamp(options.color, 7),
           sides: 10,
-          ...options2
+          ...glowEffects
         });
       }
     }
     addFixture(court, [0, options.style === "tube" ? 0 : radius * .1, 0], {
       r0: radius * .8,
       ...options,
-      phase: options2.phase
+      phase: glowEffects.phase
     });
   });
 }
+// Mount a globe, shade, floodlights or streetlight arms on a pole and use only the head at index floor(heads / 2) to light a flood bank.
 function addStreetLamp(court, options) {
   const height = options.h ?? (options.style === "flood" ? 8 : options.style === "globe" ? 3.4 : 6);
   const metalColor = options.metal ?? "#33393d";
-  const value = options.arm ?? 1.6;
-  const value2 = court.std("metal");
-  const value3 = court.std("glow");
-  const options2 = {
+  const armLength = options.arm ?? 1.6;
+  const metalLayer = court.std("metal");
+  const glowLayer = court.std("glow");
+  const glowEffects = {
     fx: options.fx,
     phase: options.phase ?? court.rng.next(),
     survives: options.survives,
@@ -158,51 +161,51 @@ function addStreetLamp(court, options) {
     rot: options.rot,
     scale: options.scale
   }, () => {
-    value2.lathe([[.17, 0], [.17, .04], [.12, .1], [.105, .7], [.085, .78], [.075, .8]], {
+    metalLayer.lathe([[.17, 0], [.17, .04], [.12, .1], [.105, .7], [.085, .78], [.075, .8]], {
       color: metalColor,
       sides: 12,
       foot: .4
     });
-    value2.cyl(.07, .05, height - .8, {
+    metalLayer.cyl(.07, .05, height - .8, {
       at: [0, .8, 0],
       color: metalColor,
       sides: 10
     });
     const apply = (x, y, z) => {
-      value2.tube(smoothPath([[0, y - .9, 0], [0, y - .25, x * .12], [0, y, x * .45], [0, y + .06, x]], 14), .035, {
+      metalLayer.tube(smoothPath([[0, y - .9, 0], [0, y - .25, x * .12], [0, y, x * .45], [0, y + .06, x]], 14), .035, {
         color: metalColor,
         sides: 7
       });
-      value2.box(.26, .11, .62, {
+      metalLayer.box(.26, .11, .62, {
         at: [0, y + .05, x + z * .28],
         color: metalColor,
         bevel: .04
       });
-      value3.box(.18, .03, .42, {
+      glowLayer.box(.18, .03, .42, {
         at: [0, y - .012, x + z * .3],
         color: tintLamp(options.color, 6),
         bevel: .01,
-        ...options2
+        ...glowEffects
       });
       addFixture(court, [0, y - .05, x + z * .3], {
         power: 20,
         range: 13,
         beam: y * .8,
         ...options,
-        phase: options2.phase
+        phase: glowEffects.phase
       });
     };
     if (options.style === "globe") {
-      value2.lathe([[.05, 0], [.13, .05], [.13, .1]], {
+      metalLayer.lathe([[.05, 0], [.13, .05], [.13, .1]], {
         at: [0, height, 0],
         color: metalColor,
         sides: 12
       });
-      value3.sphere(.2, {
+      glowLayer.sphere(.2, {
         at: [0, height + .27, 0],
         color: tintLamp(options.color, 2.6),
         sides: 14,
-        ...options2
+        ...glowEffects
       });
       addFixture(court, [0, height + .27, 0], {
         power: 8,
@@ -211,31 +214,31 @@ function addStreetLamp(court, options) {
         beam: 0,
         halo: 1.3,
         ...options,
-        phase: options2.phase
+        phase: glowEffects.phase
       });
     } else if (options.style === "flood") {
-      const value4 = options.heads ?? 3;
-      value2.box(.35 * value4 + .2, .09, .09, {
+      const value = options.heads ?? 3;
+      metalLayer.box(.35 * value + .2, .09, .09, {
         at: [0, height, 0],
         color: metalColor,
         bevel: .01
       });
-      for (let index = 0; index < value4; index++) {
-        const value5 = (index - (value4 - 1) / 2) * .42;
+      for (let index = 0; index < value; index++) {
+        const value2 = (index - (value - 1) / 2) * .42;
         court.b.group({
-          at: [value5, height + .02, .1],
+          at: [value2, height + .02, .1],
           rot: [.62, 0, 0]
         }, () => {
-          value2.box(.36, .28, .12, {
+          metalLayer.box(.36, .28, .12, {
             color: metalColor,
             bevel: .025
           });
-          value3.box(.3, .22, .01, {
+          glowLayer.box(.3, .22, .01, {
             at: [0, 0, .065],
             color: tintLamp(options.color, 7),
-            ...options2
+            ...glowEffects
           });
-          if (index === value4 >> 1) {
+          if (index === value >> 1) {
             addFixture(court, [0, 0, .1], {
               power: 26,
               range: 20,
@@ -245,37 +248,38 @@ function addStreetLamp(court, options) {
               beam: height * .9,
               beamK: .16,
               ...options,
-              phase: options2.phase
+              phase: glowEffects.phase
             });
           }
         });
       }
     } else {
       if (options.style === "shade") {
-        value2.tube(smoothPath([[0, height - .5, 0], [0, height + .1, .1], [0, height + .28, value * .5], [0, height, value]], 14), .026, {
+        metalLayer.tube(smoothPath([[0, height - .5, 0], [0, height + .1, .1], [0, height + .28, armLength * .5], [0, height, armLength]], 14), .026, {
           color: metalColor,
           sides: 7
         });
         addPendantLamp(court, {
           ...options,
           style: "shade",
-          at: [0, height - .22, value],
+          at: [0, height - .22, armLength],
           ry: 0,
           rot: undefined,
           scale: 1,
           drop: .02,
           r: .3,
-          phase: options2.phase
+          phase: glowEffects.phase
         });
       } else {
-        apply(value, height, 1);
+        apply(armLength, height, 1);
         if (options.style === "twin") {
-          apply(-value, height, -1);
+          apply(-armLength, height, -1);
         }
       }
     }
   });
 }
+// Keep colors and chase phases continuous across sagging cable spans and optionally register a lamp at bulb indices 1, 4, 7 and so on.
 function addStringLights(court, options) {
   const glow = court.std("glow");
   const metal = court.std("metal");
@@ -356,6 +360,7 @@ function addStringLights(court, options) {
     }
   }
 }
+// Repeat the chase effect every six units along the path and place optional lamps at 1.5-unit intervals starting 0.75 units into each segment.
 function addLightStrip(court, path, options) {
   const glow = court.std("glow");
   let offset = 0;
@@ -393,6 +398,7 @@ function addLightStrip(court, path, options) {
     offset += distance;
   }
 }
+// Pair an orange world-space lamp of range eight with a twinkling halo attached to the fire's local position.
 const addFireGlow = (court, at, power = 9) => {
   court.lamps.push({
     at: court.b.world(at),

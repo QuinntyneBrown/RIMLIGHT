@@ -86,6 +86,7 @@ const terrainShapes = {
     }
   }
 };
+// Generate seeded ridges with one segment per degree at normal detail or one per two degrees at low detail, keeping at least eight and deriving the culling box from the vertices.
 function addTerrain(court, options) {
   const kind = options.kind ?? "hills";
   const {
@@ -95,82 +96,82 @@ function addTerrain(court, options) {
     ...defaults
   } = terrainShapes[kind];
   const layers = options.layers ?? 3;
-  const [value, value2] = options.radius ?? defaults.radius;
-  const [items, items2] = (options.arc ?? [-115, 115]).map(item => item * Math.PI / 180);
-  const [value3, value4] = options.height ?? defaults.height;
-  const value5 = options.span ?? 60;
-  const value6 = options.at ?? [0, 0, 0];
-  const value7 = terrainNoise(`ridge:${kind}:${options.seed ?? 1}`);
-  const maxValue = Math.max(8, Math.round((items2 - items) * 180 / Math.PI * (court.quality.detail ? 1 : .5)));
-  const value8 = maxValue + 1;
-  const values = [];
-  const items3 = [];
-  const items4 = [];
-  const items5 = [];
+  const [innerRadius, outerRadius] = options.radius ?? defaults.radius;
+  const [startRadians, endRadians] = (options.arc ?? [-115, 115]).map(item => item * Math.PI / 180);
+  const [nearHeight, farHeight] = options.height ?? defaults.height;
+  const featureSpan = options.span ?? 60;
+  const origin = options.at ?? [0, 0, 0];
+  const noise = terrainNoise(`ridge:${kind}:${options.seed ?? 1}`);
+  const arcSegments = Math.max(8, Math.round((endRadians - startRadians) * 180 / Math.PI * (court.quality.detail ? 1 : .5)));
+  const verticesPerRow = arcSegments + 1;
+  const positions = [];
+  const ridgeCoordinates = [];
+  const hazeAndLayer = [];
+  const indices = [];
   for (let index = 0; index < layers; index++) {
-    const value9 = layers > 1 ? index / (layers - 1) : 0;
-    const ratio = (value2 - value) / layers;
-    const value10 = value + ratio * index;
-    const value11 = value3 + (value4 - value3) * value9;
-    const value12 = value5 * (1 + .5 * value9);
-    const ratio2 = values.length / 3;
+    const value = layers > 1 ? index / (layers - 1) : 0;
+    const ratio = (outerRadius - innerRadius) / layers;
+    const value2 = innerRadius + ratio * index;
+    const value3 = nearHeight + (farHeight - nearHeight) * value;
+    const value4 = featureSpan * (1 + .5 * value);
+    const ratio2 = positions.length / 3;
     rows.forEach((item, index2) => {
-      for (let index3 = 0; index3 <= maxValue; index3++) {
-        const value15 = items + (items2 - items) * index3 / maxValue;
-        const value16 = value15 * value10;
-        const value17 = value10 + item * ratio;
-        const value18 = items2 - items > 6.2 ? 1 : MathUtils.smoothstep(Math.min(index3, maxValue - index3) / maxValue, 0, .12);
-        const value19 = index2 === 0 ? -3 : form(value7, value16 / value12 + index * 13.3, index, item, value12 / value11, ratio / value11) * value11 * value18;
-        values.push(value6[0] + Math.sin(value15) * value17, value6[1] + value19, value6[2] - Math.cos(value15) * value17);
-        items3.push(value16, value19, value19 / Math.max(value11, .01));
-        items4.push(options.haze.amount * (.4 + .6 * value9), index + 1);
-        if (index3 < maxValue && index2 < rows.length - 1) {
-          const value20 = ratio2 + index3 + index2 * value8;
-          items5.push(value20, value20 + 1, value20 + value8 + 1, value20, value20 + value8 + 1, value20 + value8);
+      for (let index3 = 0; index3 <= arcSegments; index3++) {
+        const value5 = startRadians + (endRadians - startRadians) * index3 / arcSegments;
+        const value6 = value5 * value2;
+        const value7 = value2 + item * ratio;
+        const value8 = endRadians - startRadians > 6.2 ? 1 : MathUtils.smoothstep(Math.min(index3, arcSegments - index3) / arcSegments, 0, .12);
+        const value9 = index2 === 0 ? -3 : form(noise, value6 / value4 + index * 13.3, index, item, value4 / value3, ratio / value3) * value3 * value8;
+        positions.push(origin[0] + Math.sin(value5) * value7, origin[1] + value9, origin[2] - Math.cos(value5) * value7);
+        ridgeCoordinates.push(value6, value9, value9 / Math.max(value3, .01));
+        hazeAndLayer.push(options.haze.amount * (.4 + .6 * value), index + 1);
+        if (index3 < arcSegments && index2 < rows.length - 1) {
+          const value10 = ratio2 + index3 + index2 * verticesPerRow;
+          indices.push(value10, value10 + 1, value10 + verticesPerRow + 1, value10, value10 + verticesPerRow + 1, value10 + verticesPerRow);
         }
       }
     });
   }
-  const bufferGeometry = new BufferGeometry();
-  const apply = (first, second) => new BufferAttribute(new Float32Array(first), second);
-  bufferGeometry.setAttribute("position", apply(values, 3));
-  bufferGeometry.setAttribute("aR", apply(items3, 3));
-  bufferGeometry.setAttribute("aS", apply(items4, 2));
-  bufferGeometry.setIndex(items5);
-  bufferGeometry.computeVertexNormals();
+  const geometry = new BufferGeometry();
+  const floatAttribute = (first, second) => new BufferAttribute(new Float32Array(first), second);
+  geometry.setAttribute("position", floatAttribute(positions, 3));
+  geometry.setAttribute("aR", floatAttribute(ridgeCoordinates, 3));
+  geometry.setAttribute("aS", floatAttribute(hazeAndLayer, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
   const {
-    key,
-    hemi
+    key: keyLight,
+    hemi: hemisphereLight
   } = court.look;
   const lights = options.lights;
-  const values2 = lights?.colors ?? ["#ffc27a", "#ffe0b0"];
-  const value13 = newColor(options.color);
-  const value14 = modifyShader(new MeshBasicMaterial({
+  const lampColors = lights?.colors ?? ["#ffc27a", "#ffe0b0"];
+  const rockColor = newColor(options.color);
+  const material = modifyShader(new MeshBasicMaterial({
     fog: false
-  }), `ridge:${kind}`, material => {
-    Object.assign(material.uniforms, {
+  }), `ridge:${kind}`, material2 => {
+    Object.assign(material2.uniforms, {
       ...latticeUniforms,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uHaze: {
         value: newColor(options.haze.color)
       },
       uSun: {
-        value: new Vector3(...(options.sun ?? key.dir)).normalize()
+        value: new Vector3(...(options.sun ?? keyLight.dir)).normalize()
       },
       uAmb: {
-        value: newColor(hemi.sky).multiplyScalar(hemi.intensity * .32)
+        value: newColor(hemisphereLight.sky).multiplyScalar(hemisphereLight.intensity * .32)
       },
       uKey: {
-        value: newColor(key.color).multiplyScalar(key.intensity * .3)
+        value: newColor(keyLight.color).multiplyScalar(keyLight.intensity * .3)
       },
       uRock: {
-        value: value13
+        value: rockColor
       },
       uRock2: {
-        value: options.color2 !== undefined ? newColor(options.color2) : value13.clone().multiplyScalar(.72)
+        value: options.color2 !== undefined ? newColor(options.color2) : rockColor.clone().multiplyScalar(.72)
       },
       uSnow: {
-        value: options.snow ? newColor(options.snow.color) : value13
+        value: options.snow ? newColor(options.snow.color) : rockColor
       },
       uG: {
         value: new Vector4(...stroke, options.snow?.from ?? 9)
@@ -179,14 +180,14 @@ function addTerrain(court, options) {
         value: new Vector2(lights?.amount ?? 0, lights?.survives ?? .4)
       },
       uLampA: {
-        value: newColor(values2[0])
+        value: newColor(lampColors[0])
       },
       uLampB: {
-        value: newColor(values2[values2.length - 1])
+        value: newColor(lampColors[lampColors.length - 1])
       }
     });
-    material.vertexShader = material.vertexShader.replace(...appendChunk("common", "attribute vec3 aR; attribute vec2 aS; varying vec3 vR, vUp; flat varying vec2 vS; varying float vX;")).replace(...appendChunk("begin_vertex", "vR = aR; vS = aS; vUp = normal; vX = position.x;"));
-    material.fragmentShader = material.fragmentShader.replace(...appendChunk("common", `#define K_LATTICE
+    material2.vertexShader = material2.vertexShader.replace(...appendChunk("common", "attribute vec3 aR; attribute vec2 aS; varying vec3 vR, vUp; flat varying vec2 vS; varying float vX;")).replace(...appendChunk("begin_vertex", "vR = aR; vS = aS; vUp = normal; vX = position.x;"));
+    material2.fragmentShader = material2.fragmentShader.replace(...appendChunk("common", `#define K_LATTICE
 varying vec3 vR, vUp; flat varying vec2 vS; varying float vX; uniform float uLightsOut; uniform vec3 uHaze, uSun, uAmb, uKey, uRock, uRock2, uSnow, uLampA, uLampB; uniform vec4 uG; uniform vec2 uLamp; ${latticeNoiseGLSL}`)).replace(...appendChunk("color_fragment", `
         vec3 N = normalize( vUp ); vec2 g = vec2( vR.x * uG.x, vR.y * uG.y ) + vS.y * 7.0;
         // Broad strokes, and finer ones as long as they are bigger than a pixel.
@@ -204,11 +205,11 @@ varying vec3 vR, vUp; flat varying vec2 vS; varying float vX; uniform float uLig
           diffuseColor.rgb += mix( uLampA, uLampB, h.y ) * on * 2.6 * ( 1.0 - hz * 0.6 ) * mix( 1.0, uLamp.y, clamp( uLightsOut * 1.7 - 0.7 * smoothstep( -60.0, 60.0, vX ), 0.0, 1.0 ) );
         }`));
   });
-  const mesh = new Mesh(bufferGeometry, value14);
-  mesh.name = "ridge";
-  mesh.matrixAutoUpdate = false;
-  return court.add(mesh, {
-    box: new Box3().setFromBufferAttribute(bufferGeometry.getAttribute("position"))
+  const ridgeMesh = new Mesh(geometry, material);
+  ridgeMesh.name = "ridge";
+  ridgeMesh.matrixAutoUpdate = false;
+  return court.add(ridgeMesh, {
+    box: new Box3().setFromBufferAttribute(geometry.getAttribute("position"))
   });
 }
 

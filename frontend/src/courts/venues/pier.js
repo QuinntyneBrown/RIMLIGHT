@@ -3,7 +3,7 @@
 import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, CustomBlending, CylinderGeometry, DoubleSide, Euler, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, InterleavedBufferAttribute, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4 } from 'three'
 import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
 import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentation/focus.js'
-import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintHalftone, paintStarburst, paintText } from '../shared/environment.js'
+import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintHalftone, paintStarburst } from '../shared/environment.js'
 import { addAwning, addSkyline } from '../props/city.js'
 import { addFixture } from '../props/lights.js'
 import { bakedLightScale, buildInstances, hangingCurve, smoothPath } from '../shared/primitives.js'
@@ -404,7 +404,7 @@ function stallFascia(value, value2, at, value3, value4, value5) {
       drawing.globalAlpha = 1;
       drawing.restore();
       const value10 = value5.sub ? z * .42 : z * .5;
-      paintText(drawing, value5.text, y / 2, z * (value5.sub ? .45 : .53), y * .8, value10, {
+      environmentPaintText(drawing, value5.text, y / 2, z * (value5.sub ? .45 : .53), y * .8, value10, {
         color: value5.fg,
         width: "condensed",
         shadow: {
@@ -414,7 +414,7 @@ function stallFascia(value, value2, at, value3, value4, value5) {
         }
       });
       if (value5.sub) {
-        paintText(drawing, value5.sub, y / 2, z * .755, y * .7, z * .115, {
+        environmentPaintText(drawing, value5.sub, y / 2, z * .755, y * .7, z * .115, {
           color: value5.edge,
           width: "expanded"
         });
@@ -705,11 +705,11 @@ function addCakeDisplay(court, width) {
       paintHalftone(drawing, 0, 0, y, z, "#a0486a", 12, .1, .8);
       drawing.globalAlpha = 1;
       [["FUNNEL CAKE", "4"], ["SEA FOAM", "3"], ["SALT TAFFY", "2"], ["BRAIN FREEZE", "5"]].forEach(([item5, item6], index2) => {
-        paintText(drawing, item5, y * .36, z * (.16 + index2 * .225), y * .52, z * .13, {
+        environmentPaintText(drawing, item5, y * .36, z * (.16 + index2 * .225), y * .52, z * .13, {
           color: pierCream,
           width: "condensed"
         });
-        paintText(drawing, item6, y * .86, z * (.16 + index2 * .225), y * .1, z * .14, {
+        environmentPaintText(drawing, item6, y * .86, z * (.16 + index2 * .225), y * .1, z * .14, {
           color: pierGold
         });
       });
@@ -772,7 +772,7 @@ function addArcadeCabinet(court, width) {
           drawing.arc(y / 2 - 6, z * .6, 4, 0, 7);
           drawing.arc(y / 2 + 6, z * .6, 4, 0, 7);
           drawing.fill();
-          paintText(drawing, items[index], y / 2, z * .22, y * .84, z * .22, {
+          environmentPaintText(drawing, items[index], y / 2, z * .22, y * .84, z * .22, {
             color: pierCream,
             stroke: {
               color: pierInk,
@@ -909,7 +909,7 @@ function addChipSign(court, width) {
         drawing.fillRect(index3 * y / 9, 0, y / 18, z);
       }
       drawing.globalAlpha = 1;
-      paintText(drawing, "CHIPS", y / 2, z * .32, y * .7, z * .4, {
+      environmentPaintText(drawing, "CHIPS", y / 2, z * .32, y * .7, z * .4, {
         color: pierCream,
         shadow: {
           x: 4,
@@ -917,7 +917,7 @@ function addChipSign(court, width) {
           color: pierInk
         }
       });
-      paintText(drawing, "GUARD THEM FROM ABOVE", y / 2, z * .76, y * .84, z * .14, {
+      environmentPaintText(drawing, "GUARD THEM FROM ABOVE", y / 2, z * .76, y * .84, z * .14, {
         color: pierGold,
         width: "condensed"
       });
@@ -1445,7 +1445,7 @@ function pierRailings(court) {
       kind: "decal",
       ppm: 110,
       draw(x, y, z) {
-        paintText(x, item2, y / 2, z / 2, y * .96, z * .84, {
+        environmentPaintText(x, item2, y / 2, z / 2, y * .96, z * .84, {
           color: scaleColor(pierCream, .34),
           width: "expanded"
         });
@@ -1664,7 +1664,7 @@ function addSurfRental(court, at, yaw) {
       draw(drawing, y, z) {
         drawing.fillStyle = cssColor(seaGreen);
         drawing.fillRect(0, 0, y, z);
-        paintText(drawing, "RIPTIDE SURF RENTAL", y / 2, z / 2, y * .86, z * .5, {
+        environmentPaintText(drawing, "RIPTIDE SURF RENTAL", y / 2, z / 2, y * .86, z * .5, {
           color: pierCream,
           width: "condensed"
         });
@@ -1824,7 +1824,7 @@ function addPierSign(court, bulbs) {
       const values = "SALTWATER PIER";
       for (let index2 = 0; index2 < values.length; index2++) {
         const value5 = (index2 + .5) / values.length - .5;
-        paintText(x, values[index2], y / 2 + value5 * y * .96, z * .42 + value5 * value5 * z * 1.5, 52, 74, {
+        environmentPaintText(x, values[index2], y / 2 + value5 * y * .96, z * .42 + value5 * value5 * z * 1.5, 52, 74, {
           color: pierCream,
           shadow: {
             x: 4,
@@ -2264,7 +2264,7 @@ function paintBoardwalk(ctx) {
     ctx.save();
     ctx.translate(item * 1316, 0);
     ctx.rotate(item * Math.PI / 2);
-    paintText(ctx, item > 0 ? "HIGH TIDE" : "LOW TIDE", 0, 0, 760, 92, {
+    environmentPaintText(ctx, item > 0 ? "HIGH TIDE" : "LOW TIDE", 0, 0, 760, 92, {
       color: scaleColor(pierCream, .78),
       width: "expanded"
     });
@@ -2274,7 +2274,7 @@ function paintBoardwalk(ctx) {
     ctx.restore();
   }
   for (const item2 of [-1, 1]) {
-    paintText(ctx, "SALTWATER PIER", 0, item2 * 768, 640, 62, {
+    environmentPaintText(ctx, "SALTWATER PIER", 0, item2 * 768, 640, 62, {
       color: scaleColor(pierCream, .76),
       width: "expanded"
     });
@@ -2734,7 +2734,7 @@ const pierHoops = {
       drawing.restore();
     }
     drawing.restore();
-    paintText(drawing, second ? "LOW TIDE" : "HIGH TIDE", 0, -44, 60, 9, {
+    environmentPaintText(drawing, second ? "LOW TIDE" : "HIGH TIDE", 0, -44, 60, 9, {
       color: scaleColor(pierCoral, .9),
       width: "expanded"
     });
@@ -3169,7 +3169,7 @@ function addHighStriker(court, bulbs) {
         for (let index3 = 0; index3 < 5; index3++) {
           drawing.fillStyle = `#${newColor(items[index3]).getHexString()}`;
           drawing.fillRect(0, z - (index3 + 1) * ratio, y, ratio);
-          paintText(drawing, strikerLabels[index3], y * .27, z - (index3 + .5) * ratio, ratio * .8, y * .26, {
+          environmentPaintText(drawing, strikerLabels[index3], y * .27, z - (index3 + .5) * ratio, ratio * .8, y * .26, {
             color: index3 > 1 ? pierInk : pierCream,
             rotate: -Math.PI / 2,
             width: "condensed"
@@ -4085,7 +4085,7 @@ function addTideBoard(court, bulbs) {
       draw(drawing, y, z) {
         drawing.fillStyle = cssColor(scaleColor(seaGreen, .72));
         drawing.fillRect(0, 0, y, z);
-        paintText(drawing, "NEXT TIDES", y / 2, z * .12, y * .8, z * .11, {
+        environmentPaintText(drawing, "NEXT TIDES", y / 2, z * .12, y * .8, z * .11, {
           color: pierGold,
           width: "condensed"
         });
@@ -4093,11 +4093,11 @@ function addTideBoard(court, bulbs) {
           const value5 = z * (.31 + index2 * .18);
           drawing.fillStyle = "rgba(244,227,198,0.16)";
           drawing.fillRect(y * .07, value5 - z * .075, y * .86, z * .15);
-          paintText(drawing, item2, y * .22, value5, y * .22, z * .095, {
+          environmentPaintText(drawing, item2, y * .22, value5, y * .22, z * .095, {
             color: pierCream,
             width: "condensed"
           });
-          paintText(drawing, item3, y * .64, value5, y * .5, z * .085, {
+          environmentPaintText(drawing, item3, y * .64, value5, y * .5, z * .085, {
             color: pierCream,
             width: "condensed"
           });
@@ -4160,11 +4160,11 @@ function addTideBoard(court, bulbs) {
           drawing.lineTo(ratio + Math.cos(value5) * ratio * .95, ratio + Math.sin(value5) * ratio * .95);
           drawing.stroke();
         }
-        paintText(drawing, "LOW", ratio * .38, ratio * 1.3, ratio * .5, ratio * .22, {
+        environmentPaintText(drawing, "LOW", ratio * .38, ratio * 1.3, ratio * .5, ratio * .22, {
           color: pierCream,
           width: "condensed"
         });
-        paintText(drawing, "HIGH", ratio * 1.62, ratio * 1.3, ratio * .5, ratio * .22, {
+        environmentPaintText(drawing, "HIGH", ratio * 1.62, ratio * 1.3, ratio * .5, ratio * .22, {
           color: pierCream,
           width: "condensed"
         });

@@ -57,40 +57,42 @@ function drawCanopy(layer, options, sway, seed) {
   }
   layer.end();
 }
+// Scatter swaying leaves and optional blossoms over a shaded ellipsoid, multiplying even an explicit leaf count by (1 + density) / 2.
 function addFoliage(court, options) {
   const leaves = court.std("leaf");
   const random = court.rng;
   const [radiusX, radiusY, radiusZ] = options.r;
   const leafSize = options.leaf ?? .32;
-  const value = court.quality.density * .5 + .5;
-  const rounded = Math.round((options.n ?? Math.pow(radiusX * radiusY * radiusZ, 2 / 3) * 19 / (leafSize * leafSize)) * value);
-  const value2 = options.sway ?? .5;
-  drawCanopy(leaves, options, value2 * .8, random.next() * 9);
-  for (let index = 0; index < rounded; index++) {
-    const value3 = 1 - (index + .5) / rounded * (2 - (options.dome ?? 0));
-    const value4 = index * 2.399963 + random.next() * .6;
-    const magnitude = Math.sqrt(Math.max(0, 1 - value3 * value3));
-    const items = [Math.cos(value4) * magnitude, value3, Math.sin(value4) * magnitude];
-    const value5 = random.next();
-    const value6 = .84 + value5 * .14;
-    const items2 = [options.at[0] + items[0] * radiusX * value6, options.at[1] + items[1] * radiusY * value6, options.at[2] + items[2] * radiusZ * value6];
-    const value7 = normalizeLeafVector([items[0] / radiusX, items[1] / radiusY, items[2] / radiusZ]);
-    const value8 = Math.abs(value7[1]) > .93 ? [Math.cos(value4), 0, Math.sin(value4)] : normalizeLeafVector([value7[0] * value7[1], value7[1] * value7[1] - 1, value7[2] * value7[1]]);
-    const value9 = crossLeafVectors(value7, value8);
-    const value10 = random.gauss() * .75;
-    const value11 = .3 + random.next() * .4;
-    const value12 = normalizeLeafVector([value8[0] * Math.cos(value10) + value9[0] * Math.sin(value10) + value7[0] * value11, value8[1] * Math.cos(value10) + value9[1] * Math.sin(value10) + value7[1] * value11, value8[2] * Math.cos(value10) + value9[2] * Math.sin(value10) + value7[2] * value11]);
-    const value13 = value7[0] * value12[0] + value7[1] * value12[1] + value7[2] * value12[2];
-    const value14 = normalizeLeafVector([value7[0] - value12[0] * value13, value7[1] - value12[1] * value13, value7[2] - value12[2] * value13]);
-    const value15 = options.bloom && random.chance(options.bloom.amount);
+  const densityFactor = court.quality.density * .5 + .5;
+  const leafCount = Math.round((options.n ?? Math.pow(radiusX * radiusY * radiusZ, 2 / 3) * 19 / (leafSize * leafSize)) * densityFactor);
+  const sway = options.sway ?? .5;
+  drawCanopy(leaves, options, sway * .8, random.next() * 9);
+  for (let index = 0; index < leafCount; index++) {
+    const value = 1 - (index + .5) / leafCount * (2 - (options.dome ?? 0));
+    const value2 = index * 2.399963 + random.next() * .6;
+    const magnitude = Math.sqrt(Math.max(0, 1 - value * value));
+    const items = [Math.cos(value2) * magnitude, value, Math.sin(value2) * magnitude];
+    const value3 = random.next();
+    const value4 = .84 + value3 * .14;
+    const items2 = [options.at[0] + items[0] * radiusX * value4, options.at[1] + items[1] * radiusY * value4, options.at[2] + items[2] * radiusZ * value4];
+    const value5 = normalizeLeafVector([items[0] / radiusX, items[1] / radiusY, items[2] / radiusZ]);
+    const value6 = Math.abs(value5[1]) > .93 ? [Math.cos(value2), 0, Math.sin(value2)] : normalizeLeafVector([value5[0] * value5[1], value5[1] * value5[1] - 1, value5[2] * value5[1]]);
+    const value7 = crossLeafVectors(value5, value6);
+    const value8 = random.gauss() * .75;
+    const value9 = .3 + random.next() * .4;
+    const value10 = normalizeLeafVector([value6[0] * Math.cos(value8) + value7[0] * Math.sin(value8) + value5[0] * value9, value6[1] * Math.cos(value8) + value7[1] * Math.sin(value8) + value5[1] * value9, value6[2] * Math.cos(value8) + value7[2] * Math.sin(value8) + value5[2] * value9]);
+    const value11 = value5[0] * value10[0] + value5[1] * value10[1] + value5[2] * value10[2];
+    const value12 = normalizeLeafVector([value5[0] - value10[0] * value11, value5[1] - value10[1] * value11, value5[2] - value10[2] * value11]);
+    const value13 = options.bloom && random.chance(options.bloom.amount);
     leaves.begin({
-      color: value15 ? varyColor(options.bloom.color, random, .01, .05, .03) : varyColor(random.pick(options.colors), random, .012, .05, .03),
-      sway: value2 + random.next() * .25
+      color: value13 ? varyColor(options.bloom.color, random, .01, .05, .03) : varyColor(random.pick(options.colors), random, .012, .05, .03),
+      sway: sway + random.next() * .25
     });
-    drawLeaf(leaves, items2, value12, value14, leafSize * (.8 + random.next() * .55), leafSize * .66, normalizeLeafVector([value7[0], value7[1] + .25, value7[2]]), (.5 + .5 * (items[1] * .5 + .5)) * (.72 + .34 * value5));
+    drawLeaf(leaves, items2, value10, value12, leafSize * (.8 + random.next() * .55), leafSize * .66, normalizeLeafVector([value5[0], value5[1] + .25, value5[2]]), (.5 + .5 * (items[1] * .5 + .5)) * (.72 + .34 * value3));
     leaves.end();
   }
 }
+// Place narrowing tiers of foliage on a pine or branch from a curved trunk to seeded canopy clusters for round, umbrella and column trees.
 function addTree(court, options = {}) {
   const height = options.h ?? 5;
   const radius = options.r ?? height * .34;
@@ -180,6 +182,7 @@ function drawLeaflets(layer, path, width, color, options) {
     seg: 9
   });
 }
+// Fan alternating high and low fronds from the leaning trunk with fifteen leaflet pairs per frond and increasing sway toward the tips.
 function addPalm(court, options = {}) {
   const height = options.h ?? 6;
   const lean = options.lean ?? .8;
@@ -217,6 +220,7 @@ function addPalm(court, options = {}) {
     }
   });
 }
+// Spiral curved fronds around the base with seeded variation in length and lift, placing eleven opposing leaflet pairs along each curve.
 function addFern(court, options = {}) {
   const radius = options.r ?? .8;
   const fronds = options.fronds ?? 11;
@@ -238,6 +242,7 @@ function addFern(court, options = {}) {
     }
   });
 }
+// Grow curved stems at staggered heights and form each leaf from two strips with either smooth paddle edges or alternating notches.
 function addTropicalPlant(court, options = {}) {
   const height = options.h ?? 1.6;
   const count = options.n ?? 9;
@@ -293,6 +298,7 @@ function addTropicalPlant(court, options = {}) {
     }
   });
 }
+// Use the shared prop transform to position a single domed foliage cluster with its center at 46 percent of the shrub height.
 function addShrub(court, options = {}) {
   const [width, height, depth] = options.size ?? [1.2, .9, 1];
   placeProp(court, options, () => addFoliage(court, {
@@ -305,35 +311,36 @@ function addShrub(court, options = {}) {
     sway: .25
   }));
 }
+// Scale tuft count by quality before applying the local mask, then emit four triangular blades per accepted tuft with zero sway at the roots.
 function addGrass(court, options) {
   const count = Math.round((options.n ?? options.w * options.d * 26) * (.3 + .7 * court.quality.density));
-  const value = options.h ?? .22;
-  const iterator = court.rng;
-  const value2 = options.colors ?? ["#6a8a3c", "#4f7034", "#8a9a48"];
+  const bladeHeight = options.h ?? .22;
+  const rng = court.rng;
+  const bladeColors = options.colors ?? ["#6a8a3c", "#4f7034", "#8a9a48"];
   placeProp(court, options, () => {
-    const value3 = court.std("leaf");
+    const value = court.std("leaf");
     for (let index = 0; index < count; index++) {
-      const value4 = iterator.range(-options.w / 2, options.w / 2);
-      const value5 = iterator.range(-options.d / 2, options.d / 2);
-      if (!(options.mask && !options.mask(value4, value5))) {
-        value3.begin({
-          color: varyColor(iterator.pick(value2), iterator),
-          sway: (first, second) => second > .03 ? .35 + value * .4 : 0
+      const value2 = rng.range(-options.w / 2, options.w / 2);
+      const value3 = rng.range(-options.d / 2, options.d / 2);
+      if (!(options.mask && !options.mask(value2, value3))) {
+        value.begin({
+          color: varyColor(rng.pick(bladeColors), rng),
+          sway: (first, second) => second > .03 ? .35 + bladeHeight * .4 : 0
         });
         for (let index2 = 0; index2 < 4; index2++) {
-          const value6 = iterator.next() * leafTurn;
-          const value7 = value * iterator.range(.6, 1.3);
-          const value8 = (options.blade ?? .018) * iterator.range(.8, 1.4);
-          const value9 = value4 + iterator.gauss() * .05;
-          const value10 = value5 + iterator.gauss() * .05;
-          const value11 = Math.cos(value6) * value7 * .35;
-          const value12 = Math.sin(value6) * value7 * .35;
-          const value13 = value3.v(value9 - Math.sin(value6) * value8, 0, value10 + Math.cos(value6) * value8, value11, 1, value12, 0, 0, .45);
-          value3.v(value9 + Math.sin(value6) * value8, 0, value10 - Math.cos(value6) * value8, value11, 1, value12, 0, 0, .45);
-          value3.v(value9 + value11, value7, value10 + value12, value11, 1, value12, 0, 0, 1.15);
-          value3.tri(value13, value13 + 1, value13 + 2);
+          const value4 = rng.next() * leafTurn;
+          const value5 = bladeHeight * rng.range(.6, 1.3);
+          const value6 = (options.blade ?? .018) * rng.range(.8, 1.4);
+          const value7 = value2 + rng.gauss() * .05;
+          const value8 = value3 + rng.gauss() * .05;
+          const value9 = Math.cos(value4) * value5 * .35;
+          const value10 = Math.sin(value4) * value5 * .35;
+          const value11 = value.v(value7 - Math.sin(value4) * value6, 0, value8 + Math.cos(value4) * value6, value9, 1, value10, 0, 0, .45);
+          value.v(value7 + Math.sin(value4) * value6, 0, value8 - Math.cos(value4) * value6, value9, 1, value10, 0, 0, .45);
+          value.v(value7 + value9, value5, value8 + value10, value9, 1, value10, 0, 0, 1.15);
+          value.tri(value11, value11 + 1, value11 + 2);
         }
-        value3.end();
+        value.end();
       }
     }
   });

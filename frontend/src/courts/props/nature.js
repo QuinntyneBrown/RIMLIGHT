@@ -59,6 +59,7 @@ const birdUniforms = (court, color) => ({
   }
 });
 const birdFragmentGLSL = "varying vec3 vC; void main() { gl_FragColor = vec4( vC, 1.0 ); }";
+// Seed four values per bird for the flight shader, convert orbit speed to angular speed and bound the flock around its center for court culling.
 function addFlock(court, options) {
   const count = options.count ?? 12;
   const geometry = birdGeometry();
@@ -95,15 +96,16 @@ function addFlock(court, options) {
       }`,
     fragmentShader: birdFragmentGLSL
   });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.name = "flock";
-  const value = radius * 1.4;
-  return court.add(mesh, {
+  const flockMesh = new Mesh(geometry, material);
+  flockMesh.frustumCulled = false;
+  flockMesh.name = "flock";
+  const horizontalExtent = radius * 1.4;
+  return court.add(flockMesh, {
     reflect: false,
-    box: new Box3(new Vector3(options.at[0] - value, options.at[1] - radius * .4, options.at[2] - value), new Vector3(options.at[0] + value, options.at[1] + radius * .4, options.at[2] + value))
+    box: new Box3(new Vector3(options.at[0] - horizontalExtent, options.at[1] - radius * .4, options.at[2] - horizontalExtent), new Vector3(options.at[0] + horizontalExtent, options.at[1] + radius * .4, options.at[2] + horizontalExtent))
   });
 }
+// Cycle through ground zones to place pigeons and ignore repeated bursts until more than half a second after the flight duration.
 function addPigeons(court, options) {
   const count = options.count ?? 14;
   const geometry = birdGeometry();
@@ -117,18 +119,18 @@ function addPigeons(court, options) {
   geometry.setAttribute("aA", new InstancedBufferAttribute(origins, 4));
   geometry.setAttribute("aB", new InstancedBufferAttribute(flights, 4));
   geometry.instanceCount = count;
-  const uStart = {
+  const startTimeUniform = {
     value: -1e3
   };
-  const value = options.back ?? 14;
-  const shaderMaterial = new ShaderMaterial({
+  const returnSeconds = options.back ?? 14;
+  const material = new ShaderMaterial({
     name: "pigeons",
     side: DoubleSide,
     uniforms: {
       ...birdUniforms(court, options.color ?? "#7f8796"),
-      uStart,
+      uStart: startTimeUniform,
       uP: {
-        value: new Vector2(options.size ?? .3, value)
+        value: new Vector2(options.size ?? .3, returnSeconds)
       }
     },
     vertexShader: `
@@ -154,21 +156,22 @@ function addPigeons(court, options) {
       }`,
     fragmentShader: birdFragmentGLSL
   });
-  const mesh = new Mesh(geometry, shaderMaterial);
-  mesh.frustumCulled = false;
-  mesh.name = "pigeons";
-  court.add(mesh, {
+  const pigeonMesh = new Mesh(geometry, material);
+  pigeonMesh.frustumCulled = false;
+  pigeonMesh.name = "pigeons";
+  court.add(pigeonMesh, {
     reflect: false
   });
   return {
-    mesh,
+    mesh: pigeonMesh,
     burst: () => {
-      if (sharedSceneUniforms.uTime.value - uStart.value > value + .5) {
-        uStart.value = sharedSceneUniforms.uTime.value;
+      if (sharedSceneUniforms.uTime.value - startTimeUniform.value > returnSeconds + .5) {
+        startTimeUniform.value = sharedSceneUniforms.uTime.value;
       }
     }
   };
 }
+// Move additive light sprites along a timed route, reversing alternate instances when a return color is supplied and padding the endpoint bounds by two units.
 function addMovingLights(court, options) {
   const count = options.count ?? 10;
   const geometry = new InstancedBufferGeometry();
@@ -180,10 +183,10 @@ function addMovingLights(court, options) {
   }
   geometry.setAttribute("aM", new InstancedBufferAttribute(instances, 4));
   geometry.instanceCount = count;
-  const value = new Vector3(...options.from);
-  const value2 = new Vector3(...options.to);
-  const value3 = value.distanceTo(value2) || 1;
-  const shaderMaterial = new ShaderMaterial({
+  const startPoint = new Vector3(...options.from);
+  const endPoint = new Vector3(...options.to);
+  const routeLengthOrOne = startPoint.distanceTo(endPoint) || 1;
+  const material = new ShaderMaterial({
     name: "movers",
     transparent: true,
     depthWrite: false,
@@ -192,10 +195,10 @@ function addMovingLights(court, options) {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uA: {
-        value
+        value: startPoint
       },
       uB: {
-        value: value2
+        value: endPoint
       },
       uC1: {
         value: newColor(options.color)
@@ -204,7 +207,7 @@ function addMovingLights(court, options) {
         value: newColor(options.back ?? options.color)
       },
       uP: {
-        value: new Vector4((options.speed ?? 9) / value3, options.size ?? .5, options.intensity ?? 1.4, options.survives ?? .5)
+        value: new Vector4((options.speed ?? 9) / routeLengthOrOne, options.size ?? .5, options.intensity ?? 1.4, options.survives ?? .5)
       },
       uL: {
         value: new Vector2(options.lane ?? .8, options.blink ? 1 : 0)
@@ -218,12 +221,12 @@ function addMovingLights(court, options) {
       }`,
     fragmentShader: "varying vec2 vQ; varying vec3 vC; void main() { float g = max( 0.0, 1.0 - length( vQ ) ); gl_FragColor = vec4( vC * ( pow( g, 3.0 ) * 0.6 + pow( g, 12.0 ) * 3.0 ), 1.0 ); }"
   });
-  const mesh = new Mesh(geometry, shaderMaterial);
-  mesh.renderOrder = 12;
-  mesh.frustumCulled = false;
-  mesh.name = "movers";
-  return court.add(mesh, {
-    box: new Box3().setFromPoints([value, value2]).expandByScalar(2)
+  const lightsMesh = new Mesh(geometry, material);
+  lightsMesh.renderOrder = 12;
+  lightsMesh.frustumCulled = false;
+  lightsMesh.name = "movers";
+  return court.add(lightsMesh, {
+    box: new Box3().setFromPoints([startPoint, endPoint]).expandByScalar(2)
   });
 }
 

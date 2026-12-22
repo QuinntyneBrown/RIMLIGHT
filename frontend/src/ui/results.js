@@ -1,16 +1,19 @@
 // Result story, statistics and rematch controls. See issues 096, 120.
 
 import { iconsHelper5, iconsHelper6 } from './icons.js'
-import { ScoreController1, ScoreController2, ScoreController3, ScoreController4, ScoreController5, scoreHelper13, scoreHelper30, scoreHelper31, scoreHelper34, scoreHelper41, scoreHelper46, scoreHelper9 } from './hud/score.js'
-import { commentaryHelper5, commentaryText1 } from './hud/commentary.js'
+import { ClassFlag, ScreenTransform, StyleProperty, TextSlot, Visibility } from './hud/dom.js'
+import { announcerName, spokenNumber } from './hud/scripts.js'
+import { balanceLabel, fitLabel, labelWidth, liftDescenders } from './hud/typography.js'
+import { overlapArea } from './hud/layout.js'
 import { athleteCount, ballModes, matchPhases, teamOf } from '../catalog/rules.js'
-import { calloutsHelper6, calloutsValue1 } from './hud/callouts.js'
-import { statisticsHelper2, statisticsHelper3, statisticsHelper4, statisticsHelper5 } from './hud/statistics.js'
+import { hasBlade, lowerLimbTerms } from './hud/lines.js'
+import { BoxScore, mostValuablePlayer, performanceRating, standoutStats } from './hud/statistics.js'
 import { randomUnit } from '../match/math.js'
 import { jsx } from 'preact/jsx-runtime'
+import { athleteCaption, teamCaption } from './hud/teams.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { useRerenderOnChange } from './navigation/focus.js'
-import { AthletePortrait, MatchOverlayProvider, pauseHelper12, pauseHelper24, pauseHelper5 } from './pause.js'
+import { AthletePortrait, MatchOverlayProvider, pauseHelper12, pauseHelper21, pauseHelper5 } from './pause.js'
 import { getCourt } from '../catalog/lookups.js'
 import { render } from 'preact'
 import resultsSettings4 from '../data/ui/results/resultsSettings4.json' with {type:'json'}
@@ -61,8 +64,8 @@ let ResultsController1 = class {
     this.env = env;
     this.field = field;
     this.root = iconsHelper5("mb", x);
-    this.pos = new ScoreController4(this.root);
-    this.vis = new ScoreController5(this.root);
+    this.pos = new ScreenTransform(this.root);
+    this.vis = new Visibility(this.root);
     this.vis.set(0);
     this.inner = iconsHelper5("mb-in", this.root);
     const value4 = iconsHelper5("mb-stub", this.inner);
@@ -91,12 +94,12 @@ let ResultsController1 = class {
     for (const lip of this.lips) {
       lip.cancel();
     }
-    iconsHelper5("mb-name rl-tag", value4, "div", commentaryText1);
+    iconsHelper5("mb-name rl-tag", value4, "div", announcerName);
     const value8 = iconsHelper5("mb-paper", this.inner);
     this.rows = Array.from({
       length: resultsLimit2
-    }, () => new ScoreController1(iconsHelper5("mb-row", value8)));
-    this.item = new ScoreController1(iconsHelper5("mb-item", value8));
+    }, () => new TextSlot(iconsHelper5("mb-row", value8)));
+    this.item = new TextSlot(iconsHelper5("mb-item", value8));
     iconsHelper6("path", {
       d: resultsSettings2.d
     }, iconsHelper6("svg", {
@@ -104,11 +107,11 @@ let ResultsController1 = class {
       preserveAspectRatio: "xMinYMin slice",
       class: "mb-torn"
     }, value8));
-    this.slim = new ScoreController2(this.root, "is-slim");
-    this.dark = new ScoreController2(x, "is-dark");
-    this.live = new ScoreController2(this.root, "is-live");
-    this.size = new ScoreController3(value8, "--fs");
-    this.width = new ScoreController3(this.inner, "width");
+    this.slim = new ClassFlag(this.root, "is-slim");
+    this.dark = new ClassFlag(x, "is-dark");
+    this.live = new ClassFlag(this.root, "is-live");
+    this.size = new StyleProperty(value8, "--fs");
+    this.width = new StyleProperty(this.inner, "width");
   }
   box = {
     x: 0,
@@ -164,16 +167,16 @@ let ResultsController1 = class {
     const matches = value4 < 400;
     const value5 = matches ? 24 : 27;
     const value6 = Math.min(matches ? 330 : 520, value4) - (matches ? 30 : resultsLimit3 + 40);
-    let values2 = scoreHelper34(text, value6 / value5);
+    let values2 = balanceLabel(text, value6 / value5);
     let value52 = value5;
     if (values2.length > resultsLimit2 - (matches ? 0 : 1)) {
       value52 = value5 - 3;
-      values2 = scoreHelper34(text, value6 / value52).slice(0, resultsLimit2);
+      values2 = balanceLabel(text, value6 / value52).slice(0, resultsLimit2);
     }
     this.rows.forEach((target, index16) => target.set(values2[index16] ?? ""));
     this.slim.set(matches);
     this.size.set(String(value52));
-    const value7 = Math.max(...values2.map(scoreHelper30)) * value52 * 1.03;
+    const value7 = Math.max(...values2.map(labelWidth)) * value52 * 1.03;
     this.wide = matches ? Math.max(value7 + 30, 214) : value7 + resultsLimit3 + 40;
     this.high = (matches ? 44 : 16) + values2.length * value52 * 1.08 + (matches ? 13 : 20);
     if (!matches) {
@@ -336,7 +339,7 @@ let ResultsController1 = class {
     const {
       rims
     } = this.field;
-    return scoreHelper46(this.box, rims[0]) > 0 || scoreHelper46(this.box, rims[1]) > 0;
+    return overlapArea(this.box, rims[0]) > 0 || overlapArea(this.box, rims[1]) > 0;
   }
   at(value4) {
     const {
@@ -413,7 +416,7 @@ const resultsSettings6 = {
 const resultsText1 = "Detour of the night";
 const resultsHelper4 = (first, second) => second && first === "ankles" ? resultsText1 : resultsSettings6[first] ?? resultsSettings6.pts;
 const resultsHelper5 = (first, second) => first.replace(/\{(\w)\}/g, (first2, second2) => second[second2] ?? "");
-const resultsHelper6 = (first, second) => second ? first.filter(item => !calloutsValue1.test(item)) : first;
+const resultsHelper6 = (first, second) => second ? first.filter(item => !lowerLimbTerms.test(item)) : first;
 const resultsHelper7 = (x, y, z) => x >= y ? x / z : 0;
 const resultsSettings7 = {
   ankles: {
@@ -528,15 +531,15 @@ const resultsSettings7 = {
     lines: ["Points: {n}. We had to look it up.", "Points: {n}. Witnesses are not sure.", "Points: {n}. Mistaken for the fence."]
   }
 };
-const resultsHelper8 = value => value === 1 ? "once" : value === 2 ? "twice" : `${commentaryHelper5(value)} times`;
+const resultsHelper8 = value => value === 1 ? "once" : value === 2 ? "twice" : `${spokenNumber(value)} times`;
 const resultsHelper9 = values => values[0].toUpperCase() + values.slice(1);
 function resultsHelper10(value, value2, value3, value4, value5, value6 = false) {
   const state = {
     rng: value5 >>> 0
   };
   const items = [];
-  const value7 = resultsHelper4(statisticsHelper4(value[value4], value6).head.of, value6);
-  const value8 = [...value.keys()].sort((left, right) => +(teamOf(left) === value3) - +(teamOf(right) === value3) || statisticsHelper2(value[left]) - statisticsHelper2(value[right]));
+  const value7 = resultsHelper4(standoutStats(value[value4], value6).head.of, value6);
+  const value8 = [...value.keys()].sort((left, right) => +(teamOf(left) === value3) - +(teamOf(right) === value3) || performanceRating(value[left]) - performanceRating(value[right]));
   for (const [id, item] of Object.entries(resultsSettings7)) {
     const values = resultsHelper6(item.lines, value6);
     const title = value6 && item.other || item.title;
@@ -555,11 +558,11 @@ function resultsHelper10(value, value2, value3, value4, value5, value6 = false) 
         bad: !!item.bad,
         title,
         text: resultsHelper9(resultsHelper5(value11, {
-          n: commentaryHelper5(value12),
+          n: spokenNumber(value12),
           d: Math.round(value12).toLocaleString("en"),
           a: String(value[who].fga),
           t: resultsHelper8(value12),
-          p: commentaryHelper5(value[who].pts)
+          p: spokenNumber(value[who].pts)
         }))
       });
     }
@@ -686,7 +689,7 @@ function resultsHelper15(x, y, z, w = false) {
 const resultsHelper16 = value => value ? `${Math.floor(value / 100).toLocaleString("en")}.${String(value % 100).padStart(2, "0")}` : "declined";
 const resultsLimit4 = 700;
 function resultsHelper17(value) {
-  const value2 = scoreHelper41(value, 880, 62);
+  const value2 = fitLabel(value, 880, 62);
   if (value2 >= 165 || !value.includes(" ")) {
     return {
       lines: [value],
@@ -706,7 +709,7 @@ function resultsHelper17(value) {
   const lines = [values.slice(0, result).join(" "), values.slice(result).join(" ")];
   return {
     lines,
-    fs: Math.min(112, ...lines.map(item => scoreHelper41(item, 880, 62)))
+    fs: Math.min(112, ...lines.map(item => fitLabel(item, 880, 62)))
   };
 }
 function resultsHelper18(x, y, z) {
@@ -750,7 +753,7 @@ function resultsHelper18(x, y, z) {
   }] : []), options2];
 }
 function resultsHelper19(context) {
-  const value = resultsHelper15(context.talked.total, context.talked.nights.reduce((x, y, z) => x + (teamOf(z) === context.loser ? y.said : 0), 0), context.cfg.seed, calloutsHelper6(context.cfg.athletes));
+  const value = resultsHelper15(context.talked.total, context.talked.nights.reduce((x, y, z) => x + (teamOf(z) === context.loser ? y.said : 0), 0), context.cfg.seed, hasBlade(context.cfg.athletes));
   return jsx("div", {
     class: "rs-bill",
     children: [jsx("header", {
@@ -768,11 +771,11 @@ function resultsHelper19(context) {
         })]
       }), jsx("em", {
         class: "rl-tag",
-        children: commentaryText1
+        children: announcerName
       }), jsx("span", {
         children: ["Bill to", jsx("b", {
           style: {
-            "--k": scoreHelper41(context.to, 101, 62, 900, 18).toFixed(1)
+            "--k": fitLabel(context.to, 101, 62, 900, 18).toFixed(1)
           },
           children: context.to
         })]
@@ -816,7 +819,7 @@ function resultsHelper20(context) {
         children: [jsx("h3", {
           children: record.title
         }), jsx("b", {
-          children: [scoreHelper13(context.cfg, record.who), context.talked?.names[record.who] && jsx("i", {
+          children: [athleteCaption(context.cfg, record.who), context.talked?.names[record.who] && jsx("i", {
             children: ["a.k.a. ", context.talked.names[record.who]]
           })]
         }), jsx("p", {
@@ -858,13 +861,13 @@ function resultsHelper21(value) {
   }, [value3]);
   const winner = final.winner;
   const loser = winner === 0 ? 1 : 0;
-  const star = statisticsHelper3(final.stats, winner);
-  const value5 = calloutsHelper6(cfg.athletes);
+  const star = mostValuablePlayer(final.stats, winner);
+  const value5 = hasBlade(cfg.athletes);
   const {
     head,
     rest
-  } = statisticsHelper4(final.stats[star], value5);
-  const value6 = resultsHelper17(scoreHelper9(app, cfg, winner));
+  } = standoutStats(final.stats[star], value5);
+  const value6 = resultsHelper17(teamCaption(app, cfg, winner));
   const value7 = mode === "online" ? app.net.lobby : null;
   const value8 = value7?.seats.find(value14 => value14.kind === "human" && value14.peer === app.net.you);
   const enabled = !!value8;
@@ -886,7 +889,7 @@ function resultsHelper21(value) {
   const value13 = value7 && value7.series[0] + value7.series[1] > 0 ? value7.series : null;
   const apply3 = () => performance.now() - ref.current < resultsLimit4;
   const name = value.talked?.names[star];
-  return jsx(pauseHelper24, {
+  return jsx(pauseHelper21, {
     class: "rs",
     initial: items[0].a,
     style: {
@@ -920,7 +923,7 @@ function resultsHelper21(value) {
       }), jsx("div", {
         class: "rs-nick rl-tag",
         style: {
-          "--fs": Math.min(150, scoreHelper41(cfg.athletes[star].nick, 520, 62, 900) * .72).toFixed(0)
+          "--fs": Math.min(150, fitLabel(cfg.athletes[star].nick, 520, 62, 900) * .72).toFixed(0)
         },
         children: cfg.athletes[star].nick
       }), jsx("p", {
@@ -930,7 +933,7 @@ function resultsHelper21(value) {
         })]
       }), jsx("p", {
         class: "rs-say rl-tag",
-        children: scoreHelper31(value.say)
+        children: liftDescenders(value.say)
       })]
     }), jsx("div", {
       class: "rs-ink",
@@ -952,7 +955,7 @@ function resultsHelper21(value) {
         style: {
           "--fs": value6.fs.toFixed(1)
         },
-        "aria-label": scoreHelper9(app, cfg, winner),
+        "aria-label": teamCaption(app, cfg, winner),
         children: value6.lines.map(item => jsx("span", {
           "data-t": item,
           children: item
@@ -974,7 +977,7 @@ function resultsHelper21(value) {
           }), value13 && jsx("small", {
             children: [value13[winner], "–", value13[loser], " tonight"]
           }), jsx("span", {
-            children: scoreHelper9(app, cfg, loser)
+            children: teamCaption(app, cfg, loser)
           })]
         }), jsx("ul", {
           class: "rs-told",
@@ -1022,9 +1025,9 @@ function resultsHelper21(value) {
           cfg,
           prizes: value.prizes,
           talked: value.talked,
-          to: scoreHelper9(app, cfg, loser),
+          to: teamCaption(app, cfg, loser),
           loser
-        }) : jsx(statisticsHelper5, {
+        }) : jsx(BoxScore, {
           app,
           cfg,
           s: final,
@@ -1081,10 +1084,10 @@ class ResultsController2 {
     };
     const seen = new Set(items.map(item29 => cfg.slots[item29]?.team));
     const value6 = (cfg.seed ^ final.score[0] * 64 + final.score[1]) >>> 0;
-    const value7 = calloutsHelper6(cfg.athletes);
+    const value7 = hasBlade(cfg.athletes);
     const say = resultsHelper14(seen.size !== 1 ? "even" : seen.has(final.winner) ? "won" : "lost", value6, value7);
-    const deck = resultsHelper13(final.score, final.winner, this.log.behind(final.winner), [scoreHelper9(app, cfg, 0), scoreHelper9(app, cfg, 1)], getCourt(cfg.court).name, value6, value7);
-    const prizes = resultsHelper10(final.stats, talked?.nights ?? final.stats.map(resultsHelper11), final.winner, statisticsHelper3(final.stats, final.winner), value6, value7);
+    const deck = resultsHelper13(final.score, final.winner, this.log.behind(final.winner), [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], getCourt(cfg.court).name, value6, value7);
+    const prizes = resultsHelper10(final.stats, talked?.nights ?? final.stats.map(resultsHelper11), final.winner, mostValuablePlayer(final.stats, final.winner), value6, value7);
     resultsText2 = "front";
     return new Promise(callback => {
       const onPick = value8 => {
@@ -1133,13 +1136,13 @@ class ResultsController2 {
       w: 0,
       team: z,
       text: [{
-        name: scoreHelper13(cfg, item29)
+        name: athleteCaption(cfg, item29)
       }, " ended it."],
       at: [9, 11],
       t: 1
     }));
     const nights = stats.map(resultsHelper11);
-    const items = [scoreHelper9(this.env.app, cfg, 0), scoreHelper9(this.env.app, cfg, 1)];
+    const items = [teamCaption(this.env.app, cfg, 0), teamCaption(this.env.app, cfg, 1)];
     resultsText2 = z ? "numbers" : "front";
     this.draw({
       app: this.env.app,
@@ -1158,7 +1161,7 @@ class ResultsController2 {
       }],
       say: "Your court tonight.",
       deck: resultsHelper13([21, 18], z, 4, items, getCourt(cfg.court).name, 1),
-      prizes: resultsHelper10(stats, nights, z, statisticsHelper3(stats, z), 1),
+      prizes: resultsHelper10(stats, nights, z, mostValuablePlayer(stats, z), 1),
       talked: {
         nights,
         names: items.map(() => null),

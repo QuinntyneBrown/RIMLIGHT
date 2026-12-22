@@ -15,13 +15,13 @@ import { SettingsDoors, SettingsOverlay, SettingsScreen } from './settings.js'
 import { GameUiContext, menuFocus, useGameApp, useGameUiContext, useRerenderOnChange } from './navigation/focus.js'
 import { useEffect } from 'preact/hooks'
 import { Fragment, options, render } from 'preact'
-import { pauseActions, pauseHelper16, pauseHelper4 } from './pause.js'
+import { NowPlaying, pauseActions, pauseHelper4 } from './pause.js'
 import { iconsHelper1, iconsHelper4 } from './icons.js'
 import { MenuRouteStack } from './navigation/stack.js'
 import { createMenuFlow, optionsHelper5 } from '../profile/options.js'
 import { normalizeRoomCode } from '../online/protocol.js'
 import { LoadingOverlay, LoadingStore } from './loading.js'
-import { overlayHelper9 } from './hud/overlay.js'
+import { createMatchHud } from './hud/overlay.js'
 import { LessonController1 } from '../gym/lesson.js'
 import { seasonHelper12, seasonHelper14, seasonHelper2, seasonSettings1 } from '../campaign/season.js'
 import {beginMount} from './navigation/lifetime.js'
@@ -97,7 +97,7 @@ function MenuRouter() {
     }, nav.n), nav.n > 0 && jsx("div", {
       class: `m-wipe ${nav.dir > 0 ? "fwd" : "back"}`,
       children: jsx("i", {})
-    }, `w${nav.n}`), route.name !== "title" && jsx(pauseHelper4, {}), jsx(pauseHelper16, {
+    }, `w${nav.n}`), route.name !== "title" && jsx(pauseHelper4, {}), jsx(NowPlaying, {
       show: "new",
       at: route.name
     })]
@@ -193,7 +193,7 @@ function mountGameUi(uiRoot, app) {
   }), overlayHost);
   pauseActions.settings = () => settingsToggle.set(true);
   mount.release(settingsToggle.on(() => uiRoot.classList.toggle("at-settings", settingsToggle.settings)));
-  const matchHud = overlayHelper9(hudHost, app);
+  const matchHud = createMatchHud(hudHost, app);
   matchHud.show(false);
   const tutorial = new LessonController1(app, flow, () => {
     app.updateProfile({

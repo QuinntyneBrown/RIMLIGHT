@@ -3,7 +3,7 @@
 import { cameraChoices } from '../input/bindings.js'
 import { emptyEvents, resultDelaySeconds, resultSkipSeconds } from './timing.js'
 import { inputButtons, matchPhases } from '../catalog/rules.js'
-import { scoreHelper21 } from '../ui/hud/score.js'
+import { actionGlyph } from '../ui/hud/glyphs.js'
 
 function advanceMatch(app, match, dt) {
   for (const item29 of app.input.takeSystemEvents()) {
@@ -87,7 +87,7 @@ function showReplayLabel(app, visible) {
       app.input.settle?.();
     }
     if (visible) {
-      app.mark.lastChild.innerHTML = `${scoreHelper21(app, "shoot")} to skip`;
+      app.mark.lastChild.innerHTML = `${actionGlyph(app, "shoot")} to skip`;
     }
   }
 }

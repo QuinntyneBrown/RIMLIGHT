@@ -6,7 +6,7 @@ import { MenuSlab, TextEntryDialog, sharedLimit1, sharedTable2, sharedTable3, sh
 import { jsx } from 'preact/jsx-runtime'
 import { MusicCredits, OptionRow, SliderRow, pauseHelper1, pauseHelper13, pauseHelper2, pauseHelper4, pauseHelper5, pauseHelper6, pauseHelper7, pauseTable1 } from './pause.js'
 import { Fragment } from 'preact'
-import { scoreHelper20 } from './hud/score.js'
+import { glyphMarkup } from './hud/glyphs.js'
 import { defaultSettings } from '../profile/storage.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
 import { RimlightWordmark } from './loading.js'
@@ -149,7 +149,7 @@ function ControllerTest(props) {
           children: lastActivation ? jsx(Fragment, {
             children: [jsx("span", {
               dangerouslySetInnerHTML: {
-                __html: scoreHelper20(/^[LR]S$/.test(lastActivation.part) ? lastActivation.part : input.bindingName?.(lastActivation.part, connectedPad) ?? lastActivation.part, connectedPad)
+                __html: glyphMarkup(/^[LR]S$/.test(lastActivation.part) ? lastActivation.part : input.bindingName?.(lastActivation.part, connectedPad) ?? lastActivation.part, connectedPad)
               }
             }), jsx("b", {
               children: lastActivation.text
@@ -301,7 +301,7 @@ function EditBindings(props) {
       onNav: value2 => value2 === "alt" ? (removeBinding(first, second), true) : false,
       children: value ? jsx("span", {
         dangerouslySetInnerHTML: {
-          __html: scoreHelper20(formatBinding(value), displayDevice)
+          __html: glyphMarkup(formatBinding(value), displayDevice)
         }
       }) : jsx("i", {})
     }, second);

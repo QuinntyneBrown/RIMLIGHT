@@ -3,10 +3,10 @@
 import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuViewport, useRerenderOnChange } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
-import { AthletePortrait, pauseHelper1, pauseHelper16, pauseHelper2, pauseHelper8 } from './pause.js'
+import { AthletePortrait, NowPlaying, pauseHelper1, pauseHelper2, pauseHelper8 } from './pause.js'
 import { smoothstep } from '../match/math.js'
-import { CalloutsController18 } from './hud/callouts.js'
-import { scoreHelper31 } from './hud/score.js'
+import { PhraseRotation } from './hud/phrases.js'
+import { liftDescenders } from './hud/typography.js'
 import loadingSettings1 from '../data/ui/loading/loadingSettings1.json' with {type:'json'}
 import loadingTable3 from '../data/ui/loading/loadingTable3.json' with {type:'json'}
 import loadingSettings2 from '../data/ui/loading/loadingSettings2.json' with {type:'json'}
@@ -383,12 +383,12 @@ class LoadingStore {
   }
 }
 const loadingSettings3 = {
-  openers: new CalloutsController18(loadingTable2),
-  rules: new CalloutsController18(loadingTable3),
-  flyers: new CalloutsController18(loadingTable5),
-  signed: new CalloutsController18(loadingTable4),
-  tips: new CalloutsController18(loadingTable6),
-  advice: new CalloutsController18(loadingTable7)
+  openers: new PhraseRotation(loadingTable2),
+  rules: new PhraseRotation(loadingTable3),
+  flyers: new PhraseRotation(loadingTable5),
+  signed: new PhraseRotation(loadingTable4),
+  tips: new PhraseRotation(loadingTable6),
+  advice: new PhraseRotation(loadingTable7)
 };
 function loadingHelper6(value) {
   const value2 = useGameApp();
@@ -546,7 +546,7 @@ function CourtLoadingScreen(props) {
         children: ["Home of ", jsx("b", {
           children: homeCrew?.name
         })]
-      }), jsx(pauseHelper16, {
+      }), jsx(NowPlaying, {
         show: "next"
       })]
     }), coldTeam.length > 0 && !menuFlow.up?.plain && jsx(loadingHelper6, {
@@ -559,7 +559,7 @@ function CourtLoadingScreen(props) {
         class: "rl-tag",
         children: [jsx("b", {
           children: "Bad advice:"
-        }), " ", scoreHelper31(advice)]
+        }), " ", liftDescenders(advice)]
       })]
     }), jsx("i", {
       class: "walk-bar"

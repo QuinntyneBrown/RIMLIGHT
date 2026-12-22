@@ -4,7 +4,7 @@ import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentat
 import { makeGlowMaterial } from '../shared/primitives.js'
 import { appendChunk, cssColor, latticeNoiseGLSL, makeCanvasTexture, modifyShader, varyColor } from '../../render/geometry.js'
 import { addAirConditioner, addWaterTower, patternLayer } from './props.js'
-import { addNeon, addSign, paintText } from '../shared/environment.js'
+import { addNeon, addSign, environmentPaintText } from '../shared/environment.js'
 import { Box3, BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Vector2, Vector3 } from 'three'
 import { sharedSceneUniforms } from '../../render/graphics.js'
 
@@ -523,7 +523,7 @@ function addShopfront(court, options) {
             sign.draw(drawing, y, z);
           } else {
             if (sign.text) {
-              paintText(drawing, sign.text, y / 2, z / 2, y * .88, z * .62, {
+              environmentPaintText(drawing, sign.text, y / 2, z / 2, y * .88, z * .62, {
                 color: sign.fg ?? "#f4efe6",
                 font: sign.font
               });

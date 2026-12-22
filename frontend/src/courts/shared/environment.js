@@ -20,7 +20,7 @@ const courtFonts = {
 // Request the 900-weight block and 400-weight tag faces together before building the court and allow drawing with fallback fonts on rejection.
 const loadCourtFonts = () => Promise.all([document.fonts.load(`900 40px ${courtFonts.block}`), document.fonts.load(`400 40px ${courtFonts.tag}`)]).catch(() => {});
 // Center the measured ink bounds in the requested box, preserve aspect ratio unless stretched and return the scaled ink width after drawing shadow, outline and fill.
-function paintText(ctx, text, x, y, width, height, options = {}) {
+function environmentPaintText(ctx, text, x, y, width, height, options = {}) {
   ctx.save();
   ctx.translate(x, y);
   if (options.rotate) {
@@ -153,7 +153,7 @@ function distressPaint(ctx, width, height, rng, wear, centered = false) {
   ctx.restore();
 }
 function paintTag(ctx, text, x, y, width, height, color, rng, stroke) {
-  paintText(ctx, text, x, y, width, height, {
+  environmentPaintText(ctx, text, x, y, width, height, {
     font: "tag",
     color,
     stroke: stroke ? {
@@ -1610,4 +1610,4 @@ class CourtBuilder {
 // Resolve a new court after the venue hook, lighting bake, texture passes and shader warmup, retaining the scene probe by default or the sky target when the probe is disabled.
 const buildCourtFromSpec = (context, spec) => new CourtBuilder(context, spec).raise();
 
-export { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, paintText, skyPresets }
+export { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, skyPresets }

@@ -2,7 +2,7 @@
 
 import { matchPhases, teamOf } from '../catalog/rules.js'
 import { optionsHelper7, optionsSettings1 } from '../profile/options.js'
-import { overlayHelper4, overlayHelper5 } from '../ui/hud/overlay.js'
+import { hideLessonPrompt, showLessonPrompt } from '../ui/hud/lesson.js'
 import { lengthXZ } from '../match/math.js'
 
 const lessonHelper1 = (first, second) => first.a >= 0 && teamOf(first.a) === second.team;
@@ -151,7 +151,7 @@ class LessonController1 {
   }
   stop() {
     if (this.cfg) {
-      overlayHelper5();
+      hideLessonPrompt();
       this.cfg = null;
       this.see = null;
     }
@@ -282,7 +282,7 @@ class LessonController1 {
   }
   show(value4) {
     if (this.ours && this.rest <= 0) {
-      overlayHelper4({
+      showLessonPrompt({
         title: "Your ball",
         text: "Not what we're here for. Throw it up, then it's theirs.",
         actions: ["shoot"],
@@ -291,7 +291,7 @@ class LessonController1 {
       return;
     }
     const step = this.steps[this.i];
-    overlayHelper4({
+    showLessonPrompt({
       title: step.title,
       text: value4 ?? (this.t > this.patience[0] ? step.nudge : step.text),
       actions: this.app.input.active.kind === "pad" && step.pad || step.actions,
@@ -321,7 +321,7 @@ class LessonController1 {
     }
     this.over = true;
     if (this.steps === lessonTable1) {
-      overlayHelper4({
+      showLessonPrompt({
         title: "Now they want it",
         text: "Same court. This time they play back."
       });
@@ -331,7 +331,7 @@ class LessonController1 {
         }
       }, 1900);
     } else {
-      overlayHelper4({
+      showLessonPrompt({
         title: "That's all of it",
         text: "The rest is showing off."
       });

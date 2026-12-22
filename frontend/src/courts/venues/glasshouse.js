@@ -2,7 +2,7 @@
 
 import { AdditiveBlending, Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4 } from 'three'
 import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentation/focus.js'
-import { addSign, allocateSign, buildCourtFromSpec, paintText } from '../shared/environment.js'
+import { addSign, allocateSign, buildCourtFromSpec, environmentPaintText } from '../shared/environment.js'
 import { appendChunk, cssColor, latticeNoiseGLSL, latticeUniforms, makeCanvasTexture, modifyShader, prependChunk, varyColor } from '../../render/geometry.js'
 import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
 import { smoothPath } from '../shared/primitives.js'
@@ -289,7 +289,7 @@ function paintGardenFloor(ctx) {
   apply(value, -value2 + 40, value, value2 - 40);
   apply(-value, value2, -430, value2);
   apply(430, value2, value, value2);
-  paintText(ctx, "WRENFIELD GARDENS", 0, value2, 780, 44, {
+  environmentPaintText(ctx, "WRENFIELD GARDENS", 0, value2, 780, 44, {
     color: "#c2a45e",
     width: "expanded"
   });
@@ -429,7 +429,7 @@ function paintPalmHouse(ctx, width, height) {
   const value = height * .8 * Math.min(1, width / height / 7);
   const value2 = width / 2 - height * .12 - value * .28;
   const value3 = value2 - value * .95;
-  paintText(ctx, "THE PALM HOUSE", width / 2, height * .52, (value3 - height * .14) * 2, height * .5, {
+  environmentPaintText(ctx, "THE PALM HOUSE", width / 2, height * .52, (value3 - height * .14) * 2, height * .5, {
     color: botanicalCream,
     width: "expanded"
   });
@@ -454,11 +454,11 @@ function paintPalmHouse(ctx, width, height) {
 }
 function paintGardens(ctx, width, height) {
   paintPlaque(ctx, width, height, "#1d4635", "#c9a45a");
-  paintText(ctx, "WRENFIELD GARDENS", width / 2, height * .4, width * .84, height * .34, {
+  environmentPaintText(ctx, "WRENFIELD GARDENS", width / 2, height * .4, width * .84, height * .34, {
     color: botanicalCream,
     width: "expanded"
   });
-  paintText(ctx, "KEPT AT 28 DEGREES SINCE ALWAYS", width / 2, height * .74, width * .66, height * .13, {
+  environmentPaintText(ctx, "KEPT AT 28 DEGREES SINCE ALWAYS", width / 2, height * .74, width * .66, height * .13, {
     color: "#c9a45a",
     width: "expanded"
   });
@@ -468,10 +468,10 @@ function paintPoison(ctx, width, height) {
   paintOrnament(ctx, height * .5, height * .5, height * .3, {
     edge: "#1a0f24"
   });
-  paintText(ctx, "PRETTY. POISONOUS.", width * .6, height * .34, width * .62, height * .2, {
+  environmentPaintText(ctx, "PRETTY. POISONOUS.", width * .6, height * .34, width * .62, height * .2, {
     color: "#f0dcff"
   });
-  paintText(ctx, "GUESS WHICH.", width * .6, height * .66, width * .62, height * .3, {
+  environmentPaintText(ctx, "GUESS WHICH.", width * .6, height * .66, width * .62, height * .3, {
     color: "#ffcf4a"
   });
 }
@@ -495,11 +495,11 @@ function paintNightshade(ctx, width, height) {
     leaf: "#2f9a5a",
     edge: "#0a1f16"
   });
-  paintText(ctx, "NIGHT", width / 2, height * .735, width * .82, height * .12, {
+  environmentPaintText(ctx, "NIGHT", width / 2, height * .735, width * .82, height * .12, {
     color: "#f3e6ff",
     width: "expanded"
   });
-  paintText(ctx, "SHADE", width / 2, height * .87, width * .82, height * .12, {
+  environmentPaintText(ctx, "SHADE", width / 2, height * .87, width * .82, height * .12, {
     color: "#f3e6ff",
     width: "expanded"
   });
@@ -541,7 +541,7 @@ function paintPlantTag(ctx, width, height, seed) {
     edge: "#4a3a30",
     line: width * .01
   });
-  paintText(ctx, ["VIRIDIS SERENA", "NOX ELEGANS", "FOLIA MAXIMA"][seed % 3], width / 2, height * .88, width * .7, height * .035, {
+  environmentPaintText(ctx, ["VIRIDIS SERENA", "NOX ELEGANS", "FOLIA MAXIMA"][seed % 3], width / 2, height * .88, width * .7, height * .035, {
     color: "#4a4632",
     width: "expanded"
   });
@@ -578,7 +578,7 @@ function paintFanlight(ctx, width, height) {
     ctx.stroke();
   }
   for (const item of [10, 20, 30]) {
-    paintText(ctx, String(item), ratio + Math.cos(apply(item)) * height3 * .71, height2 + Math.sin(apply(item)) * height3 * .71, height3 * .16, height3 * .12, {
+    environmentPaintText(ctx, String(item), ratio + Math.cos(apply(item)) * height3 * .71, height2 + Math.sin(apply(item)) * height3 * .71, height3 * .16, height3 * .12, {
       color: "#2f3a2c"
     });
   }
@@ -642,7 +642,7 @@ function paintMedallion(ctx, width, height) {
   ctx.arc(ratio, ratio, ratio * .08, 0, 7);
   ctx.fillStyle = "#2a2a20";
   ctx.fill();
-  paintText(ctx, "28", ratio, ratio * 1.45, ratio * .4, ratio * .3, {
+  environmentPaintText(ctx, "28", ratio, ratio * 1.45, ratio * .4, ratio * .3, {
     color: "#2a2a20"
   });
 }

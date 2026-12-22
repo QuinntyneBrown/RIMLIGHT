@@ -2308,7 +2308,7 @@ class AthleteBoneMatrices {
       above: parentMatrices,
       up: parentIndices,
       pos: positions2,
-      rot: rotations,
+      rot: rotations2,
       moved,
       mine: managedObjects
     } = this;
@@ -2338,7 +2338,7 @@ class AthleteBoneMatrices {
     }
     for (let index19 = 0, index20 = 0; index19 < rigBoneCount; index19++, index20 += 7) {
       const point = positions2[index19];
-      const point2 = rotations[index19];
+      const point2 = rotations2[index19];
       const parentIndice = parentIndices[index19];
       if (!(parentIndice < 0 ? rootMoved : moved[parentIndice]) && previousTransforms[index20] === point.x && previousTransforms[index20 + 1] === point.y && previousTransforms[index20 + 2] === point.z && previousTransforms[index20 + 3] === point2.x && previousTransforms[index20 + 4] === point2.y && previousTransforms[index20 + 5] === point2.z && previousTransforms[index20 + 6] === point2.w) {
         moved[index19] = 0;
@@ -2368,13 +2368,13 @@ class AthleteBoneMatrices {
   inner() {
     const {
       pos: positions2,
-      rot: rotations,
+      rot: rotations2,
       above: parentMatrices,
       world: worldMatrices,
       free: firstMatrixDrivenBone
     } = this;
     for (let index16 = this.moved.length; index16 < firstMatrixDrivenBone; index16++) {
-      featuresHelper39(positions2[index16], rotations[index16], parentMatrices[index16], worldMatrices[index16]);
+      featuresHelper39(positions2[index16], rotations2[index16], parentMatrices[index16], worldMatrices[index16]);
     }
     this.dirty = true;
   }

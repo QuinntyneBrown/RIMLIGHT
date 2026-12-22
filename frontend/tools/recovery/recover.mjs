@@ -260,7 +260,7 @@ function installUiLifetime(ast) {
 // Keep its unsubscribe function alongside the existing resize, media and callout cleanup.
 function releaseIntroduction(file,ast) {
   let edited=0, intro
-  if(file==='ui/hud/commentary.js'){
+  if(file==='ui/hud/introduction.js'){
     traverse.default(ast,{noScope:true, ExpressionStatement({node}) {
       if(node.expression?.callee?.property?.name!=='onChange')return
       node.expression=t.assignmentExpression('=',t.memberExpression(t.thisExpression(),t.identifier('dispose')),node.expression)
@@ -312,9 +312,9 @@ function keepCourtLifecycle(file,ast) {
 }
 
 async function emit(file,writer) {
-  // Preserve the regular JS implementation of the cancellable court loader, including the
-  // exact interpolation logic from the export. The binding index still records its provenance.
-  if(['courts/scene.js','athletes/pool.js','audio/bank.js'].includes(file)){
+  // Keep the app and resource owners with explicit cancellation in ordinary source.
+  // The binding index still records the original declarations.
+  if(['courts/scene.js','athletes/pool.js','audio/bank.js','app/open-match.js','app/interruptions.js'].includes(file)){
     write(file, readFileSync(here('../../src/'+file),'utf8'))
     return
   }

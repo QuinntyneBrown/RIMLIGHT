@@ -1,7 +1,7 @@
 // venue or props. See issues 051.
 
 import { neutralGrade } from '../../render/graphics.js'
-import { addNeon, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, paintText, skyPresets } from '../shared/environment.js'
+import { addNeon, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintDrips, paintGlow, paintHalftone, paintStarburst, paintTag, skyPresets } from '../shared/environment.js'
 import { SeededRandom, blendColors, newColor } from '../../presentation/focus.js'
 import { addBurst, addHalo, addHaze, addParticles, addSparks, addSteam } from '../shared/hoops.js'
 import { Color, DataTexture, LinearFilter, RGBAFormat, SpotLight } from 'three'
@@ -114,7 +114,7 @@ function paintSubwayMap(ctx) {
     ctx.strokeStyle = railInk;
     ctx.stroke();
     ctx.restore();
-    paintText(ctx, value7, value4 + value8, value5 + value9, value10, 25, {
+    environmentPaintText(ctx, value7, value4 + value8, value5 + value9, value10, 25, {
       color: "#c9bfa8",
       width: "expanded"
     });
@@ -142,7 +142,7 @@ function paintSubwayMap(ctx) {
     ctx.lineWidth = 24;
     ctx.stroke();
   });
-  paintText(ctx, "U", 0, -36, 150, 160, {
+  environmentPaintText(ctx, "U", 0, -36, 150, 160, {
     color: railCream,
     width: "expanded"
   });
@@ -151,7 +151,7 @@ function paintSubwayMap(ctx) {
   apply(388, 285, -Math.PI / 4, "GANTRY ST", 160, -44, 200);
   apply(760, 462, 0, "MERCY YARD", 0, 78, 220);
   apply(1090, 462, 0, "SALT GATE", 0, 78, 190);
-  paintText(ctx, "THE UNDERLINE", -365, 560, 620, 70, {
+  environmentPaintText(ctx, "THE UNDERLINE", -365, 560, 620, 70, {
     color: "#a89f8c",
     width: "expanded"
   });
@@ -210,10 +210,10 @@ const railPosters = [{
     paintStarburst(drawing, 65, 74, 420, 18, "#1d4351");
     paintRailPath(drawing, discPath(65, 74, 46), railOchre);
     paintRailPath(drawing, discPath(65, 74, 30), railInk);
-    paintText(drawing, "U", 65, 72, 34, 34, {
+    environmentPaintText(drawing, "U", 65, 72, 34, 34, {
       color: railCream
     });
-    [["LATE", railCream], ["NIGHT", railOchre], ["LATE", railCream], ["TRAIN", "#d2583a"]].forEach(([item, color], index) => paintText(drawing, item, y / 2, 172 + index * 67, y - 22, 56, {
+    [["LATE", railCream], ["NIGHT", railOchre], ["LATE", railCream], ["TRAIN", "#d2583a"]].forEach(([item, color], index) => environmentPaintText(drawing, item, y / 2, 172 + index * 67, y - 22, 56, {
       color,
       stretch: true,
       width: "condensed"
@@ -257,7 +257,7 @@ const railPosters = [{
     paintRailPath(drawing, `${playerStencil.body.split("M88")[0]}L112 420C116 380 124 346 122 306C122 280 112 262 88 262Z`, railCream, railInk, 5);
     paintRailPath(drawing, "M30 420C24 380 14 340 16 300L34 300C36 350 42 380 46 420Z", railRust);
     paintRailPath(drawing, "M112 420C116 380 124 346 122 300L106 300C108 350 100 380 98 420Z", railRust);
-    paintText(drawing, "3", 71, 338, 40, 62, {
+    environmentPaintText(drawing, "3", 71, 338, 40, 62, {
       color: railRust
     });
     paintRailPath(drawing, playerStencil.head, text, railInk, 5);
@@ -301,7 +301,7 @@ const railPosters = [{
     drawing.fillRect(0, 0, y, z);
     paintHalftone(drawing, 0, 160, y, z - 160, railRust, 12, 0, .9);
     [["RIDE", railCream, 72], ["OR", railOchre, 60], ["FLY", railCream, 96]].reduce((first, [value, color, value2]) => {
-      paintText(drawing, value, y / 2, first + value2 / 2, y - 36, value2, {
+      environmentPaintText(drawing, value, y / 2, first + value2 / 2, y - 36, value2, {
         color,
         stretch: true,
         width: "condensed"
@@ -332,24 +332,24 @@ function paintLookupMural(ctx, width, height) {
     x: 16,
     y: 16
   };
-  paintText(ctx, "L", width * .075, value, width * .12, value2, {
+  environmentPaintText(ctx, "L", width * .075, value, width * .12, value2, {
     color: railCream,
     shadow,
     stretch: true
   });
   apply(width * .235, value2 * .5);
   apply(width * .405, value2 * .5);
-  paintText(ctx, "K", width * .565, value, width * .13, value2, {
+  environmentPaintText(ctx, "K", width * .565, value, width * .13, value2, {
     color: railCream,
     shadow,
     stretch: true
   });
-  paintText(ctx, "U", width * .75, value, width * .13, value2, {
+  environmentPaintText(ctx, "U", width * .75, value, width * .13, value2, {
     color: "#e9b24a",
     shadow,
     stretch: true
   });
-  paintText(ctx, "P", width * .905, value, width * .12, value2, {
+  environmentPaintText(ctx, "P", width * .905, value, width * .12, value2, {
     color: "#e9b24a",
     shadow,
     stretch: true
@@ -359,7 +359,7 @@ function paintLookupMural(ctx, width, height) {
     length: 60,
     width: 5
   });
-  paintText(ctx, "NOBODY DOWN HERE DOES", width * .5, height * .93, width * .5, height * .07, {
+  environmentPaintText(ctx, "NOBODY DOWN HERE DOES", width * .5, height * .93, width * .5, height * .07, {
     color: "#d9c9a4",
     width: "expanded"
   });
@@ -374,12 +374,12 @@ function paintTrainAds(ctx, width, height, offset) {
     ctx.fillRect(0, 8 + index3 * 5, 2800, 3.4);
   });
   for (let index = 140, index2 = 0; index < 2800; index += 560, index2++) {
-    paintText(ctx, ["GANTRY STREET", "ALL NIGHT", "THIRD RAIL", "NO EXCUSES", "LAST STOP"][index2], index + 175, height * .6, 330, height * .42, {
+    environmentPaintText(ctx, ["GANTRY STREET", "ALL NIGHT", "THIRD RAIL", "NO EXCUSES", "LAST STOP"][index2], index + 175, height * .6, 330, height * .42, {
       color: "#33434a",
       width: "expanded"
     });
     paintRailPath(ctx, discPath(index + 420, height * .6, height * .22), "#33434a");
-    paintText(ctx, "U", index + 420, height * .595, height * .21, height * .24, {
+    environmentPaintText(ctx, "U", index + 420, height * .595, height * .21, height * .24, {
       color: "#182126"
     });
   }
@@ -388,7 +388,7 @@ function paintRailTags(ctx, width, height) {
   const random = new SeededRandom("crew");
   paintGlow(ctx, width * .3, height * .5, height * .75, "#1f6f66", random, .75);
   paintGlow(ctx, width * .7, height * .5, height * .75, "#1f6f66", random, .75);
-  paintText(ctx, "THIRD", width * .33, height * .36, width * .6, height * .5, {
+  environmentPaintText(ctx, "THIRD", width * .33, height * .36, width * .6, height * .5, {
     color: railOchre,
     stroke: {
       color: railInk,
@@ -402,7 +402,7 @@ function paintRailTags(ctx, width, height) {
     skew: .16,
     stretch: true
   });
-  paintText(ctx, "RAIL", width * .68, height * .7, width * .52, height * .46, {
+  environmentPaintText(ctx, "RAIL", width * .68, height * .7, width * .52, height * .46, {
     color: railCream,
     stroke: {
       color: railInk,
@@ -430,11 +430,11 @@ function paintDestination(ctx, uptown) {
   ctx.fillRect(-92, 38, 184, 17);
   ctx.fillStyle = railOchre;
   ctx.fillRect(-92, 33, 184, 5);
-  paintText(ctx, uptown ? "UPTOWN" : "DOWNTOWN", -58, 46.5, 50, 8, {
+  environmentPaintText(ctx, uptown ? "UPTOWN" : "DOWNTOWN", -58, 46.5, 50, 8, {
     color: railCream,
     width: "expanded"
   });
-  paintText(ctx, "THIRD RAIL", 60, 46.5, 46, 8, {
+  environmentPaintText(ctx, "THIRD RAIL", 60, 46.5, 46, 8, {
     color: railCream,
     width: "expanded"
   });
@@ -1020,12 +1020,12 @@ function buildPlatform(court) {
       drawing.fillRect(0, 0, y2, z);
       drawing.fillStyle = "#e8a23a";
       drawing.fillRect(0, z * .86, y2, z * .14);
-      paintText(drawing, "GANTRY STREET", y2 * .56, z * .44, y2 * .76, z * .46, {
+      environmentPaintText(drawing, "GANTRY STREET", y2 * .56, z * .44, y2 * .76, z * .46, {
         color: "#fff3da",
         width: "expanded"
       });
       paintRailPath(drawing, discPath(z * .62, z * .43, z * .31), "#fff3da");
-      paintText(drawing, "U", z * .62, z * .42, z * .3, z * .34, {
+      environmentPaintText(drawing, "U", z * .62, z * .42, z * .3, z * .34, {
         color: "#12302d"
       });
     }
@@ -1426,16 +1426,16 @@ function buildStationSteps(court) {
       drawing.fillRect(0, 0, y, z);
       drawing.fillStyle = "#e8a23a";
       drawing.fillRect(0, z * .87, y, z * .13);
-      paintText(drawing, "GANTRY STREET", y * .57, z * .36, y * .74, z * .36, {
+      environmentPaintText(drawing, "GANTRY STREET", y * .57, z * .36, y * .74, z * .36, {
         color: "#fff3da",
         width: "expanded"
       });
-      paintText(drawing, "LOOP TRAINS  ALL NIGHT", y * .57, z * .71, y * .62, z * .15, {
+      environmentPaintText(drawing, "LOOP TRAINS  ALL NIGHT", y * .57, z * .71, y * .62, z * .15, {
         color: "#e8a23a",
         width: "expanded"
       });
       paintRailPath(drawing, discPath(z * .6, z * .44, z * .33), "#fff3da");
-      paintText(drawing, "U", z * .6, z * .43, z * .32, z * .38, {
+      environmentPaintText(drawing, "U", z * .6, z * .43, z * .32, z * .38, {
         color: "#0f2f2b"
       });
     }
@@ -1556,7 +1556,7 @@ function buildSoundSystem(court) {
     lights: "park",
     survives: .2,
     art: (x, y, z) => {
-      paintText(x, "OHM BOY", y * .36, z * .42, y * .6, z * .42, {
+      environmentPaintText(x, "OHM BOY", y * .36, z * .42, y * .6, z * .42, {
         color: railRust,
         shadow: {
           color: railOchre,
@@ -1565,7 +1565,7 @@ function buildSoundSystem(court) {
         },
         skew: .14
       });
-      paintText(x, "SOUND SYSTEM", y * .36, z * .78, y * .5, z * .13, {
+      environmentPaintText(x, "SOUND SYSTEM", y * .36, z * .78, y * .5, z * .13, {
         color: railInk,
         width: "expanded"
       });

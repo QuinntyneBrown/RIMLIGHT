@@ -2,7 +2,7 @@
 
 import { GameUiContext, MenuFocusLayer, focusHelper10, focusHelper2, focusSettings1, menuFocus, useGameApp, useGameUiContext, useRerenderOnChange } from './navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
-import { scoreHelper21, scoreHelper22, scoreHelper9 } from './hud/score.js'
+import { actionGlyph, moveGlyph } from './hud/glyphs.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ratingKeys, teamOf } from '../catalog/rules.js'
 import { proceduralMusicChoice } from '../audio/synthesis.js'
@@ -10,7 +10,8 @@ import { Fragment, render } from 'preact'
 import { musicCatalog } from '../audio/playlist.js'
 import { dunks, tricks } from '../catalog/moves.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
-import { statisticsHelper5 } from './hud/statistics.js'
+import { teamCaption } from './hud/teams.js'
+import { BoxScore } from './hud/statistics.js'
 
 const pauseHelper1 = (...value) => value.filter(Boolean).join(" ");
 const pauseHelper2 = value => value;
@@ -22,7 +23,7 @@ function pauseHelper3(value) {
   return jsx("span", {
     class: "m-glyph",
     dangerouslySetInnerHTML: {
-      __html: scoreHelper21(app, value.a, value.dev ?? app.input.active)
+      __html: actionGlyph(app, value.a, value.dev ?? app.input.active)
     }
   });
 }
@@ -408,7 +409,7 @@ function WordMenu(props) {
     })]
   });
 }
-function pauseHelper15() {
+function usePlayback() {
   const {
     audio,
     profile
@@ -426,30 +427,30 @@ function pauseHelper15() {
     off: !audio.unlocked || !master || !music
   };
 }
-const pauseLimit1 = 7e3;
-const pauseObject1 = new Set(["draft", "courts", "circuitStart", "locker", "lobby"]);
-function pauseHelper16(value) {
+const songLabelMilliseconds = 7e3;
+const suppressedSongScreens = new Set(["draft", "courts", "circuitStart", "locker", "lobby"]);
+function NowPlaying(props) {
   const {
     songs,
     off
-  } = pauseHelper15();
-  const record = (off ? null : value.show === "next" ? songs?.next : songs?.now) ?? null;
+  } = usePlayback();
+  const record = (off ? null : props.show === "next" ? songs?.next : songs?.now) ?? null;
   const ref = useRef(record);
-  const [value2, setValue] = useState(false);
+  const [value, setValue] = useState(false);
   useEffect(() => {
     if (record === ref.current) {
       return;
     }
     ref.current = record;
     setValue(true);
-    const value3 = setTimeout(() => setValue(false), pauseLimit1);
-    return () => clearTimeout(value3);
+    const value2 = setTimeout(() => setValue(false), songLabelMilliseconds);
+    return () => clearTimeout(value2);
   }, [record]);
-  if (!record || value.show === "new" && !value2 || pauseObject1.has(value.at ?? "")) {
+  if (!record || props.show === "new" && !value || suppressedSongScreens.has(props.at ?? "")) {
     return null;
   }
   return jsx("div", {
-    class: pauseHelper1("song", `is-${value.show}`, value.at && `at-${value.at}`),
+    class: pauseHelper1("song", `is-${props.show}`, props.at && `at-${props.at}`),
     children: [jsx("i", {}), jsx("b", {
       class: "rl-tag",
       children: record.title
@@ -458,11 +459,11 @@ function pauseHelper16(value) {
     })]
   }, record.id);
 }
-function pauseHelper17() {
+function ChooseMusic() {
   const {
     songs,
     off
-  } = pauseHelper15();
+  } = usePlayback();
   const [value, setValue] = useState(false);
   if (!songs) {
     return null;
@@ -496,16 +497,16 @@ function pauseHelper17() {
     }
   });
 }
-const pauseHelper18 = value => value.replace(/^https:\/\//, "").replace(/\/$/, "");
+const pauseHelper15 = value => value.replace(/^https:\/\//, "").replace(/\/$/, "");
 const pauseSettings2 = {
   "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
   "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/"
 };
-const pauseHelper19 = value => jsx("a", {
+const pauseHelper16 = value => jsx("a", {
   href: value.to,
   target: "_blank",
   rel: "noopener noreferrer",
-  children: pauseHelper18(value.to)
+  children: pauseHelper15(value.to)
 });
 // Show each track title, preferred credit or fallback artist, licence and source link in catalogue order, then link the CC BY 4.0 and CC0 1.0 terms.
 function MusicCredits() {
@@ -519,7 +520,7 @@ function MusicCredits() {
           children: record.title
         }), jsx("span", {
           children: [record.credit ?? record.by, ", ", record.licence]
-        }), jsx(pauseHelper19, {
+        }), jsx(pauseHelper16, {
           to: record.page
         })]
       }, record.id))
@@ -528,7 +529,7 @@ function MusicCredits() {
       children: [jsx("span", {
         children: "All of them were cut and mixed for the game."
       }), ["CC BY 4.0", "CC0 1.0"].map(item => jsx("span", {
-        children: [item, ": ", jsx(pauseHelper19, {
+        children: [item, ": ", jsx(pauseHelper16, {
           to: pauseSettings2[item]
         })]
       }, item))]
@@ -538,27 +539,27 @@ function MusicCredits() {
 const pauseActions = {
   settings: null
 };
-const pauseHelper20 = (first, second) => tricks.filter(athlete => athlete.dir === first && athlete.turbo === second).map(entry => entry.name);
-const pauseHelper21 = value => jsx("span", {
+const pauseHelper17 = (first, second) => tricks.filter(athlete => athlete.dir === first && athlete.turbo === second).map(entry => entry.name);
+const pauseHelper18 = value => jsx("span", {
   class: "mv-keys",
   dangerouslySetInnerHTML: {
-    __html: value.k.map(item => scoreHelper21(value.app, item)).join("<i>+</i>")
+    __html: value.k.map(item => actionGlyph(value.app, item)).join("<i>+</i>")
   }
 });
-const pauseHelper22 = value => jsx("div", {
+const pauseHelper19 = value => jsx("div", {
   class: `mv-way mv-${value.at}`,
   children: [jsx("small", {
     children: value.to
-  }), pauseHelper20(value.dir, false).map(children => jsx("b", {
+  }), pauseHelper17(value.dir, false).map(children => jsx("b", {
     children
-  }, children)), pauseHelper20(value.dir, true).map(children => jsx("b", {
+  }, children)), pauseHelper17(value.dir, true).map(children => jsx("b", {
     class: "is-big",
     children
   }, children))]
 });
 const pauseTable2 = [[["shoot"], "Shoot", "Hold. Let go at the top."], [["shoot"], "Pump fake", "Just a tap. They jump, you stay."], [["turbo", "shoot"], "Dunk", "Running at the rim. Hold it to show off."], [["pass"], "Pass", "Goes where you point."], [["lob"], "Lob", "For whoever is up at the rim."], [["stance"], "Shield", "Your back between them and the ball."], [["lights"], "Special", "With a full tube."], [["next"], "Next special", "Five to pick from. The sign shows yours."]];
 const pauseTable3 = [[["shoot"], "Block, rebound", "Go up with the ball, not after it."], [["trick"], "Steal", "Not into a trick. You will fall over."], [["stance"], "Stance", "Stay in front. Harder to shake."], [["lob"], "Shove", "Legal. Miss and you stumble."], [["pass"], "Switch", "To whoever is nearest the ball."], [["pass"], "Call for it", "When a teammate has it."], [["lob"], "Cut", "Go to the rim, ask for the lob."]];
-function pauseHelper23(value) {
+function pauseHelper20(value) {
   const entry = tricks.find(record => record.id === value.who?.sigTrick);
   const entry2 = dunks.find(record => record.id === value.who?.sigDunk);
   const apply = (children, items) => jsx("div", {
@@ -567,7 +568,7 @@ function pauseHelper23(value) {
       children
     }), items.map(([item, children2, children3]) => jsx("div", {
       class: "mv-row",
-      children: [jsx(pauseHelper21, {
+      children: [jsx(pauseHelper18, {
         app: value.app,
         k: item
       }), jsx("b", {
@@ -583,34 +584,34 @@ function pauseHelper23(value) {
       class: "mv-tricks",
       children: [jsx("div", {
         class: "mv-hub",
-        children: [jsx(pauseHelper21, {
+        children: [jsx(pauseHelper18, {
           app: value.app,
           k: ["trick"]
         }), jsx("span", {
           class: "mv-plus",
           dangerouslySetInnerHTML: {
-            __html: `<i>+</i>${scoreHelper22(value.app)}`
+            __html: `<i>+</i>${moveGlyph(value.app)}`
           }
         })]
-      }), jsx(pauseHelper22, {
+      }), jsx(pauseHelper19, {
         at: "up",
         to: "At the rim",
         dir: "forward"
-      }), jsx(pauseHelper22, {
+      }), jsx(pauseHelper19, {
         at: "left",
         to: "To the side",
         dir: "side"
-      }), jsx(pauseHelper22, {
+      }), jsx(pauseHelper19, {
         at: "down",
         to: "Away",
         dir: "back"
-      }), jsx(pauseHelper22, {
+      }), jsx(pauseHelper19, {
         at: "right",
         to: "Nothing held",
         dir: "neutral"
       }), jsx("p", {
         class: "mv-note",
-        children: [jsx(pauseHelper21, {
+        children: [jsx(pauseHelper18, {
           app: value.app,
           k: ["turbo"]
         }), " for the ones in color. Never the same one twice in a row."]
@@ -639,7 +640,7 @@ const MatchOverlayProvider = props => jsx(GameUiContext.Provider, {
   },
   children: props.children
 });
-function pauseHelper24(current) {
+function pauseHelper21(current) {
   const ref = useRef(null);
   const ref2 = useRef(current);
   ref2.current = current;
@@ -665,9 +666,9 @@ function pauseHelper24(current) {
     children: current.children
   });
 }
-const pauseHelper25 = value => value === "box" || value === "moves" || value === "settings";
+const pauseHelper22 = value => value === "box" || value === "moves" || value === "settings";
 const pauseText1 = "You looked away";
-function pauseHelper26(value) {
+function pauseHelper23(value) {
   const values = value.match?.setup?.humans ?? [];
   const value2 = value.input.devices();
   const entry = values.find(item => value2.find(record => record.id === item.device)?.connected === false);
@@ -686,7 +687,7 @@ function pauseHelper26(value) {
   }
   return "Hold that thought";
 }
-const pauseHelper27 = value => `${Math.round(value * 100)}`;
+const pauseHelper24 = value => `${Math.round(value * 100)}`;
 const pauseTable4 = [{
   v: "off",
   label: "Off"
@@ -697,7 +698,7 @@ const pauseTable4 = [{
   v: "plenty",
   label: "Plenty"
 }];
-function pauseHelper28(value) {
+function pauseHelper25(value) {
   const {
     app
   } = value;
@@ -713,21 +714,21 @@ function pauseHelper28(value) {
       min: 0,
       max: 1,
       step: .05,
-      show: pauseHelper27,
+      show: pauseHelper24,
       onChange: music => apply({
         volumes: {
           ...settings.volumes,
           music
         }
       })
-    }), jsx(pauseHelper17, {}), jsx(SliderRow, {
+    }), jsx(ChooseMusic, {}), jsx(SliderRow, {
       id: "set-sfx",
       label: "Court sounds",
       value: settings.volumes.sfx,
       min: 0,
       max: 1,
       step: .05,
-      show: pauseHelper27,
+      show: pauseHelper24,
       onChange: sfx => apply({
         volumes: {
           ...settings.volumes,
@@ -758,7 +759,7 @@ function pauseHelper28(value) {
       min: 0,
       max: 1,
       step: .1,
-      show: pauseHelper27,
+      show: pauseHelper24,
       onChange: shake => apply({
         shake
       })
@@ -801,7 +802,7 @@ function pauseHelper28(value) {
       min: .85,
       max: 1.5,
       step: .05,
-      show: pauseHelper27,
+      show: pauseHelper24,
       onChange: hudScale => apply({
         hudScale
       })
@@ -815,7 +816,7 @@ function pauseHelper28(value) {
     })]
   });
 }
-function pauseHelper29({
+function pauseHelper26({
   app,
   v: context,
   online: value,
@@ -866,7 +867,7 @@ function pauseHelper29({
     if (value8 === "resume") {
       apply();
     } else {
-      if (pauseHelper25(value8)) {
+      if (pauseHelper22(value8)) {
         setValue2(value8);
         if (value8 === "settings") {
           if (value3 === value8) {
@@ -901,11 +902,11 @@ function pauseHelper29({
     class: "hs-hint",
     children: [jsx("span", {
       dangerouslySetInnerHTML: {
-        __html: scoreHelper21(app, x) + (z ? scoreHelper21(app, z) : "")
+        __html: actionGlyph(app, x) + (z ? actionGlyph(app, z) : "")
       }
     }), y]
   });
-  return jsx(pauseHelper24, {
+  return jsx(pauseHelper21, {
     class: `ps${value ? " is-online" : ""}${value3 ? " has-page" : ""}${value4 ? " is-inside" : ""}`,
     initial: "resume",
     handle: current => {
@@ -928,7 +929,7 @@ function pauseHelper29({
         setValue(value8);
         setValue4("");
         if (!menuFocus.byPointer) {
-          setValue2(pauseHelper25(value8) ? value8 : null);
+          setValue2(pauseHelper22(value8) ? value8 : null);
         }
       }
     },
@@ -950,9 +951,9 @@ function pauseHelper29({
       }), value ? jsx("p", {
         children: value7 >= 0 ? "Stay a little longer and the CPU runs for you." : "You are only watching. Take your time."
       }) : !context.cfg.rules.practice && jsx("p", {
-        children: [scoreHelper9(app, context.cfg, 0), " ", jsx("b", {
+        children: [teamCaption(app, context.cfg, 0), " ", jsx("b", {
           children: view.score[0]
-        }), ", ", scoreHelper9(app, context.cfg, 1), " ", jsx("b", {
+        }), ", ", teamCaption(app, context.cfg, 1), " ", jsx("b", {
           children: view.score[1]
         })]
       })]
@@ -974,18 +975,18 @@ function pauseHelper29({
       })
     }), value3 && jsx("section", {
       class: `ps-page ps-${value3}`,
-      children: value3 === "box" ? jsx(statisticsHelper5, {
+      children: value3 === "box" ? jsx(BoxScore, {
         app,
         cfg: context.cfg,
         s: view,
         colors
-      }) : value3 === "moves" ? jsx(pauseHelper23, {
+      }) : value3 === "moves" ? jsx(pauseHelper20, {
         app,
         who: value7 >= 0 ? context.cfg.athletes[value7] : null
-      }) : jsx(pauseHelper28, {
+      }) : jsx(pauseHelper25, {
         app
       })
-    }, value3), jsx(pauseHelper16, {
+    }, value3), jsx(NowPlaying, {
       show: "on"
     })]
   });
@@ -1008,7 +1009,7 @@ class PauseController1 {
       app,
       v: first,
       online: app.match?.mode === "online",
-      why: pauseHelper26(app),
+      why: pauseHelper23(app),
       colors
     };
     this.draw();
@@ -1029,7 +1030,7 @@ class PauseController1 {
     if (this.props) {
       render(jsx(MatchOverlayProvider, {
         app: this.env.app,
-        children: jsx(pauseHelper29, {
+        children: jsx(pauseHelper26, {
           ...this.props
         })
       }), this.host);
@@ -1037,4 +1038,4 @@ class PauseController1 {
   }
 }
 
-export { AthletePortrait, MatchOverlayProvider, MusicCredits, OptionRow, PauseController1, SliderRow, WordMenu, pauseActions, pauseHelper1, pauseHelper10, pauseHelper11, pauseHelper12, pauseHelper13, pauseHelper16, pauseHelper2, pauseHelper24, pauseHelper3, pauseHelper4, pauseHelper5, pauseHelper6, pauseHelper7, pauseHelper8, pauseHelper9, pauseSettings1, pauseTable1 }
+export { AthletePortrait, MatchOverlayProvider, MusicCredits, NowPlaying, OptionRow, PauseController1, SliderRow, WordMenu, pauseActions, pauseHelper1, pauseHelper10, pauseHelper11, pauseHelper12, pauseHelper13, pauseHelper2, pauseHelper21, pauseHelper3, pauseHelper4, pauseHelper5, pauseHelper6, pauseHelper7, pauseHelper8, pauseHelper9, pauseSettings1, pauseTable1 }

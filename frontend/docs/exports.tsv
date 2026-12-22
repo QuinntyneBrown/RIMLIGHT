@@ -13,7 +13,7 @@ base	h	Fi	courts/shared/hoops.js	addHalo	crown,deepend,glasshouse,icebox,lantern
 base	i	bi	courts/shared/environment.js	allocateSign	glasshouse,icebox,lantern,nineclouds,pier,props,underline
 base	j	Ni	courts/shared/hoops.js	addHaze	glasshouse,lantern,mirage,underline
 base	k	_i	courts/shared/environment.js	paintStarburst	icebox,morro,pier,underline
-base	l	xi	courts/shared/environment.js	paintText	city,crown,deepend,glasshouse,icebox,lantern,mirage,morro,nineclouds,pier,underline
+base	l	xi	courts/shared/environment.js	environmentPaintText	city,crown,deepend,glasshouse,icebox,lantern,mirage,morro,nineclouds,pier,underline
 base	m	Ki	courts/shared/environment.js	paintHalftone	icebox,lantern,nineclouds,pier,underline
 base	n	gi	courts/shared/environment.js	paintDrips	icebox,underline
 base	o	Di	courts/shared/environment.js	paintGlow	icebox,underline

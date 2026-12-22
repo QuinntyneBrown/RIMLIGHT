@@ -1,7 +1,7 @@
 // venue or props. See issues 058.
 
 import { appendChunk, cssColor, latticeNoiseGLSL, modifyShader, prependChunk, varyColor } from '../../render/geometry.js'
-import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, paintHalftone, paintText, skyPresets } from '../shared/environment.js'
+import { addNeon, addScoreboard, addSign, allocateSign, buildCourtFromSpec, distressPaint, environmentPaintText, paintHalftone, skyPresets } from '../shared/environment.js'
 import { SeededRandom, blendColors, newColor, scaleColor } from '../../presentation/focus.js'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Euler, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, PointLight, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three'
 import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
@@ -74,17 +74,17 @@ function drawStallBoard(sign) {
     const value3 = value2 + value + z * .14;
     const value4 = y - value3 - z * .18;
     if (sign.second) {
-      paintText(drawing, sign.text, value3 + value4 / 2, z * .37, value4, z * .42, {
+      environmentPaintText(drawing, sign.text, value3 + value4 / 2, z * .37, value4, z * .42, {
         color: sign.fg,
         width: "semi-expanded"
       });
-      paintText(drawing, sign.second, value3 + value4 / 2, z * .755, value4 * .94, z * .18, {
+      environmentPaintText(drawing, sign.second, value3 + value4 / 2, z * .755, value4 * .94, z * .18, {
         color,
         width: "expanded",
         weight: 700
       });
     } else {
-      paintText(drawing, sign.text, value3 + value4 / 2, z * .5, value4, z * .52, {
+      environmentPaintText(drawing, sign.text, value3 + value4 / 2, z * .5, value4, z * .52, {
         color: sign.fg,
         width: "semi-expanded"
       });
@@ -103,7 +103,7 @@ function drawStallBanner(sign) {
     drawing.save();
     drawing.translate(y / 2, y * 1.12 + (z - y * 1.3) / 2);
     drawing.rotate(Math.PI / 2);
-    paintText(drawing, sign.text, 0, 0, z - y * 1.5, y * .56, {
+    environmentPaintText(drawing, sign.text, 0, 0, z - y * 1.5, y * .56, {
       color: sign.fg,
       width: "semi-expanded"
     });
@@ -119,7 +119,7 @@ function paintMenu(text, background, foreground, seed) {
     text.forEach(([item, item2], index) => {
       const value = ratio * (index + .65);
       drawMarketIcon(drawing, item, ratio * .62, value, ratio * .74, foreground, background);
-      paintText(drawing, item2, y - ratio * .72, value, ratio * 1.05, ratio * .5, {
+      environmentPaintText(drawing, item2, y - ratio * .72, value, ratio * 1.05, ratio * .5, {
         font: "tag",
         color: foreground
       });
@@ -155,12 +155,12 @@ function drawPriceCard(sign, index) {
     drawMarketIcon(drawing, sign.icon, value, z * .5, z * .56, blendColors(sign.fg, sign.bg, .22), sign.bg);
     const value2 = index ? z * .25 : z * 1.05;
     const value3 = y - z * 1.32;
-    paintText(drawing, sign.text, value2 + value3 / 2, z * (sign.second ? .41 : .5), value3, z * (sign.second ? .36 : .44), {
+    environmentPaintText(drawing, sign.text, value2 + value3 / 2, z * (sign.second ? .41 : .5), value3, z * (sign.second ? .36 : .44), {
       color: blendColors(sign.fg, sign.bg, .15),
       width: "semi-expanded"
     });
     if (sign.second) {
-      paintText(drawing, sign.second, value2 + value3 / 2, z * .73, value3 * .8, z * .13, {
+      environmentPaintText(drawing, sign.second, value2 + value3 / 2, z * .73, value3 * .8, z * .13, {
         color: blendColors(sign.fg, sign.bg, .3),
         width: "expanded",
         weight: 700
@@ -233,11 +233,11 @@ function paintMarketFloor(ctx) {
       ctx.strokeStyle = item4;
       ctx.stroke();
     }
-    paintText(ctx, item > 0 ? "1" : "2", item * -14, 0, 190, 250, {
+    environmentPaintText(ctx, item > 0 ? "1" : "2", item * -14, 0, 190, 250, {
       color: "#7a2a28",
       width: "expanded"
     });
-    paintText(ctx, "TABLE", item * -14, 152, 120, 24, {
+    environmentPaintText(ctx, "TABLE", item * -14, 152, 120, 24, {
       color,
       width: "expanded"
     });
@@ -316,16 +316,16 @@ function paintMarketFloor(ctx) {
     ctx.fillStyle = color;
     ctx.fill();
   }
-  paintText(ctx, "LANTERN ROW", -420, 575, 640, 74, {
+  environmentPaintText(ctx, "LANTERN ROW", -420, 575, 640, 74, {
     color: "#8a6a3c",
     width: "expanded"
   });
-  paintText(ctx, "EAT FIRST. DRY YOUR HANDS.", 455, 594, 460, 30, {
+  environmentPaintText(ctx, "EAT FIRST. DRY YOUR HANDS.", 455, 594, 460, 30, {
     color: "#6a4c34",
     width: "expanded",
     weight: 700
   });
-  paintText(ctx, "FORTY KITCHENS, ONE TABLE", 0, -610, 560, 30, {
+  environmentPaintText(ctx, "FORTY KITCHENS, ONE TABLE", 0, -610, 560, 30, {
     color: "#5c4433",
     width: "expanded",
     weight: 700
@@ -362,7 +362,7 @@ function paintMarketBoard(ctx, side) {
   ctx.fill("evenodd");
   drawMarketIcon(ctx, side ? "fish" : "bowl", -60, 17, 30, "#a8322a", ricePaper);
   drawMarketIcon(ctx, side ? "chilli" : "egg", 60, 17, 28, "#a8322a", ricePaper);
-  paintText(ctx, `TABLE ${side + 1}`, 0, -34, 70, 10, {
+  environmentPaintText(ctx, `TABLE ${side + 1}`, 0, -34, 70, 10, {
     color: "#8f1f1c",
     width: "expanded"
   });
@@ -378,7 +378,7 @@ const paintMarketWindow = index => (drawing, y, z) => {
   drawing.beginPath();
   drawing.arc(y / 2, z * .52, y * .36, 0, 7);
   drawing.fill();
-  paintText(drawing, index, y / 2, z * .525, y * .5, y * .42, {
+  environmentPaintText(drawing, index, y / 2, z * .525, y * .5, y * .42, {
     color: "#9c241c",
     width: "semi-expanded"
   });
@@ -419,15 +419,15 @@ function paintSlowEgg(ctx, width, height) {
   ctx.arc(-4, 3, 13, 0, 7);
   ctx.fill();
   ctx.restore();
-  paintText(ctx, "THE SLOW EGG", width / 2, height * .09, width * .86, height * .075, {
+  environmentPaintText(ctx, "THE SLOW EGG", width / 2, height * .09, width * .86, height * .075, {
     color: "#e2d2ae",
     width: "expanded"
   });
-  paintText(ctx, "READY", width / 2, height * .79, width * .7, height * .08, {
+  environmentPaintText(ctx, "READY", width / 2, height * .79, width * .7, height * .08, {
     color: "#e8a63e",
     width: "expanded"
   });
-  paintText(ctx, "WHEN IT IS READY", width / 2, height * .89, width * .82, height * .06, {
+  environmentPaintText(ctx, "WHEN IT IS READY", width / 2, height * .89, width * .82, height * .06, {
     color: "#e2d2ae",
     width: "expanded"
   });
@@ -461,15 +461,15 @@ function paintCatPoster(ctx, width, height) {
   ctx.fillStyle = "#b8322a";
   ctx.fillRect(-26, 27, 52, 5);
   ctx.restore();
-  paintText(ctx, "CAT UPSTAIRS", width / 2, height * .075, width * .86, height * .07, {
+  environmentPaintText(ctx, "CAT UPSTAIRS", width / 2, height * .075, width * .86, height * .07, {
     color: "#e2d2ae",
     width: "expanded"
   });
-  paintText(ctx, "FEEDS YOU", width / 2, height * .86, width * .66, height * .065, {
+  environmentPaintText(ctx, "FEEDS YOU", width / 2, height * .86, width * .66, height * .065, {
     color: "#efc552",
     width: "expanded"
   });
-  paintText(ctx, "NOT THE OTHER WAY ROUND", width / 2, height * .94, width * .86, height * .04, {
+  environmentPaintText(ctx, "NOT THE OTHER WAY ROUND", width / 2, height * .94, width * .86, height * .04, {
     color: "#e2d2ae",
     width: "expanded"
   });
@@ -976,7 +976,7 @@ function paintMerchandise(seed) {
       if (index % 2 === seed % 2) {
         drawing.fillStyle = "#efe0b8";
         drawing.fillRect(value2 + ratio * .3, z * .12, ratio * .42, z * .26);
-        paintText(drawing, `${1 + seededRandom.int(4)}.-`, value2 + ratio * .51, z * .25, ratio * .36, z * .2, {
+        environmentPaintText(drawing, `${1 + seededRandom.int(4)}.-`, value2 + ratio * .51, z * .25, ratio * .36, z * .2, {
           font: "tag",
           color: "#8a1c14"
         });
@@ -1015,11 +1015,11 @@ function drawWindowSign(text, icon, detail, bg, fg) {
     drawing.strokeStyle = fg;
     drawing.lineWidth = y * .018;
     drawing.strokeRect(y * .05, y * .05, y * .9, z - y * .1);
-    paintText(drawing, text, y / 2, y * .26, y * .78, y * .2, {
+    environmentPaintText(drawing, text, y / 2, y * .26, y * .78, y * .2, {
       color: fg,
       width: "expanded"
     });
-    paintText(drawing, icon, y / 2, z - y * .26, y * .78, y * .2, {
+    environmentPaintText(drawing, icon, y / 2, z - y * .26, y * .78, y * .2, {
       color: fg,
       width: "expanded"
     });

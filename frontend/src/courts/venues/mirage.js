@@ -8,7 +8,7 @@ import { appendChunk, flushCanvas, latticeNoiseGLSL, latticeUniforms, makeCanvas
 import { addMovingLights } from '../props/nature.js'
 import { addShrub } from '../props/plants.js'
 import { addBoulder, addFence, addSpeaker, addTires, addVendingMachine, addWall, patternLayer } from '../props/props.js'
-import { addNeon, addSign, buildCourtFromSpec, paintText } from '../shared/environment.js'
+import { addNeon, addSign, buildCourtFromSpec, environmentPaintText } from '../shared/environment.js'
 import { addBurst, addHalo, addHaze, addParticles, addSmoke, addSparks } from '../shared/hoops.js'
 import { addFireGlow, addFixture, addLightStrip, addStringLights } from '../props/lights.js'
 import headlightVertexGLSL from '../../shaders/headlightVertexGLSL.glsl?raw'
@@ -1328,7 +1328,7 @@ function paintTicketKeys(ctx) {
     ctx.moveTo(item * 700, -180);
     ctx.lineTo(item * 700, 180);
     ctx.stroke();
-    ["5", "4", "3", "2", "1"].forEach((item2, index) => paintText(ctx, item2, item * (index ? 818 + index * 82 : 700), 0, index ? 62 : 110, index ? 118 : 170, {
+    ["5", "4", "3", "2", "1"].forEach((item2, index) => environmentPaintText(ctx, item2, item * (index ? 818 + index * 82 : 700), 0, index ? 62 : 110, index ? 118 : 170, {
       color: index ? "#176c6e" : "#12595f",
       width: "condensed",
       stretch: item2 !== "1"
@@ -1365,7 +1365,7 @@ function paintLateShow(ctx) {
     ctx.roundRect(value2 - value4 / 2, value3 - value5 / 2, value4, value5, 6);
     ctx.fill();
     if (value6) {
-      paintText(ctx, value6, value2, value3, value4 * .86, value5 * .56, {
+      environmentPaintText(ctx, value6, value2, value3, value4 * .86, value5 * .56, {
         color: ticketCream,
         width: "expanded"
       });
@@ -1600,7 +1600,7 @@ function addMotelSign(court, at, yaw) {
       draw: (drawing, y, z) => {
         drawing.fillStyle = index2 % 2 ? "#ffd089" : "#ffe9c8";
         drawing.fillRect(0, 0, y, z);
-        paintText(drawing, item8, y / 2, z / 2, y * .62, z * .7, {
+        environmentPaintText(drawing, item8, y / 2, z / 2, y * .62, z * .7, {
           color: motelInk,
           width: "expanded"
         });
@@ -1958,7 +1958,7 @@ function buildMotel(court) {
         draw: (drawing, y, z) => {
           drawing.fillStyle = motelInk;
           drawing.fillRect(0, 0, y, z);
-          paintText(drawing, String(index + 1), y / 2, z / 2, y * .5, z * .76, {
+          environmentPaintText(drawing, String(index + 1), y / 2, z / 2, y * .5, z * .76, {
             color: motelCream
           });
         }
@@ -2083,7 +2083,7 @@ function addSnackBar(court, x, z) {
           drawing.fillRect(0, 0, y, z2);
           drawing.fillStyle = index3 % 2 ? motelRed : motelTeal;
           drawing.fillRect(0, 0, y, z2 * .26);
-          paintText(drawing, items2[index3], y / 2, z2 * .13, y * .86, z2 * .13, {
+          environmentPaintText(drawing, items2[index3], y / 2, z2 * .13, y * .86, z2 * .13, {
             color: "#fff4d8"
           });
           drawing.fillStyle = "#6a2f34";
@@ -2484,7 +2484,7 @@ function addOasisSign(court, lights) {
       draw: (drawing, y, z) => {
         drawing.fillStyle = "#bfeef2";
         drawing.fillRect(0, 0, y, z);
-        paintText(drawing, "ICE", y / 2, z / 2, y * .7, z * .72, {
+        environmentPaintText(drawing, "ICE", y / 2, z / 2, y * .7, z * .72, {
           color: "#1c6f8a",
           width: "expanded"
         });
@@ -2902,7 +2902,7 @@ class DriveInFilm {
       drawing.fillStyle = "#000";
       drawing.fillRect(0, 0, y, z);
       for (let index2 = 0; index2 < digitCount; index2++) {
-        paintText(drawing, String(index2), 160 * (index2 + .5), z / 2, 128, 208, {
+        environmentPaintText(drawing, String(index2), 160 * (index2 + .5), z / 2, 128, 208, {
           color: "#fff",
           width: "semi-expanded",
           stretch: index2 !== 1
@@ -2915,7 +2915,7 @@ class DriveInFilm {
     const value2 = court.own(makeCanvasTexture(1024, 256 * filmCards.length, (drawing, y, z) => {
       drawing.fillStyle = "#000";
       drawing.fillRect(0, 0, y, z);
-      filmCards.forEach((values, index2) => paintText(drawing, values, y / 2, 256 * (index2 + .5), y - 60, 216, {
+      filmCards.forEach((values, index2) => environmentPaintText(drawing, values, y / 2, 256 * (index2 + .5), y - 60, 216, {
         color: "#fff",
         width: values.length > 8 ? "condensed" : "normal"
       }));
@@ -3044,7 +3044,7 @@ class DriveInFilm {
       drawing.clip();
       const values = value[item].toUpperCase();
       const minValue = Math.min(980, 40 + values.length * 74);
-      paintText(drawing, values, item ? 14 + minValue / 2 : 1010 - minValue / 2, 64 + item * 128, minValue, 92, {
+      environmentPaintText(drawing, values, item ? 14 + minValue / 2 : 1010 - minValue / 2, 64 + item * 128, minValue, 92, {
         color: "#fff",
         width: "semi-expanded",
         stretch: true
@@ -3309,7 +3309,7 @@ function buildScreen(court, uniforms) {
           drawing.fill();
         }
       }
-      paintText(drawing, "KEEP YOUR HEADLIGHTS ON", y / 2, z / 2, y * .7, z * .34, {
+      environmentPaintText(drawing, "KEEP YOUR HEADLIGHTS ON", y / 2, z / 2, y * .7, z * .34, {
         color: marqueeInk,
         width: "expanded",
         stroke: {
@@ -3660,7 +3660,7 @@ function addDriveInWalls(court) {
         const value4 = values2.length * 21;
         drawing.fillStyle = "#8a4d39";
         drawing.fillRect(value3 - value4 / 2 - 16, 0, value4 + 32, z2);
-        paintText(drawing, values2, value3, z2 / 2, value4, z2 * .62, {
+        environmentPaintText(drawing, values2, value3, z2 / 2, value4, z2 * .62, {
           color: "#d9b684",
           width: "expanded"
         });
@@ -3881,11 +3881,11 @@ function addSpeakerPosts(court) {
       kind: "decal",
       ppm: 150,
       draw: (x, y, z) => {
-        paintText(x, "DUBRAY", y / 2, z * .32, y * .8, z * .46, {
+        environmentPaintText(x, "DUBRAY", y / 2, z * .32, y * .8, z * .46, {
           color: boothCream,
           width: "expanded"
         });
-        paintText(x, "ANYTHING · ANYWHERE", y / 2, z * .78, y * .84, z * .2, {
+        environmentPaintText(x, "ANYTHING · ANYWHERE", y / 2, z * .78, y * .84, z * .2, {
           color: boothGold
         });
       }
@@ -3920,7 +3920,7 @@ function addSpeakerPosts(court) {
         }
         const apply3 = (value6, value7, color2, value8, value9) => [...value6].forEach((item10, index4) => {
           if (item10 !== " ") {
-            paintText(drawing, item10, value8 + index4 * value9 + Math.sin(index4 * 5.3 + value7) * 1.6, z * value7 + Math.sin(index4 * 3.1) * 1.4, value9 * .76, z * .38, {
+            environmentPaintText(drawing, item10, value8 + index4 * value9 + Math.sin(index4 * 5.3 + value7) * 1.6, z * value7 + Math.sin(index4 * 3.1) * 1.4, value9 * .76, z * .38, {
               color: color2,
               width: "condensed",
               rotate: Math.sin(index4 * 9.7 + value7 * 30) * .03
@@ -4101,11 +4101,11 @@ function addProjectionBooth(court) {
         drawing.strokeStyle = boothCream;
         drawing.lineWidth = 5;
         drawing.strokeRect(9, 9, y - 18, z - 18);
-        paintText(drawing, "OLD ROUTE 44", y / 2, z * .36, y * .78, z * .32, {
+        environmentPaintText(drawing, "OLD ROUTE 44", y / 2, z * .36, y * .78, z * .32, {
           color: boothCream,
           width: "expanded"
         });
-        paintText(drawing, "MILE 118", y / 2, z * .72, y * .5, z * .22, {
+        environmentPaintText(drawing, "MILE 118", y / 2, z * .72, y * .5, z * .22, {
           color: "#e0a030"
         });
       }

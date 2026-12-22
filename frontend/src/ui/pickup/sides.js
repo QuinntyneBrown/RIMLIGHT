@@ -1,6 +1,6 @@
 // Side selection and readiness. See issues 098.
 
-import { commentaryTable1 } from '../hud/commentary.js'
+import { rivalries } from '../hud/rivalries.js'
 import { MenuFocusLayer, focusHelper10, focusHelper12, menuFocus, useGameUiContext } from '../navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { draftLimit2, draftLimit3, preloadedCourtImages } from './draft.js'
@@ -19,7 +19,7 @@ const chooseMatchup = app => {
   if (matchupCache) {
     return matchupCache;
   }
-  const eligiblePairs = commentaryTable1.map(item => [app.character(item.a), app.character(item.b)]).filter(item => Math.abs(item[0].body.height - item[1].body.height) < .2 && !item.some(record => defaultRivals.includes(record.id)));
+  const eligiblePairs = rivalries.map(item => [app.character(item.a), app.character(item.b)]).filter(item => Math.abs(item[0].body.height - item[1].body.height) < .2 && !item.some(record => defaultRivals.includes(record.id)));
   const selectedPair = eligiblePairs[Math.floor(Math.random() * eligiblePairs.length)];
   return matchupCache = Math.random() < .5 ? selectedPair : [selectedPair[1], selectedPair[0]];
 };
