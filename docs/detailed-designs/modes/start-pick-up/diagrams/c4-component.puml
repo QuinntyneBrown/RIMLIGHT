@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Set up a Pick-up game
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(join, "PN and GXt", "Local setup", "Assign humans to sides")
+  Component(draft, "NXt", "Draft screen", "Rotate picks and fill empty teams")
+  Component(court, "qXt", "Court screen", "Resolve rules and court")
+  Component(flow, "DGt", "Menu state", "Save setup choices")
+  Component(cfg, "LYt.configFor and wZ", "Configuration", "Build six athlete entries and slots")
+}
+Rel(join, draft, "Supplies players")
+Rel(draft, court, "Supplies teams")
+Rel(court, flow, "Saves selection")
+Rel(court, cfg, "Starts via zR")
+@enduml

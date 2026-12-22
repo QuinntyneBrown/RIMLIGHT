@@ -1,0 +1,43 @@
+@startuml
+title Class structure — Advance through Afterhours
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class Profile <<record>> {
+  +name : string
+}
+class Circuit <<record>> {
+  +squad : string[]
+  +active : string[]
+  +beaten : string[]
+  +difficulty : number
+  +finished : boolean
+}
+class Crew <<record>> {
+  +id : string
+  +court : string
+  +members : string[]
+}
+class Athlete <<record>> {
+  +id : string
+  +pos : string
+  +body : object
+}
+class LYt {
+  +character(id) : Athlete
+  +updateProfile(patch) : void
+}
+LYt *-- Profile
+Profile *-- "0..1" Circuit : circuit
+Circuit --> "3" Athlete : active IDs
+Crew --> "3" Athlete : members
+@enduml

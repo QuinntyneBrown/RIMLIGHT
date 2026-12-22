@@ -1,0 +1,45 @@
+@startuml
+title Behaviour — Bank or surrender charge
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT controls" #E0F2FE
+  participant "H3t" as input
+end box
+box "Frontend — RIMLIGHT simulation" #ECFDF3
+  participant "Put / sD" as move
+  participant "hut / nD" as play
+  participant "Wy" as bank
+end box
+user -> input : Trick with direction
+input -> move : Resolve buffered trick
+move -> move : Update chain and cap charge
+alt Team scores
+  play -> bank : Credit all stored charge
+else Turnover
+  play -> bank : Offer 40% to opponent
+else Defensive rebound
+  play -> play : Clear without transfer
+end
+opt Positive eligible gain
+  bank -> bank : Apply deficit multiplier and cap
+  bank --> user : Update meter via HUD
+end
+@enduml

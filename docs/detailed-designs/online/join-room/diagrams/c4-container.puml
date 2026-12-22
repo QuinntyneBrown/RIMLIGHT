@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Find a game and organize a room
+Person(player, "Online player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Presents discovery and lobby controls")
+  Container(store, "Page room host", "Browser JavaScript", "Owns lobby and starts a match in page mode")
+}
+Rel(player, client, "Finds, joins or creates a room")
+Rel(client, store, "Exchanges messages via Claude room")
+@enduml

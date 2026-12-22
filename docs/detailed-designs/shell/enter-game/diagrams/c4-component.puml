@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Enter the game
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(app, "LYt", "Application", "Boot and frame loop")
+  Component(stage, "AYt", "Three.js stage", "Title scene and warm-up")
+  Component(ui, "uYt", "Preact integration", "Mounts menu and overlay roots")
+  Component(nav, "UGt", "Route stack", "Current route and listeners")
+  Component(title, "LXt", "Title component", "Activates sound and resolves invitations")
+}
+Rel(app, stage, "Awaits prepare")
+Rel(app, ui, "Mounts through fYt")
+Rel(ui, nav, "Creates")
+Rel(ui, title, "Shows via hYt")
+Rel(title, nav, "Pushes or resets")
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+title Behaviour — Resolve a contextual action
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT input" #E0F2FE
+  participant "H3t" as input
+end box
+box "Frontend — RIMLIGHT simulation" #ECFDF3
+  participant "jft / Jft" as buffer
+  participant "tpt / IB" as act
+  participant "h4t / V5" as ball
+end box
+user -> input : Press an action
+input -> buffer : Button edge and aim
+alt Eligible off-ball request
+  buffer -> buffer : ipt sets call and emits callBall
+else Action window open
+  buffer -> act : Resolve context
+  alt Shooter holds ball
+    act -> act : Choose dunk, layup or jumper
+    act -> ball : Release when action reaches contact
+  else Passing
+    act -> ball : Set target and pass velocity
+  else Defending
+    act -> act : Check block, steal, dive or shove
+  end
+  ball -> ball : Integrate flight and resolve recovery
+  ball --> act : Possession and event updates
+end
+@enduml

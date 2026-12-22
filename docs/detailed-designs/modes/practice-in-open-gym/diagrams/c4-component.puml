@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Practice in Open Gym
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(gym, "EVt", "Gym menu", "Select activity")
+  Component(guide, "LVt", "The Moves", "Reads current controls")
+  Component(play, "Lit and uot", "Setup", "Choose practice or lesson")
+  Component(app, "LYt", "Game loop", "Dispatch state and events")
+  Component(coach, "Yqt", "Coach", "Tracks eleven steps")
+}
+Rel(gym, guide, "Opens guide")
+Rel(gym, play, "Builds session")
+Rel(play, app, "Calls startLocal")
+Rel(app, coach, "Updates through uYt")
+@enduml

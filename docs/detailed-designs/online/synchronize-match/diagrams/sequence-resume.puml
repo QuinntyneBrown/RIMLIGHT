@@ -1,0 +1,54 @@
+@startuml
+title Behaviour — Resume a dropped connection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT browser" #E0F2FE
+  participant "qbt" as net
+  participant "Gbt" as session
+end box
+box "Browser — Browser session" #FFF4E5
+  database "sessionStorage" as place
+end box
+box "Room host — Room authority" #D1FADF
+  participant "Room" as room
+end box
+user -> net : Join room
+room --> net : Welcome and place
+net -> place : Remember rimlight.room
+net -> net : Detect dropped line
+opt Page carrier
+  net -> session : freeze()
+end
+loop Retry within recovery window
+  net -> room : Dial saved room and request resume
+  room --> net : Welcome or failure
+end
+alt Same peer, match and seed
+  net -> session : reconnect(index)
+  session -> session : Reset epoch and await snapshots
+  net --> user : Resume game
+else Different active start
+  net -> session : Replace session
+  net --> user : Load active game
+else Retry window exceeded
+  net --> user : Show connection error
+end
+@enduml

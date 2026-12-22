@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Chain tricks and activate a special
+Person(player, "Player")
+System(game, "RIMLIGHT", "Tricks and team specials")
+System_Ext(dep, "Browser input APIs", "Mapped trick and special controls")
+Rel(player, game, "Chains moves and selects a power")
+Rel(game, dep, "Samples selections and activation")
+@enduml

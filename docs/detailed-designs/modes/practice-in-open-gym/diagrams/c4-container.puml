@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Practice in Open Gym
+Person(player, "Practicing player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Runs the match and coach together")
+  ContainerDb(store, "Local preferences", "localStorage", "Gym ID and profile flag")
+}
+Rel(player, client, "Chooses an activity")
+Rel(client, store, "Restores and updates progress")
+@enduml

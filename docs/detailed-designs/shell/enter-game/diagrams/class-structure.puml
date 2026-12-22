@@ -1,0 +1,38 @@
+@startuml
+title Class structure — Enter the game
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +live : LiveMatch or null
+  +boot() : Promise
+  +emit() : void
+}
+class AYt {
+  +scene : string
+  +prepare(progress) : Promise
+  +show(scene, options) : void
+}
+class UGt {
+  +stack : Route[]
+  +dir : number
+  +go(route) : void
+  +back() : void
+  +reset(...routes) : void
+}
+class Route <<record>> {
+  +name : string
+}
+LYt *-- AYt : stage
+LYt --> UGt : ui.ctx.nav
+UGt "1" *-- "1..*" Route
+@enduml

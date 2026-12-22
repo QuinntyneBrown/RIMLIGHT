@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Synchronize play and recover a connection
+Person(player, "Online participant")
+System(game, "RIMLIGHT", "Predicted match view")
+System_Ext(dep, "Room transport", "Page channel or WebSocket")
+Rel(player, game, "Plays or watches")
+Rel(game, dep, "Exchanges inputs and snapshots")
+@enduml

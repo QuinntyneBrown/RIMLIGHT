@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Create and manage a custom athlete
+Person(player, "Player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Validates drafts and poses models")
+  ContainerDb(store, "Local profile and faces", "localStorage", "Definition list and image map")
+}
+Rel(player, client, "Builds or edits an athlete")
+Rel(client, store, "Writes independently")
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+title Behaviour — Apply and persist an edit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT settings" #E0F2FE
+  participant "pot" as ui
+  participant "LYt" as app
+  participant "nXt" as save
+end box
+box "Browser — Browser storage" #FFF4E5
+  database "localStorage" as store
+end box
+user -> ui : Change a preference
+ui -> app : updateSettings(patch)
+app -> app : Apply and restart timer
+app --> ui : Notify listeners
+ui --> user : Reflect change
+app -> save : Flush on timeout or pagehide
+save -> store : Write profile
+alt Write fails
+  save -> store : Remove portrait key and retry
+  store --> save : Success or exception
+  save --> app : Boolean
+  opt First persistent failure
+    app --> user : Warn about visit-only changes
+  end
+else Saved
+  store --> save : Complete
+  save --> app : true
+end
+@enduml

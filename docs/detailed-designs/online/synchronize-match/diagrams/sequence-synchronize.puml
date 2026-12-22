@@ -1,0 +1,51 @@
+@startuml
+title Behaviour — Reconcile predicted motion
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT browser" #E0F2FE
+  participant "LYt" as app
+  participant "Gbt" as client
+end box
+box "Room host — Page simulation" #D1FADF
+  participant "mbt" as host
+  participant "RD" as tick
+end box
+user -> app : Move or act
+app -> client : advance(dt, sample)
+client -> client : Record and predict local input
+client -> host : Send SH batch through carrier
+host -> host : Check feed and buffer by slot
+loop Active ticks
+  host -> tick : Step authoritative state
+  tick --> host : State and events
+  opt Every second tick
+    host --> client : Snapshot, events and timing echoes
+  end
+end
+client -> client : Check stream and decode state
+alt Valid eligible snapshot
+  client -> client : Adopt, resimulate and smooth
+else Invalid snapshot
+  client -> client : Continue without adopting it
+end
+client --> app : Display view and filtered events
+app --> user : Draw corrected play
+@enduml

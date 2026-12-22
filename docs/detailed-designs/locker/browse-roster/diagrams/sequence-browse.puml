@@ -1,0 +1,48 @@
+@startuml
+title Behaviour — Inspect a crew or career totals
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Locker" #E0F2FE
+  participant "DVt" as tabs
+  participant "FVt / BVt" as panel
+  participant "OVt / NVt" as grid
+end box
+box "Frontend — RIMLIGHT catalog" #ECFDF3
+  participant "LYt" as app
+end box
+user -> tabs : Select a panel
+alt Crews
+  tabs -> panel : Resolve selected crew
+  panel -> app : Look up members and court
+  app --> panel : Lineup and home court
+  panel --> user : Display crew
+  user -> panel : Confirm crew
+  panel -> grid : Select first member
+  grid -> app : character and portrait
+  app --> grid : Definition and image
+  grid --> user : Ratings and signature moves
+else Numbers
+  tabs -> panel : Read profile
+  panel -> app : Access records and circuit
+  app --> panel : Counters and beaten IDs
+  panel --> user : Totals and blocks lit
+end
+@enduml

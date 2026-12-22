@@ -1,0 +1,25 @@
+@startuml
+title RIMLIGHT — Match phase transitions
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam state {
+  BackgroundColor #F0F7FF
+  BorderColor #335888
+  FontColor #153355
+}
+[*] --> Intro
+Intro --> TipOff : Timer or all live slots ready
+TipOff --> Live : Tip or loose ball
+Live --> Scored : Basket below win condition
+Scored --> Inbound : Scoring delay elapses
+Live --> Inbound : Shot clock violation
+Inbound --> Live : Feed, loose ball or timeout
+Live --> GameOver : Winning basket
+GameOver --> [*] : Session disposed
+note right of Live
+  Practice keeps the clock at zero
+  and disables the win condition.
+end note
+@enduml

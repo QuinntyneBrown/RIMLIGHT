@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Advance through Afterhours
+Person(player, "Campaign player")
+System(game, "RIMLIGHT", "City map and crew challenges")
+System_Ext(dep, "Browser storage", "Origin-scoped campaign data")
+Rel(player, game, "Challenges a block")
+Rel(game, dep, "Restores the circuit")
+@enduml

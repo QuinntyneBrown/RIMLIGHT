@@ -1,0 +1,43 @@
+@startuml
+title Class structure — Chain tricks and activate a special
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class State <<record>> {
+  +charge : number[2]
+  +volt : number[2]
+  +pick : number[2]
+  +lightsTeam : number
+  +lightsT : number
+  +powTeam : number
+  +powKind : number
+  +powT : number
+}
+class AthleteState <<record>> {
+  +chain : number
+  +lastTrick : number
+  +turbo : number
+}
+class Modifiers <<record>> {
+  +voltGain : number
+  +chain : number
+  +lightsDur : number
+}
+class Energy <<functions>> {
+  +sD(ctx, athlete, gain) : void
+  +Wy(ctx, team, gain) : void
+  +Yft(ctx, athlete) : void
+}
+State *-- "6" AthleteState
+Energy ..> State : updates
+Energy ..> Modifiers : reads
+@enduml

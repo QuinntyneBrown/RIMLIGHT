@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Chain tricks and activate a special
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(trick, "tJ and Put", "Trick logic", "Select move and update chain")
+  Component(charge, "sD and hut", "Charge", "Accumulate and bank credit")
+  Component(bank, "Wy", "Volt", "Cap and announce readiness")
+  Component(activate, "opt and Yft", "Activation", "Evaluate and start selected effect")
+  Component(stop, "rD, aD and oD", "Defense", "End rival effect")
+}
+Rel(trick, charge, "Weights move")
+Rel(charge, bank, "Banks on score")
+Rel(activate, bank, "Checks team balance")
+Rel(stop, bank, "Credits stopping side")
+@enduml

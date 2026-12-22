@@ -1,0 +1,49 @@
+@startuml
+title Behaviour — Seat players and launch a page-hosted match
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT lobby" #E0F2FE
+  participant "kVt / qbt" as ui
+end box
+box "Room host — Page authority" #D1FADF
+  participant "uyt" as room
+  participant "mbt" as run
+end box
+user -> ui : Select seat and athlete
+ui -> room : Send action
+room -> room : Check phase, seat and availability
+room --> ui : Updated lobby or refusal
+user -> ui : Request start as host
+ui -> room : start
+opt Other connected seats unready
+  room --> ui : Warn host
+  user -> ui : Repeat within six seconds
+  ui -> room : start
+end
+room -> room : Resolve nextCourt and begin countdown
+alt Participant stands or cancels
+  room --> ui : Return to lobby
+else Countdown completes
+  room -> run : Create runner with start record
+  room --> ui : start and match phase
+  ui --> user : Load court
+end
+@enduml

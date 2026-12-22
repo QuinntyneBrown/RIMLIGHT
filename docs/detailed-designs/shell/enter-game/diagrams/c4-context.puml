@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Enter the game
+Person(player, "Player")
+System(game, "RIMLIGHT", "Title screen and mode selection")
+System_Ext(dep, "Browser platform", "WebGL 2 and device events")
+Rel(player, game, "Activates the breaker")
+Rel(game, dep, "Tests graphics and handles input")
+@enduml

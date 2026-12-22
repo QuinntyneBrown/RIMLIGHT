@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+!.env.example
+.playwright-cli/
+playwright-report/
+test-results/
+frontend/dist/

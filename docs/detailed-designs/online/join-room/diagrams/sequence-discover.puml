@@ -1,0 +1,57 @@
+@startuml
+title Behaviour — Find a carrier and enter a room
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Online" #E0F2FE
+  participant "bVt" as ui
+  participant "qbt / Hyt" as net
+end box
+box "Browser — Page bridge" #FFF4E5
+  participant "Claude room API" as page
+end box
+box "Backend — Optional room service" #D1FADF
+  participant "WebSocket /ws" as ws
+end box
+user -> ui : Open Online
+ui -> net : probe()
+net -> page : Request room capability if present
+page --> net : Room API or unavailable
+opt No page room on HTTP or HTTPS
+  net -> ws : Open socket and request list
+  ws --> net : Rooms or failure
+end
+alt Neither carrier
+  net --> ui : none
+  ui --> user : Show local play and schedule retry
+else Carrier available
+  net --> ui : page or ws
+  user -> ui : Quick, create or join
+  ui -> net : enter with name and choice
+  net -> net : Dial selected carrier and send hello
+  alt Welcome received
+    net --> ui : Lobby and identity
+    ui --> user : Show lobby
+  else Rejected
+    net --> ui : Error
+    ui --> user : Show recovery actions
+  end
+end
+@enduml

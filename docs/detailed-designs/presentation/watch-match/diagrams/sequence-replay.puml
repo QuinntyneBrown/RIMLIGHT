@@ -1,0 +1,50 @@
+@startuml
+title Behaviour — Play and skip a highlight
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT application" #E0F2FE
+  participant "LYt" as app
+end box
+box "Frontend — RIMLIGHT playback" #ECFDF3
+  participant "iGt" as view
+  participant "JHt / NV" as desk
+end box
+user -> app : Complete a highlight play
+app -> view : Live frame
+view -> desk : Record state and events
+desk --> view : Eligible story on a later quiet frame
+view -> view : Start replay
+loop During playback
+  app -> app : Hold local session or advance online
+  app -> view : Update replay time
+  view -> desk : Sample tape and events
+  desk --> view : Recorded state
+  view --> user : Replay with camera cut
+end
+alt Skip pressed
+  user -> app : Fresh skip input
+  app -> view : skipReplay()
+else Reached clip end
+  view -> view : End playback
+end
+view -> view : Reset animation and beats
+view --> app : Return to live frames
+@enduml

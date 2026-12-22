@@ -1,0 +1,49 @@
+@startuml
+title Behaviour — Start the client and resolve a destination
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT shell" #E0F2FE
+  participant "Entry module" as entry
+  participant "LYt" as app
+  participant "LXt / UGt" as title
+end box
+box "Browser — Browser APIs" #FFF4E5
+  participant "Canvas and audio" as web
+end box
+user -> entry : Open page
+entry -> web : Request WebGL 2
+web --> entry : Context or null
+alt No context
+  entry --> user : Show stop panel
+else Context available
+  entry -> app : Construct and boot
+  app -> title : Mount title and prepare stage
+  title --> user : Show breaker
+  user -> title : Activate
+  title -> web : Unlock audio
+  alt Saved room or valid fragment
+    title -> title : Reset stack to Online
+  else Ordinary start
+    title -> title : Push menu
+  end
+  title --> user : Show destination
+end
+@enduml

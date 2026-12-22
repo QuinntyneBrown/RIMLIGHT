@@ -1,0 +1,52 @@
+@startuml
+title Behaviour — Open or abandon a court
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT application" #E0F2FE
+  participant "LYt" as app
+  participant "cGt" as world
+  participant "iGt" as view
+end box
+box "Asset host — Static export" #FFF4E5
+  participant "Court module" as files
+end box
+user -> app : Start match
+app -> app : Increment token and hold governor
+app -> world : load(court)
+opt Missing or different court or quality
+  world -> files : Import via rGt
+  files --> world : Module or load error
+end
+world --> app : Court or failure
+alt Load or build failure on current request
+  app -> world : Attempt underline
+  app --> user : Restore stage and show warning
+else Current request
+  app -> view : Build six athletes and effects
+  view --> app : Prepared view
+  alt Token still current
+    app -> view : begin(session.view, localAthletes)
+    app --> user : Enable game input
+  else Superseded
+    app -> view : dispose()
+  end
+end
+@enduml

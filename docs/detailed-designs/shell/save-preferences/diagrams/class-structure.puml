@@ -1,0 +1,45 @@
+@startuml
+title Class structure — Save preferences and restore a profile
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +saveTimer : number
+  +told : boolean
+  +updateSettings(patch) : void
+  +flush() : void
+}
+class Profile <<record>> {
+  +name : string
+  +records : Totals
+  +tutorialDone : boolean
+  +customs : Athlete[]
+  +circuit : Circuit or null
+}
+class Settings <<record>> {
+  +quality : string
+  +camera : string
+  +hudScale : number
+  +keys : number
+  +bindings : object or null
+}
+class Volumes <<record>> {
+  +master : number
+  +music : number
+  +sfx : number
+  +crowd : number
+  +voice : number
+}
+LYt *-- Profile : profile
+Profile *-- Settings : settings
+Settings *-- Volumes : volumes
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Set up a Pick-up game
+Person(player, "Local players")
+System(game, "RIMLIGHT", "Shared-screen Pick-up game")
+System_Ext(dep, "Browser input APIs", "Keyboard, mouse and gamepads")
+Rel(player, game, "Choose sides and athletes")
+Rel(game, dep, "Enumerates devices and reads actions")
+@enduml

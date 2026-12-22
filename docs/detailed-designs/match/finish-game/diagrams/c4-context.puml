@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Score a basket and finish a game
+Person(player, "Player")
+System(game, "RIMLIGHT", "Scoring and match results")
+System_Ext(dep, "Browser storage", "Career totals")
+Rel(player, game, "Completes a game")
+Rel(game, dep, "Persists eligible results")
+@enduml

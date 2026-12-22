@@ -1,0 +1,48 @@
+@startuml
+title Class structure — Score a basket and finish a game
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +record(live) : void
+  +restart() : void
+  +matchFrame(live, dt) : void
+}
+class LiveMatch <<record>> {
+  +mode : string
+  +over : number
+  +reported : boolean
+}
+class State <<record>> {
+  +phase : number
+  +winner : number
+  +score : number[]
+  +shotClock : number
+  +scorer : number
+}
+class StatLine <<record>> {
+  +pts : number
+  +ast : number
+  +fgm : number
+  +reb : number
+  +tov : number
+}
+class Rules <<record>> {
+  +target : number
+  +winByTwo : boolean
+  +practice : boolean
+}
+LYt *-- "0..1" LiveMatch : live
+LiveMatch --> State : session.view
+LiveMatch --> Rules : session.cfg.rules
+State *-- "6" StatLine : stats
+@enduml

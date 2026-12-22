@@ -1,0 +1,46 @@
+@startuml
+title Behaviour — Copy or release an athlete
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Locker" #E0F2FE
+  participant "NVt" as detail
+  participant "XVt" as edit
+end box
+box "Frontend — RIMLIGHT profile" #ECFDF3
+  participant "LYt" as app
+end box
+user -> detail : Choose management action
+alt Make a twin with space available
+  detail -> detail : VXt creates a new ID
+  detail -> app : Append twin
+  detail -> edit : Open stored twin
+  edit --> user : Present copy
+else Confirm removal
+  detail -> detail : Check circuit.squad
+  alt Squad contains the ID
+    detail -> app : Filter customs and clear circuit
+  else Outside squad
+    detail -> app : Filter customs
+  end
+  app --> detail : Publish profile
+  detail --> user : Return to roster
+end
+@enduml

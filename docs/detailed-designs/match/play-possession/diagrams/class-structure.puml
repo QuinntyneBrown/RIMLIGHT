@@ -1,0 +1,53 @@
+@startuml
+title Class structure — Control an athlete during a possession
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class H3t {
+  +sample(device, ctx) : Input
+  +setMode(mode) : void
+}
+class Input <<record>> {
+  +mx : number
+  +mz : number
+  +ax : number
+  +az : number
+  +buttons : uint16
+}
+class LocalSession <<uI result>> {
+  +localSlots : number[]
+  +online : boolean
+  +advance(dt, sample) : Event[]
+  +setPaused(flag) : boolean
+}
+class State <<record>> {
+  +tick : number
+  +slow : number
+  +phase : number
+}
+class AthleteState <<record>> {
+  +id : number
+  +slot : number
+  +act : number
+  +buf : number
+}
+class Ball <<record>> {
+  +owner : number
+  +mode : number
+  +to : number
+}
+H3t ..> Input : returns
+LocalSession ..> Input : samples
+LocalSession *-- State : view
+State *-- "6" AthleteState : athletes
+State *-- "1" Ball : ball
+@enduml

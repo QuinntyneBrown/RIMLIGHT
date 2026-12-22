@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Synchronize play and recover a connection
+Person(player, "Online participant")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Predicts play and smooths corrections")
+  Container(store, "Page match authority", "Hosting browser", "Runs the shared simulation and publishes snapshots")
+}
+Rel(player, client, "Plays or watches")
+Rel(client, store, "Sends input and receives state")
+@enduml

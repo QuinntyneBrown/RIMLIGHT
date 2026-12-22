@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Advance through Afterhours
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(start, "oYt and WGt", "Opening draft", "Create squad")
+  Component(map, "nYt and K8", "Map", "Gate challenges by wins")
+  Component(block, "aYt and Cit", "Block preview", "Build active and rival lineups")
+  Component(endgame, "uYt.results and XGt", "Results", "Record victory")
+  Component(bench, "rYt and qGt", "Recruitment", "Extend squad")
+}
+Rel(start, map, "Saves opening three")
+Rel(map, block, "Selects open court")
+Rel(block, endgame, "Plays circuit match")
+Rel(endgame, bench, "Offers eligible recruit")
+Rel(bench, map, "Returns with squad")
+@enduml

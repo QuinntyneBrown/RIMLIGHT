@@ -1,0 +1,49 @@
+@startuml
+title Behaviour — Report once and route the result
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT results" #E0F2FE
+  participant "LYt" as app
+  participant "uYt / Tqt" as ui
+end box
+box "Frontend — RIMLIGHT session" #ECFDF3
+  participant "Local session" as game
+end box
+user -> app : Finish match
+app -> game : Read view
+game --> app : GameOver and winner
+app -> app : Wait for playback and result delay
+opt First report
+  app -> app : Set reported and update eligible totals
+  app -> ui : results(state, cfg, mode)
+  ui --> user : Show summary and actions
+end
+user -> ui : Select outcome
+alt Local rematch
+  ui -> app : restart()
+  app -> game : Dispose and replace session
+  app --> user : Restart with fresh seed
+else Leave
+  ui -> app : quit()
+  app -> game : Dispose session
+  ui --> user : Restore destination route
+end
+@enduml

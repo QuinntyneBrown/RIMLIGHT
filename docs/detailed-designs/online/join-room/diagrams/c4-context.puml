@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Find a game and organize a room
+Person(player, "Online player")
+System(game, "RIMLIGHT", "Discovery and lobby controls")
+System_Ext(dep, "Multiplayer transport", "Claude room or same-host WebSocket")
+Rel(player, game, "Finds, joins or creates a room")
+Rel(game, dep, "Discovers and exchanges room state")
+@enduml

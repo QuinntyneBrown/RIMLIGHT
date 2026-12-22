@@ -1,0 +1,8 @@
+{
+  "name": "rimlight",
+  "private": true,
+  "scripts": {
+    "issues": "node tools/issues-viewer/server.mjs",
+    "test": "node --test tools/legacy.test.mjs"
+  }
+}

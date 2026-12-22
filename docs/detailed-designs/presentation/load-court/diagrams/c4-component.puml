@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Load a court and recover the display
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(open, "LYt.open", "Application", "Owns request token")
+  Component(world, "cGt", "World", "Serializes scene changes")
+  Component(loader, "rGt", "Module loader", "Imports court builder")
+  Component(view, "iGt", "Match view", "Builds athletes and effects")
+  Component(gov, "C5t", "Governor", "Evaluates frame costs")
+  Component(gfx, "d5t", "Renderer", "Applies quality and scale")
+}
+Rel(open, world, "Loads court")
+Rel(world, loader, "Requests builder")
+Rel(open, view, "Builds match view")
+Rel(view, world, "Uses scene")
+Rel(world, gfx, "Renders")
+Rel(gov, gfx, "Adjusts quality")
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Load a court and recover the display
+Person(player, "Player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Loads scenes and adapts quality")
+  Container(store, "Static export", "JavaScript modules", "Ten courts and shared assets")
+}
+Rel(player, client, "Chooses a court")
+Rel(client, store, "Imports selected scene and dependencies")
+@enduml

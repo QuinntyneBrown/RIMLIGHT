@@ -1,0 +1,43 @@
+@startuml
+title Behaviour — Select a court and assemble opponents
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT campaign" #E0F2FE
+  participant "nYt / K8" as map
+  participant "aYt" as preview
+end box
+box "Frontend — RIMLIGHT match setup" #ECFDF3
+  participant "Cit / Eit" as rivals
+  participant "LYt" as app
+end box
+user -> map : Choose block
+alt Locked
+  map --> user : Keep block inaccessible
+else Open
+  map -> preview : Open block route
+  preview -> rivals : Supply squad and court
+  rivals -> rivals : Replace overlapping defenders
+  rivals --> preview : Three rivals and tier rules
+  preview --> user : Compare lineups
+  user -> preview : Tip off
+  preview -> app : Start circuit with team zero
+end
+@enduml

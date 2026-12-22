@@ -1,0 +1,51 @@
+@startuml
+title Class structure — Synchronize play and recover a connection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class qbt {
+  +status : string
+  +lostAt : number
+  +dropped() : void
+  +welcomed(message) : void
+}
+class Gbt {
+  +epoch : number
+  +baseTick : number
+  +historyTick : Int32Array
+  +frame(bytes) : void
+  +advance(dt, sample) : Event[]
+  +reconnect(index) : void
+}
+class Abt {
+  +confirm(hash, event) : boolean
+}
+class mbt {
+  +held : boolean
+  +epoch : number
+  +update(time) : void
+  +snapshot(time) : void
+}
+class pbt {
+  +ticks : Int32Array
+  +take(tick) : void
+}
+class State <<record>> {
+  +tick : number
+  +phase : number
+}
+qbt *-- "0..1" Gbt : session
+Gbt *-- Abt : log
+Gbt --> State : base, cur, prev and view
+mbt *-- State : authoritative copy
+mbt *-- "0..6" pbt : slots
+@enduml

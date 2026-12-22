@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Compare athletes, crews and career totals
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(tabs, "DVt", "Locker", "Selects a panel")
+  Component(people, "OVt and NVt", "People", "Grid and close-up")
+  Component(crew, "FVt", "Crews", "Lineup and home court")
+  Component(lookup, "LYt", "Catalog access", "Resolves IDs and portraits")
+  Component(totals, "BVt", "Numbers", "Reads profile totals")
+}
+Rel(tabs, people, "Opens People")
+Rel(tabs, crew, "Opens Crews")
+Rel(tabs, totals, "Opens Numbers")
+Rel(people, lookup, "Requests portraits")
+Rel(crew, lookup, "Resolves members")
+@enduml

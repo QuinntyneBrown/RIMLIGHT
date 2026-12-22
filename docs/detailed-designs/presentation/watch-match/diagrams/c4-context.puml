@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Follow the match and replay highlights
+Person(player, "Player")
+System(game, "RIMLIGHT", "Live presentation and replay")
+System_Ext(dep, "Browser media APIs", "WebGL 2, Web Audio and gamepads")
+Rel(player, game, "Watches play and skips highlights")
+Rel(game, dep, "Draws, plays audio and requests vibration")
+@enduml

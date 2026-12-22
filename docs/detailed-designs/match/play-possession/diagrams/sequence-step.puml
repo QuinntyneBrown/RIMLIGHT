@@ -1,0 +1,51 @@
+@startuml
+title Behaviour — Advance a local frame
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT controls" #E0F2FE
+  participant "LYt" as app
+  participant "H3t" as input
+end box
+box "Frontend — RIMLIGHT simulation" #ECFDF3
+  participant "uI" as session
+  participant "RD / N4t" as step
+  participant "l4t" as cpu
+end box
+user -> input : Device actions
+app -> session : advance(dt, sample)
+alt Paused
+  session --> app : Empty event list
+else Running
+  loop Up to five ticks
+    session -> app : sample(slot, offset)
+    app -> input : Resolve movement and aim
+    input --> app : Input
+    app --> session : Sample
+    session -> step : Copy state and tick
+    step -> cpu : Decide for uncovered athletes
+    cpu --> step : Inputs
+    step -> step : Actions, ball, phase and slots
+    step --> session : Mutated state and events
+  end
+  session -> session : Interpolate view
+  session --> app : Frame events
+end
+@enduml

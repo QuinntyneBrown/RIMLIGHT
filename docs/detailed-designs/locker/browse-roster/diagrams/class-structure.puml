@@ -1,0 +1,45 @@
+@startuml
+title Class structure — Compare athletes, crews and career totals
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +roster : Athlete[]
+  +crews : Crew[]
+  +character(id) : Athlete
+  +portrait(id) : string
+}
+class Crew <<record>> {
+  +id : string
+  +members : string[]
+  +court : string
+}
+class Athlete <<record>> {
+  +id : string
+  +nick : string
+  +crew : string
+  +stats : object
+}
+class Court <<record>> {
+  +id : string
+  +name : string
+}
+class Profile <<record>> {
+  +customs : Athlete[]
+  +records : object
+}
+LYt o-- "10" Crew : crews
+Crew --> "3" Athlete : member IDs
+Crew --> "1" Court : court ID
+LYt *-- Profile : profile
+Profile o-- "0..12" Athlete : customs
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+title Class structure — Load a court and recover the display
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +token : number
+  +opening : number
+  +open(mode, setup, devices, factory, cfg) : Promise
+  +close() : void
+}
+class cGt {
+  +busy : Promise
+  +built : string or null
+  +load(id) : Promise
+  +rebuild() : Promise
+  +unload() : void
+}
+class CourtScene <<record>> {
+  +id : string
+  +root : Object3D
+  +update(frame) : void
+  +dispose() : void
+}
+class iGt {
+  +athletes : object[]
+  +build(progress, rehearse) : Promise
+  +dispose() : void
+}
+class d5t {
+  +quality : string
+  +setDynamicScale(scale) : void
+}
+LYt *-- cGt : world
+LYt *-- d5t : gfx
+LYt --> "0..1" iGt : live.view
+iGt --> cGt : world
+cGt *-- "0..1" CourtScene : court
+cGt --> d5t : gfx
+@enduml

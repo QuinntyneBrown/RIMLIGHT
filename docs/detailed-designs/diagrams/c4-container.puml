@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title RIMLIGHT — Runtime boundaries
+Person(player, "Player", "Keyboard, mouse or gamepad")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(app, "Game client", "Preact, Three.js and Web Audio", "Menus, local simulation, online prediction and display")
+  Container(files, "Static export", "HTML, JS, CSS, images and music", "Delivers the game and on-demand court modules")
+  ContainerDb(profile, "Browser data", "localStorage and sessionStorage", "Profile, caches and room return information")
+  Container(host, "Page room authority", "JavaScript on the hosting page", "Owns lobby and authoritative match in page mode")
+}
+System_Ext(room, "Claude room", "Optional presence and channel transport")
+System_Ext(ws, "Compatible /ws service", "Optional alternative authority outside this export")
+Rel(player, app, "Chooses modes and plays")
+Rel(app, files, "Loads code and assets")
+Rel(app, profile, "Reads and writes")
+Rel(app, room, "Uses page channel")
+Rel(room, host, "Relays room messages")
+Rel(app, ws, "Exchanges JSON and binary frames")
+@enduml

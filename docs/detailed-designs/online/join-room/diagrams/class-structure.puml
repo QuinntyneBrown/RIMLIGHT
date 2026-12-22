@@ -1,0 +1,47 @@
+@startuml
+title Class structure — Find a game and organize a room
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class qbt {
+  +backend : string
+  +status : string
+  +probe() : Promise
+  +join(code, name) : Promise
+  +leave() : void
+}
+class Lobby <<record>> {
+  +code : string
+  +phase : string
+  +hostId : string
+  +countdown : number
+  +customs : object
+}
+class Seat <<record>> {
+  +index : number
+  +kind : string
+  +athlete : string
+  +peer : string
+  +ready : boolean
+}
+class qH {
+  +room : uyt
+}
+class uyt {
+  +requestStart(peer, time) : void
+  +launch(time) : void
+}
+qbt --> "0..1" Lobby : received state
+Lobby *-- "6" Seat : seats
+qH *-- uyt : room
+uyt --> Lobby : authoritative state
+@enduml

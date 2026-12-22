@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Follow the match and replay highlights
+Person(player, "Player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Renders live and recorded views")
+  Container(store, "Media assets", "Static MP3 and WebP", "Music and player portraits")
+}
+Rel(player, client, "Watches play and skips highlights")
+Rel(client, store, "Loads court music and images")
+@enduml

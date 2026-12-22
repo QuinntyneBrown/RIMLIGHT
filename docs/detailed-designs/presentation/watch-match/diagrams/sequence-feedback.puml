@@ -1,0 +1,43 @@
+@startuml
+title Behaviour — Render one live frame
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT application" #E0F2FE
+  participant "LYt" as app
+  participant "Tqt" as hud
+end box
+box "Frontend — RIMLIGHT presentation" #ECFDF3
+  participant "iGt / cGt" as view
+  participant "d8t" as audio
+end box
+user -> app : Play or cycle camera
+app -> app : Advance session and resolve local athletes
+app -> view : frame with live state and events
+view -> view : Direct camera and pose athletes
+view -> view : Apply world facts and render
+view --> app : Events and animation beats
+app -> audio : onEvent, onBeat and update
+app -> hud : Live events and view update
+hud --> user : Score, labels and prompts
+opt Vibration enabled and device eligible
+  app --> user : Controller pulse
+end
+@enduml

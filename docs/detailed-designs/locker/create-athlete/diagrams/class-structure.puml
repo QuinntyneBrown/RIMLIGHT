@@ -1,0 +1,39 @@
+@startuml
+title Class structure — Create and manage a custom athlete
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class Draft <<editor state>> {
+  +current : Athlete
+  +history : Entry[]
+}
+class Athlete <<record>> {
+  +id : string
+  +stats : object
+  +hand : string
+  +look : object
+  +body : object
+}
+class LYt {
+  +sitters : Athlete[]
+  +portraits : Map
+  +portrait(id) : string
+  +pose() : Promise
+  +updateProfile(patch) : void
+}
+class AYt {
+  +photo(athlete) : Promise
+}
+Draft --> Athlete : edits copy
+LYt o-- "0..12" Athlete : profile.customs
+LYt *-- AYt : stage
+@enduml

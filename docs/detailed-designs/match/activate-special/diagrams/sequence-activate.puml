@@ -1,0 +1,50 @@
+@startuml
+title Behaviour — Activate or interrupt a special
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT controls" #E0F2FE
+  participant "H3t" as input
+end box
+box "Frontend — RIMLIGHT simulation" #ECFDF3
+  participant "opt / Vft" as gate
+  participant "Yft / uut" as power
+  participant "rD / aD / oD" as stop
+end box
+user -> input : Cycle or activate
+input -> gate : NEXT edge or LIGHTS held
+opt Cycle
+  gate -> gate : Advance selection modulo five
+end
+opt Live, eligible possession and full meter
+  gate -> power : Start selected special
+  alt Earthquake
+    power -> power : Apply falls and retain 0.58 volt
+  else Timed power
+    power -> power : Calculate duration
+    alt Opponent interrupts
+      stop -> stop : Clear effect and award stop credit
+    else Timer expires outside attempt
+      stop -> stop : Clear effect
+    end
+  end
+  power --> user : Publish effects through game events
+end
+@enduml

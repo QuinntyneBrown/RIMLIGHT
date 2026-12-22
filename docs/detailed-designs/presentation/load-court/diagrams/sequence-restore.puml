@@ -1,0 +1,41 @@
+@startuml
+title Behaviour — Recover a lost graphics context
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT display" #E0F2FE
+  participant "LYt" as app
+  participant "cGt" as world
+  participant "AYt" as stage
+end box
+box "Browser — Browser graphics" #FFF4E5
+  participant "WebGL 2" as gl
+end box
+user -> app : Play match
+gl -> app : webglcontextlost
+app -> app : Request pause
+app --> user : Show graphics reset message
+gl -> app : Renderer restoration callback
+app -> world : rebuild()
+world -> world : Invalidate quality and reload current ID
+world --> app : Scene ready
+app -> stage : relook()
+app --> user : Hide stop panel
+@enduml

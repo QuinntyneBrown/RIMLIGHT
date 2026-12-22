@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Compare athletes, crews and career totals
+Person(player, "Player")
+System(game, "RIMLIGHT", "Roster, crews and career totals")
+System_Ext(dep, "Browser platform", "Image loading and local persistence")
+Rel(player, game, "Compares players and teams")
+Rel(game, dep, "Loads portraits and saved data")
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Follow the match and replay highlights
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(app, "LYt.matchFrame", "Application", "Advances session and routes events")
+  Component(view, "iGt", "Match view", "Poses athletes and directs camera")
+  Component(desk, "JHt and NV", "Replay", "Keep recent state and select moments")
+  Component(world, "cGt", "Three.js scene", "Update court and draw frame")
+  Component(hud, "Tqt", "DOM display", "Scoreboard and prompts")
+  Component(audio, "d8t", "Web Audio", "Music and effects")
+}
+Rel(app, view, "Supplies state")
+Rel(view, desk, "Stores or samples")
+Rel(view, world, "Renders")
+Rel(app, hud, "Sends live events")
+Rel(app, audio, "Sends sound cues")
+@enduml

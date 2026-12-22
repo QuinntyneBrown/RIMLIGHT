@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Save preferences and restore a profile
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(menu, "pot", "Settings UI", "Collects patches and resets")
+  Component(app, "LYt", "Application", "Applies settings and schedules saves")
+  Component(read, "sXt and eXt", "Profile reader", "Parses or selects defaults")
+  Component(norm, "Qqt and tXt", "Field checks", "Normalize preferences and campaign")
+  Component(write, "nXt", "Profile writer", "Evicts portraits on failure")
+}
+Rel(menu, app, "Submits patch")
+Rel(app, read, "Initializes profile")
+Rel(read, norm, "Checks fields")
+Rel(app, write, "Flushes after edits")
+@enduml

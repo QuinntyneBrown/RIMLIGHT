@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Control an athlete during a possession
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(input, "LYt.sample and H3t", "Input", "Aim and button state")
+  Component(session, "uI", "Local session", "Bounds work and interpolates")
+  Component(step, "RD and O4t", "Simulation", "Advances one tick")
+  Component(slots, "N4t and l4t", "Assignment", "Human and CPU actions")
+  Component(act, "lpt and h4t", "Dynamics", "Athlete actions and ball motion")
+}
+Rel(session, input, "Samples local slots")
+Rel(session, step, "Advances state")
+Rel(step, slots, "Assigns inputs")
+Rel(step, act, "Runs actions")
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Create and manage a custom athlete
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(edit, "XVt", "Editor", "Draft and undo history")
+  Component(check, "DS", "Validator", "Normalizes and checks budget")
+  Component(panel, "NVt", "Locker detail", "Duplicates or removes customs")
+  Component(app, "LYt", "Profile owner", "Updates list and schedules save")
+  Component(photo, "AYt", "Preview stage", "Renders portrait")
+}
+Rel(edit, check, "Validates draft")
+Rel(edit, app, "Saves valid definition")
+Rel(panel, app, "Updates customs")
+Rel(app, photo, "Requests missing image")
+@enduml

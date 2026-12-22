@@ -1,0 +1,45 @@
+@startuml
+title Class structure — Follow the match and replay highlights
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class LYt {
+  +matchFrame(live, dt) : void
+  +watchSkip(live) : void
+}
+class iGt {
+  +view : State
+  +tapeView : State
+  +tally : object
+  +frame(dt, time, state, events, local) : Event[]
+  +skipReplay() : void
+}
+class JHt {
+  +next : object or null
+  +push(dt, state, events, local) : void
+  +start() : object or null
+}
+class NV {
+  +now : number
+  +sample(time, state) : void
+  +between(from, to, events) : Event[]
+}
+class wxt {
+  +mode : string
+  +distance : string
+  +resize(aspect) : void
+}
+LYt --> iGt : live.view
+iGt *-- JHt : desk
+iGt *-- wxt : cam
+JHt *-- "2" NV : tape and aside
+@enduml

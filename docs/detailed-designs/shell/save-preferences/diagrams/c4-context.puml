@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Save preferences and restore a profile
+Person(player, "Player")
+System(game, "RIMLIGHT", "Preferences and progress")
+System_Ext(dep, "Browser platform", "Storage and motion preferences")
+Rel(player, game, "Adjusts controls and display")
+Rel(game, dep, "Reads defaults and saves changes")
+@enduml

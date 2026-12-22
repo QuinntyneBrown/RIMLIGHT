@@ -1,0 +1,38 @@
+@startuml
+title Behaviour — Start a free practice
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT gym" #E0F2FE
+  participant "EVt" as menu
+  participant "Lit / _it" as setup
+end box
+box "Frontend — RIMLIGHT match" #ECFDF3
+  participant "LYt" as app
+end box
+user -> menu : Choose athlete and court
+menu -> menu : Remember athlete ID
+menu -> setup : Start Shoot Around
+setup -> setup : Resolve teammates and distinct crew
+setup -> app : Start with practice enabled
+app --> user : Open run with no clock
+user -> app : Confirm Walk off
+app --> user : Return without recording a game
+@enduml

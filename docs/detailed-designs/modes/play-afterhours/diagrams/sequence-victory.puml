@@ -1,0 +1,50 @@
+@startuml
+title Behaviour — Settle a challenge and offer a recruit
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT results" #E0F2FE
+  participant "uYt.results" as result
+  participant "UGt / rYt" as nav
+end box
+box "Frontend — RIMLIGHT campaign" #ECFDF3
+  participant "LYt / XGt" as app
+end box
+user -> result : Complete match
+alt Team zero wins
+  result -> app : Add court once and test Crown
+  app --> result : Updated circuit
+  result --> user : Show results
+  user -> result : Continue
+  alt Newly lit Crown
+    result -> nav : Open ending
+  else Eligible recruitment route
+    result -> nav : Offer remaining rivals
+    user -> nav : Select rival or Nobody
+    opt Rival selected
+      nav -> app : Append ID to squad
+    end
+  else Return
+    result -> nav : Open map or menu
+  end
+else Team one wins
+  result --> user : Results with unchanged beaten list
+end
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+title Behaviour — Resolve a score or a violation
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT display" #E0F2FE
+  participant "Tqt" as hud
+end box
+box "Frontend — RIMLIGHT simulation" #ECFDF3
+  participant "O4t" as step
+  participant "yut / F7" as points
+  participant "Mut / JZ" as phase
+end box
+user -> step : Play possession
+alt Basket
+  step -> points : Resolve worth and bonuses
+  points -> points : Update stats and test victory
+  alt Winning score
+    points --> step : score, GameOver and win
+  else Play continues
+    points --> step : score and Scored
+    step -> phase : Advance after scoring delay
+    phase --> step : Inbound for eligible side
+  end
+else Clock expires without protected attempt
+  step -> phase : kut charges turnover
+  phase --> step : Opponent inbound
+end
+step --> hud : View and events via matchFrame
+hud --> user : Show score and clock
+@enduml

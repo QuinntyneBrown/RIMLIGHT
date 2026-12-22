@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Synchronize play and recover a connection
+Container_Boundary(browser, "RIMLIGHT player page") {
+  Component(client, "Gbt", "Predicting client", "Tracks local input and adopted state")
+  Component(ledger, "Abt", "Event log", "Checks predicted and confirmed events")
+  Component(wire, "SH and net", "Binary codec", "Inputs and snapshots")
+  Component(predict, "RD", "Simulation", "Predicts movement")
+}
+Container_Boundary(authority, "RIMLIGHT hosting page") {
+  Component(host, "mbt and pbt", "Match runner", "Steps buffered inputs")
+  Component(decide, "RD", "Simulation", "Updates authoritative state")
+}
+Rel(client, ledger, "Checks events")
+Rel(client, wire, "Encodes and decodes")
+Rel(client, predict, "Replays inputs")
+Rel(wire, host, "Exchanges frames via room")
+Rel(host, decide, "Runs ticks")
+@enduml

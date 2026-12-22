@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Find a game and organize a room
+Container_Boundary(browser, "RIMLIGHT player page") {
+  Component(ui, "bVt and kVt", "Menu and lobby", "Present rooms and send actions")
+  Component(net, "qbt", "Client", "Enter, follow or leave")
+  Component(probe, "Hyt", "Discovery", "Select available transport")
+  Component(page, "Cyt and Eyt", "Page adapter", "Presence and channel roles")
+  Component(ws, "Nyt", "Socket adapter", "List and open via /ws")
+}
+Container_Boundary(authority, "RIMLIGHT hosting page") {
+  Component(host, "qH and uyt", "Room authority", "Seats, countdown and start")
+}
+System_Ext(socket, "WebSocket service", "Outside the export")
+Rel(ui, net, "Requests entry")
+Rel(net, probe, "Probes")
+Rel(probe, page, "Prefers room API")
+Rel(probe, ws, "Tests fallback")
+Rel(page, host, "Uses room channel")
+Rel(ws, socket, "Connects to /ws")
+@enduml

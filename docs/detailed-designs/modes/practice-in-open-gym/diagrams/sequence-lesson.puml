@@ -1,0 +1,48 @@
+@startuml
+title Behaviour — Progress from offense to defense
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Open Gym" #E0F2FE
+  participant "EVt" as menu
+  participant "Yqt" as coach
+end box
+box "Frontend — RIMLIGHT match" #ECFDF3
+  participant "LYt / uYt" as app
+end box
+user -> menu : Start lesson
+menu -> app : uot with practice enabled
+app -> coach : begin(view)
+loop Eight offensive steps
+  app -> coach : update and onEvent
+  alt Target met or patience exhausted
+    coach -> coach : Count, rest and advance
+  else Nudge threshold
+    coach --> user : Display hint
+  end
+end
+coach -> app : Start second tutorial configuration
+app -> coach : begin(view)
+loop Three defensive steps
+  app -> coach : Supply possession and stops
+end
+coach -> app : Graduate and save tutorialDone
+app --> user : Return to gym
+@enduml

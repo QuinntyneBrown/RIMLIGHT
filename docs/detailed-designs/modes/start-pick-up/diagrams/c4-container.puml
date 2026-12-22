@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Set up a Pick-up game
+Person(player, "Local players")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Drafts teams and resolves match slots")
+  ContainerDb(store, "Pick-up preferences", "localStorage", "Lineups, rules, court and difficulty")
+}
+Rel(player, client, "Choose sides and athletes")
+Rel(client, store, "Saves rimlight.ui.v1")
+@enduml

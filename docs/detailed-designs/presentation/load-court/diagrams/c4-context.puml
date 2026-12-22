@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Load a court and recover the display
+Person(player, "Player")
+System(game, "RIMLIGHT", "Court previews and live scenes")
+System_Ext(dep, "Browser graphics platform", "Graphics context and restoration events")
+Rel(player, game, "Chooses a court")
+Rel(game, dep, "Renders the scene")
+@enduml

@@ -1,0 +1,47 @@
+@startuml
+title Behaviour — Validate and save the draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Locker" #E0F2FE
+  participant "XVt" as edit
+  participant "DS" as check
+end box
+box "Frontend — RIMLIGHT profile" #ECFDF3
+  participant "LYt" as app
+  participant "AYt" as stage
+end box
+user -> edit : Save draft
+edit -> check : Validate definition
+alt Invalid fields or rating total
+  check --> edit : Errors
+  edit --> user : Show first error
+else Valid definition
+  check --> edit : Normalized athlete
+  edit -> app : Update customs by ID
+  app -> app : Queue save and photograph
+  opt Missing portrait
+    app -> stage : photo(athlete)
+    stage --> app : Image or empty result
+  end
+  app --> edit : Profile change
+  edit --> user : Return to People
+end
+@enduml

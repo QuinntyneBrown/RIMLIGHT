@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Score a basket and finish a game
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(loop, "LYt.matchFrame", "Game loop", "Steps session and gates results")
+  Component(tick, "O4t", "Simulation", "Orders ball and phase processing")
+  Component(score, "yut and F7", "Scoring", "Totals, bonuses and victory")
+  Component(phase, "Mut and kut", "Rules", "Clock and restart phases")
+  Component(endgame, "record and uYt.results", "Reporting", "Profile and mode-specific results")
+}
+Rel(loop, tick, "Advances via session")
+Rel(tick, score, "Resolves made basket")
+Rel(tick, phase, "Advances phase")
+Rel(loop, endgame, "Reports once")
+@enduml

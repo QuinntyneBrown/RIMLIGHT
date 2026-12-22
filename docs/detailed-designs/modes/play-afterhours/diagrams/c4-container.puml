@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Advance through Afterhours
+Person(player, "Campaign player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Selects rivals and evaluates wins")
+  ContainerDb(store, "Profile", "localStorage", "Squad, lineup, victories and difficulty")
+}
+Rel(player, client, "Challenges a block")
+Rel(client, store, "Updates profile.circuit")
+@enduml

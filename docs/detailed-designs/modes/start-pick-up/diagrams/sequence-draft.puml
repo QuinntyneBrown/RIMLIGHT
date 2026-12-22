@@ -1,0 +1,50 @@
+@startuml
+title Behaviour — Draft both sides and launch
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT Pick-up" #E0F2FE
+  participant "PN / GXt" as join
+  participant "NXt" as draft
+  participant "qXt" as court
+end box
+box "Frontend — RIMLIGHT match" #ECFDF3
+  participant "LYt" as app
+end box
+user -> join : Pick-up
+opt Multiple connected devices
+  user -> join : Choose sides and ready up
+end
+join -> draft : Pass human list
+loop Until six distinct IDs
+  alt Human turn
+    user -> draft : Choose available athlete
+    draft --> user : Accept or signal taken
+  else Empty side
+    draft -> draft : Rank available built-ins
+  end
+end
+draft -> court : Ordered teams
+user -> court : Choose court and rules
+court -> court : Save choices and resolve random
+court -> app : startLocal(setup)
+app -> app : configFor and open
+app --> user : Present court
+@enduml

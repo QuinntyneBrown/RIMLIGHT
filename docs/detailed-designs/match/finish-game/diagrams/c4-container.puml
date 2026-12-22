@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Score a basket and finish a game
+Person(player, "Player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Evaluates scores and renders results")
+  ContainerDb(store, "Profile", "localStorage", "Aggregated career records")
+}
+Rel(player, client, "Completes a game")
+Rel(client, store, "Saves updated records")
+@enduml

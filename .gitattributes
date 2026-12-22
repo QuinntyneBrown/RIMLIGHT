@@ -1,0 +1,2 @@
+# The bundle inventory uses exact file hashes and UTF-8 byte offsets.
+legacy/** -text

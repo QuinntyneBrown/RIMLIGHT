@@ -1,0 +1,42 @@
+@startuml
+title Class structure — Practice in Open Gym
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class Yqt {
+  +i : number
+  +done : number
+  +rest : number
+  +over : boolean
+  +begin(view) : void
+  +onEvent(event) : void
+  +next(index) : void
+  +finish() : void
+}
+class Step <<record>> {
+  +id : string
+  +need : number
+  +at : function or absent
+  +on : function or absent
+}
+class LYt {
+  +startLocal(setup) : Promise
+  +quit() : void
+}
+class Config <<record>> {
+  +court : string
+  +rules : object
+}
+Yqt o-- "*" Step : steps
+Yqt --> LYt : app
+Yqt --> Config : cfg
+@enduml

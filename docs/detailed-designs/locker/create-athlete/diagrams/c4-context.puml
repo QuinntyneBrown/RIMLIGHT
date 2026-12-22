@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Create and manage a custom athlete
+Person(player, "Player")
+System(game, "RIMLIGHT", "Custom athlete editor")
+System_Ext(dep, "Browser platform", "Local persistence and graphics")
+Rel(player, game, "Builds or edits an athlete")
+Rel(game, dep, "Saves the definition and portrait")
+@enduml

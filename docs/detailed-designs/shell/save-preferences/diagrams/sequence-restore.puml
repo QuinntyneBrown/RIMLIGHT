@@ -1,0 +1,42 @@
+@startuml
+title Behaviour — Restore a saved session
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam SequenceGroupBorderColor #667085
+skinparam SequenceLifeLineBorderColor #667085
+skinparam maxMessageSize 265
+hide footbox
+autonumber
+actor "Player" as user
+box "Frontend — RIMLIGHT startup" #E0F2FE
+  participant "LYt" as app
+  participant "sXt / eXt" as read
+end box
+box "Browser — Browser storage" #FFF4E5
+  database "localStorage" as store
+end box
+user -> app : Open page
+app -> read : Load profile
+read -> store : Read profile key
+store --> read : Saved string or no value
+alt Read or parse failure
+  read --> app : XP defaults
+else Parsed object
+  read -> read : Validate customs before squad IDs
+  read -> read : Normalize settings and records
+  read --> app : Profile with valid circuit or null
+end
+app --> user : Apply saved preferences
+@enduml

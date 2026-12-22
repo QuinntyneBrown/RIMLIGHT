@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Practice in Open Gym
+Person(player, "Practicing player")
+System(game, "RIMLIGHT", "Guided and free practice")
+System_Ext(dep, "Browser platform", "Control events and saved preferences")
+Rel(player, game, "Chooses an activity")
+Rel(game, dep, "Reads controls and remembers selections")
+@enduml

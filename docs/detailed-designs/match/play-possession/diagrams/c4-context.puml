@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Control an athlete during a possession
+Person(player, "Player")
+System(game, "RIMLIGHT", "Possession and athlete control")
+System_Ext(dep, "Browser input APIs", "Keyboard, pointer and controllers")
+Rel(player, game, "Moves, aims and acts")
+Rel(game, dep, "Samples device state")
+@enduml

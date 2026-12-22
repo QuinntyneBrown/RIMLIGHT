@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Compare athletes, crews and career totals
+Person(player, "Player")
+System_Boundary(rim, "RIMLIGHT") {
+  Container(client, "Game client", "Browser ES modules", "Joins athletes to crews and records")
+  Container(store, "Roster assets", "JavaScript and WebP", "Built-in definitions and portraits")
+}
+Rel(player, client, "Compares players and teams")
+Rel(client, store, "Loads catalog and images")
+@enduml

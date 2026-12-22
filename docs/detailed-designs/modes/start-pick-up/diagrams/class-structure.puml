@@ -1,0 +1,44 @@
+@startuml
+title Class structure — Set up a Pick-up game
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide circle
+hide empty members
+class Setup <<record>> {
+  +home : string[]
+  +away : string[]
+  +court : string
+  +rules : object
+}
+class Human <<record>> {
+  +team : number
+  +device : string
+  +name : string
+}
+class LYt {
+  +configFor(setup) : object
+  +startLocal(setup) : Promise
+}
+class Config <<record>> {
+  +seed : uint32
+  +athletes : Athlete[]
+  +mods : object
+}
+class Slot <<record>> {
+  +team : number
+  +athlete : number
+  +lock : boolean
+}
+Setup "1" *-- "1..6" Human : humans
+LYt ..> Setup : reads
+LYt ..> Config : builds
+Config "1" *-- "1..6" Slot : local assignments
+@enduml
