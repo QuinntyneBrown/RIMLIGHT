@@ -72,6 +72,7 @@ const beltChoices = [noAccessory, ...asOptions(beltItems, {
 const pinChoices = [noAccessory, ...asOptions(pins, {
   pass: "A pass"
 })];
+// Set the input mode and length limit for each field, uppercase nicknames and lettering, and allow empty jersey numbers, chest text and tape labels.
 const textPrompts = {
   nick: {
     title: "What do they shout?",

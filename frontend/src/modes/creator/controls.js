@@ -48,7 +48,8 @@ function SwatchRow(props) {
     })]
   });
 }
-const rangeCaption = (value, [value2, value3], words) => words[Math.min(words.length - 1, Math.floor((value - value2) / (value3 - value2) * words.length + 1e-6))].toUpperCase();
+// Map values such as Shot and Voice to uppercase labels in equal intervals, adding a small tolerance at boundaries and keeping the maximum in the last interval.
+const rangeCaption = (value, [min, max], words) => words[Math.min(words.length - 1, Math.floor((value - min) / (max - min) * words.length + 1e-6))].toUpperCase();
 const RowGroup = props => jsx("h3", {
   class: "row-group",
   children: props.children

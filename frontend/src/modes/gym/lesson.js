@@ -6,7 +6,9 @@ import { streetRules } from '../pickup/rules.js'
 import { hideLessonPrompt, showLessonPrompt } from '../../ui/hud/lesson.js'
 import { lengthXZ } from '../../match/math.js'
 
+// Match the event actor to the lesson team only after excluding negative IDs, which would otherwise resolve to team zero.
 const isTeamEvent = (event, observation) => event.a >= 0 && teamOf(event.a) === observation.team;
+// Teach walking, sprinting, shooting, passing, chaining tricks, dunking, finishing a lob and activating a special in order, counting a catch only when it names the last recorded passer.
 const offensiveLessons = [{
   id: "move",
   title: "Walk around",
@@ -74,6 +76,7 @@ const offensiveLessons = [{
   on: (event, second) => (event.type === "lightsOut" || event.type === "special") && event.k === second.team ? 5 : 0,
   nudge: "Three different tricks, then a dunk. Do it again. The tube remembers."
 }];
+// Teach stance in three 0.7-second increments, then a steal or interception, then a block or a release below 0.55 quality with a defender from the player’s team.
 const defensiveLessons = [{
   id: "stance",
   title: "Get low",
@@ -99,14 +102,20 @@ const defensiveLessons = [{
   on: (event, second) => event.type === "block" && isTeamEvent(event, second) || event.type === "release" && event.b >= 0 && teamOf(event.b) === second.team && event.v < .55 ? 1 : 0,
   nudge: "Stay close and go up when they do."
 }];
+// List the hint threshold first and the automatic completion threshold second in active seconds for offense (ball) and defense (stops).
 const lessonTimeouts = {
   ball: [26, 95],
   stops: [13, 42]
 };
+// Keep a completed objective visible for 1.15 seconds of unpaused Live, Scored or Inbound time before moving to the next step.
 const successPauseSeconds = 1.15;
+// Keep Express, Ledge and Trovao in the same home slots for both segments of the lesson.
 const tutorialHome = ["express", "ledge", "trovao"];
+// Supply the away IDs for the opening practice setup and preview before the defense segment switches to Whistle, Antenna and Satellite.
 const tutorialAway = ["funnelcake", "whistle", "antenna"];
+// List the home players followed by the practice opponents for the Open Gym preview when the lesson has focus.
 const lessonCast = [...tutorialHome, ...tutorialAway];
+// Start a tutorial on The Underline with the active device on team zero and house rules off, enabling practice and Lights Out only for segment zero.
 function launchLesson(app, flow, defense = 0) {
   launchSetup(app, flow, {
     mode: "tutorial",
@@ -128,6 +137,7 @@ function launchLesson(app, flow, defense = 0) {
     }]
   });
 }
+// Keep the highest progress per objective, use trick length and special progress as absolute counts, and check that the lesson is still attached before the timers launch defense or trigger graduation.
 class LessonController {
   constructor(app, flow, graduate) {
     this.app = app;
@@ -164,8 +174,8 @@ class LessonController {
     if (this.app.match?.paused || this.over) {
       return;
     }
-    const value4 = this.look(dt, scene);
-    if (!value4.live) {
+    const observation = this.look(dt, scene);
+    if (!observation.live) {
       return;
     }
     if (this.rest > 0) {
@@ -175,45 +185,45 @@ class LessonController {
       }
       return;
     }
-    const ours = this.steps === defensiveLessons && scene.view.poss === value4.team;
-    this.flip = ours === this.ours ? 0 : this.flip + dt;
+    const teamHasBallOnDefense = this.steps === defensiveLessons && scene.view.poss === observation.team;
+    this.flip = teamHasBallOnDefense === this.ours ? 0 : this.flip + dt;
     if (this.flip > .5) {
-      this.ours = ours;
+      this.ours = teamHasBallOnDefense;
       this.flip = 0;
       this.show();
     }
     if (this.ours) {
       return;
     }
-    const step = this.steps[this.i];
+    const objective = this.steps[this.i];
     this.t += dt;
-    if (step.at) {
-      this.count(Math.floor(step.at(value4) + 1e-6));
+    if (objective.at) {
+      this.count(Math.floor(objective.at(observation) + 1e-6));
     }
     if (this.rest > 0) {
       return;
     }
-    const [patience, patience2] = this.patience;
-    if (this.t > patience2) {
-      this.count(step.need);
+    const [hintAfterSeconds, autoCompleteAfterSeconds] = this.patience;
+    if (this.t > autoCompleteAfterSeconds) {
+      this.count(objective.need);
     } else {
-      if (this.t > patience && this.t - dt <= patience) {
-        this.show(step.nudge);
+      if (this.t > hintAfterSeconds && this.t - dt <= hintAfterSeconds) {
+        this.show(objective.nudge);
       }
     }
   }
   onEvent(event) {
-    const see = this.see;
-    if (!see || this.over || this.rest > 0) {
+    const observation = this.see;
+    if (!observation || this.over || this.rest > 0) {
       return;
     }
-    if (event.type === "pass" && see.live && teamOf(event.a) === see.team) {
-      see.passer = event.a;
+    if (event.type === "pass" && observation.live && teamOf(event.a) === observation.team) {
+      observation.passer = event.a;
     }
-    const record = this.steps[this.i];
-    const value4 = record.on?.(event, see) ?? 0;
-    if (value4) {
-      this.count(record.id === "trick" || record.id === "lights" ? value4 : this.done + value4);
+    const objective = this.steps[this.i];
+    const eventProgress = objective.on?.(event, observation) ?? 0;
+    if (eventProgress) {
+      this.count(objective.id === "trick" || objective.id === "lights" ? eventProgress : this.done + eventProgress);
     }
   }
   begin(scene) {
@@ -228,38 +238,38 @@ class LessonController {
   }
   look(dt, scene) {
     const state = scene.view;
-    const me = state.slots[0].athlete;
-    const athlete = state.athletes[me];
-    const live = state.phase === matchPhases.Live || state.phase === matchPhases.Scored || state.phase === matchPhases.Inbound;
-    const see = this.see ?? {
+    const controlledAthleteId = state.slots[0].athlete;
+    const athlete = state.athletes[controlledAthleteId];
+    const activePhase = state.phase === matchPhases.Live || state.phase === matchPhases.Scored || state.phase === matchPhases.Inbound;
+    const observation = this.see ?? {
       v: scene,
-      me,
+      me: controlledAthleteId,
       team: scene.cfg.slots[0].team,
-      live,
+      live: activePhase,
       walked: 0,
       ran: 0,
       low: 0,
       passer: -1
     };
-    if (this.see && see.me === me && state.phase === matchPhases.Live) {
+    if (this.see && observation.me === controlledAthleteId && state.phase === matchPhases.Live) {
       const value4 = lengthXZ(athlete.x - this.x, athlete.z - this.z);
       if (value4 < .6) {
-        see.walked += value4;
+        observation.walked += value4;
       }
       if (athlete.sprinting) {
-        see.ran += dt;
+        observation.ran += dt;
       }
       if (athlete.stance && !this.ours) {
-        see.low += dt;
+        observation.low += dt;
       }
     }
     this.x = athlete.x;
     this.z = athlete.z;
-    see.v = scene;
-    see.me = me;
-    see.live = live;
-    this.see = see;
-    return see;
+    observation.v = scene;
+    observation.me = controlledAthleteId;
+    observation.live = activePhase;
+    this.see = observation;
+    return observation;
   }
   get patience() {
     if (this.steps === offensiveLessons) {
@@ -269,14 +279,14 @@ class LessonController {
   }
   count(progress) {
     const {
-      need
+      need: targetCount
     } = this.steps[this.i];
-    const done = Math.min(need, Math.max(this.done, progress));
-    if (done !== this.done) {
-      this.done = done;
+    const nextProgress = Math.min(targetCount, Math.max(this.done, progress));
+    if (nextProgress !== this.done) {
+      this.done = nextProgress;
       this.show();
-      this.app.audio.ui(done >= need ? "ready" : "lock");
-      if (done >= need) {
+      this.app.audio.ui(nextProgress >= targetCount ? "ready" : "lock");
+      if (nextProgress >= targetCount) {
         this.rest = successPauseSeconds;
       }
     }
@@ -291,14 +301,14 @@ class LessonController {
       });
       return;
     }
-    const step = this.steps[this.i];
+    const objective = this.steps[this.i];
     showLessonPrompt({
-      title: step.title,
-      text: nudge ?? (this.t > this.patience[0] ? step.nudge : step.text),
-      actions: this.app.input.active.kind === "pad" && step.pad || step.actions,
+      title: objective.title,
+      text: nudge ?? (this.t > this.patience[0] ? objective.nudge : objective.text),
+      actions: this.app.input.active.kind === "pad" && objective.pad || objective.actions,
       progress: {
         done: this.done,
-        total: step.need
+        total: objective.need
       },
       tone: this.steps === offensiveLessons ? "hot" : "cold"
     });

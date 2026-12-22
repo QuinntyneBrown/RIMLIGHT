@@ -38164,22 +38164,54 @@
       "locals": {
         "e": "event",
         "t": "observation"
-      }
+      },
+      "purpose": "Match the event actor to the lesson team only after excluding negative IDs, which would otherwise resolve to team zero.",
+      "issue": 106
     },
-    "_8": "offensiveLessons",
-    "nK": "defensiveLessons",
-    "iK": "lessonTimeouts",
-    "Xqt": "successPauseSeconds",
-    "cot": "tutorialHome",
-    "dot": "tutorialAway",
-    "Vqt": "lessonCast",
+    "_8": {
+      "name": "offensiveLessons",
+      "purpose": "Teach walking, sprinting, shooting, passing, chaining tricks, dunking, finishing a lob and activating a special in order, counting a catch only when it names the last recorded passer.",
+      "issue": 106
+    },
+    "nK": {
+      "name": "defensiveLessons",
+      "purpose": "Teach stance in three 0.7-second increments, then a steal or interception, then a block or a release below 0.55 quality with a defender from the player’s team.",
+      "issue": 106
+    },
+    "iK": {
+      "name": "lessonTimeouts",
+      "purpose": "List the hint threshold first and the automatic completion threshold second in active seconds for offense (ball) and defense (stops).",
+      "issue": 106
+    },
+    "Xqt": {
+      "name": "successPauseSeconds",
+      "purpose": "Keep a completed objective visible for 1.15 seconds of unpaused Live, Scored or Inbound time before moving to the next step.",
+      "issue": 106
+    },
+    "cot": {
+      "name": "tutorialHome",
+      "purpose": "Keep Express, Ledge and Trovao in the same home slots for both segments of the lesson.",
+      "issue": 106
+    },
+    "dot": {
+      "name": "tutorialAway",
+      "purpose": "Supply the away IDs for the opening practice setup and preview before the defense segment switches to Whistle, Antenna and Satellite.",
+      "issue": 106
+    },
+    "Vqt": {
+      "name": "lessonCast",
+      "purpose": "List the home players followed by the practice opponents for the Open Gym preview when the lesson has focus.",
+      "issue": 106
+    },
     "uot": {
       "name": "launchLesson",
       "locals": {
         "e": "app",
         "t": "flow",
         "s": "defense"
-      }
+      },
+      "purpose": "Start a tutorial on The Underline with the active device on team zero and house rules off, enabling practice and Lights Out only for segment zero.",
+      "issue": 106
     },
     "Yqt": {
       "name": "LessonController",
@@ -38191,28 +38223,46 @@
         },
         "update": {
           "t": "dt",
-          "s": "scene"
+          "s": "scene",
+          "n": "observation",
+          "i": "teamHasBallOnDefense",
+          "o": "objective",
+          "a": "hintAfterSeconds",
+          "r": "autoCompleteAfterSeconds"
         },
         "onEvent": {
-          "t": "event"
+          "t": "event",
+          "s": "observation",
+          "n": "objective",
+          "i": "eventProgress"
         },
         "begin": {
           "t": "scene"
         },
         "look": {
           "t": "dt",
-          "s": "scene"
+          "s": "scene",
+          "n": "state",
+          "o": "controlledAthleteId",
+          "a": "athlete",
+          "r": "activePhase",
+          "l": "observation"
         },
         "count": {
-          "t": "progress"
+          "t": "progress",
+          "s": "targetCount",
+          "n": "nextProgress"
         },
         "show": {
-          "t": "nudge"
+          "t": "nudge",
+          "s": "objective"
         },
         "next": {
           "t": "index"
         }
-      }
+      },
+      "purpose": "Keep the highest progress per objective, use trick length and special progress as absolute counts, and check that the lesson is still attached before the timers launch defense or trigger graduation.",
+      "issue": 106
     },
     "qP": {
       "name": "profileKey",
@@ -39090,7 +39140,11 @@
         "c": "pickRandomAvailableAthlete"
       }
     },
-    "Aot": "customRosterCapacity",
+    "Aot": {
+      "name": "customRosterCapacity",
+      "purpose": "Disable Somebody new and Make a twin once the Locker holds twelve customs while leaving existing athletes editable.",
+      "issue": 104
+    },
     "jP": "skinColors",
     "k6": "hairColors",
     "ZP": "irisColors",
@@ -39125,22 +39179,47 @@
       "purpose": "Group accessories into eleven slots so manual changes replace the first match and random rolls skip occupied slots.",
       "issue": 103
     },
-    "Nm": "ratingsFromValues",
-    "J8": "ratingPresets",
-    "_ot": "customPlayerId",
+    "Nm": {
+      "name": "ratingsFromValues",
+      "purpose": "Assign positional preset values to the ten rating keys in catalog order from Shooting through Strength.",
+      "issue": 104,
+      "locals": {
+        "e": "ratingsInKeyOrder"
+      }
+    },
+    "J8": {
+      "name": "ratingPresets",
+      "purpose": "Provide six 640-point builds in Skills menu order, each with a starting position and ratings that the editor copies before manual changes.",
+      "issue": 104
+    },
+    "_ot": {
+      "name": "customPlayerId",
+      "purpose": "Prefix up to eight base-36 digits from one random draw with custom- for a new draft or twin, preserving the assigned ID through subsequent edits.",
+      "issue": 104
+    },
     "VXt": {
       "name": "makeTwin",
       "locals": {
         "e": "source",
-        "t": "customs"
-      }
+        "t": "customs",
+        "s": "nicknameStem",
+        "n": "suffixNumber"
+      },
+      "purpose": "Strip a trailing space and number, take the first 11 UTF-16 code units and trim them, then give a deep copy a new ID and the first unused numbered nickname starting at 2.",
+      "issue": 104
     },
-    "Lot": "crewChoices",
+    "Lot": {
+      "name": "crewChoices",
+      "purpose": "Pair crew IDs with names in catalog order for the Runs with selector, skipping Kilowatt.",
+      "issue": 104
+    },
     "YXt": {
       "name": "sumRatings",
       "locals": {
         "e": "stats"
-      }
+      },
+      "purpose": "Sum the ten catalog ratings so Skills can cap each slider at its current value plus the points left out of 640.",
+      "issue": 104
     },
     "KXt": "bodyControls",
     "yK": "layeredTops",
@@ -39690,8 +39769,12 @@
       "name": "rangeCaption",
       "locals": {
         "e": "value",
-        "n": "words"
-      }
+        "n": "words",
+        "t": "min",
+        "s": "max"
+      },
+      "purpose": "Map values such as Shot and Voice to uppercase labels in equal intervals, adding a small tolerance at boundaries and keeping the maximum in the last interval.",
+      "issue": 104
     },
     "mu": {
       "name": "RowGroup",
@@ -39902,7 +39985,11 @@
     "$ot": "noAccessory",
     "$Vt": "beltChoices",
     "WVt": "pinChoices",
-    "qVt": "textPrompts",
+    "qVt": {
+      "name": "textPrompts",
+      "purpose": "Set the input mode and length limit for each field, uppercase nicknames and lettering, and allow empty jersey numbers, chest text and tape labels.",
+      "issue": 104
+    },
     "XVt": {
       "name": "CreatorScreen",
       "locals": {

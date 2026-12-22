@@ -3,7 +3,9 @@
 import { ratingKeys } from '../../../catalog/rules.js'
 import { crews } from '../../../catalog/roster.js'
 
-const ratingsFromValues = (...value) => Object.fromEntries(ratingKeys.map((item, index) => [item, value[index]]));
+// Assign positional preset values to the ten rating keys in catalog order from Shooting through Strength.
+const ratingsFromValues = (...ratingsInKeyOrder) => Object.fromEntries(ratingKeys.map((item, index) => [item, ratingsInKeyOrder[index]]));
+// Provide six 640-point builds in Skills menu order, each with a starting position and ratings that the editor copies before manual changes.
 const ratingPresets = [{
   label: "Shooter",
   pos: "WING",
@@ -29,10 +31,12 @@ const ratingPresets = [{
   pos: "WING",
   stats: ratingsFromValues(64, 64, 64, 64, 64, 64, 64, 64, 64, 64)
 }];
+// Pair crew IDs with names in catalog order for the Runs with selector, skipping Kilowatt.
 const crewChoices = crews.filter(record => record.id !== "kilowatt").map(record => ({
   v: record.id,
   label: record.name
 }));
+// Sum the ten catalog ratings so Skills can cap each slider at its current value plus the points left out of 640.
 const sumRatings = stats => ratingKeys.reduce((first, second) => first + stats[second], 0);
 const bodyControls = [{
   k: "height",
