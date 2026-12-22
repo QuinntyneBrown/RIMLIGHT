@@ -17,6 +17,7 @@ Contributors can install, test, build and run the recovered game using documente
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)

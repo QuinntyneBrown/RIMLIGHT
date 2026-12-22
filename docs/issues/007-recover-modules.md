@@ -12,6 +12,7 @@ Each recovered function has an understandable name, a clear home and a way to fi
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Control an athlete during a possession](../detailed-designs/match/play-possession/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)

@@ -15,6 +15,7 @@ Reviewers can replay the same actions on both builds and see the first meaningfu
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)
 - [Score a basket and finish a game](../detailed-designs/match/finish-game/README.md)

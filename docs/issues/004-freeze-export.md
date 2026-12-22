@@ -13,6 +13,7 @@ Maintainers can identify the exact reference build and spot changes to any of it
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)
 

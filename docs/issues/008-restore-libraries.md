@@ -14,6 +14,7 @@ Menus mount and the renderer draws with compatible, identifiable third-party lib
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)

@@ -25,6 +25,7 @@ Returning and first-time players can complete the same local activities without 
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)
 - [Set up a Pick-up game](../detailed-designs/modes/start-pick-up/README.md)
 - [Score a basket and finish a game](../detailed-designs/match/finish-game/README.md)

@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+Person(developer, "Maintainer")
+Person(player, "Player")
+System(game, "RIMLIGHT", "Independent web game")
+System_Ext(exported, "Reference export", "Read-only evidence")
+Rel(developer, game, "Builds and verifies")
+Rel(developer, exported, "Compares behavior")
+Rel(player, game, "Plays a match")
+@enduml

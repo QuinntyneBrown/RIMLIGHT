@@ -14,6 +14,7 @@ Maintainers can find any recovered behavior in readable JavaScript and tell what
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)
 - [Synchronize play and recover a connection](../detailed-designs/online/synchronize-match/README.md)

@@ -1,0 +1,17 @@
+@startuml
+actor Maintainer
+participant Inventory
+database Export
+participant Ledger
+Maintainer -> Inventory : Inspect checkout
+Inventory -> Export : Read sorted file paths
+loop for each module
+Inventory -> Inventory : Parse declarations, imports and workers
+Inventory -> Ledger : Compare digests and ranges
+end
+alt drift
+ Inventory --> Maintainer : Changed file and binding
+else stable
+ Inventory --> Maintainer : Verified reference
+end
+@enduml

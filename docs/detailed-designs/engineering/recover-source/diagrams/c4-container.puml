@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+System_Ext(source, "Reference export")
+System_Boundary(app, "Game repository") {
+Container(tools, "Engineering tools", "Node.js", "Inventory and verification")
+Container(js, "Recovered source", "ES modules", "Game and data")
+Container(web, "Static deployment", "HTML, JS, CSS and media", "Independent play")
+}
+Rel(tools,source,"Reads and hashes")
+Rel(tools,js,"Checks coverage")
+Rel(js,web,"Builds with Vite")
+Rel(tools,web,"Runs browser scenarios")
+@enduml

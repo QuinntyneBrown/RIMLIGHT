@@ -1,0 +1,13 @@
+@startuml
+actor Maintainer
+participant Runner
+participant Reference
+participant Candidate
+Maintainer -> Runner : Scenario and seed
+Runner -> Reference : Play in clean context A
+Reference --> Runner : Events, storage and frames
+Runner -> Candidate : Play in clean context B
+Candidate --> Runner : Events, storage and frames
+Runner -> Runner : Compare at named checkpoints
+Runner --> Maintainer : Evidence or first divergence
+@enduml

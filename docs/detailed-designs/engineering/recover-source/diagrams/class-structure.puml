@@ -1,0 +1,40 @@
+@startuml
+hide empty members
+class FileRecord {
+ path
+ bytes
+ sha256
+}
+class Binding {
+ name
+ startByte
+ endByte
+}
+class Worker {
+ binding
+ decodedBytes
+ sha256
+}
+class SourceRegion {
+ module
+ purpose
+ issues
+}
+class Scenario {
+ seed
+ viewport
+ initialProfile
+ steps
+}
+class Capture {
+ browser
+ build
+ events
+ writes
+}
+FileRecord "1" o-- "*" Binding
+FileRecord "1" o-- "*" Worker
+SourceRegion "1" -- "*" Binding
+Scenario "1" -- "*" Capture
+Capture --> FileRecord : fingerprint
+@enduml

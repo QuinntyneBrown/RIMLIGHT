@@ -16,6 +16,7 @@ The frontend shows the supplied type, artwork and layout, and retrieves music fr
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [RIMLIGHT software design](../detailed-designs/README.md)
 - [Enter the game](../detailed-designs/shell/enter-game/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)

@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+Container_Boundary(eng, "Engineering") {
+Component(scan, "Inventory", "Node.js", "Files and syntax")
+Component(map, "Binding ledger", "JSON", "Source ownership")
+Component(compare, "Test harness", "Playwright", "Deterministic checks")
+}
+Container_Ext(site,"Frontend","ES modules","Separate app, logic, UI and worker entries")
+Rel(scan,map,"Provides evidence")
+Rel(compare,map,"Checks completeness")
+Rel(compare,site,"Drives interactions")
+@enduml

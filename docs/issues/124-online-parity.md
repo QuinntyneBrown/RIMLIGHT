@@ -23,6 +23,7 @@ Players receive consistent room, result and recovery behavior through the availa
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [Find a game and organize a room](../detailed-designs/online/join-room/README.md)
 - [Synchronize play and recover a connection](../detailed-designs/online/synchronize-match/README.md)
 

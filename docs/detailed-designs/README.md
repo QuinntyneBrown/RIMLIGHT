@@ -8,6 +8,7 @@ Each guide pairs implementation details with inline diagrams. **Local check** id
 
 | Area | Design | Main decisions |
 |---|---|---|
+| Engineering | [Recover and verify JavaScript](engineering/recover-source/README.md) | Reference inventory, module ownership, integration and independent playback |
 | Shell | [Enter the game](shell/enter-game/README.md) | Breaker, invitations, navigation, graphics checks and viewport changes |
 | Shell | [Save preferences and restore a profile](shell/save-preferences/README.md) | Settings, key migration, reset and failed saves |
 | Locker | [Compare athletes, crews and career totals](locker/browse-roster/README.md) | People, Crews, Numbers and the profile lookup order |

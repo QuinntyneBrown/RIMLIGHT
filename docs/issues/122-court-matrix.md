@@ -19,6 +19,7 @@ Every venue can load in the built frontend and survive a resize, quality change,
 
 ## Design
 
+- [Recover and verify JavaScript](../detailed-designs/engineering/recover-source/README.md)
 - [Load a court and recover the display](../detailed-designs/presentation/load-court/README.md)
 - [Follow the match and replay highlights](../detailed-designs/presentation/watch-match/README.md)
 - [Save preferences and restore a profile](../detailed-designs/shell/save-preferences/README.md)
