@@ -1,0 +1,1214 @@
+[
+  {
+    "nicks": [
+      "LATE BUS",
+      "SIDE DOOR",
+      "SPEED BUMP",
+      "NO SIGNAL"
+    ],
+    "bio": "Delivers everything in this city on time, except the ball. The ball never arrives.",
+    "quote": "Sign here. Too late.",
+    "from": "Whichever door is next",
+    "word": "ROUTE 9",
+    "play": [
+      1,
+      2
+    ],
+    "bulk": [
+      0.12,
+      0.42
+    ],
+    "tops": [
+      "tank",
+      "longsleeve",
+      "tee",
+      "crop"
+    ],
+    "cuts": [
+      "slim",
+      "half",
+      "tail"
+    ],
+    "bottoms": [
+      "cargo_shorts",
+      "tights_shorts",
+      "short_shorts"
+    ],
+    "shoes": [
+      "runner",
+      "mid"
+    ],
+    "patterns": [
+      "zigzag",
+      "sash",
+      "bolts",
+      "solid"
+    ],
+    "acc": [
+      [
+        "cap_back",
+        0.5
+      ],
+      [
+        "shades",
+        0.3
+      ],
+      [
+        "glove_l",
+        0.35,
+        "padded",
+        "holes"
+      ],
+      [
+        "sleeve_l",
+        0.35,
+        "blade",
+        "bolts"
+      ],
+      [
+        "bracelets",
+        0.35,
+        "rubber"
+      ],
+      [
+        "legsleeve_r",
+        0.2,
+        "blade"
+      ],
+      [
+        "watch",
+        0.3,
+        "sport"
+      ]
+    ],
+    "carry": [
+      "postbag",
+      "keys",
+      "carabiner"
+    ],
+    "paint": 0.15,
+    "used": 0.7
+  },
+  {
+    "nicks": [
+      "LOOSE WIRE",
+      "HANDBRAKE",
+      "FLAT TIRE",
+      "SLOW LEAK"
+    ],
+    "bio": "Fixes bikes all day and breaks ankles after dinner.",
+    "quote": "I heard your knees from over there.",
+    "from": "Under your car",
+    "word": "PIT STOP",
+    "play": [
+      3,
+      4
+    ],
+    "bulk": [
+      0.4,
+      0.78
+    ],
+    "tops": [
+      "overalls",
+      "vest",
+      "cutoff",
+      "tee"
+    ],
+    "cuts": [
+      "rolled",
+      "roomy",
+      "half"
+    ],
+    "bottoms": [
+      "cargo_shorts",
+      "long_shorts"
+    ],
+    "shoes": [
+      "boot",
+      "mid"
+    ],
+    "patterns": [
+      "solid",
+      "chestband",
+      "camo"
+    ],
+    "acc": [
+      [
+        "gloves",
+        0.45,
+        "work"
+      ],
+      [
+        "bandana",
+        0.45
+      ],
+      [
+        "goggles_up",
+        0.2
+      ],
+      [
+        "tool_belt",
+        0.3
+      ],
+      [
+        "tape_r",
+        0.35
+      ],
+      [
+        "elbow_l",
+        0.2
+      ]
+    ],
+    "carry": [
+      "spanner",
+      "keys",
+      "lamp"
+    ],
+    "paint": 0.08,
+    "used": 1
+  },
+  {
+    "nicks": [
+      "SOFT CLOSE",
+      "OFF PEAK",
+      "ENCORE",
+      "STEP TWO"
+    ],
+    "bio": "Counts to eight and is gone on seven.",
+    "quote": "Listen. There. Now.",
+    "from": "Studio four, mirrors broken",
+    "word": "ENCORE",
+    "play": [
+      2,
+      1
+    ],
+    "bulk": [
+      0.15,
+      0.45
+    ],
+    "tops": [
+      "crop",
+      "tank",
+      "hoodie_sl"
+    ],
+    "cuts": [
+      "short",
+      "slim",
+      "deep"
+    ],
+    "bottoms": [
+      "track_pants",
+      "joggers",
+      "tights_shorts"
+    ],
+    "shoes": [
+      "high",
+      "low"
+    ],
+    "patterns": [
+      "waves",
+      "rays",
+      "fade",
+      "solid"
+    ],
+    "acc": [
+      [
+        "earrings",
+        0.7,
+        "hoop",
+        "moon",
+        "big"
+      ],
+      [
+        "headband",
+        0.4
+      ],
+      [
+        "sleeve_r",
+        0.45,
+        "moons",
+        "rays"
+      ],
+      [
+        "bracelets",
+        0.4,
+        "friends",
+        "rubber"
+      ],
+      [
+        "wrist_l",
+        0.3
+      ],
+      [
+        "chain",
+        0.3
+      ]
+    ],
+    "carry": [
+      "tag",
+      "chain"
+    ],
+    "paint": 0.4,
+    "used": 0.3
+  },
+  {
+    "nicks": [
+      "LAST CALL",
+      "TOP SHELF",
+      "SPARE KEY",
+      "OLD NEWS"
+    ],
+    "bio": "Has a key to the gate and won't say where it came from. Don't ask twice.",
+    "quote": "We didn't have baskets. We had an argument.",
+    "from": "The bench, left end",
+    "word": "SENIORS",
+    "play": [
+      0,
+      3,
+      5
+    ],
+    "bulk": [
+      0.35,
+      0.7
+    ],
+    "years": [
+      0.62,
+      1
+    ],
+    "tops": [
+      "tank_over_tee",
+      "tee",
+      "track_jacket",
+      "longsleeve"
+    ],
+    "cuts": [
+      "tucked",
+      "plain",
+      "roomy"
+    ],
+    "bottoms": [
+      "long_shorts",
+      "joggers",
+      "shorts"
+    ],
+    "shoes": [
+      "mid",
+      "high"
+    ],
+    "patterns": [
+      "solid",
+      "pinstripes",
+      "chestband",
+      "sides"
+    ],
+    "acc": [
+      [
+        "knees",
+        0.45
+      ],
+      [
+        "glasses",
+        0.4,
+        "taped"
+      ],
+      [
+        "headband",
+        0.35
+      ],
+      [
+        "towel",
+        0.3
+      ],
+      [
+        "whistle",
+        0.2
+      ],
+      [
+        "watch",
+        0.4,
+        "west",
+        "square"
+      ],
+      [
+        "cap",
+        0.25
+      ],
+      [
+        "elbow_r",
+        0.25
+      ]
+    ],
+    "carry": [
+      "counter",
+      "keys",
+      "mug"
+    ],
+    "paint": 0,
+    "used": 0.8
+  },
+  {
+    "nicks": [
+      "SPOILER",
+      "ODD SOCK",
+      "SHORT FUSE",
+      "HALF PRICE"
+    ],
+    "bio": "Should be in bed. Has been told. Crossed over whoever said it.",
+    "quote": "My mom says I can beat you till nine.",
+    "from": "Next door, second window",
+    "word": "RECESS",
+    "play": [
+      1,
+      0
+    ],
+    "bulk": [
+      0.12,
+      0.42
+    ],
+    "young": true,
+    "tops": [
+      "tee",
+      "tank_over_tee",
+      "hoodie"
+    ],
+    "cuts": [
+      "huge",
+      "roomy",
+      "slung"
+    ],
+    "bottoms": [
+      "long_shorts",
+      "cargo_shorts",
+      "joggers"
+    ],
+    "shoes": [
+      "high",
+      "low"
+    ],
+    "patterns": [
+      "halves",
+      "checker",
+      "hoops",
+      "bolts"
+    ],
+    "acc": [
+      [
+        "cap_back",
+        0.35
+      ],
+      [
+        "headphones",
+        0.25
+      ],
+      [
+        "bracelets",
+        0.45,
+        "friends",
+        "rubber"
+      ],
+      [
+        "wrists",
+        0.3
+      ],
+      [
+        "tape_l",
+        0.25
+      ],
+      [
+        "round_glasses",
+        0.2
+      ],
+      [
+        "knee_l",
+        0.3
+      ]
+    ],
+    "carry": [
+      "kitetail",
+      "joystick",
+      "tickets",
+      "float"
+    ],
+    "pinned": "rosette",
+    "paint": 0.12,
+    "used": 0.6
+  },
+  {
+    "nicks": [
+      "HOT MITTS",
+      "HOT PLATE",
+      "DISH PIT",
+      "POT LUCK"
+    ],
+    "bio": "Feeds the whole block at six. Feeds it buckets at nine.",
+    "quote": "Eat first. Then we talk about the score.",
+    "from": "Behind the steam",
+    "word": "KITCHEN",
+    "play": [
+      4,
+      0
+    ],
+    "bulk": [
+      0.2,
+      0.98
+    ],
+    "years": [
+      0,
+      0.85
+    ],
+    "tops": [
+      "tee",
+      "cutoff",
+      "tank"
+    ],
+    "cuts": [
+      "plain",
+      "rolled",
+      "half"
+    ],
+    "bottoms": [
+      "long_shorts",
+      "shorts"
+    ],
+    "shoes": [
+      "low",
+      "mid"
+    ],
+    "patterns": [
+      "checker",
+      "pinstripes",
+      "solid",
+      "flames"
+    ],
+    "acc": [
+      [
+        "apron",
+        0.45,
+        "pepper"
+      ],
+      [
+        "bandana",
+        0.4
+      ],
+      [
+        "headband",
+        0.3
+      ],
+      [
+        "towel",
+        0.4
+      ],
+      [
+        "tape_r",
+        0.3
+      ],
+      [
+        "earrings",
+        0.3,
+        "hoop",
+        "pepper"
+      ],
+      [
+        "elbow_l",
+        0.2
+      ]
+    ],
+    "carry": [
+      "spoon",
+      "mug"
+    ],
+    "paint": 0.05,
+    "used": 0.5
+  },
+  {
+    "nicks": [
+      "NIGHT BUS",
+      "COAT HANGER",
+      "NEXT WINDOW",
+      "FIRE EXIT"
+    ],
+    "bio": "Works while you sleep, plays while you look for your keys.",
+    "quote": "Morning. Or whatever this is.",
+    "from": "The seventh floor, no elevator",
+    "word": "NIGHTS",
+    "play": [
+      3,
+      5,
+      0
+    ],
+    "bulk": [
+      0.2,
+      0.6
+    ],
+    "tops": [
+      "hoodie_sl",
+      "hoodie",
+      "track_jacket",
+      "longsleeve"
+    ],
+    "cuts": [
+      "plain",
+      "roomy",
+      "tail"
+    ],
+    "bottoms": [
+      "joggers",
+      "track_pants",
+      "shorts"
+    ],
+    "shoes": [
+      "high",
+      "runner"
+    ],
+    "patterns": [
+      "solid",
+      "sides",
+      "halves",
+      "grid"
+    ],
+    "acc": [
+      [
+        "beanie",
+        0.45
+      ],
+      [
+        "headphones",
+        0.35,
+        "aerial"
+      ],
+      [
+        "chain",
+        0.4
+      ],
+      [
+        "scarf",
+        0.2
+      ],
+      [
+        "watch",
+        0.3,
+        "sport"
+      ],
+      [
+        "glove_r",
+        0.2,
+        "holes"
+      ],
+      [
+        "half_mask",
+        0.12
+      ]
+    ],
+    "carry": [
+      "label",
+      "tag",
+      "lamp",
+      "keys"
+    ],
+    "pinned": "pass",
+    "paint": 0.18,
+    "used": 0.5
+  },
+  {
+    "nicks": [
+      "LOW TIDE",
+      "WET TOWEL",
+      "SANDBANK",
+      "SUNDAY"
+    ],
+    "bio": "Came in from the beach with one shoe wet. It still is.",
+    "quote": "It comes back. Everything comes back.",
+    "from": "Where the tram ends",
+    "word": "TIDE",
+    "play": [
+      0,
+      2,
+      5
+    ],
+    "bulk": [
+      0.2,
+      0.55
+    ],
+    "tops": [
+      "tank",
+      "cutoff",
+      "crop",
+      "tee"
+    ],
+    "cuts": [
+      "deep",
+      "plain",
+      "short",
+      "slung"
+    ],
+    "bottoms": [
+      "short_shorts",
+      "shorts"
+    ],
+    "shoes": [
+      "low",
+      "runner"
+    ],
+    "patterns": [
+      "waves",
+      "fade",
+      "leaves",
+      "hoops"
+    ],
+    "acc": [
+      [
+        "shades",
+        0.4
+      ],
+      [
+        "bracelets",
+        0.6,
+        "shore"
+      ],
+      [
+        "pendant",
+        0.45,
+        "tooth",
+        "amber"
+      ],
+      [
+        "visor",
+        0.3
+      ],
+      [
+        "earrings",
+        0.35,
+        "leaf",
+        "hoop"
+      ],
+      [
+        "wrist_r",
+        0.2
+      ]
+    ],
+    "carry": [
+      "float",
+      "keys"
+    ],
+    "paint": 0.15,
+    "used": 0.5
+  },
+  {
+    "nicks": [
+      "PAPER CUT",
+      "NO CEILING",
+      "UPSTAIRS",
+      "ONE MORE"
+    ],
+    "bio": "Learned the game from a radio, which explains the landings. Nothing explains the shorts.",
+    "quote": "You can have it back in a minute.",
+    "from": "The room above the laundry",
+    "word": "UPSTAIRS",
+    "play": [
+      2,
+      2,
+      0
+    ],
+    "bulk": [
+      0.05,
+      0.4
+    ],
+    "tops": [
+      "tank",
+      "tank_over_tee",
+      "crop"
+    ],
+    "cuts": [
+      "slim",
+      "deep",
+      "plain"
+    ],
+    "bottoms": [
+      "shorts",
+      "tights_shorts",
+      "long_shorts"
+    ],
+    "shoes": [
+      "high",
+      "runner"
+    ],
+    "patterns": [
+      "bolts",
+      "rays",
+      "sash",
+      "zigzag"
+    ],
+    "acc": [
+      [
+        "sleeve_l",
+        0.45,
+        "bolts",
+        "shards"
+      ],
+      [
+        "legsleeve_r",
+        0.35,
+        "bolts",
+        "floats"
+      ],
+      [
+        "goggles",
+        0.2
+      ],
+      [
+        "headband",
+        0.45
+      ],
+      [
+        "tape_l",
+        0.35
+      ],
+      [
+        "wrists",
+        0.3
+      ],
+      [
+        "knee_r",
+        0.25
+      ]
+    ],
+    "carry": [
+      "chalk",
+      "carabiner",
+      "kitetail"
+    ],
+    "paint": 0.2,
+    "used": 0.4
+  },
+  {
+    "nicks": [
+      "ROAD BLOCK",
+      "FIRE DOOR",
+      "DEAD END",
+      "WRONG TURN"
+    ],
+    "bio": "Stands where you wanted to go.",
+    "quote": "No.",
+    "from": "The gate",
+    "word": "NO ENTRY",
+    "play": [
+      4,
+      3
+    ],
+    "bulk": [
+      0.6,
+      0.95
+    ],
+    "tops": [
+      "cutoff",
+      "vest",
+      "tank",
+      "hoodie_sl"
+    ],
+    "cuts": [
+      "plain",
+      "deep",
+      "roomy"
+    ],
+    "bottoms": [
+      "cargo_shorts",
+      "long_shorts",
+      "shorts"
+    ],
+    "shoes": [
+      "boot",
+      "high",
+      "mid"
+    ],
+    "patterns": [
+      "solid",
+      "chestband",
+      "camo",
+      "halves"
+    ],
+    "acc": [
+      [
+        "chain_heavy",
+        0.45
+      ],
+      [
+        "elbow_l",
+        0.35
+      ],
+      [
+        "knees",
+        0.3
+      ],
+      [
+        "tape_r",
+        0.35
+      ],
+      [
+        "durag",
+        0.3
+      ],
+      [
+        "tattoo_r",
+        0.4
+      ],
+      [
+        "gloves",
+        0.2,
+        "padded"
+      ]
+    ],
+    "carry": [
+      "chain",
+      "mallets",
+      "label"
+    ],
+    "paint": 0.12,
+    "used": 0.6
+  },
+  {
+    "nicks": [
+      "GREEN THUMB",
+      "SNAIL MAIL",
+      "LONG GRASS",
+      "SOFT GROUND"
+    ],
+    "bio": "Planted the three trees behind the far basket. Don't shoot from there.",
+    "quote": "Get off my tomatoes.",
+    "from": "The roof garden, unofficial",
+    "word": "ROOTS",
+    "play": [
+      5,
+      3,
+      0
+    ],
+    "bulk": [
+      0.25,
+      0.7
+    ],
+    "years": [
+      0.1,
+      1
+    ],
+    "tops": [
+      "overalls",
+      "tee",
+      "vest"
+    ],
+    "cuts": [
+      "rolled",
+      "half",
+      "plain"
+    ],
+    "bottoms": [
+      "cargo_shorts",
+      "shorts"
+    ],
+    "shoes": [
+      "boot",
+      "low"
+    ],
+    "patterns": [
+      "leaves",
+      "solid",
+      "hoops",
+      "waves"
+    ],
+    "acc": [
+      [
+        "bucket",
+        0.5
+      ],
+      [
+        "gloves",
+        0.4,
+        "dipped"
+      ],
+      [
+        "flower",
+        0.35
+      ],
+      [
+        "sleeve_r",
+        0.3,
+        "vine"
+      ],
+      [
+        "bracelets",
+        0.35,
+        "shore",
+        "friends"
+      ],
+      [
+        "earrings",
+        0.35,
+        "leaf"
+      ]
+    ],
+    "carry": [
+      "shears",
+      "chalk"
+    ],
+    "paint": 0.1,
+    "used": 0.9
+  },
+  {
+    "nicks": [
+      "WET PAINT",
+      "COLOR CODE",
+      "BLOTTER",
+      "FIRST COAT"
+    ],
+    "bio": "The mural on the back wall is not finished. Neither is the argument about it.",
+    "quote": "Stay like that. The light is good.",
+    "from": "Behind the scaffolding",
+    "word": "BLOTS",
+    "play": [
+      1,
+      5,
+      0
+    ],
+    "bulk": [
+      0.15,
+      0.6
+    ],
+    "tops": [
+      "tank_over_tee",
+      "cutoff",
+      "crop",
+      "overalls"
+    ],
+    "cuts": [
+      "slung",
+      "short",
+      "huge",
+      "rolled"
+    ],
+    "bottoms": [
+      "track_pants",
+      "shorts",
+      "long_shorts"
+    ],
+    "shoes": [
+      "low",
+      "high"
+    ],
+    "patterns": [
+      "splatter",
+      "tiles",
+      "checker",
+      "flames"
+    ],
+    "acc": [
+      [
+        "earrings",
+        0.6,
+        "pepper",
+        "cuff",
+        "big"
+      ],
+      [
+        "bandana",
+        0.3
+      ],
+      [
+        "wrist_l",
+        0.3
+      ],
+      [
+        "chain",
+        0.3
+      ],
+      [
+        "shades",
+        0.25
+      ],
+      [
+        "tattoo_l",
+        0.3
+      ],
+      [
+        "waist_shirt",
+        0.3
+      ]
+    ],
+    "carry": [
+      "chain",
+      "tag",
+      "lamp"
+    ],
+    "pinned": "pins",
+    "paint": 0.75,
+    "used": 1
+  },
+  {
+    "nicks": [
+      "FOOTNOTE",
+      "OVERDUE",
+      "FINE PRINT",
+      "QUIET PLEASE"
+    ],
+    "bio": "Has read about this game. All of it.",
+    "quote": "Technically, that was embarrassing.",
+    "from": "The reading room, last table",
+    "word": "LIBRARY",
+    "play": [
+      0,
+      1
+    ],
+    "bulk": [
+      0.12,
+      0.5
+    ],
+    "tops": [
+      "longsleeve",
+      "tank_over_tee",
+      "tee",
+      "track_jacket"
+    ],
+    "cuts": [
+      "tucked",
+      "plain",
+      "half"
+    ],
+    "bottoms": [
+      "shorts",
+      "joggers",
+      "long_shorts"
+    ],
+    "shoes": [
+      "mid",
+      "low"
+    ],
+    "patterns": [
+      "pinstripes",
+      "tiles",
+      "solid",
+      "hoops"
+    ],
+    "acc": [
+      [
+        "round_glasses",
+        0.75
+      ],
+      [
+        "watch",
+        0.4,
+        "square"
+      ],
+      [
+        "scarf",
+        0.3
+      ],
+      [
+        "wrist_r",
+        0.3
+      ],
+      [
+        "tape_l",
+        0.25
+      ],
+      [
+        "pendant",
+        0.25,
+        "crystal",
+        "medal"
+      ]
+    ],
+    "carry": [
+      "notebook",
+      "keys"
+    ],
+    "pinned": "yarn",
+    "pin": "pencil",
+    "paint": 0.08,
+    "used": 0.3
+  },
+  {
+    "nicks": [
+      "QUICKSTEP",
+      "FALSE START",
+      "STOPWATCH",
+      "LANE FOUR"
+    ],
+    "bio": "Gave up the hundred meters because nobody was allowed to stand in the way.",
+    "quote": "Tell me when you're ready. No? Fine.",
+    "from": "Track four, outside lane",
+    "word": "LANE 4",
+    "play": [
+      2,
+      1
+    ],
+    "bulk": [
+      0.15,
+      0.45
+    ],
+    "tops": [
+      "tank",
+      "crop",
+      "longsleeve"
+    ],
+    "cuts": [
+      "slim",
+      "tucked",
+      "deep"
+    ],
+    "bottoms": [
+      "short_shorts",
+      "tights_shorts"
+    ],
+    "shoes": [
+      "runner"
+    ],
+    "patterns": [
+      "sash",
+      "zigzag",
+      "fade",
+      "sides"
+    ],
+    "acc": [
+      [
+        "blade_r",
+        0.4
+      ],
+      [
+        "visor",
+        0.35
+      ],
+      [
+        "shades",
+        0.25
+      ],
+      [
+        "wrists",
+        0.3
+      ],
+      [
+        "tape_r",
+        0.3
+      ],
+      [
+        "watch",
+        0.35,
+        "sport"
+      ],
+      [
+        "legsleeve_l",
+        0.35,
+        "blade",
+        "rays"
+      ],
+      [
+        "earrings",
+        0.4,
+        "stud",
+        "cuff"
+      ]
+    ],
+    "carry": [
+      "tag",
+      "counter"
+    ],
+    "paint": 0.2,
+    "used": 0.4
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "pickup",
+    "word": "Pick-up",
+    "line": "Up to six on one screen. Loser gets the snacks.",
+    "to": {
+      "name": "sides"
+    }
+  },
+  {
+    "id": "afterhours",
+    "word": "Afterhours",
+    "line": "Ten blocks went dark. Go and take them back.",
+    "to": {
+      "name": "circuit"
+    }
+  },
+  {
+    "id": "online",
+    "word": "Online",
+    "line": "Somebody out there thinks they can guard you.",
+    "to": {
+      "name": "online"
+    }
+  },
+  {
+    "id": "gym",
+    "word": "Open gym",
+    "line": "Nobody is watching. Get the bricks out now.",
+    "to": {
+      "name": "gym"
+    }
+  },
+  {
+    "id": "locker",
+    "word": "Locker",
+    "line": "Thirty loudmouths. Build one of your own.",
+    "to": {
+      "name": "locker"
+    }
+  },
+  {
+    "id": "settings",
+    "word": "Settings",
+    "line": "Louder, dimmer, remapped.",
+    "to": {
+      "name": "settings"
+    }
+  }
+]

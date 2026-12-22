@@ -1,0 +1,200 @@
+{
+  "cannonball": [
+    "headband",
+    "beard",
+    "band",
+    "clap",
+    "groove"
+  ],
+  "lanes": [
+    "reach",
+    "windmill",
+    "across",
+    "blow",
+    "quad"
+  ],
+  "whistle": [
+    "face",
+    "easy",
+    "mark",
+    "talks"
+  ],
+  "turnstile": [
+    "groove",
+    "stamp",
+    "talks",
+    "band"
+  ],
+  "laststop": [
+    "knuckles",
+    "palms",
+    "talks",
+    "squat"
+  ],
+  "express": [
+    "calf",
+    "hitch",
+    "quad",
+    "lunge"
+  ],
+  "antenna": [
+    "glasses",
+    "reach",
+    "windmill",
+    "band"
+  ],
+  "ledge": [
+    "palms",
+    "calf",
+    "soles",
+    "squat",
+    "hop"
+  ],
+  "satellite": [
+    "groove",
+    "scuff",
+    "glasses",
+    "hitch"
+  ],
+  "riptide": [
+    "neck",
+    "reach",
+    "calf",
+    "nod"
+  ],
+  "funnelcake": [
+    "headband",
+    "band",
+    "face",
+    "talks",
+    "reach"
+  ],
+  "tilt": [
+    "palms",
+    "knees",
+    "band",
+    "stamp",
+    "squat"
+  ],
+  "pipa": [
+    "blow",
+    "hair",
+    "clock",
+    "band"
+  ],
+  "ladeira": [
+    "headband",
+    "sleeve:L",
+    "calf",
+    "lunge",
+    "quad"
+  ],
+  "trovao": [
+    "heart",
+    "knuckles",
+    "groove",
+    "headband"
+  ],
+  "matinee": [
+    "glasses",
+    "sleeve:L",
+    "ghost",
+    "stroke",
+    "hair"
+  ],
+  "midnight": [
+    "palms",
+    "sleeve:R",
+    "groove",
+    "mark",
+    "blow"
+  ],
+  "tumbleweed": [
+    "face",
+    "heart",
+    "beard",
+    "stroke",
+    "talks"
+  ],
+  "forklift": [
+    "beard",
+    "lace",
+    "squat",
+    "mark",
+    "blow"
+  ],
+  "blackice": [
+    "soles",
+    "blow",
+    "palms",
+    "squat"
+  ],
+  "zero": [
+    "stroke",
+    "blow",
+    "face",
+    "lace"
+  ],
+  "extraspicy": [
+    "wipe",
+    "talks",
+    "groove",
+    "band",
+    "knuckles"
+  ],
+  "bigbatch": [
+    "face",
+    "beckon",
+    "heart",
+    "clap",
+    "brow"
+  ],
+  "steam": [
+    "hair",
+    "blow",
+    "reach",
+    "stroke"
+  ],
+  "thorn": [
+    "palms",
+    "knuckles",
+    "squat",
+    "lace",
+    "wipe"
+  ],
+  "orchid": [
+    "sleeve:R",
+    "stroke",
+    "hair",
+    "lunge",
+    "reach"
+  ],
+  "redwood": [
+    "beard",
+    "talks",
+    "heart",
+    "reach",
+    "knees"
+  ],
+  "breaker": [
+    "sleeve:R",
+    "heart",
+    "hop",
+    "talks",
+    "chew"
+  ],
+  "filament": [
+    "glasses",
+    "reach",
+    "palms",
+    "knuckles",
+    "calf"
+  ],
+  "ohm": [
+    "reach",
+    "soles",
+    "easy",
+    "heart",
+    "across"
+  ]
+}

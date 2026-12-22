@@ -1,0 +1,94 @@
+{
+  "two": {
+    "id": "give_two",
+    "go": 0.19,
+    "to": 0.64,
+    "pre": 1,
+    "pair": true
+  },
+  "wide": {
+    "id": "give_two2",
+    "go": 0.185,
+    "to": 0.56,
+    "pre": 1,
+    "pair": true
+  },
+  "arm": {
+    "id": "give_arm",
+    "left": true,
+    "go": 3.48,
+    "to": 4.5
+  },
+  "long": {
+    "id": "give_long",
+    "left": true,
+    "go": 8.31,
+    "to": 9.5,
+    "body": 8.74
+  },
+  "under": {
+    "id": "give_under",
+    "go": 3.48,
+    "to": 4.42
+  },
+  "over": {
+    "id": "give_over",
+    "go": 6.66,
+    "to": 7.6
+  },
+  "step": {
+    "id": "give_step",
+    "go": 4.98,
+    "to": 5.5,
+    "body": 4.81
+  },
+  "whip": {
+    "id": "give_whip",
+    "go": 8.88,
+    "to": 9.82
+  },
+  "walk": {
+    "id": "get_walk",
+    "go": 2.08,
+    "to": 2.94,
+    "pre": 1.45,
+    "pair": true
+  },
+  "low": {
+    "id": "get_low",
+    "go": 3.11,
+    "to": 4.14,
+    "pre": 1.5,
+    "pair": true
+  },
+  "set": {
+    "id": "set",
+    "go": 4.17,
+    "to": 5.45,
+    "pre": 1.9
+  },
+  "free": {
+    "id": "free",
+    "go": 4.43,
+    "to": 5.25,
+    "pre": 2
+  },
+  "square": {
+    "id": "square",
+    "go": 9.87,
+    "to": 10.55,
+    "pre": 1.7
+  },
+  "rhythm": {
+    "id": "rhythm",
+    "go": 13.17,
+    "to": 13.9,
+    "pre": 1.7
+  },
+  "walkin": {
+    "id": "walkin",
+    "go": 6.32,
+    "to": 7.1,
+    "pre": 1.8
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "walkin": {
+    "id": "walkin",
+    "low": 6.02,
+    "up": 6.21,
+    "down": 6.53
+  },
+  "square": {
+    "id": "square",
+    "low": 9.59,
+    "up": 9.79,
+    "down": 10.09
+  },
+  "rhythm": {
+    "id": "rhythm",
+    "low": 12.84,
+    "up": 13.055,
+    "down": 13.38
+  },
+  "jumper": {
+    "id": "jumper",
+    "low": 3.03,
+    "up": 3.177,
+    "down": 3.7
+  },
+  "pullup": {
+    "id": "pullup",
+    "low": 2.52,
+    "up": 2.75,
+    "down": 3.08
+  },
+  "set": {
+    "id": "set",
+    "low": 3.85,
+    "up": 4.1,
+    "down": 4.19
+  },
+  "high": {
+    "id": "high",
+    "low": 42.73,
+    "up": 42.86,
+    "down": 43.38
+  },
+  "leap": {
+    "id": "bound",
+    "low": 1.27,
+    "up": 1.5,
+    "down": 2.11
+  },
+  "spring": {
+    "id": "spring",
+    "low": 1.13,
+    "up": 1.33,
+    "down": 1.93
+  },
+  "deep": {
+    "id": "deep",
+    "low": 1.15,
+    "up": 1.465,
+    "down": 2.085
+  },
+  "snap": {
+    "id": "snap",
+    "low": 1,
+    "up": 1.235,
+    "down": 1.775
+  },
+  "hook": {
+    "id": "hook",
+    "low": 2.93,
+    "up": 3.08,
+    "down": 3.79
+  }
+}

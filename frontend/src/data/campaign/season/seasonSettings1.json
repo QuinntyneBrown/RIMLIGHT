@@ -1,0 +1,62 @@
+{
+  "deepend": {
+    "who": "cannonball",
+    "intro": "Deep end's down there, kid. No water since April. You're still going under.",
+    "gloat": "Out of the pool! Dry off, eat something, wait an hour. Then come lose again.",
+    "bow": "Biggest splash of the summer and I was under it. Get these three a towel."
+  },
+  "underline": {
+    "who": "laststop",
+    "intro": "This line runs express. Straight through all three of you. No stops.",
+    "gloat": "That was your stop. Next train's at five. Walk.",
+    "bow": "Eleven years I've walked this line in the dark. So THAT'S what color the wall is."
+  },
+  "nineclouds": {
+    "who": "antenna",
+    "intro": "Good evening, all eleven of you. Tonight's forecast: three visitors, gone by midnight.",
+    "gloat": "And that was the weather. You were the weather. Forty floors down, stairs on the left.",
+    "bow": "Correction to tonight's report. The visitors brought their own lightning."
+  },
+  "pier": {
+    "who": "funnelcake",
+    "intro": "Step up, step up! Everybody plays, nobody leaves with a bear!",
+    "gloat": "Thank you for visiting the pier! Watch the gulls! They saw everything, and they talk!",
+    "bow": "A winner! Forty years, a winner! Forgive me, I need a moment. Take the big bear."
+  },
+  "morro": {
+    "who": "ladeira",
+    "intro": "You're sweating. The game hasn't started. That was the STAIRS.",
+    "gloat": "Down is easy. Everybody's good at down. You're great at it.",
+    "bow": "Good. Tomorrow at six we do it again, before breakfast, and you carry the mail."
+  },
+  "mirage": {
+    "who": "midnight",
+    "intro": "My sister gets the early show. I put the audience to bed.",
+    "gloat": "No refunds. It's on the sign. You're lying on the sign.",
+    "bow": "Kill the projector, sis. They figured out how it ends."
+  },
+  "icebox": {
+    "who": "forklift",
+    "intro": "ZERO says hello. That's his speech for the winter. I do apologize for what's next.",
+    "gloat": "Wrap them up and put them with the others. Gently, please.",
+    "bow": "Huh. Warm in here all of a sudden. BLACK ICE, did you see that? She saw that."
+  },
+  "lantern": {
+    "who": "extraspicy",
+    "intro": "How hot do you want it wrong it's a ten now sit eat lose cry who's next",
+    "gloat": "One loss extra hot no napkins no refunds you're crying on my counter move",
+    "bow": "Fine fine fine it's on the house ONCE if my grandmother asks you paid"
+  },
+  "glasshouse": {
+    "who": "orchid",
+    "intro": "Keep off the grass. Keep off the glass. Keep away from THORN. He bites.",
+    "gloat": "Pretty, in places. I'd have cut you back at the tip-off.",
+    "bow": "THORN's out there digging already. The fifth rose is yours. He's furious."
+  },
+  "crown": {
+    "who": "breaker",
+    "intro": "Ten o'clock, every night, your lights go out. That's my hand. Wave back.",
+    "gloat": "Look down. See your block? Exactly. Good night.",
+    "bow": "It sticks a little. You have to lean on it. Go on. They're all looking up."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "speed": [
+    0.86,
+    1.36
+  ],
+  "time": [
+    0.12,
+    1.5
+  ],
+  "scatter": [
+    0.6,
+    0.04
+  ],
+  "flashy": 1.35,
+  "served": [
+    0,
+    0.2
+  ],
+  "catchR": 0.62,
+  "catchFrom": 0.05,
+  "mateR": 0.32,
+  "mateFrom": 0.12,
+  "handsY": 0.68,
+  "handsOut": 0.32,
+  "homing": 16,
+  "late": 0.3,
+  "over": 7.6,
+  "shovel": 2.3,
+  "lane": 1.7,
+  "receiver": 0.45,
+  "bounceAt": 0.6,
+  "bounceMin": 1.4,
+  "bounceMax": 6,
+  "outlet": [
+    1.1,
+    1.75
+  ],
+  "outletAt": 14,
+  "fastest": 26,
+  "inboundRisk": 0.45,
+  "inboundFlat": 5,
+  "inbound": [
+    0.3,
+    0.42,
+    0.62
+  ],
+  "onTheRun": 2.6,
+  "aside": 0.7,
+  "shovelRun": 4.6,
+  "cutting": 2.4,
+  "cutWithin": 6,
+  "overSlow": 1.08,
+  "lobSlow": 1.25,
+  "bounceSlow": 0.95,
+  "lead": 0.8,
+  "scatterAt": 6,
+  "scatterMax": 1.4,
+  "flashFrom": 1.6,
+  "elbow": 0.28,
+  "elbowDish": 60,
+  "nolook": 0.5,
+  "behindFrom": 2,
+  "riskNear": 0.3,
+  "riskFade": 1.1,
+  "spaceMax": 5,
+  "pickSpace": 0.5,
+  "pickRisk": 2.2,
+  "pickFar": 0.12,
+  "pickCall": 3
+}

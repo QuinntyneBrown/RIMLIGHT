@@ -1,0 +1,162 @@
+[
+  {
+    "id": "lifeguards",
+    "name": "LIFEGUARDS",
+    "court": "deepend",
+    "tagline": "No running. No diving. No chance.",
+    "colors": {
+      "primary": "#ee3e2c",
+      "secondary": "#14b4c2",
+      "dark": "#0f4259"
+    },
+    "members": [
+      "cannonball",
+      "lanes",
+      "whistle"
+    ]
+  },
+  {
+    "id": "third-rail",
+    "name": "THIRD RAIL",
+    "court": "underline",
+    "tagline": "There were signs. You walked past four of them.",
+    "colors": {
+      "primary": "#d3ee2c",
+      "secondary": "#ff6426",
+      "dark": "#262b40"
+    },
+    "members": [
+      "turnstile",
+      "laststop",
+      "express"
+    ]
+  },
+  {
+    "id": "roof-rats",
+    "name": "ROOF RATS",
+    "court": "nineclouds",
+    "tagline": "The elevator is broken. So is your defense.",
+    "colors": {
+      "primary": "#7b41f0",
+      "secondary": "#2edcb6",
+      "dark": "#2a1d5a"
+    },
+    "members": [
+      "antenna",
+      "ledge",
+      "satellite"
+    ]
+  },
+  {
+    "id": "high-tide",
+    "name": "HIGH TIDE",
+    "court": "pier",
+    "tagline": "What the sea takes, we keep. Nice shoes, by the way.",
+    "colors": {
+      "primary": "#1769dc",
+      "secondary": "#ff6350",
+      "dark": "#122f5e"
+    },
+    "members": [
+      "riptide",
+      "funnelcake",
+      "tilt"
+    ]
+  },
+  {
+    "id": "kite-club",
+    "name": "KITE CLUB",
+    "court": "morro",
+    "tagline": "We cut strings. Yours looks loose.",
+    "colors": {
+      "primary": "#ffd21f",
+      "secondary": "#1b9fe4",
+      "dark": "#153a66"
+    },
+    "members": [
+      "pipa",
+      "ladeira",
+      "trovao"
+    ]
+  },
+  {
+    "id": "dust-devils",
+    "name": "DUST DEVILS",
+    "court": "mirage",
+    "tagline": "Two shows a night. You lose in both.",
+    "colors": {
+      "primary": "#dc5527",
+      "secondary": "#1ab8b0",
+      "dark": "#472262"
+    },
+    "members": [
+      "matinee",
+      "midnight",
+      "tumbleweed"
+    ]
+  },
+  {
+    "id": "cold-storage",
+    "name": "COLD STORAGE",
+    "court": "icebox",
+    "tagline": "Marked fragile. Thrown anyway.",
+    "colors": {
+      "primary": "#ff701d",
+      "secondary": "#a5e2f1",
+      "dark": "#1a385b"
+    },
+    "members": [
+      "forklift",
+      "blackice",
+      "zero"
+    ]
+  },
+  {
+    "id": "midnight-snack",
+    "name": "MIDNIGHT SNACK",
+    "court": "lantern",
+    "tagline": "Order at the counter. Cry at the table.",
+    "colors": {
+      "primary": "#e6262f",
+      "secondary": "#ffbe2f",
+      "dark": "#4b1a27"
+    },
+    "members": [
+      "extraspicy",
+      "bigbatch",
+      "steam"
+    ]
+  },
+  {
+    "id": "nightshade",
+    "name": "NIGHTSHADE",
+    "court": "glasshouse",
+    "tagline": "Pretty. Poisonous. Guess which one you get.",
+    "colors": {
+      "primary": "#22a45a",
+      "secondary": "#9146d8",
+      "dark": "#1d4530"
+    },
+    "members": [
+      "thorn",
+      "orchid",
+      "redwood"
+    ]
+  },
+  {
+    "id": "kilowatt",
+    "name": "KILOWATT",
+    "court": "crown",
+    "tagline": "Ask who turned your lights off.",
+    "colors": {
+      "primary": "#ffc320",
+      "secondary": "#f7f1e3",
+      "dark": "#191923"
+    },
+    "members": [
+      "breaker",
+      "filament",
+      "ohm"
+    ]
+  }
+]

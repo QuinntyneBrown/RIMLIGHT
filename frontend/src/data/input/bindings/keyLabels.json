@@ -1,0 +1,262 @@
+{
+  "Space": [
+    "Space",
+    "Space bar"
+  ],
+  "Enter": [
+    "Enter",
+    "Enter"
+  ],
+  "Escape": [
+    "Esc",
+    "Escape"
+  ],
+  "Tab": [
+    "Tab",
+    "Tab"
+  ],
+  "Backspace": [
+    "Bksp",
+    "Backspace"
+  ],
+  "CapsLock": [
+    "Caps",
+    "Caps lock"
+  ],
+  "ShiftLeft": [
+    "Shift",
+    "Left shift"
+  ],
+  "ShiftRight": [
+    "R Shift",
+    "Right shift"
+  ],
+  "ControlLeft": [
+    "Ctrl",
+    "Left control"
+  ],
+  "ControlRight": [
+    "R Ctrl",
+    "Right control"
+  ],
+  "AltLeft": [
+    "Alt",
+    "Left alt"
+  ],
+  "AltRight": [
+    "R Alt",
+    "Right alt"
+  ],
+  "MetaLeft": [
+    "Meta",
+    "Left system key"
+  ],
+  "MetaRight": [
+    "R Meta",
+    "Right system key"
+  ],
+  "ContextMenu": [
+    "Menu",
+    "Menu key"
+  ],
+  "ArrowUp": [
+    "↑",
+    "Up arrow"
+  ],
+  "ArrowDown": [
+    "↓",
+    "Down arrow"
+  ],
+  "ArrowLeft": [
+    "←",
+    "Left arrow"
+  ],
+  "ArrowRight": [
+    "→",
+    "Right arrow"
+  ],
+  "Insert": [
+    "Ins",
+    "Insert"
+  ],
+  "Delete": [
+    "Del",
+    "Delete"
+  ],
+  "Home": [
+    "Home",
+    "Home"
+  ],
+  "End": [
+    "End",
+    "End"
+  ],
+  "PageUp": [
+    "PgUp",
+    "Page up"
+  ],
+  "PageDown": [
+    "PgDn",
+    "Page down"
+  ],
+  "PrintScreen": [
+    "PrtSc",
+    "Print screen"
+  ],
+  "ScrollLock": [
+    "ScrLk",
+    "Scroll lock"
+  ],
+  "Pause": [
+    "Pause",
+    "Pause key"
+  ],
+  "NumLock": [
+    "NumLk",
+    "Num lock"
+  ],
+  "NumpadAdd": [
+    "Num +",
+    "Numpad plus"
+  ],
+  "NumpadSubtract": [
+    "Num −",
+    "Numpad minus"
+  ],
+  "NumpadMultiply": [
+    "Num *",
+    "Numpad star"
+  ],
+  "NumpadDivide": [
+    "Num /",
+    "Numpad slash"
+  ],
+  "NumpadDecimal": [
+    "Num .",
+    "Numpad point"
+  ],
+  "NumpadComma": [
+    "Num ,",
+    "Numpad comma"
+  ],
+  "NumpadEqual": [
+    "Num =",
+    "Numpad equals"
+  ],
+  "NumpadEnter": [
+    "Num Enter",
+    "Numpad enter"
+  ],
+  "NumpadParenLeft": [
+    "Num (",
+    "Numpad left bracket"
+  ],
+  "NumpadParenRight": [
+    "Num )",
+    "Numpad right bracket"
+  ],
+  "NumpadBackspace": [
+    "Num Bksp",
+    "Numpad backspace"
+  ],
+  "NumpadClear": [
+    "Num Clr",
+    "Numpad clear"
+  ],
+  "NumpadClearEntry": [
+    "Num CE",
+    "Numpad clear entry"
+  ],
+  "NumpadHash": [
+    "Num #",
+    "Numpad hash"
+  ],
+  "NumpadStar": [
+    "Num ∗",
+    "Numpad asterisk"
+  ],
+  "Fn": [
+    "Fn",
+    "Function key"
+  ],
+  "FnLock": [
+    "FnLk",
+    "Function lock"
+  ],
+  "KanaMode": [
+    "Kana",
+    "Kana key"
+  ],
+  "Convert": [
+    "Henkan",
+    "Convert key"
+  ],
+  "NonConvert": [
+    "Muhenkan",
+    "Non-convert key"
+  ],
+  "Lang1": [
+    "Lang 1",
+    "Language key 1"
+  ],
+  "Lang2": [
+    "Lang 2",
+    "Language key 2"
+  ],
+  "Mouse0": [
+    "LMB",
+    "Left mouse button"
+  ],
+  "Mouse1": [
+    "MMB",
+    "Middle mouse button"
+  ],
+  "Mouse2": [
+    "RMB",
+    "Right mouse button"
+  ],
+  "Mouse3": [
+    "M4",
+    "Mouse button 4"
+  ],
+  "Mouse4": [
+    "M5",
+    "Mouse button 5"
+  ],
+  "WheelUp": [
+    "Wheel ↑",
+    "Mouse wheel up"
+  ],
+  "WheelDown": [
+    "Wheel ↓",
+    "Mouse wheel down"
+  ],
+  "AudioVolumeUp": [
+    "Vol +",
+    "Volume up"
+  ],
+  "AudioVolumeDown": [
+    "Vol −",
+    "Volume down"
+  ],
+  "AudioVolumeMute": [
+    "Mute",
+    "Mute key"
+  ],
+  "MediaPlayPause": [
+    "Play",
+    "Play or pause key"
+  ],
+  "MediaStop": [
+    "Stop",
+    "Stop key"
+  ],
+  "MediaTrackNext": [
+    "Next",
+    "Next track key"
+  ],
+  "MediaTrackPrevious": [
+    "Prev",
+    "Previous track key"
+  ]
+}

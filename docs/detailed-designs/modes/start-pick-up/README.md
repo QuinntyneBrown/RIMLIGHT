@@ -53,3 +53,7 @@ The draft chooses a human or a computer for each turn. Launch resolves the saved
 ![Behaviour — Draft both sides and launch for set up a Pick-up game](diagrams/sequence-draft.png)
 
 [Design index](../../README.md) · [PlantUML sources](diagrams/)
+
+## Controller reconnection
+
+The exported router clears the button history on disconnect. A Start button still held on the first frame back can trigger a second join. For issue 014, the recovered router clears active gameplay input immediately and remembers the prior button levels until it samples the same browser slot and gamepad ID again. A different ID resets that history. Matching uses the browser's device identifier and slot, so two identical models on the same slot cannot always be distinguished. The tests use synthetic Gamepad frames.

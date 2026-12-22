@@ -1,0 +1,54 @@
+{
+  "low": {
+    "maxDpr": 1.5,
+    "dpr": 1,
+    "scale": 0.75,
+    "msaa": 0,
+    "lean": true,
+    "shadow": 1024,
+    "bloomStart": 2,
+    "bloomLevels": 3,
+    "reflections": false,
+    "density": 0.4,
+    "detail": 0
+  },
+  "medium": {
+    "maxDpr": 2,
+    "dpr": 1,
+    "scale": 1,
+    "msaa": 2,
+    "lean": true,
+    "shadow": 2048,
+    "bloomStart": 2,
+    "bloomLevels": 4,
+    "reflections": false,
+    "density": 0.7,
+    "detail": 1
+  },
+  "high": {
+    "maxDpr": 2,
+    "dpr": 1.5,
+    "scale": 1,
+    "msaa": 4,
+    "lean": false,
+    "shadow": 4096,
+    "bloomStart": 1,
+    "bloomLevels": 6,
+    "reflections": true,
+    "density": 1,
+    "detail": 2
+  },
+  "ultra": {
+    "maxDpr": 2,
+    "dpr": 2,
+    "scale": 1,
+    "msaa": 8,
+    "lean": false,
+    "shadow": 4096,
+    "bloomStart": 1,
+    "bloomLevels": 6,
+    "reflections": true,
+    "density": 1,
+    "detail": 3
+  }
+}

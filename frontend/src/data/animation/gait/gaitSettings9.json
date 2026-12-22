@@ -1,0 +1,325 @@
+{
+  "cannonball": {
+    "idle": "heavy",
+    "bounce": 1.35,
+    "sway": 1.35,
+    "swing": 1.1,
+    "chin": -5,
+    "stops": [
+      "jump",
+      "chop"
+    ]
+  },
+  "lanes": {
+    "idle": "bounce",
+    "bounce": 1.15,
+    "lean": 1.15,
+    "tempo": 1.06,
+    "stops": [
+      "stride",
+      "slide"
+    ]
+  },
+  "whistle": {
+    "idle": "stoic",
+    "bounce": 0.7,
+    "lean": 0.75,
+    "sway": 0.8,
+    "crouch": -1,
+    "chin": -2,
+    "stops": [
+      "stride"
+    ]
+  },
+  "turnstile": {
+    "idle": "bounce",
+    "bounce": 1.4,
+    "tempo": 1.1,
+    "crouch": 2,
+    "swing": 1.1,
+    "stops": [
+      "chop",
+      "jump",
+      "slide"
+    ]
+  },
+  "laststop": {
+    "idle": "stoic",
+    "bounce": 0.75,
+    "sway": 0.9,
+    "width": 1.15,
+    "stops": [
+      "stride",
+      "slide"
+    ]
+  },
+  "express": {
+    "idle": "proud",
+    "lean": 1.2,
+    "swing": 1.15,
+    "tempo": 1.04,
+    "stops": [
+      "slide",
+      "stride"
+    ]
+  },
+  "antenna": {
+    "idle": "loose",
+    "bounce": 0.9,
+    "sway": 1.2,
+    "swing": 1.2,
+    "curl": 16,
+    "chin": 4,
+    "stops": [
+      "chop",
+      "stride"
+    ]
+  },
+  "ledge": {
+    "idle": "loose",
+    "alt": 1,
+    "bounce": 1.2,
+    "crouch": 1.5,
+    "lean": 1.1,
+    "stops": [
+      "jump",
+      "slide"
+    ]
+  },
+  "satellite": {
+    "idle": "cool",
+    "bounce": 0.9,
+    "sway": 1.1,
+    "chin": -3,
+    "stops": [
+      "stride",
+      "chop"
+    ]
+  },
+  "riptide": {
+    "idle": "loose",
+    "sway": 1.3,
+    "bounce": 0.9,
+    "swing": 0.9,
+    "stops": [
+      "slide",
+      "stride"
+    ]
+  },
+  "funnelcake": {
+    "idle": "proud",
+    "width": 1.25,
+    "sway": 1.2,
+    "elbow": 1.15,
+    "chin": -8,
+    "stops": [
+      "jump",
+      "stride"
+    ]
+  },
+  "tilt": {
+    "idle": "bounce",
+    "bounce": 1.3,
+    "sway": 1.15,
+    "chin": -3,
+    "stops": [
+      "jump",
+      "chop",
+      "slide"
+    ]
+  },
+  "pipa": {
+    "idle": "bounce",
+    "bounce": 1.35,
+    "sway": 1.25,
+    "tempo": 1.08,
+    "crouch": 1.5,
+    "stops": [
+      "slide",
+      "jump",
+      "chop"
+    ]
+  },
+  "ladeira": {
+    "idle": "proud",
+    "lean": 1.15,
+    "tempo": 1.05,
+    "chin": 2,
+    "stops": [
+      "chop",
+      "stride"
+    ]
+  },
+  "trovao": {
+    "idle": "heavy",
+    "bounce": 1.2,
+    "sway": 1.25,
+    "width": 1.1,
+    "chin": -3,
+    "stops": [
+      "jump",
+      "stride"
+    ]
+  },
+  "matinee": {
+    "idle": "cool",
+    "sway": 0.9,
+    "chin": -4,
+    "stops": [
+      "stride",
+      "slide"
+    ]
+  },
+  "midnight": {
+    "idle": "cool",
+    "sway": 1.15,
+    "chin": 5,
+    "curl": 34,
+    "stops": [
+      "slide",
+      "chop"
+    ]
+  },
+  "tumbleweed": {
+    "idle": "heavy",
+    "bounce": 0.75,
+    "sway": 1.25,
+    "lean": 0.8,
+    "chin": -2,
+    "stops": [
+      "stride",
+      "slide"
+    ]
+  },
+  "forklift": {
+    "idle": "heavy",
+    "bounce": 0.85,
+    "width": 1.2,
+    "elbow": 1.1,
+    "chin": 3,
+    "stops": [
+      "chop",
+      "jump"
+    ]
+  },
+  "blackice": {
+    "idle": "stoic",
+    "bounce": 0.75,
+    "sway": 0.7,
+    "crouch": 2,
+    "chin": 6,
+    "stops": [
+      "slide",
+      "stride"
+    ]
+  },
+  "zero": {
+    "idle": "stoic",
+    "bounce": 0.6,
+    "sway": 0.6,
+    "swing": 0.85,
+    "chin": 0,
+    "stops": [
+      "stride",
+      "jump"
+    ]
+  },
+  "extraspicy": {
+    "idle": "bounce",
+    "bounce": 1.25,
+    "sway": 1.1,
+    "swing": 1.1,
+    "chin": -3,
+    "stops": [
+      "chop",
+      "jump"
+    ]
+  },
+  "bigbatch": {
+    "idle": "heavy",
+    "bounce": 1.05,
+    "sway": 1.3,
+    "chin": -1,
+    "stops": [
+      "chop",
+      "stride"
+    ]
+  },
+  "steam": {
+    "idle": "cool",
+    "bounce": 0.8,
+    "sway": 1.1,
+    "swing": 0.85,
+    "curl": 18,
+    "stops": [
+      "slide",
+      "stride"
+    ]
+  },
+  "thorn": {
+    "idle": "proud",
+    "width": 1.1,
+    "elbow": 1.2,
+    "chin": 5,
+    "curl": 50,
+    "stops": [
+      "jump",
+      "slide"
+    ]
+  },
+  "orchid": {
+    "idle": "proud",
+    "bounce": 0.9,
+    "sway": 1.1,
+    "swing": 0.95,
+    "chin": -5,
+    "curl": 14,
+    "stops": [
+      "stride",
+      "jump"
+    ]
+  },
+  "redwood": {
+    "idle": "stoic",
+    "bounce": 0.6,
+    "sway": 0.9,
+    "tempo": 0.95,
+    "chin": 2,
+    "stops": [
+      "stride"
+    ]
+  },
+  "breaker": {
+    "idle": "proud",
+    "bounce": 1.1,
+    "sway": 1.1,
+    "lean": 1.1,
+    "chin": -5,
+    "stops": [
+      "jump",
+      "slide",
+      "stride"
+    ]
+  },
+  "filament": {
+    "idle": "cool",
+    "bounce": 0.85,
+    "sway": 0.85,
+    "curl": 12,
+    "chin": -2,
+    "stops": [
+      "stride",
+      "chop"
+    ]
+  },
+  "ohm": {
+    "idle": "stoic",
+    "bounce": 0.5,
+    "sway": 0.7,
+    "tempo": 0.95,
+    "chin": -1,
+    "stops": [
+      "stride"
+    ]
+  }
+}

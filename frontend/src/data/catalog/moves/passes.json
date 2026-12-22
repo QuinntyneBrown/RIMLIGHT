@@ -1,0 +1,82 @@
+[
+  {
+    "id": "chest",
+    "name": "Chest Pass",
+    "release": 0.15,
+    "dur": 0.34,
+    "speed": 14,
+    "arc": 0.12,
+    "volt": 0,
+    "hands": 2
+  },
+  {
+    "id": "bounce",
+    "name": "Bounce Pass",
+    "release": 0.16,
+    "dur": 0.35,
+    "speed": 12,
+    "arc": -1,
+    "volt": 0,
+    "hands": 2
+  },
+  {
+    "id": "over",
+    "name": "Overhead Pass",
+    "release": 0.2,
+    "dur": 0.42,
+    "speed": 14.5,
+    "arc": 0.9,
+    "volt": 0,
+    "hands": 2
+  },
+  {
+    "id": "shovel",
+    "name": "Shovel Pass",
+    "release": 0.14,
+    "dur": 0.31,
+    "speed": 11,
+    "arc": 0.05,
+    "volt": 0.004,
+    "hands": 1
+  },
+  {
+    "id": "back",
+    "name": "Behind-the-Back",
+    "release": 0.18,
+    "dur": 0.41,
+    "speed": 13,
+    "arc": 0.1,
+    "volt": 0.014,
+    "hands": 1
+  },
+  {
+    "id": "nolook",
+    "name": "No-Look",
+    "release": 0.17,
+    "dur": 0.38,
+    "speed": 13.5,
+    "arc": 0.1,
+    "volt": 0.014,
+    "hands": 1
+  },
+  {
+    "id": "elbow",
+    "name": "Funny Bone",
+    "release": 0.25,
+    "dur": 0.49,
+    "speed": 13,
+    "arc": 0.12,
+    "volt": 0.022,
+    "hands": 1
+  },
+  {
+    "id": "lob",
+    "name": "Lob",
+    "release": 0.2,
+    "dur": 0.45,
+    "speed": 9,
+    "arc": 2.1,
+    "volt": 0,
+    "hands": 2
+  }
+]

@@ -1,0 +1,117 @@
+[
+  {
+    "id": "head",
+    "label": "Head",
+    "items": [
+      "headband",
+      "durag",
+      "bandana",
+      "cap",
+      "cap_back",
+      "beanie",
+      "bucket",
+      "visor",
+      "headphones",
+      "flower"
+    ]
+  },
+  {
+    "id": "eyes",
+    "label": "Eyes",
+    "items": [
+      "glasses",
+      "round_glasses",
+      "shades",
+      "goggles",
+      "goggles_up",
+      "half_mask"
+    ]
+  },
+  {
+    "id": "ears",
+    "label": "Ears",
+    "items": [
+      "earrings"
+    ]
+  },
+  {
+    "id": "neck",
+    "label": "Neck",
+    "items": [
+      "chain",
+      "chain_heavy",
+      "pendant",
+      "scarf",
+      "whistle",
+      "towel"
+    ]
+  },
+  {
+    "id": "arms",
+    "label": "Arms",
+    "items": [
+      "sleeve_l",
+      "sleeve_r",
+      "elbow_l",
+      "elbow_r"
+    ]
+  },
+  {
+    "id": "wrists",
+    "label": "Wrists",
+    "items": [
+      "wrist_l",
+      "wrist_r",
+      "wrists",
+      "watch",
+      "bracelets"
+    ]
+  },
+  {
+    "id": "hands",
+    "label": "Hands",
+    "items": [
+      "tape_l",
+      "tape_r",
+      "glove_l",
+      "glove_r",
+      "gloves"
+    ]
+  },
+  {
+    "id": "waist",
+    "label": "Waist",
+    "items": [
+      "waist_shirt",
+      "apron",
+      "tool_belt"
+    ]
+  },
+  {
+    "id": "knees",
+    "label": "Knees",
+    "items": [
+      "knee_l",
+      "knee_r",
+      "knees"
+    ]
+  },
+  {
+    "id": "legs",
+    "label": "Legs",
+    "items": [
+      "legsleeve_l",
+      "legsleeve_r",
+      "blade_r"
+    ]
+  },
+  {
+    "id": "ink",
+    "label": "Ink",
+    "items": [
+      "tattoo_l",
+      "tattoo_r",
+      "tattoo_neck"
+    ]
+  }
+]

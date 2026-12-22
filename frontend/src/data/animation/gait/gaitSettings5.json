@@ -1,0 +1,122 @@
+{
+  "cannonball": [
+    "bear",
+    "wall"
+  ],
+  "lanes": [
+    "lock",
+    "pest"
+  ],
+  "whistle": [
+    "cool",
+    "mast"
+  ],
+  "turnstile": [
+    "pest",
+    "spring"
+  ],
+  "laststop": [
+    "wall",
+    "mast"
+  ],
+  "express": [
+    "spring",
+    "lock"
+  ],
+  "antenna": [
+    "mast",
+    "wall"
+  ],
+  "ledge": [
+    "spring",
+    "pest"
+  ],
+  "satellite": [
+    "thief",
+    "cool"
+  ],
+  "riptide": [
+    "cool",
+    "bear"
+  ],
+  "funnelcake": [
+    "bear",
+    "wall"
+  ],
+  "tilt": [
+    "pest",
+    "spring"
+  ],
+  "pipa": [
+    "spring",
+    "pest"
+  ],
+  "ladeira": [
+    "lock",
+    "thief"
+  ],
+  "trovao": [
+    "bear",
+    "wall"
+  ],
+  "matinee": [
+    "cool",
+    "spring"
+  ],
+  "midnight": [
+    "thief",
+    "cool"
+  ],
+  "tumbleweed": [
+    "bear",
+    "cool"
+  ],
+  "forklift": [
+    "wall",
+    "bear"
+  ],
+  "blackice": [
+    "thief",
+    "lock"
+  ],
+  "zero": [
+    "cool",
+    "lock"
+  ],
+  "extraspicy": [
+    "pest",
+    "spring"
+  ],
+  "bigbatch": [
+    "bear",
+    "wall"
+  ],
+  "steam": [
+    "cool",
+    "thief"
+  ],
+  "thorn": [
+    "lock",
+    "bear"
+  ],
+  "orchid": [
+    "spring",
+    "cool"
+  ],
+  "redwood": [
+    "mast",
+    "wall"
+  ],
+  "breaker": [
+    "lock",
+    "spring"
+  ],
+  "filament": [
+    "thief",
+    "mast"
+  ],
+  "ohm": [
+    "wall",
+    "mast"
+  ]
+}

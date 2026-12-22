@@ -1,0 +1,25 @@
+{
+  "blow": [
+    "{c} by {n}. {o} by the exit.",
+    "Neighbors complain about noise. {o} made none.",
+    "{o} promise to try next time",
+    "{o} last seen near the fence"
+  ],
+  "close": [
+    "{o} were close. Close pays nothing.",
+    "One ball decides it. {o} want to see the ball.",
+    "{o} blame the rim. Rim declines to comment."
+  ],
+  "back": [
+    "{o} celebrate early, leave early",
+    "{n} up and still lost. Ask {o} how.",
+    "Lead found abandoned near {k}"
+  ],
+  "plain": [
+    "{k} has a new owner",
+    "{o} take the night bus home",
+    "{o} say it was the lights. It was not the lights.",
+    "{o} to spend the week looking at their shoes",
+    "{c} keep the ball, the court and the receipt"
+  ]
+}

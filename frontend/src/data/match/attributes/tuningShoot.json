@@ -1,0 +1,85 @@
+{
+  "tempo": 1.2,
+  "inside": [
+    0.1,
+    0.64
+  ],
+  "insideAt": 4.5,
+  "closer": 0.02,
+  "farther": 0.03,
+  "outside": [
+    0.02,
+    0.39
+  ],
+  "range": 0.1,
+  "rangeFrom": 7,
+  "rangeDeep": 0.45,
+  "heave": 0.06,
+  "heaveFrom": 8.8,
+  "perfect": [
+    0.027,
+    0.042
+  ],
+  "perfectDeep": [
+    0.022,
+    0.038
+  ],
+  "good": 0.09,
+  "goodMin": 0.03,
+  "lightsWindow": 1.6,
+  "perfectSaves": [
+    0.82,
+    0.76
+  ],
+  "perfectReach": [
+    7.2,
+    12
+  ],
+  "goodBonus": 0.03,
+  "hand": 0.04,
+  "badLoss": 0.35,
+  "badAt": 0.24,
+  "tap": 0.02,
+  "goodLook": [
+    0.92,
+    0.66
+  ],
+  "badLook": [
+    0.6,
+    0.05
+  ],
+  "tapLook": 0.7,
+  "earliest": 0.05,
+  "moving": 0.018,
+  "movingFrom": 1.2,
+  "floor": 0.02,
+  "ceiling": 0.985,
+  "floaterFrom": 1.7,
+  "floaterTo": 4.4,
+  "hookTo": 4.2,
+  "floaterMoving": 1.5,
+  "hookMoving": 1.6,
+  "fadeTo": 8,
+  "fadeMoving": 1.3,
+  "fadeStick": 0.6,
+  "fadeNeed": 30,
+  "winner": 0.8,
+  "lit": 0.7,
+  "floaterSpeed": 2.3,
+  "hookTurn": 1.05,
+  "square": 1.3,
+  "bankWithin": 4.2,
+  "bankAngle": [
+    0.6,
+    1.05
+  ],
+  "offCatch": 0.5,
+  "asCaught": 0.65,
+  "shortFrom": 0.45,
+  "hop": [
+    0.72,
+    1.18
+  ],
+  "fadeSpeed": 1.7,
+  "gather": 34
+}

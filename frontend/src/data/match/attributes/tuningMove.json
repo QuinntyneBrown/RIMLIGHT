@@ -1,0 +1,84 @@
+{
+  "run": [
+    4.86,
+    6.3
+  ],
+  "turbo": 1.5,
+  "burst": 1.25,
+  "withBall": [
+    0.9,
+    0.97
+  ],
+  "stance": [
+    0.62,
+    0.74
+  ],
+  "stanceMax": 0.9,
+  "shield": 0.5,
+  "accel": [
+    14,
+    28
+  ],
+  "first": 15,
+  "duel": 20,
+  "duelAt": 2.5,
+  "rolls": [
+    2,
+    3.8
+  ],
+  "unled": 0.7,
+  "led": 1.2,
+  "ledTop": 1.035,
+  "brake": 40,
+  "stops": [
+    46,
+    30
+  ],
+  "mass": [
+    0.9,
+    2.1
+  ],
+  "coast": 9,
+  "cut": 2.7,
+  "cutAt": [
+    0.7,
+    1.5
+  ],
+  "ease": 14,
+  "easeStop": 20,
+  "turn": [
+    12,
+    16
+  ],
+  "look": 6,
+  "lead": 1.6,
+  "intent": 0.8,
+  "easeTurn": 15,
+  "easeLook": 6,
+  "easeAct": 18,
+  "turnShield": 14,
+  "glance": 0.55,
+  "turnShot": 20,
+  "turnTrick": 15,
+  "turnAir": 6,
+  "openChest": 0.4,
+  "openAt": [
+    2.7,
+    6
+  ],
+  "shuffle": [
+    2.6,
+    4.7
+  ],
+  "stroll": [
+    1.4,
+    2.7
+  ],
+  "lights": 1.06,
+  "stunned": 0.55,
+  "squeakSpeed": 3.6,
+  "squeakTurn": 1.7,
+  "wallGap": 0.06,
+  "wallEase": 8,
+  "wallSpeed": 0.5
+}

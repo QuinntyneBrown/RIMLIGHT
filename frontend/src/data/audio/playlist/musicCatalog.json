@@ -1,0 +1,1310 @@
+[
+  {
+    "id": "fugitive",
+    "title": "Fugitive",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/fugitive/",
+    "bpm": 72.5,
+    "gain": 0.49,
+    "fresh": 26,
+    "key": {
+      "root": "F",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/fugitive-01.688144.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 13.7823,
+        "bytes": 543347
+      },
+      {
+        "file": "music/fugitive-02.8f9cd6.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.9,
+        "at": 66.7478,
+        "bytes": 278465
+      },
+      {
+        "file": "music/fugitive-03.218e3d.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.8,
+        "at": 159.4375,
+        "bytes": 278465
+      },
+      {
+        "file": "music/fugitive-01.688144.mp3",
+        "kind": "verse",
+        "lean": true,
+        "bars": 4,
+        "energy": 2.8,
+        "at": 13.7823,
+        "bytes": 543347
+      }
+    ],
+    "form": [
+      0,
+      3,
+      1,
+      0,
+      3,
+      2
+    ],
+    "loop": 0,
+    "hooks": [
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 4.1387,
+        "long": 0.25,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 0.0006,
+        "long": 0.4,
+        "what": "stab"
+      }
+    ]
+  },
+  {
+    "id": "pool",
+    "title": "Pool",
+    "by": "Jason Shaw (Audionautix)",
+    "licence": "CC BY 4.0",
+    "page": "https://audionautix.com/free-music/trip-hop",
+    "bpm": 100,
+    "gain": -3.87,
+    "fresh": 130,
+    "key": {
+      "root": "Bb",
+      "minor": true
+    },
+    "tune": -10,
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/pool-01.9ae3c1.mp3",
+        "kind": "verse",
+        "bars": 9,
+        "energy": 2.6,
+        "at": 11.3712,
+        "bytes": 445649
+      },
+      {
+        "file": "music/pool-02.6037f5.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 32.9712,
+        "bytes": 397583
+      },
+      {
+        "file": "music/pool-03.3a431e.mp3",
+        "kind": "break",
+        "bars": 5,
+        "energy": 1.5,
+        "at": 52.1712,
+        "bytes": 253387
+      },
+      {
+        "file": "music/pool-04.2fa9e2.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 64.1712,
+        "bytes": 397583
+      },
+      {
+        "file": "music/pool-05.e1d787.mp3",
+        "kind": "bridge",
+        "bars": 9,
+        "energy": 2.3,
+        "at": 92.0714,
+        "bytes": 445649
+      },
+      {
+        "file": "music/pool-06.be01ca.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.7,
+        "at": 113.6714,
+        "bytes": 397583
+      },
+      {
+        "file": "music/pool-07.22ed8d.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 132.8714,
+        "bytes": 397583
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "loop": 0,
+    "hooks": [
+      3,
+      5,
+      1,
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 3,
+        "at": 17.4005,
+        "long": 0.25,
+        "what": "snare"
+      },
+      {
+        "piece": 3,
+        "at": 1.5002,
+        "long": 0.25,
+        "what": "lead"
+      },
+      {
+        "piece": 1,
+        "at": 1.5001,
+        "long": 0.25,
+        "what": "lead"
+      }
+    ]
+  },
+  {
+    "id": "wolf",
+    "title": "WOLF",
+    "by": "HoliznaCC0",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/holiznacc0/after-dark/wolf-1/",
+    "bpm": 75,
+    "gain": -2.76,
+    "fresh": 32,
+    "key": {
+      "root": "E",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/wolf-01.02821d.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 12.801,
+        "bytes": 525600
+      },
+      {
+        "file": "music/wolf-02.06511f.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 38.401,
+        "bytes": 269280
+      },
+      {
+        "file": "music/wolf-03.8ea857.mp3",
+        "kind": "bridge",
+        "bars": 6,
+        "energy": 2.6,
+        "at": 140.801,
+        "bytes": 397440
+      },
+      {
+        "file": "music/wolf-04.b1a6cb.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.5,
+        "at": 160.001,
+        "bytes": 269280
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      1
+    ],
+    "loop": 0,
+    "hooks": [
+      0,
+      3
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 8.8074,
+        "long": 0.2,
+        "what": "snare"
+      },
+      {
+        "piece": 1,
+        "at": 7.1994,
+        "long": 0.2,
+        "what": "snare"
+      },
+      {
+        "piece": 2,
+        "at": 3.1998,
+        "long": 0.4,
+        "what": "crash"
+      }
+    ]
+  },
+  {
+    "id": "circus-act",
+    "title": "Circus Act",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/circus-act/",
+    "bpm": 90,
+    "gain": -2.14,
+    "fresh": 91,
+    "key": {
+      "root": "C",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/circus-act-01.e0400f.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 32.5319,
+        "bytes": 440424
+      },
+      {
+        "file": "music/circus-act-02.d413a2.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.9,
+        "at": 53.8652,
+        "bytes": 440424
+      },
+      {
+        "file": "music/circus-act-03.1c0882.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 75.1986,
+        "bytes": 226742
+      },
+      {
+        "file": "music/circus-act-04.aa2f3b.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 85.8652,
+        "bytes": 440424
+      },
+      {
+        "file": "music/circus-act-05.1e8052.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 0.8,
+        "at": 107.1986,
+        "bytes": 226742
+      },
+      {
+        "file": "music/circus-act-06.2aa3e7.mp3",
+        "kind": "verse",
+        "lean": true,
+        "bars": 4,
+        "energy": 2.7,
+        "at": 128.5319,
+        "bytes": 226742
+      },
+      {
+        "file": "music/circus-act-07.f7289e.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.7,
+        "at": 11.1986,
+        "bytes": 226742
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      6
+    ],
+    "loop": 0,
+    "hooks": [
+      1,
+      0,
+      5
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 4.3336,
+        "long": 0.3,
+        "what": "stab"
+      },
+      {
+        "piece": 0,
+        "at": 19.9994,
+        "long": 0.28,
+        "what": "accordion"
+      },
+      {
+        "piece": 1,
+        "at": 6.995,
+        "long": 0.3,
+        "what": "stab"
+      }
+    ]
+  },
+  {
+    "id": "gqom-urban-african",
+    "title": "Gqom Urban African",
+    "by": "John Bartmann",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/John_Bartmann/Royalty-Free_Soundtrack_Music_Album_Two/gqom-urban-african/",
+    "bpm": 120,
+    "gain": -3.46,
+    "fresh": 74,
+    "key": {
+      "root": "E",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/gqom-urban-african-01.e58f0e.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.1,
+        "at": 16.3317,
+        "bytes": 333600
+      },
+      {
+        "file": "music/gqom-urban-african-02.267199.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.4,
+        "at": 32.3317,
+        "bytes": 333600
+      },
+      {
+        "file": "music/gqom-urban-african-03.6c133e.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.3,
+        "at": 48.3317,
+        "bytes": 333600
+      },
+      {
+        "file": "music/gqom-urban-african-04.c9097d.mp3",
+        "kind": "bridge",
+        "bars": 8,
+        "energy": 1.9,
+        "at": 80.3317,
+        "bytes": 333600
+      },
+      {
+        "file": "music/gqom-urban-african-05.b3693f.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.4,
+        "at": 96.3317,
+        "bytes": 333600
+      },
+      {
+        "file": "music/gqom-urban-african-06.2f6730.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.3,
+        "at": 112.3317,
+        "bytes": 333600
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "loop": 0,
+    "hooks": [
+      4,
+      1,
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 15.7481,
+        "long": 0.25,
+        "what": "snare"
+      },
+      {
+        "piece": 1,
+        "at": 3.7459,
+        "long": 0.25,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 7.7502,
+        "long": 0.12,
+        "what": "clap"
+      }
+    ]
+  },
+  {
+    "id": "make-funk",
+    "title": "Make Funk",
+    "by": "HoliznaCC0",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/",
+    "bpm": 99,
+    "gain": -5.03,
+    "fresh": 41,
+    "key": {
+      "root": "A",
+      "minor": true
+    },
+    "tune": 32,
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/make-funk-01.dec71f.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 3.0328,
+        "bytes": 207360
+      },
+      {
+        "file": "music/make-funk-02.c0c1e4.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 12.7298,
+        "bytes": 207360
+      },
+      {
+        "file": "music/make-funk-03.46b271.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.7,
+        "at": 22.4267,
+        "bytes": 401280
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2
+    ],
+    "loop": 0,
+    "hooks": [
+      2
+    ],
+    "cuts": [
+      {
+        "piece": 2,
+        "at": 3.0214,
+        "long": 0.25,
+        "what": "snare"
+      },
+      {
+        "piece": 2,
+        "at": 16.2217,
+        "long": 0.13,
+        "what": "stab"
+      },
+      {
+        "piece": 0,
+        "at": 4.0968,
+        "long": 0.13,
+        "what": "stab"
+      }
+    ]
+  },
+  {
+    "id": "territorial",
+    "title": "Territorial",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/territorial/",
+    "bpm": 65,
+    "gain": 0.2,
+    "fresh": 66,
+    "key": {
+      "root": "G",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/territorial-01.d58125.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 15.3085,
+        "bytes": 308767
+      },
+      {
+        "file": "music/territorial-02.154c5c.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.3,
+        "at": 30.0778,
+        "bytes": 604473
+      },
+      {
+        "file": "music/territorial-03.939a4b.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 59.6162,
+        "bytes": 308767
+      },
+      {
+        "file": "music/territorial-04.3ad396.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.7,
+        "at": 74.3855,
+        "bytes": 308767
+      },
+      {
+        "file": "music/territorial-05.81ed71.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.4,
+        "at": 103.9239,
+        "bytes": 308767
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      4
+    ],
+    "loop": 0,
+    "hooks": [
+      0,
+      2
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 4.6153,
+        "long": 0.3,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 0.0003,
+        "long": 0.43,
+        "what": "stab"
+      },
+      {
+        "piece": 1,
+        "at": 25.6154,
+        "long": 0.23,
+        "what": "snare"
+      }
+    ]
+  },
+  {
+    "id": "serial",
+    "title": "Serial",
+    "by": "HoliznaCC0",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/holiznacc0/after-dark/serial-1/",
+    "bpm": 80,
+    "gain": -2.66,
+    "fresh": 24,
+    "key": {
+      "root": "G",
+      "minor": true
+    },
+    "tune": 18,
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/serial-01.1ea6d9.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 12.0013,
+        "bytes": 493440
+      },
+      {
+        "file": "music/serial-02.65f69a.mp3",
+        "kind": "bridge",
+        "bars": 4,
+        "energy": 2.5,
+        "at": 36.0012,
+        "bytes": 253440
+      },
+      {
+        "file": "music/serial-03.c772f5.mp3",
+        "kind": "verse",
+        "lean": true,
+        "bars": 6,
+        "energy": 2.8,
+        "at": 60.0012,
+        "bytes": 373440
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2
+    ],
+    "loop": 0,
+    "hooks": [
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 0.75,
+        "long": 0.3,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 3.7498,
+        "long": 0.2,
+        "what": "snare"
+      }
+    ]
+  },
+  {
+    "id": "phonk-ish",
+    "title": "Phonk ish",
+    "by": "HoliznaCC0",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/holiznacc0/phonk-aura-farming/phonk-ish/",
+    "bpm": 75,
+    "gain": 0,
+    "fresh": 64,
+    "key": {
+      "root": "A",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/phonk-ish-01.f3a636.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.6,
+        "at": 16,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-02.4731bb.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.8,
+        "at": 28.8,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-03.3c5982.mp3",
+        "kind": "bridge",
+        "bars": 4,
+        "energy": 2.3,
+        "at": 41.6,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-04.9d9448.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 2.2,
+        "at": 67.2,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-05.0cbb45.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 80,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-06.761774.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.9,
+        "at": 92.8,
+        "bytes": 269280
+      },
+      {
+        "file": "music/phonk-ish-07.b7090a.mp3",
+        "kind": "bridge",
+        "bars": 4,
+        "energy": 2.6,
+        "at": 105.6,
+        "bytes": 269280
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "loop": 0,
+    "hooks": [
+      5,
+      1,
+      4
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 0.8082,
+        "long": 0.35,
+        "what": "snare"
+      },
+      {
+        "piece": 1,
+        "at": 11.6,
+        "long": 0.25,
+        "what": "falling voice"
+      },
+      {
+        "piece": 5,
+        "at": 0.0001,
+        "long": 0.4,
+        "what": "stab"
+      }
+    ]
+  },
+  {
+    "id": "carnival-of-souls",
+    "title": "Carnival Of Souls",
+    "by": "HoliznaCC0",
+    "licence": "CC0 1.0",
+    "page": "https://freemusicarchive.org/music/holiznacc0/beats-from-the-crypt/carnival-of-souls/",
+    "bpm": 80,
+    "gain": 0.87,
+    "fresh": 27,
+    "key": {
+      "root": "D",
+      "minor": false
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/carnival-of-souls-01.4a3581.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 14.2546,
+        "bytes": 493440
+      },
+      {
+        "file": "music/carnival-of-souls-02.32c56f.mp3",
+        "kind": "verse",
+        "lean": true,
+        "bars": 4,
+        "energy": 2.9,
+        "at": 74.2546,
+        "bytes": 253440
+      },
+      {
+        "file": "music/carnival-of-souls-03.edd806.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.1,
+        "at": 86.2546,
+        "bytes": 253440
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2
+    ],
+    "loop": 0,
+    "hooks": [
+      0,
+      1
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 14.2474,
+        "long": 0.3,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 8.9991,
+        "long": 0.42,
+        "what": "organ"
+      },
+      {
+        "piece": 1,
+        "at": 5.2474,
+        "long": 0.25,
+        "what": "snare"
+      }
+    ]
+  },
+  {
+    "id": "invincible",
+    "title": "Invincible",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/invincible-1/",
+    "bpm": 70,
+    "gain": -3.03,
+    "fresh": 110,
+    "key": {
+      "root": "E",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/invincible-01.6a82a6.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 42.8581,
+        "bytes": 562080
+      },
+      {
+        "file": "music/invincible-02.040437.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 84.0009,
+        "bytes": 287520
+      },
+      {
+        "file": "music/invincible-03.dedcf5.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 2.1,
+        "at": 97.7152,
+        "bytes": 287520
+      },
+      {
+        "file": "music/invincible-04.a6172e.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.7,
+        "at": 111.4295,
+        "bytes": 562080
+      },
+      {
+        "file": "music/invincible-05.2e7f29.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 2,
+        "at": 70.2866,
+        "bytes": 287520
+      },
+      {
+        "file": "music/invincible-06.0e8670.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 1.8,
+        "at": 29.1438,
+        "bytes": 287520
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      1,
+      5
+    ],
+    "loop": 0,
+    "hooks": [
+      3,
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 5.9997,
+        "long": 0.2,
+        "what": "snare"
+      },
+      {
+        "piece": 0,
+        "at": 10.286,
+        "long": 0.5,
+        "what": "stab"
+      },
+      {
+        "piece": 3,
+        "at": 12.856,
+        "long": 0.2,
+        "what": "snare"
+      }
+    ]
+  },
+  {
+    "id": "lemme-see-yo-hands",
+    "title": "Lemme See Yo Hands",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/lemme-see-yo-hands/",
+    "bpm": 96,
+    "gain": -2.27,
+    "fresh": 70,
+    "key": {
+      "root": "F",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/lemme-see-yo-hands-01.b6f88b.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.7,
+        "at": 20.5003,
+        "bytes": 413257
+      },
+      {
+        "file": "music/lemme-see-yo-hands-02.6d504d.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 40.5003,
+        "bytes": 413257
+      },
+      {
+        "file": "music/lemme-see-yo-hands-03.44bc7e.mp3",
+        "kind": "break",
+        "bars": 8,
+        "energy": 2.3,
+        "at": 60.5003,
+        "bytes": 413257
+      },
+      {
+        "file": "music/lemme-see-yo-hands-04.d2a9ea.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 80.5003,
+        "bytes": 413257
+      },
+      {
+        "file": "music/lemme-see-yo-hands-05.0d352a.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.8,
+        "at": 100.5003,
+        "bytes": 413257
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      2
+    ],
+    "loop": 0,
+    "hooks": [
+      1,
+      4,
+      3
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 8.4404,
+        "long": 0.32,
+        "what": "stab"
+      },
+      {
+        "piece": 1,
+        "at": 1.2514,
+        "long": 0.28,
+        "what": "shout"
+      },
+      {
+        "piece": 3,
+        "at": 4.6883,
+        "long": 0.3,
+        "what": "brass"
+      }
+    ]
+  },
+  {
+    "id": "dope",
+    "title": "Dope",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/dope/",
+    "bpm": 70,
+    "gain": -0.67,
+    "fresh": 21,
+    "key": {
+      "root": "E",
+      "minor": false
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/dope-01.f8000a.mp3",
+        "kind": "hook",
+        "bars": 4,
+        "energy": 2.8,
+        "at": 14.2537,
+        "bytes": 287869
+      },
+      {
+        "file": "music/dope-02.8cea7e.mp3",
+        "kind": "verse",
+        "bars": 4,
+        "energy": 2.6,
+        "at": 27.968,
+        "bytes": 287869
+      },
+      {
+        "file": "music/dope-03.00348e.mp3",
+        "kind": "bridge",
+        "bars": 4,
+        "energy": 2.7,
+        "at": 41.6823,
+        "bytes": 287869
+      },
+      {
+        "file": "music/dope-04.2416a8.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 2.1,
+        "at": 0.5394,
+        "bytes": 287869
+      },
+      {
+        "file": "music/dope-05.dcaf62.mp3",
+        "kind": "break",
+        "bars": 4,
+        "energy": 2.4,
+        "at": 171.968,
+        "bytes": 287869
+      }
+    ],
+    "form": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      3,
+      0,
+      4
+    ],
+    "loop": 0,
+    "hooks": [
+      0
+    ],
+    "cuts": [
+      {
+        "piece": 0,
+        "at": 7.7154,
+        "long": 0.2,
+        "what": "snare"
+      },
+      {
+        "piece": 1,
+        "at": 1.9361,
+        "long": 0.2,
+        "what": "guitar"
+      },
+      {
+        "piece": 2,
+        "at": 2.5725,
+        "long": 0.3,
+        "what": "snare"
+      }
+    ]
+  },
+  {
+    "id": "night-city",
+    "title": "Night City",
+    "by": "JMHBM",
+    "credit": "JMHBM (Johnathon M. Horner, Beat Mekanik)",
+    "licence": "CC BY 4.0",
+    "page": "https://freemusicarchive.org/music/beat-mekanik/single/night-city/",
+    "bpm": 90,
+    "gain": 1.54,
+    "fresh": 88,
+    "key": {
+      "root": "Bb",
+      "minor": true
+    },
+    "lead": 0.15,
+    "tail": 0.25,
+    "mark": 0.06,
+    "start": 0.24,
+    "pieces": [
+      {
+        "file": "music/night-city-01.055f35.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 11.7714,
+        "bytes": 440424
+      },
+      {
+        "file": "music/night-city-02.cbbb31.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 54.438,
+        "bytes": 440424
+      },
+      {
+        "file": "music/night-city-03.c732ad.mp3",
+        "kind": "hook",
+        "bars": 8,
+        "energy": 2.7,
+        "at": 75.7714,
+        "bytes": 440424
+      },
+      {
+        "file": "music/night-city-04.d4bb01.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 97.1047,
+        "bytes": 440424
+      },
+      {
+        "file": "music/night-city-05.920ceb.mp3",
+        "kind": "verse",
+        "bars": 8,
+        "energy": 2.6,
+        "at": 118.438,
+        "bytes": 440424
+      }
+    ],
+    "form": [
+      1,
+      2,
+      3,
+      2,
+      0,
+      2,
+      4
+    ],
+    "loop": 1,
+    "hooks": [
+      2,
+      0,
+      1
+    ],
+    "cuts": [
+      {
+        "piece": 1,
+        "at": 0.6667,
+        "long": 0.3,
+        "what": "snare"
+      },
+      {
+        "piece": 2,
+        "at": 0.6676,
+        "long": 0.33,
+        "what": "voice"
+      },
+      {
+        "piece": 0,
+        "at": 0.667,
+        "long": 0.3,
+        "what": "snare"
+      }
+    ]
+  }
+]

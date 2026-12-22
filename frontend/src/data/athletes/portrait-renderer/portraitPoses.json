@@ -1,0 +1,222 @@
+{
+  "cannonball": {
+    "face": "grin",
+    "chin": 3,
+    "tilt": 6,
+    "drop": 5
+  },
+  "lanes": {
+    "face": "grin",
+    "much": 0.6,
+    "chin": 4,
+    "tilt": 4,
+    "lean": -5,
+    "body": 42
+  },
+  "whistle": {
+    "face": "smug",
+    "much": 0.5,
+    "chin": 6,
+    "tilt": -3,
+    "lean": -6
+  },
+  "turnstile": {
+    "face": "grin",
+    "much": 0.8,
+    "tilt": 10,
+    "chin": -2,
+    "drop": 8,
+    "lean": 6
+  },
+  "laststop": {
+    "face": "smug",
+    "much": 0.4,
+    "chin": 2,
+    "tilt": 4,
+    "shrug": -2
+  },
+  "express": {
+    "face": "grin",
+    "much": 0.8,
+    "chin": 5,
+    "drop": 7,
+    "body": 40
+  },
+  "antenna": {
+    "face": "smug",
+    "much": 0.6,
+    "chin": 8,
+    "tilt": -5,
+    "lean": 5
+  },
+  "ledge": {
+    "face": "smug",
+    "much": 0.8,
+    "chin": 1,
+    "tilt": 6,
+    "drop": 9,
+    "body": 40
+  },
+  "satellite": {
+    "face": "grin",
+    "much": 0.6,
+    "tilt": -8,
+    "shrug": 5
+  },
+  "riptide": {
+    "face": "grin",
+    "much": 0.7,
+    "chin": 5,
+    "tilt": -7,
+    "drop": -6
+  },
+  "funnelcake": {
+    "face": "grin",
+    "much": 0.7,
+    "chin": 6,
+    "lean": -8,
+    "shrug": 2
+  },
+  "tilt": {
+    "face": "grin",
+    "tilt": 10,
+    "chin": -4,
+    "lean": 9,
+    "drop": 5
+  },
+  "pipa": {
+    "face": "grin",
+    "much": 0.6,
+    "chin": 1,
+    "tilt": 10,
+    "head": 12,
+    "drop": 5
+  },
+  "ladeira": {
+    "face": "smug",
+    "much": 0.7,
+    "chin": 6,
+    "tilt": -4,
+    "body": 48,
+    "lean": -4
+  },
+  "trovao": {
+    "face": "grit",
+    "much": 0.5,
+    "chin": -5,
+    "lean": 10,
+    "shrug": 5
+  },
+  "matinee": {
+    "face": "smug",
+    "much": 0.7,
+    "chin": 8,
+    "tilt": -5,
+    "body": 44,
+    "drop": 5
+  },
+  "midnight": {
+    "face": "smug",
+    "much": 0.6,
+    "chin": -6,
+    "tilt": 8,
+    "body": 44,
+    "drop": 8
+  },
+  "tumbleweed": {
+    "face": "smug",
+    "much": 0.7,
+    "chin": -1,
+    "tilt": -5,
+    "drop": -4,
+    "head": 12
+  },
+  "forklift": {
+    "face": "grin",
+    "much": 0.4,
+    "tilt": 5,
+    "lean": 5,
+    "shrug": 3
+  },
+  "blackice": {
+    "face": "neutral",
+    "chin": -8,
+    "body": 54,
+    "head": 26,
+    "shrug": 4
+  },
+  "zero": {
+    "face": "neutral",
+    "chin": 2,
+    "body": -34,
+    "head": -22
+  },
+  "extraspicy": {
+    "face": "smug",
+    "chin": -7,
+    "tilt": 7,
+    "lean": 10,
+    "drop": 6
+  },
+  "bigbatch": {
+    "face": "grin",
+    "tilt": -7,
+    "chin": 2,
+    "lean": 4
+  },
+  "steam": {
+    "face": "smug",
+    "much": 0.6,
+    "chin": 1,
+    "tilt": 9,
+    "body": -46,
+    "head": -20,
+    "shrug": 3
+  },
+  "thorn": {
+    "face": "grit",
+    "much": 0.6,
+    "chin": -4,
+    "tilt": 6,
+    "lean": 8,
+    "drop": 8
+  },
+  "orchid": {
+    "face": "smug",
+    "much": 0.4,
+    "chin": 9,
+    "tilt": -5,
+    "lean": -5,
+    "body": 46
+  },
+  "redwood": {
+    "face": "neutral",
+    "chin": 5,
+    "tilt": 3,
+    "lean": 4
+  },
+  "breaker": {
+    "face": "smug",
+    "much": 0.9,
+    "chin": 7,
+    "tilt": -5,
+    "lean": -6,
+    "drop": 5
+  },
+  "filament": {
+    "face": "grin",
+    "much": 0.35,
+    "chin": -5,
+    "tilt": 6,
+    "body": 42,
+    "shrug": 3
+  },
+  "ohm": {
+    "face": "smug",
+    "much": 0.7,
+    "chin": 4,
+    "lean": -5,
+    "shrug": 3,
+    "body": 26
+  }
+}

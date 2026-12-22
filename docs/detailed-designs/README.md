@@ -71,7 +71,7 @@ The phase machine separates a made basket from the next inbound. A clock violati
 | [The Deep End](../../legacy/assets/deepend-BVbgu_jW.js) | Lifeguards | `bounce = 1.15, deepAcc = 0.05` |
 | [The Underline](../../legacy/assets/underline-Dj5XfdmB.js) | Third Rail | `turboRegen = 1.3` |
 | [Nine Clouds](../../legacy/assets/nineclouds-CzIokbnp.js) | Roof Rats | `jump = 1.18` |
-| [Saltwater Pier](../../legacy/assets/pier-CfvmwNVu.js) | High Tide | `bounce = 1.15, deepAcc = -0.07` |
+| [Saltwater Pier](../../legacy/assets/pier-CfvmwNVu.js) | High Tide | `deepAcc = -0.07` |
 | [Morro Alto](../../legacy/assets/morro-CyHkA04Q.js) | Kite Club | `breakSpeed = 1.12` |
 | [Mirage Drive-In](../../legacy/assets/mirage-CxDFT4yr.js) | Dust Devils | `turboDrain = 1.15, voltGain = 1.2` |
 | [The Icebox](../../legacy/assets/icebox-DMC1ORkG.js) | Cold Storage | `traction = 0.65, ankle = 1.2` |

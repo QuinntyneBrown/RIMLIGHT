@@ -29,7 +29,7 @@ Recover seed 7, boardwalk structures, seaside signs, wind uniforms, time-driven 
 
 ## Acceptance check
 
-Compare the boardwalk at rest and at fixed times after a block, score and win. Check gust decay and light restoration, then dispose while animated effects are active. Compare the enabled configuration (`bounce = 1.15, deepAcc = -0.07`) to the unmodified defaults with house rules off.
+Compare the boardwalk at rest and at fixed times after a block, score and win. Check gust decay and light restoration, then dispose while animated effects are active. Compare the enabled configuration (`deepAcc = -0.07`) to the unmodified defaults with house rules off.
 
 ## Definition of done
 
@@ -43,6 +43,8 @@ Compare the boardwalk at rest and at fixed times after a block, score and win. C
 - [ ] 8. Requirement statuses, journeys and this issue's status updated; pushed to `main`
 
 ## Notes
+
+- Corrected the original acceptance text after tracing the court catalog in entry declaration 869. Sea Breeze changes only deep accuracy. Bounce stays at 1. The 1.15 bounce multiplier belongs to The Deep End.
 
 - Parent epic [050 — Recover all ten venue modules](050-venue-modules.md).
 - Depends on [021](021-match-configuration.md), [048](048-outdoor-props.md), [049](049-court-loader.md).

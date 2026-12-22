@@ -1,0 +1,58 @@
+[
+  {
+    "id": "oop_one",
+    "name": "Alley-Oop",
+    "catchAt": 0.6,
+    "contact": 0.84,
+    "hang": 0.26,
+    "dur": 1.6,
+    "hands": 1,
+    "spin": 0,
+    "over": 0.16,
+    "rise": 0.5,
+    "volt": 0.1,
+    "need": 30
+  },
+  {
+    "id": "oop_two",
+    "name": "Two-Hand Oop",
+    "catchAt": 0.6,
+    "contact": 0.88,
+    "hang": 0.4,
+    "dur": 1.78,
+    "hands": 2,
+    "spin": 0,
+    "over": 0.18,
+    "rise": 0.52,
+    "volt": 0.1,
+    "need": 40
+  },
+  {
+    "id": "oop_rev",
+    "name": "Reverse Oop",
+    "catchAt": 0.62,
+    "contact": 0.98,
+    "hang": 0.36,
+    "dur": 1.84,
+    "hands": 2,
+    "spin": 0.5,
+    "over": 0.16,
+    "rise": 0.56,
+    "volt": 0.13,
+    "need": 65
+  },
+  {
+    "id": "oop_mill",
+    "name": "Windmill Oop",
+    "catchAt": 0.6,
+    "contact": 1.18,
+    "hang": 0.26,
+    "dur": 1.94,
+    "hands": 1,
+    "spin": 0,
+    "over": 0.22,
+    "rise": 0.66,
+    "volt": 0.15,
+    "need": 80
+  }
+]

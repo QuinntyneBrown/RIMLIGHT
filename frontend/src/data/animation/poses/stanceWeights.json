@@ -1,0 +1,71 @@
+{
+  "bounce": {
+    "akimbo": 2,
+    "propped": 1.2,
+    "folds": 0.4,
+    "slack": 2.4,
+    "well": 1.6,
+    "shrugs": 1.2,
+    "waves": 0.6,
+    "hail": 0.8,
+    "muses": 0.3
+  },
+  "heavy": {
+    "akimbo": 2.6,
+    "propped": 2,
+    "folds": 1.6,
+    "slack": 1.2,
+    "well": 1.2,
+    "shrugs": 1,
+    "waves": 0.8,
+    "hail": 0.5,
+    "ponders": 0.8,
+    "yawns": 0.5,
+    "muses": 0.6
+  },
+  "cool": {
+    "akimbo": 1.8,
+    "propped": 1.6,
+    "folds": 2,
+    "slack": 1.4,
+    "shrugs": 1.2,
+    "hail": 0.6,
+    "ponders": 0.8,
+    "muses": 1.2,
+    "yawns": 0.4,
+    "well": 0.4
+  },
+  "stoic": {
+    "akimbo": 1.6,
+    "propped": 1.8,
+    "folds": 3,
+    "ponders": 1.2,
+    "muses": 1.4,
+    "shrugs": 0.5,
+    "slack": 0.6
+  },
+  "loose": {
+    "akimbo": 1.6,
+    "propped": 1,
+    "folds": 0.6,
+    "slack": 2.6,
+    "well": 2,
+    "shrugs": 1.8,
+    "waves": 1,
+    "hail": 0.6,
+    "yawns": 0.8,
+    "muses": 0.5
+  },
+  "proud": {
+    "akimbo": 2.4,
+    "propped": 1.8,
+    "folds": 2,
+    "slack": 0.8,
+    "well": 1.4,
+    "waves": 1.2,
+    "hail": 0.8,
+    "shrugs": 0.8,
+    "ponders": 0.6,
+    "muses": 0.8
+  }
+}

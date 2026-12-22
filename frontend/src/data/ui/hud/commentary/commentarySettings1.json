@@ -1,0 +1,84 @@
+{
+  "brick": [
+    "THE BRICKLAYER",
+    "HARD HAT",
+    "FALSE ALARM",
+    "WRONG ADDRESS",
+    "OUT OF OFFICE",
+    "WINDOW SHOPPER",
+    "THE DOORBELL",
+    "CLOSE ENOUGH"
+  ],
+  "floor": [
+    "LAWN CHAIR",
+    "WET FLOOR",
+    "ROLLER RINK",
+    "FLOOR PLAN",
+    "THE PUDDLE",
+    "FOLDING TABLE"
+  ],
+  "under": [
+    "WALLPAPER",
+    "THE BASEMENT",
+    "WELCOME MAT",
+    "PHOTO CREDIT",
+    "THE BACKGROUND",
+    "STEP STOOL"
+  ],
+  "deep": [
+    "ZIP CODE",
+    "THE SUBURBS",
+    "THE BALCONY",
+    "THE HORIZON",
+    "THE COMMUTER",
+    "LEFT FIELD"
+  ],
+  "block": [
+    "THE LANDLORD",
+    "THE BOUNCER",
+    "THE CEILING",
+    "THE LID",
+    "BAD WEATHER",
+    "SOLD OUT"
+  ],
+  "steal": [
+    "THE TOW TRUCK",
+    "THE TOLL BOOTH",
+    "LOST AND FOUND",
+    "THE COLLECTOR",
+    "SECOND OWNER",
+    "THE MAGNET"
+  ],
+  "dunk": [
+    "ROOF DAMAGE",
+    "THE ELEVATOR",
+    "NOISE COMPLAINT",
+    "DEMOLITION",
+    "FALLING OBJECTS",
+    "THE HAMMOCK"
+  ],
+  "hot": [
+    "THE METER",
+    "OVERTIME",
+    "THE BIG SPENDER",
+    "RENT MONEY",
+    "OPEN TAB",
+    "THE RECEIPT"
+  ],
+  "lost": [
+    "WET SOAP",
+    "BUTTER HANDS",
+    "THE DONATION BOX",
+    "FREE SAMPLES",
+    "THE GIFT SHOP",
+    "HOT POTATO"
+  ],
+  "none": [
+    "PLUS ONE",
+    "FIELD TRIP",
+    "FREE PARKING",
+    "THE HOUSEPLANT",
+    "LOADING",
+    "SEAT FILLER"
+  ]
+}

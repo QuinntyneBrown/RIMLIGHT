@@ -1,0 +1,110 @@
+{
+  "layup": {
+    "id": "layup",
+    "from": 2.9,
+    "off": 3.08,
+    "top": 3.42,
+    "land": 3.79,
+    "to": 4.5
+  },
+  "tuck": {
+    "id": "off_l25",
+    "from": 0.37,
+    "off": 0.53,
+    "top": 0.81,
+    "land": 1.12,
+    "to": 1.75
+  },
+  "tall": {
+    "id": "off_l28",
+    "from": 0.34,
+    "off": 0.5,
+    "top": 0.75,
+    "land": 1.02,
+    "to": 1.72
+  },
+  "split": {
+    "id": "off_l21",
+    "from": 0.46,
+    "off": 0.62,
+    "top": 0.85,
+    "land": 1.1,
+    "to": 1.8
+  },
+  "tuck2": {
+    "id": "off_r26",
+    "from": 0.39,
+    "off": 0.55,
+    "top": 0.83,
+    "land": 1.14,
+    "to": 1.8,
+    "mirror": true
+  },
+  "tall2": {
+    "id": "off_r27",
+    "from": 0.41,
+    "off": 0.57,
+    "top": 0.81,
+    "land": 1.07,
+    "to": 1.85,
+    "mirror": true
+  },
+  "split2": {
+    "id": "off_r22",
+    "from": 0.47,
+    "off": 0.63,
+    "top": 0.87,
+    "land": 1.14,
+    "to": 1.85,
+    "mirror": true
+  },
+  "power": {
+    "id": "hop75b",
+    "from": 1.28,
+    "off": 1.44,
+    "top": 1.73,
+    "land": 2.05,
+    "to": 2.75
+  },
+  "step": {
+    "id": "hop75",
+    "from": 0.91,
+    "off": 1.07,
+    "top": 1.31,
+    "land": 1.58,
+    "to": 2.3
+  },
+  "goofy": {
+    "id": "off_r26",
+    "from": 0.39,
+    "off": 0.55,
+    "top": 0.83,
+    "land": 1.14,
+    "to": 1.8
+  },
+  "goofyTall": {
+    "id": "off_r27",
+    "from": 0.41,
+    "off": 0.57,
+    "top": 0.81,
+    "land": 1.07,
+    "to": 1.85
+  },
+  "goofySplit": {
+    "id": "off_r22",
+    "from": 0.47,
+    "off": 0.63,
+    "top": 0.87,
+    "land": 1.14,
+    "to": 1.85
+  },
+  "goofyTuck": {
+    "id": "off_l25",
+    "from": 0.37,
+    "off": 0.53,
+    "top": 0.81,
+    "land": 1.12,
+    "to": 1.75,
+    "mirror": true
+  }
+}

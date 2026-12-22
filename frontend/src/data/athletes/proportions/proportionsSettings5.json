@@ -1,0 +1,66 @@
+{
+  "square": {
+    "jawW": 6.2,
+    "jawY": 3.1,
+    "jawR": 0.6,
+    "chinW": 2.7,
+    "chinR": 0.75,
+    "chinZ": 9.05,
+    "box": 2.8,
+    "bone": 0.4
+  },
+  "round": {
+    "jawW": 5.75,
+    "jawY": 4.4,
+    "jawR": 1.9,
+    "chinW": 1.9,
+    "chinY": 0.55,
+    "chinR": 1.5,
+    "chinZ": 8.5,
+    "cheekW": 7.05,
+    "cheekY": 9.15,
+    "full": 0.65,
+    "hollow": 0,
+    "bone": 0.12,
+    "box": 2.2
+  },
+  "pointed": {
+    "jawW": 4.95,
+    "jawY": 4.6,
+    "jawR": 1,
+    "chinW": 1.2,
+    "chinY": 0.15,
+    "chinZ": 8.95,
+    "cheekW": 6.75,
+    "cheekY": 9.95,
+    "bone": 0.45,
+    "box": 2.4
+  },
+  "long": {
+    "jawW": 5.35,
+    "jawY": 2.7,
+    "jawR": 0.9,
+    "chinW": 1.9,
+    "chinY": -1.45,
+    "chinZ": 9.05,
+    "cheekW": 6.35,
+    "cheekY": 9.8,
+    "my": 4.3,
+    "hollow": 0.5,
+    "top": 0.3
+  },
+  "heavy": {
+    "jawW": 7,
+    "jawY": 2.7,
+    "jawR": 1.6,
+    "chinW": 3,
+    "chinY": -0.2,
+    "chinR": 1.1,
+    "chinZ": 9.2,
+    "cheekW": 7,
+    "cheekY": 9.05,
+    "temple": 6.75,
+    "box": 2.6,
+    "under": 0.5
+  }
+}

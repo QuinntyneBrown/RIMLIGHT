@@ -1,0 +1,129 @@
+{
+  "score": {
+    "own": "score",
+    "theirs": "burned",
+    "weight": 42,
+    "wait": 44,
+    "first": [
+      0.8,
+      0.08,
+      0.12
+    ],
+    "back": 0.35,
+    "feud": "score"
+  },
+  "deep": {
+    "own": "deep",
+    "theirs": "burned",
+    "weight": 56,
+    "wait": 52,
+    "first": [
+      0.82,
+      0.06,
+      0.12
+    ],
+    "back": 0.3,
+    "feud": "score"
+  },
+  "dunk": {
+    "own": "dunk",
+    "theirs": "burned",
+    "weight": 64,
+    "wait": 80,
+    "first": [
+      0.82,
+      0.06,
+      0.12
+    ],
+    "back": 0.35,
+    "feud": "score"
+  },
+  "poster": {
+    "own": "poster",
+    "theirs": "flat",
+    "weight": 92,
+    "wait": 96,
+    "first": [
+      0.94,
+      0.06,
+      0
+    ],
+    "back": 0.6,
+    "feud": "down"
+  },
+  "ankles": {
+    "own": "ankles",
+    "theirs": "flat",
+    "weight": 86,
+    "wait": 78,
+    "first": [
+      0.88,
+      0.05,
+      0.07
+    ],
+    "back": 0.5,
+    "feud": "down"
+  },
+  "block": {
+    "own": "block",
+    "theirs": "stuffed",
+    "weight": 74,
+    "wait": 66,
+    "first": [
+      0.88,
+      0.04,
+      0.08
+    ],
+    "back": 0.4,
+    "feud": "take"
+  },
+  "steal": {
+    "own": "steal",
+    "theirs": "robbed",
+    "weight": 60,
+    "wait": 60,
+    "first": [
+      0.86,
+      0.06,
+      0.08
+    ],
+    "back": 0.35,
+    "feud": "take"
+  },
+  "brick": {
+    "own": "brick",
+    "theirs": "missed",
+    "weight": 36,
+    "wait": 34,
+    "first": [
+      0.8,
+      0.08,
+      0.12
+    ],
+    "back": 0.3
+  },
+  "air": {
+    "own": "brick",
+    "theirs": "missed",
+    "weight": 68,
+    "wait": 44,
+    "first": [
+      0.6,
+      0.15,
+      0.25
+    ],
+    "back": 0.5
+  },
+  "clank": {
+    "own": "brick",
+    "theirs": "missed",
+    "weight": 72,
+    "wait": 60,
+    "first": [
+      0.6,
+      0.15,
+      0.25
+    ],
+    "back": 0.5
+  }
+}

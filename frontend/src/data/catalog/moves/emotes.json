@@ -1,0 +1,86 @@
+[
+  {
+    "id": "switch",
+    "name": "Lights Off",
+    "dur": 1.8,
+    "note": "Reaches up beside the head, pinches an invisible wall switch, flicks it down hard, holds the stare."
+  },
+  {
+    "id": "dimmer",
+    "name": "Dim It Down",
+    "dur": 1.8,
+    "note": "Palm-down hand lowers slowly from head height to the waist as the knees sink with it."
+  },
+  {
+    "id": "crown",
+    "name": "Coronation",
+    "dur": 1.9,
+    "note": "Two hands lower an invisible crown onto the head, a tilt left, a tilt right, chin up."
+  },
+  {
+    "id": "sweep",
+    "name": "Clean Up",
+    "dur": 1.9,
+    "note": "Sweeps the floor with an invisible broom, three strokes travelling to the side."
+  },
+  {
+    "id": "bow",
+    "name": "Curtain Call",
+    "dur": 1.8,
+    "note": "One foot back, deep theatrical bow with one arm across the waist and the other flung wide."
+  },
+  {
+    "id": "flex",
+    "name": "Flex",
+    "dur": 1.6,
+    "note": "Double biceps, then a hard crab flex in front of the hips with a shout."
+  },
+  {
+    "id": "crowd",
+    "name": "Louder",
+    "dur": 1.8,
+    "note": "Both palms scoop upward three times asking for noise, then a hand cups one ear."
+  },
+  {
+    "id": "twostep",
+    "name": "Two-Step",
+    "dur": 2,
+    "note": "Loose two-step with rolling shoulders and swinging forearms, on the beat."
+  },
+  {
+    "id": "brush",
+    "name": "Dust Off",
+    "dur": 1.6,
+    "note": "Brushes one shoulder twice, then the other once, looking away."
+  },
+  {
+    "id": "kite",
+    "name": "Let It Fly",
+    "dur": 1.9,
+    "note": "Pays out an invisible kite string hand over hand while leaning back and looking at the sky."
+  },
+  {
+    "id": "swim",
+    "name": "Laps",
+    "dur": 1.8,
+    "note": "Four front-crawl strokes on the spot with the head turning to breathe."
+  },
+  {
+    "id": "phone",
+    "name": "Hang Up",
+    "dur": 1.7,
+    "note": "Thumb-and-pinky phone to the ear, a nod, then slams it down on an invisible receiver."
+  },
+  {
+    "id": "stare",
+    "name": "Cold Stare",
+    "dur": 1.7,
+    "note": "Slow turn to the opponents, arms fold, chin lifts, one slow shake of the head."
+  },
+  {
+    "id": "salute",
+    "name": "Night Shift",
+    "dur": 1.5,
+    "note": "Two-finger salute off the brow with a small heel click, then a finger gun to the crowd."
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "kbm": {
+    "up": [
+      "KeyW",
+      "ArrowUp"
+    ],
+    "down": [
+      "KeyS",
+      "ArrowDown"
+    ],
+    "left": [
+      "KeyA",
+      "ArrowLeft"
+    ],
+    "right": [
+      "KeyD",
+      "ArrowRight"
+    ],
+    "confirm": [
+      "Enter",
+      "Space"
+    ],
+    "back": [
+      "Escape",
+      "Backspace"
+    ],
+    "start": [
+      "KeyP"
+    ],
+    "tabL": [
+      "KeyQ",
+      "PageUp"
+    ],
+    "tabR": [
+      "KeyE",
+      "PageDown"
+    ],
+    "alt": [
+      "KeyF"
+    ],
+    "alt2": [
+      "KeyR"
+    ],
+    "info": [
+      "KeyI"
+    ]
+  },
+  "kb2": {
+    "up": [
+      "ArrowUp"
+    ],
+    "down": [
+      "ArrowDown"
+    ],
+    "left": [
+      "ArrowLeft"
+    ],
+    "right": [
+      "ArrowRight"
+    ],
+    "confirm": [
+      "Numpad1",
+      "NumpadEnter",
+      "Period"
+    ],
+    "back": [
+      "Numpad0",
+      "NumpadDecimal",
+      "Comma"
+    ],
+    "start": [
+      "NumpadAdd"
+    ],
+    "tabL": [
+      "Numpad7"
+    ],
+    "tabR": [
+      "Numpad9"
+    ],
+    "alt": [
+      "Numpad4",
+      "Quote"
+    ],
+    "alt2": [
+      "Numpad5",
+      "Semicolon"
+    ],
+    "info": [
+      "NumpadMultiply",
+      "Slash"
+    ]
+  }
+}

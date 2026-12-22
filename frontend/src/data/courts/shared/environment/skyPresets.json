@@ -1,0 +1,116 @@
+{
+  "noon": {
+    "zenith": "#1f5fb0",
+    "mid": "#5fa3dc",
+    "horizon": "#cfe4ea",
+    "midAt": 0.34,
+    "nadir": "#8a8f8c",
+    "sun": {
+      "dir": [
+        -0.45,
+        0.8,
+        0.42
+      ],
+      "color": "#fff4dd",
+      "size": 2.2,
+      "intensity": 12,
+      "halo": 0.35
+    },
+    "clouds": [
+      {
+        "kind": "wisp",
+        "color": "#ffffff",
+        "shade": "#c4d8ea",
+        "amount": 0.42,
+        "soft": 0.8,
+        "base": 0.2,
+        "opacity": 0.55
+      },
+      {
+        "kind": "cumulus",
+        "color": "#e9f0f4",
+        "shade": "#a9c4da",
+        "amount": 0.75,
+        "scale": 0.55,
+        "base": 0.015,
+        "opacity": 0.8
+      },
+      {
+        "kind": "cumulus",
+        "color": "#ffffff",
+        "shade": "#8fb2d2",
+        "rim": "#fff2d6",
+        "rimK": 0.2,
+        "amount": 0.55,
+        "scale": 1.25,
+        "base": 0.06
+      }
+    ]
+  },
+  "night": {
+    "zenith": "#050916",
+    "mid": "#0c1a30",
+    "horizon": "#26303a",
+    "midAt": 0.26,
+    "nadir": "#07080d",
+    "stars": 0.5,
+    "survives": 0.3,
+    "glow": {
+      "color": "#e89a3c",
+      "amount": 0.3,
+      "height": 0.26
+    },
+    "moon": {
+      "dir": [
+        -0.42,
+        0.48,
+        -0.77
+      ],
+      "color": "#e6eeff",
+      "size": 1.8,
+      "intensity": 1.6,
+      "phase": -0.4,
+      "halo": 0.45
+    },
+    "clouds": [
+      {
+        "kind": "high",
+        "color": "#3a4664",
+        "shade": "#0e1426",
+        "rim": "#9fb4dc",
+        "rimK": 0.5,
+        "amount": 0.36,
+        "soft": 0.6,
+        "base": 0.08,
+        "opacity": 0.8
+      }
+    ]
+  },
+  "aurora": {
+    "zenith": "#040a18",
+    "mid": "#0a2038",
+    "horizon": "#1d4a5c",
+    "midAt": 0.26,
+    "nadir": "#0a141c",
+    "stars": 0.8,
+    "survives": 0.5,
+    "aurora": {
+      "a": "#4affb0",
+      "b": "#5a6cff",
+      "amount": 1.1,
+      "base": 0.12
+    },
+    "clouds": [
+      {
+        "kind": "bank",
+        "color": "#2a5468",
+        "shade": "#0b1a2a",
+        "rim": "#7affd0",
+        "rimK": 0.3,
+        "amount": 0.4,
+        "height": 0.09,
+        "soft": 0.4
+      }
+    ]
+  }
+}
