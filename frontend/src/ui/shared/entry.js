@@ -1,6 +1,6 @@
 // Shared layout and player components. See issues 017, 102.
 
-import { protocolLimit2, protocolText2 } from '../../online/protocol.js'
+import { codeAlphabet, codeLength } from '../../online/protocol/fields.js'
 import { MenuFocusLayer, focusHelper10, menuFocus, useGameApp } from '../navigation/focus.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
@@ -12,13 +12,13 @@ const entryTable1 = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM.-'"];
 const entrySettings1 = {
   name: entryTable1,
   line: [...entryTable1.slice(0, 3), "ZXCVBNM.,!?"],
-  code: [protocolText2.replace(/\d/g, "").slice(0, 9), protocolText2.replace(/\d/g, "").slice(9), protocolText2.replace(/\D/g, "")],
+  code: [codeAlphabet.replace(/\d/g, "").slice(0, 9), codeAlphabet.replace(/\d/g, "").slice(9), codeAlphabet.replace(/\D/g, "")],
   number: ["123", "456", "789", "0"]
 };
 const entrySettings2 = {
   name: /[\p{L}\p{N} .,'’!?&+#-]/u,
   line: /[\p{L}\p{N}\p{P} $€£+=°]/u,
-  code: new RegExp(`[${protocolText2}]`),
+  code: new RegExp(`[${codeAlphabet}]`),
   number: /\d/
 };
 // Filter typed and on-screen input by kind, require four valid symbols for room codes and pass trimmed text on confirmation or null on cancellation.
@@ -29,7 +29,7 @@ function TextEntryDialog(props) {
   const isRoomCode = inputKind === "code";
   const showSpaceKey = inputKind === "name" || inputKind === "line";
   const forceUppercase = props.upper || isRoomCode;
-  const maxCharacters = isRoomCode ? protocolLimit2 : props.max;
+  const maxCharacters = isRoomCode ? codeLength : props.max;
   const initialValue = useRef(props.value).current;
   const [text, setText] = useState(initialValue);
   const currentTextRef = useRef(text);
@@ -66,10 +66,10 @@ function TextEntryDialog(props) {
     app.audio.ui("back");
     applyText([...currentTextRef.current].slice(0, -1).join(""));
   };
-  const canSubmit = isRoomCode ? text.length === protocolLimit2 : props.empty || text.trim().length > 0;
+  const canSubmit = isRoomCode ? text.length === codeLength : props.empty || text.trim().length > 0;
   const submit = () => {
     const values = currentTextRef.current.trim();
-    if (isRoomCode ? values.length !== protocolLimit2 : !props.empty && !values) {
+    if (isRoomCode ? values.length !== codeLength : !props.empty && !values) {
       app.audio.ui("error");
       setErrorCount(value => value + 1);
       return;
@@ -125,7 +125,7 @@ function TextEntryDialog(props) {
     run: submit
   }];
   const codeCells = Array.from({
-    length: protocolLimit2
+    length: codeLength
   }, (first, second) => text[second] ?? "");
   return jsx(MenuFocusLayer, {
     class: classNames("typing", `typing-${inputKind}`),
@@ -164,7 +164,7 @@ function TextEntryDialog(props) {
       }), isRoomCode ? jsx("div", {
         class: classNames("typing-cells", errorCount > 0 && "shake"),
         children: codeCells.map((children, index) => jsx("b", {
-          class: classNames(children && "full", index === Math.min(text.length, protocolLimit2 - 1) && "at"),
+          class: classNames(children && "full", index === Math.min(text.length, codeLength - 1) && "at"),
           children
         }, index))
       }, errorCount) : jsx("div", {

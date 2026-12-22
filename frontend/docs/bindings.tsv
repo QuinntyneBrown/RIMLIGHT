@@ -2493,225 +2493,225 @@ index	2607	D8t	convertFootPitchToRadians	motion/decoder.js	1374311	1374358	63
 index	2608	d5	motionPace	motion/decoder.js	1374359	1374525	
 index	2609	Mv	channelVelocity	motion/decoder.js	1374526	1374636	
 index	2610	O8t	writeMotionMatchDescriptor	motion/decoder.js	1374637	1375519	63
-index	2611	IM	ProtocolController1	online/protocol.js	1375519	1375580	
-index	2612	f9	protocolHelper1	online/protocol.js	1375580	1375711	
-index	2613	tO	protocolHelper2	online/protocol.js	1375717	1375778	
-index	2614	N8t	protocolHelper3	online/protocol.js	1375779	1375941	
-index	2615	Htt	roomGameDataHash	online/protocol.js	1375942	1376167	110
-index	2616	F8t	protocolObject1	online/protocol.js	1376168	1376200	
-index	2617	oI	resolveRoomAthlete	online/protocol.js	1376201	1376268	110
-index	2618	eO	buildRoomMatchConfig	online/protocol.js	1376268	1376445	110
-index	2619	Gtt	isValidSnapshotState	online/protocol.js	1376445	1377350	116
-index	2620	Sv	RoomTokenBucket	online/protocol.js	1377350	1377583	110
-index	2621	S2	normalizeRoomText	online/protocol.js	1377583	1377825	110
-index	2622	tl	protocolHelper4	online/protocol.js	1377831	1377884	
-index	2623	Jn	protocolHelper5	online/protocol.js	1377885	1377948	
-index	2624	hy	protocolLimit1	online/protocol.js	1377949	1377953	
-index	2625	p9	protocolText1	online/protocol.js	1377954	1377967	
-index	2626	ni	roomLimits	online/protocol.js	1377968	1378060	110
-index	2627	B5	protocolText2	online/protocol.js	1378061	1378088	
-index	2628	u5	protocolLimit2	online/protocol.js	1378089	1378093	
-index	2629	m9	normalizeRoomCode	online/protocol.js	1378094	1378240	112
-index	2630	b1	protocolHelper6	online/protocol.js	1378246	1378321	
-index	2631	$tt	protocolHelper7	online/protocol.js	1378322	1378373	
-index	2632	_d	protocolHelper8	online/protocol.js	1378374	1378399	
-index	2633	Wtt	protocolHelper9	online/protocol.js	1378400	1378458	
-index	2634	sO	parseRoomRules	online/protocol.js	1378459	1378813	110
-index	2635	B8t	parseRoomAction	online/protocol.js	1378813	1379972	110
-index	2636	U8t	protocolHelper10	online/protocol.js	1379972	1380203	
-index	2637	H8t	parseRoomHello	online/protocol.js	1380203	1380447	110
-index	2638	aI	parseRoomClientMessage	online/protocol.js	1380447	1380729	110
-index	2639	qtt	protocolHelper11	online/protocol.js	1380729	1380848	
-index	2640	Xtt	protocolObject2	online/protocol.js	1380854	1380905	
-index	2641	G8t	protocolObject3	online/protocol.js	1380906	1380994	
-index	2642	$8t	protocolHelper12	online/protocol.js	1380995	1381355	
-index	2643	Vtt	protocolHelper13	online/protocol.js	1381355	1381574	
-index	2644	k5	protocolHelper14	online/protocol.js	1381574	1381738	
-index	2645	W8t	protocolHelper15	online/protocol.js	1381738	1381925	
-index	2646	Ytt	parseLobbyPatch	online/protocol.js	1381925	1383087	110
-index	2647	q8t	protocolTable1	online/protocol.js	1383093	1383206	
-index	2648	X8t	protocolHelper16	online/protocol.js	1383207	1383283	
-index	2649	kH	parseRoomMatchStart	online/protocol.js	1383283	1383824	110
-index	2650	V8t	protocolHelper17	online/protocol.js	1383824	1384240	
-index	2651	Ktt	protocolHelper18	online/protocol.js	1384240	1384502	
-index	2652	nO	parseRoomHostMessage	online/protocol.js	1384502	1385464	110
-index	2653	jtt	protocolObject4	online/protocol.js	1385470	1385493	
-index	2654	Ztt	protocolObject5	online/protocol.js	1385494	1385516	
-index	2656	$2	packetsHelper1	online/packets.js	1385724	1385747	
-index	2657	g9	packetsHelper2	online/packets.js	1385748	1386563	
-index	2658	Y8t	packetsLimit1	online/packets.js	1386569	1386576	
-index	2659	K8t	packetsLimit2	online/packets.js	1386577	1386583	
-index	2660	j8t	packetsHelper3	online/packets.js	1386584	1386651	
-index	2661	Z8t	packetsHelper4	online/packets.js	1386651	1386734	
-index	2662	Jtt	packetsLimit3	online/packets.js	1386740	1386746	
-index	2663	Qtt	packetsLimit4	online/packets.js	1386747	1386753	
-index	2664	tet	packetsLimit5	online/packets.js	1386754	1386760	
-index	2665	J8t	packetsLimit6	online/packets.js	1386761	1386767	
-index	2666	PM	packetsLimit7	online/packets.js	1386768	1386774	
-index	2667	Q8t	packetsSettings1	online/packets.js	1386775	1387313	
-index	2668	eet	packetsResult1	online/packets.js	1387314	1387334	
-index	2669	tbt	packetsObject1	online/packets.js	1387335	1387369	
-index	2670	MH	packetsObject2	online/packets.js	1387370	1387458	
-index	2671	mb	packetsLimit8	online/packets.js	1387459	1387464	
-index	2672	P6	packetsLimit9	online/packets.js	1387465	1387471	
-index	2673	set	hashEventKey	online/packets.js	1387472	1387484	116
-index	2674	Rw	packetsHelper5	online/packets.js	1387485	1387521	
-index	2675	ebt	encodeSnapshotPacket	online/packets.js	1387522	1388923	116
-index	2676	net	decodeSnapshotPacket	online/packets.js	1388923	1390103	116
-index	2677	sbt	peekSnapshotTick	online/packets.js	1390109	1390182	116
-index	2678	SH	encodeInputPacket	online/packets.js	1390183	1390578	116
-index	2679	nbt	decodeInputPacket	online/packets.js	1390578	1390962	116
-index	2680	RH	hostValue1	online/host.js	1390968	1390977	
-index	2681	ibt	hostLimit1	online/host.js	1390978	1390983	
-index	2682	obt	hostLimit2	online/host.js	1390984	1390991	
-index	2683	abt	hostLimit3	online/host.js	1390992	1390998	
-index	2684	rbt	hostLimit4	online/host.js	1390999	1391006	
-index	2685	rI	hostValue2	online/host.js	1391007	1391014	
-index	2686	lbt	hostLimit5	online/host.js	1391015	1391023	
-index	2687	hbt	hostLimit6	online/host.js	1391024	1391031	
-index	2688	cbt	hostLimit7	online/host.js	1391032	1391039	
-index	2689	dbt	hostLimit8	online/host.js	1391040	1391047	
-index	2690	ubt	hostLimit9	online/host.js	1391048	1391054	
-index	2691	AH	hostLimit10	online/host.js	1391055	1391060	
-index	2692	fbt	hostLimit11	online/host.js	1391061	1391066	
-index	2693	$f	hostLimit12	online/host.js	1391067	1391073	
-index	2694	pbt	HostController1	online/host.js	1391074	1391767	
-index	2695	mbt	HostController2	online/host.js	1391767	1395185	
-index	2696	_4	predictionValue1	online/prediction.js	1395191	1395200	
-index	2697	TH	predictionLimit1	online/prediction.js	1395201	1395207	
-index	2698	gbt	predictionLimit2	online/prediction.js	1395208	1395215	
-index	2699	wbt	predictionLimit3	online/prediction.js	1395216	1395221	
-index	2700	bbt	predictionLimit4	online/prediction.js	1395222	1395230	
-index	2701	ybt	predictionLimit5	online/prediction.js	1395231	1395238	
-index	2702	xbt	predictionLimit6	online/prediction.js	1395239	1395245	
-index	2703	_H	predictionLimit7	online/prediction.js	1395246	1395252	
-index	2704	vbt	predictionLimit8	online/prediction.js	1395253	1395260	
-index	2705	kbt	predictionLimit9	online/prediction.js	1395261	1395266	
-index	2706	iet	predictionLimit10	online/prediction.js	1395267	1395272	
-index	2707	LH	predictionLimit11	online/prediction.js	1395273	1395278	
-index	2708	_T	predictionLimit12	online/prediction.js	1395279	1395285	
-index	2709	EH	PredictionController1	online/prediction.js	1395286	1395825	
-index	2710	Mbt	PredictionController2	online/prediction.js	1395825	1397175	
-index	2711	Sbt	predictionLimit13	online/prediction.js	1397181	1397187	
-index	2712	Rbt	predictionLimit14	online/prediction.js	1397188	1397194	
-index	2713	CH	predictionLimit15	online/prediction.js	1397195	1397201	
-index	2714	Abt	PredictionController3	online/prediction.js	1397202	1398258	
-index	2715	Tbt	predictionLimit16	online/prediction.js	1398264	1398270	
-index	2716	_bt	predictionLimit17	online/prediction.js	1398271	1398278	
-index	2717	Lbt	predictionLimit18	online/prediction.js	1398279	1398285	
-index	2718	Ebt	predictionHelper1	online/prediction.js	1398286	1398377	
-index	2719	Cbt	predictionHelper2	online/prediction.js	1398377	1398732	
-index	2720	Ibt	predictionHelper3	online/prediction.js	1398732	1398993	
-index	2721	w9	interpolateState	online/prediction.js	1398993	1399735	
-index	2722	IH	predictionLimit19	online/prediction.js	1399741	1399747	
-index	2723	Pbt	predictionLimit20	online/prediction.js	1399748	1399755	
-index	2724	zbt	predictionLimit21	online/prediction.js	1399756	1399762	
-index	2725	Dbt	predictionLimit22	online/prediction.js	1399763	1399770	
-index	2726	Obt	predictionLimit23	online/prediction.js	1399771	1399776	
-index	2727	PH	predictionLimit24	online/prediction.js	1399777	1399782	
-index	2728	Nbt	predictionLimit25	online/prediction.js	1399783	1399788	
-index	2729	Fbt	predictionValue2	online/prediction.js	1399789	1399795	
-index	2730	LT	predictionLimit26	online/prediction.js	1399796	1399800	
-index	2731	Bbt	predictionLimit27	online/prediction.js	1399801	1399806	
-index	2732	Wf	predictionLimit28	online/prediction.js	1399807	1399813	
-index	2733	zH	predictionLimit29	online/prediction.js	1399814	1399819	
-index	2734	Ubt	predictionLimit30	online/prediction.js	1399820	1399826	
-index	2735	DH	predictionSettings1	online/prediction.js	1399827	1400096	
-index	2736	OH	predictionHelper4	online/prediction.js	1400097	1400149	
-index	2737	Hbt	predictionHelper5	online/prediction.js	1400150	1400202	
-index	2738	Gbt	PredictionController4	online/prediction.js	1400203	1409294	
-index	2739	NH	connectionLimit1	online/connection.js	1409300	1409307	
-index	2740	$bt	connectionLimit2	online/connection.js	1409308	1409315	
-index	2741	FH	connectionLimit3	online/connection.js	1409316	1409322	
-index	2742	BH	connectionLimit4	online/connection.js	1409323	1409329	
-index	2743	Rv	connectionTable1	online/connection.js	1409330	1409356	
-index	2744	ET	connectionText1	online/connection.js	1409357	1409406	
-index	2745	Wbt	connectionText2	online/connection.js	1409407	1409450	
-index	2746	CT	connectionText3	online/connection.js	1409451	1409483	
-index	2747	UH	connectionText4	online/connection.js	1409484	1409548	
-index	2748	IT	connectionText5	online/connection.js	1409549	1409564	
-index	2749	HH	ConnectionController1	online/connection.js	1409565	1409641	
-index	2750	qbt	RoomClient	online/connection.js	1409641	1416027	115
-index	2751	oet	applyLobbyUpdate	online/transport.js	1416027	1416245	115
-index	2752	PT	transportLimit1	online/transport.js	1416251	1416257	
-index	2753	Xbt	transportLimit2	online/transport.js	1416258	1416266	
-index	2754	Vbt	transportObject1	online/transport.js	1416267	1416286	
-index	2755	Ybt	transportHelper1	online/transport.js	1416287	1416314	
-index	2756	aet	swapPageQuotesAndTildes	online/transport.js	1416315	1416359	113
-index	2757	lI	measureJsonStringContentBytes	online/transport.js	1416360	1416390	113
-index	2758	Kbt	splitPageMessage	online/transport.js	1416391	1416664	113
-index	2759	ret	PageMessageOutbox	online/transport.js	1416664	1417169	113
-index	2760	iO	isPageChunkBatch	online/transport.js	1417169	1417302	113
-index	2761	het	PageMessageInbox	online/transport.js	1417302	1417905	113
-index	2762	cet	transportHelper2	online/transport.js	1417905	1418001	
-index	2763	oO	transportHelper3	online/transport.js	1418001	1418139	
-index	2764	det	transportLimit3	online/transport.js	1418145	1418153	
-index	2765	jbt	transportLimit4	online/transport.js	1418154	1418162	
-index	2766	hI	transportLimit5	online/transport.js	1418163	1418169	
-index	2767	uet	transportLimit6	online/transport.js	1418170	1418178	
-index	2768	Zbt	transportHelper4	online/transport.js	1418179	1418206	
-index	2769	zM	readPageHostAnnouncement	online/transport.js	1418207	1418368	113
-index	2770	cI	transportHelper5	online/transport.js	1418368	1418485	
-index	2771	Jbt	readPageGuestAck	online/transport.js	1418485	1418608	113
-index	2772	Qbt	findPageHostAck	online/transport.js	1418608	1418763	113
-index	2773	tyt	encodePageHostMessage	online/transport.js	1418769	1418816	113
-index	2774	eyt	decodePageHostMessage	online/transport.js	1418817	1418922	113
-index	2775	fet	transportHelper6	online/transport.js	1418928	1418952	
-index	2776	dI	transportHelper7	online/transport.js	1418953	1419031	
-index	2777	syt	PageGuestConnection	online/transport.js	1419032	1421272	113
-index	2778	nyt	transportLimit7	online/transport.js	1421278	1421283	
-index	2779	GH	transportLimit8	online/transport.js	1421284	1421288	
-index	2780	$H	transportLimit9	online/transport.js	1421289	1421295	
-index	2781	iyt	transportLimit10	online/transport.js	1421296	1421304	
-index	2782	oyt	transportLimit11	online/transport.js	1421305	1421312	
-index	2783	ayt	transportLimit12	online/transport.js	1421313	1421321	
-index	2784	ryt	transportLimit13	online/transport.js	1421322	1421329	
-index	2785	lyt	transportValue1	online/transport.js	1421330	1421349	
-index	2786	hyt	transportLimit14	online/transport.js	1421350	1421357	
-index	2787	cyt	transportLimit15	online/transport.js	1421358	1421365	
-index	2788	dyt	transportValue2	online/transport.js	1421366	1421382	
-index	2789	WH	lobbyLimit1	online/lobby.js	1421383	1421391	
-index	2790	uyt	PageLobbyAuthority	online/lobby.js	1421392	1438633	114
-index	2791	zT	presenceLimit1	online/presence.js	1438639	1438645	
-index	2792	fyt	presenceLimit2	online/presence.js	1438646	1438653	
-index	2793	pyt	presenceLimit3	online/presence.js	1438654	1438661	
-index	2794	myt	presenceValue1	online/presence.js	1438662	1438678	
-index	2795	gyt	presenceLimit4	online/presence.js	1438679	1438686	
-index	2796	wyt	PageHostLoopback	online/presence.js	1438687	1439313	113
-index	2797	qH	PageRoomHost	online/presence.js	1439313	1443298	113
-index	2798	byt	presenceLimit5	online/presence.js	1443304	1443309	
-index	2799	yyt	presenceLimit6	online/presence.js	1443310	1443316	
-index	2800	xyt	presenceLimit7	online/presence.js	1443317	1443324	
-index	2801	vyt	presenceLimit8	online/presence.js	1443325	1443332	
-index	2802	kyt	presenceLimit9	online/presence.js	1443333	1443340	
-index	2803	Myt	presenceLimit10	online/presence.js	1443341	1443349	
-index	2804	Syt	presenceLimit11	online/presence.js	1443350	1443356	
-index	2805	XH	presenceLimit12	online/presence.js	1443357	1443363	
-index	2806	Ryt	presenceLimit13	online/presence.js	1443364	1443372	
-index	2807	Ayt	presenceLimit14	online/presence.js	1443373	1443380	
-index	2808	Av	presenceLimit15	online/presence.js	1443381	1443385	
-index	2809	Tyt	presenceLimit16	online/presence.js	1443386	1443393	
-index	2810	_yt	presenceLimit17	online/presence.js	1443394	1443401	
-index	2811	Lyt	presenceText1	online/presence.js	1443402	1443445	
-index	2812	b9	presenceText2	online/presence.js	1443446	1443461	
-index	2813	Eyt	PageRoomChannel	online/presence.js	1443462	1448430	113
-index	2814	Cyt	createPageCarrier	online/presence.js	1448430	1449963	111
-index	2817	zyt	socketOpenTimeoutMs	online/socket.js	1450451	1450458	111
-index	2818	Dyt	roomListTimeoutMs	online/socket.js	1450459	1450467	111
-index	2819	Oyt	frameBufferLimitBytes	online/socket.js	1450468	1450478	111
-index	2820	DT	serverUnreachableMessage	online/socket.js	1450479	1450513	111
-index	2821	Nyt	createWebSocketCarrier	online/socket.js	1450514	1451317	111
-index	2822	Fyt	pageRoomTimeoutMs	online/carriers.js	1451323	1451330	111
-index	2823	OT	carriersText1	online/carriers.js	1451331	1451349	
-index	2824	pet	carriersHelper1	online/carriers.js	1451350	1451375	
-index	2825	met	carriersHelper2	online/carriers.js	1451376	1451429	
-index	2826	Byt	pageCarrierEnvironment	online/carriers.js	1451430	1451474	111
-index	2827	NT	pageRoomPromise	online/carriers.js	1451479	1451486	111
-index	2828	Uyt	requestPageRoom	online/carriers.js	1451487	1451739	111
-index	2829	Hyt	discoverRoomCarrier	online/carriers.js	1451739	1451986	111
-index	2830	VH	carriersValue1	online/carriers.js	1451990	1451997	
-index	2831	Gyt	carriersSettings1	online/carriers.js	1452004	1452167	
-index	2832	$yt	createRoomClient	online/carriers.js	1452168	1452256	111
+index	2611	IM	RoomConnectionError	online/protocol/timeouts.js	1375519	1375580	
+index	2612	f9	withRoomTimeout	online/protocol/timeouts.js	1375580	1375711	
+index	2613	tO	scheduleTimeout	online/protocol/timeouts.js	1375717	1375778	
+index	2614	N8t	stableRoomValue	online/protocol/game.js	1375779	1375941	
+index	2615	Htt	roomGameDataHash	online/protocol/game.js	1375942	1376167	110
+index	2616	F8t	builtInById	online/protocol/game.js	1376168	1376200	
+index	2617	oI	resolveRoomAthlete	online/protocol/game.js	1376201	1376268	110
+index	2618	eO	buildRoomMatchConfig	online/protocol/game.js	1376268	1376445	110
+index	2619	Gtt	isValidSnapshotState	online/protocol/game.js	1376445	1377350	116
+index	2620	Sv	RoomTokenBucket	online/protocol/fields.js	1377350	1377583	110
+index	2621	S2	normalizeRoomText	online/protocol/fields.js	1377583	1377825	110
+index	2622	tl	isMessageRecord	online/protocol/fields.js	1377831	1377884	
+index	2623	Jn	isIntegerBetween	online/protocol/fields.js	1377885	1377948	
+index	2624	hy	roomProtocolVersion	online/protocol/fields.js	1377949	1377953	
+index	2625	p9	defaultPlayerName	online/protocol/fields.js	1377954	1377967	
+index	2626	ni	roomLimits	online/protocol/fields.js	1377968	1378060	110
+index	2627	B5	codeAlphabet	online/protocol/fields.js	1378061	1378088	
+index	2628	u5	codeLength	online/protocol/fields.js	1378089	1378093	
+index	2629	m9	normalizeRoomCode	online/protocol/fields.js	1378094	1378240	112
+index	2630	b1	isRoomIdentifier	online/protocol/fields.js	1378246	1378321	
+index	2631	$tt	isEncodedKey	online/protocol/fields.js	1378322	1378373	
+index	2632	_d	isBoolean	online/protocol/fields.js	1378374	1378399	
+index	2633	Wtt	isDuration	online/protocol/fields.js	1378400	1378458	
+index	2634	sO	parseRoomRules	online/protocol/rules.js	1378459	1378813	110
+index	2635	B8t	parseRoomAction	online/protocol/requests.js	1378813	1379972	110
+index	2636	U8t	parseEntryRequest	online/protocol/requests.js	1379972	1380203	
+index	2637	H8t	parseRoomHello	online/protocol/requests.js	1380203	1380447	110
+index	2638	aI	parseRoomClientMessage	online/protocol/requests.js	1380447	1380729	110
+index	2639	qtt	readRoomJSON	online/protocol/json.js	1380729	1380848	
+index	2640	Xtt	roomPhases	online/protocol/lobby.js	1380854	1380905	
+index	2641	G8t	refusalReasons	online/protocol/lobby.js	1380906	1380994	
+index	2642	$8t	parseLobbySeat	online/protocol/lobby.js	1380995	1381355	
+index	2643	Vtt	parseChatLine	online/protocol/lobby.js	1381355	1381574	
+index	2644	k5	parseBoundedList	online/protocol/lobby.js	1381574	1381738	
+index	2645	W8t	parseCustomRoster	online/protocol/lobby.js	1381738	1381925	
+index	2646	Ytt	parseLobbyPatch	online/protocol/lobby.js	1381925	1383087	110
+index	2647	q8t	requiredLobbyFields	online/protocol/lobby.js	1383093	1383206	
+index	2648	X8t	parseLobby	online/protocol/lobby.js	1383207	1383283	
+index	2649	kH	parseRoomMatchStart	online/protocol/responses.js	1383283	1383824	110
+index	2650	V8t	parseAuthoritySnapshot	online/protocol/responses.js	1383824	1384240	
+index	2651	Ktt	parseRoomSummary	online/protocol/responses.js	1384240	1384502	
+index	2652	nO	parseRoomHostMessage	online/protocol/responses.js	1384502	1385464	110
+index	2653	jtt	sha256RoundConstants	online/protocol/resume.js	1385470	1385493	
+index	2654	Ztt	sha256InitialState	online/protocol/resume.js	1385494	1385516	
+index	2656	$2	rotateRight32	online/protocol/resume.js	1385724	1385747	
+index	2657	g9	hashRoomKey	online/protocol/resume.js	1385748	1386563	
+index	2658	Y8t	roomPassCount	online/protocol/resume.js	1386569	1386576	
+index	2659	K8t	roomResumeWindow	online/protocol/resume.js	1386577	1386583	
+index	2660	j8t	makeRoomPass	online/protocol/resume.js	1386584	1386651	
+index	2661	Z8t	acceptsRoomPass	online/protocol/resume.js	1386651	1386734	
+index	2662	Jtt	snapshotPacketTag	online/codec/format.js	1386740	1386746	
+index	2663	Qtt	inputPacketTag	online/codec/format.js	1386747	1386753	
+index	2664	tet	maxInputTicks	online/codec/format.js	1386754	1386760	
+index	2665	J8t	minResendTicks	online/codec/format.js	1386761	1386767	
+index	2666	PM	noTimingSample	online/codec/format.js	1386768	1386774	
+index	2667	Q8t	roomEventCodes	online/codec/format.js	1386775	1387313	
+index	2668	eet	roomEventTypes	online/codec/snapshots.js	1387314	1387334	
+index	2669	tbt	roomEventIds	online/codec/snapshots.js	1387335	1387369	
+index	2670	MH	lowPriorityEvents	online/codec/snapshots.js	1387370	1387458	
+index	2671	mb	eventRecordBytes	online/codec/snapshots.js	1387459	1387464	
+index	2672	P6	eventUnitsPerMetre	online/codec/snapshots.js	1387465	1387471	
+index	2673	set	hashEventKey	online/codec/snapshots.js	1387472	1387484	116
+index	2674	Rw	clampInt16	online/codec/snapshots.js	1387485	1387521	
+index	2675	ebt	encodeSnapshotPacket	online/codec/snapshots.js	1387522	1388923	116
+index	2676	net	decodeSnapshotPacket	online/codec/snapshots.js	1388923	1390103	116
+index	2677	sbt	peekSnapshotTick	online/codec/snapshots.js	1390109	1390182	116
+index	2678	SH	encodeInputPacket	online/codec/inputs.js	1390183	1390578	116
+index	2679	nbt	decodeInputPacket	online/codec/inputs.js	1390578	1390962	116
+index	2680	RH	hostTickMs	online/host/timing.js	1390968	1390977	
+index	2681	ibt	snapshotEveryTicks	online/host/timing.js	1390978	1390983	
+index	2682	obt	maxCatchUpMs	online/host/timing.js	1390984	1390991	
+index	2683	abt	maxHeldInputTicks	online/host/timing.js	1390992	1390998	
+index	2684	rbt	activeDriverMs	online/host/timing.js	1390999	1391006	
+index	2685	rI	driverGraceTicks	online/host/timing.js	1391007	1391014	
+index	2686	lbt	loadTimeoutMs	online/host/timing.js	1391015	1391023	
+index	2687	hbt	heldSnapshotMs	online/host/timing.js	1391024	1391031	
+index	2688	cbt	feedJoinWaitMs	online/host/timing.js	1391032	1391039	
+index	2689	dbt	resultsGraceMs	online/host/timing.js	1391040	1391047	
+index	2690	ubt	maxFutureTicks	online/host/timing.js	1391048	1391054	
+index	2691	AH	eventResendTicks	online/host/timing.js	1391055	1391060	
+index	2692	fbt	extraFramesPerSlot	online/host/timing.js	1391061	1391066	
+index	2693	$f	feedRingSize	online/host/timing.js	1391067	1391073	
+index	2694	pbt	HostInputBuffer	online/host/inputs.js	1391074	1391767	
+index	2695	mbt	HostSession	online/host/session.js	1391767	1395185	
+index	2696	_4	ticksPerMs	online/client/clock.js	1395191	1395200	
+index	2697	TH	maxClockRateChange	online/client/clock.js	1395201	1395207	
+index	2698	gbt	clockGain	online/client/clock.js	1395208	1395215	
+index	2699	wbt	clockJumpTicks	online/client/clock.js	1395216	1395221	
+index	2700	bbt	clockWarmupMs	online/client/clock.js	1395222	1395230	
+index	2701	ybt	longFrameSeconds	online/client/clock.js	1395231	1395238	
+index	2702	xbt	frameDriftMs	online/client/clock.js	1395239	1395245	
+index	2703	_H	leadPaddingTicks	online/client/clock.js	1395246	1395252	
+index	2704	vbt	timingWindowMs	online/client/clock.js	1395253	1395260	
+index	2705	kbt	minLeadSamples	online/client/clock.js	1395261	1395266	
+index	2706	iet	timingBucketMs	online/client/clock.js	1395267	1395272	
+index	2707	LH	maxRttDeltaMs	online/client/clock.js	1395273	1395278	
+index	2708	_T	sentOffsetCapacity	online/client/clock.js	1395279	1395285	
+index	2709	EH	TimingWindow	online/client/clock.js	1395286	1395825	
+index	2710	Mbt	ClientClock	online/client/clock.js	1395825	1397175	
+index	2711	Sbt	eventTickTolerance	online/client/events.js	1397181	1397187	
+index	2712	Rbt	duplicateTickTolerance	online/client/events.js	1397188	1397194	
+index	2713	CH	eventHistoryTicks	online/client/events.js	1397195	1397201	
+index	2714	Abt	EventJournal	online/client/events.js	1397202	1398258	
+index	2715	Tbt	athleteCutDistance	online/client/interpolate.js	1398264	1398270	
+index	2716	_bt	ballCutDistance	online/client/interpolate.js	1398271	1398278	
+index	2717	Lbt	maxBlendSpeed	online/client/interpolate.js	1398279	1398285	
+index	2718	Ebt	mixCycle	online/client/interpolate.js	1398286	1398377	
+index	2719	Cbt	interpolateAthlete	online/client/interpolate.js	1398377	1398732	
+index	2720	Ibt	interpolateBall	online/client/interpolate.js	1398732	1398993	
+index	2721	w9	interpolateState	online/client/interpolate.js	1398993	1399735	
+index	2722	IH	correctionSeconds	online/client/session.js	1399741	1399747	
+index	2723	Pbt	ballCorrectionSeconds	online/client/session.js	1399748	1399755	
+index	2724	zbt	actionCorrectionSeconds	online/client/session.js	1399756	1399762	
+index	2725	Dbt	athleteCorrectionLimit	online/client/session.js	1399763	1399770	
+index	2726	Obt	ballCorrectionLimit	online/client/session.js	1399771	1399776	
+index	2727	PH	maxActionOffset	online/client/session.js	1399777	1399782	
+index	2728	Nbt	maxCorrectionSpeed	online/client/session.js	1399783	1399788	
+index	2729	Fbt	maxPredictionLead	online/client/session.js	1399789	1399795	
+index	2730	LT	correctionTickLimit	online/client/session.js	1399796	1399800	
+index	2731	Bbt	maxQueuedSnapshots	online/client/session.js	1399801	1399806	
+index	2732	Wf	inputHistoryCapacity	online/client/session.js	1399807	1399813	
+index	2733	zH	reportEveryMs	online/client/session.js	1399814	1399819	
+index	2734	Ubt	staleEventTicks	online/client/session.js	1399820	1399826	
+index	2735	DH	eventPredictionPolicy	online/client/session.js	1399827	1400096	
+index	2736	OH	newCorrection	online/client/session.js	1400097	1400149	
+index	2737	Hbt	cycleDelta	online/client/session.js	1400150	1400202	
+index	2738	Gbt	ClientSession	online/client/session.js	1400203	1409294	
+index	2739	NH	connectTimeoutMs	online/client/connection.js	1409300	1409307	
+index	2740	$bt	reconnectTimeoutMs	online/client/connection.js	1409308	1409315	
+index	2741	FH	silenceTimeoutMs	online/client/connection.js	1409316	1409322	
+index	2742	BH	heartbeatMs	online/client/connection.js	1409323	1409329	
+index	2743	Rv	retryDelaysMs	online/client/connection.js	1409330	1409356	
+index	2744	ET	lineLostMessage	online/client/connection.js	1409357	1409406	
+index	2745	Wbt	unreachableMessage	online/client/connection.js	1409407	1409450	
+index	2746	CT	noAnswerMessage	online/client/connection.js	1409451	1409483	
+index	2747	UH	invalidCodeMessage	online/client/connection.js	1409484	1409548	
+index	2748	IT	cancelledMessage	online/client/connection.js	1409549	1409564	
+index	2749	HH	LineDroppedError	online/client/connection.js	1409565	1409641	
+index	2750	qbt	RoomClient	online/client/connection.js	1409641	1416027	115
+index	2751	oet	applyLobbyUpdate	online/client/lobby.js	1416027	1416245	115
+index	2752	PT	maxChunkBytes	online/page/chunks.js	1416251	1416257	
+index	2753	Xbt	maxPartialCharacters	online/page/chunks.js	1416258	1416266	
+index	2754	Vbt	pageTextEncoder	online/page/chunks.js	1416267	1416286	
+index	2755	Ybt	utf8Length	online/page/chunks.js	1416287	1416314	
+index	2756	aet	swapPageQuotesAndTildes	online/page/chunks.js	1416315	1416359	113
+index	2757	lI	measureJsonStringContentBytes	online/page/chunks.js	1416360	1416390	113
+index	2758	Kbt	splitPageMessage	online/page/chunks.js	1416391	1416664	113
+index	2759	ret	PageMessageOutbox	online/page/chunks.js	1416664	1417169	113
+index	2760	iO	isPageChunkBatch	online/page/chunks.js	1417169	1417302	113
+index	2761	het	PageMessageInbox	online/page/chunks.js	1417302	1417905	113
+index	2762	cet	encodePageBytes	online/page/chunks.js	1417905	1418001	
+index	2763	oO	decodePageBytes	online/page/chunks.js	1418001	1418139	
+index	2764	det	pagePresenceBudget	online/page/headers.js	1418145	1418153	
+index	2765	jbt	pageSnapshotBudget	online/page/headers.js	1418154	1418162	
+index	2766	hI	pageHostExpiryMs	online/page/headers.js	1418163	1418169	
+index	2767	uet	pageCloseGraceMs	online/page/headers.js	1418170	1418178	
+index	2768	Zbt	pageHostHeader	online/page/headers.js	1418179	1418206	
+index	2769	zM	readPageHostAnnouncement	online/page/headers.js	1418207	1418368	113
+index	2770	cI	readPageOffer	online/page/headers.js	1418368	1418485	
+index	2771	Jbt	readPageGuestAck	online/page/headers.js	1418485	1418608	113
+index	2772	Qbt	findPageHostAck	online/page/headers.js	1418608	1418763	113
+index	2773	tyt	encodePageHostMessage	online/page/headers.js	1418769	1418816	113
+index	2774	eyt	decodePageHostMessage	online/page/headers.js	1418817	1418922	113
+index	2775	fet	newPageStream	online/page/headers.js	1418928	1418952	
+index	2776	dI	pageProgress	online/page/headers.js	1418953	1419031	
+index	2777	syt	PageGuestConnection	online/page/guest.js	1419032	1421272	113
+index	2778	nyt	countdownSeconds	online/host/limits.js	1421278	1421283	
+index	2779	GH	rematchSeconds	online/host/limits.js	1421284	1421288	
+index	2780	$H	hostTransferMs	online/host/limits.js	1421289	1421295	
+index	2781	iyt	seatReleaseMs	online/host/limits.js	1421296	1421304	
+index	2782	oyt	minimumResultsMs	online/host/limits.js	1421305	1421312	
+index	2783	ayt	resultsTimeoutMs	online/host/limits.js	1421313	1421321	
+index	2784	ryt	overrideWindowMs	online/host/limits.js	1421322	1421329	
+index	2785	lyt	emptyRoomExpiryMs	online/host/limits.js	1421330	1421349	
+index	2786	hyt	pingIntervalMs	online/host/limits.js	1421350	1421357	
+index	2787	cyt	kickDurationMs	online/host/limits.js	1421358	1421365	
+index	2788	dyt	maxRetainedClients	online/host/limits.js	1421366	1421382	
+index	2789	WH	pingSequenceMask	online/host/limits.js	1421383	1421391	
+index	2790	uyt	PageLobbyAuthority	online/host/lobby.js	1421392	1438633	114
+index	2791	zT	guestExpiryMs	online/page/host.js	1438639	1438645	
+index	2792	fyt	congestedAckExpiryMs	online/page/host.js	1438646	1438653	
+index	2793	pyt	pageHeartbeatMs	online/page/host.js	1438654	1438661	
+index	2794	myt	maxGuestStreams	online/page/host.js	1438662	1438678	
+index	2795	gyt	maxKnownStreams	online/page/host.js	1438679	1438686	
+index	2796	wyt	PageHostLoopback	online/page/host.js	1438687	1439313	113
+index	2797	qH	PageRoomHost	online/page/host.js	1439313	1443298	113
+index	2798	byt	activePollMs	online/page/channel.js	1443304	1443309	
+index	2799	yyt	idlePollMs	online/page/channel.js	1443310	1443316	
+index	2800	xyt	findHostTimeoutMs	online/page/channel.js	1443317	1443324	
+index	2801	vyt	joinPageTimeoutMs	online/page/channel.js	1443325	1443332	
+index	2802	kyt	electionDelayMs	online/page/channel.js	1443333	1443340	
+index	2803	Myt	candidateDelayMs	online/page/channel.js	1443341	1443349	
+index	2804	Syt	candidateTickTolerance	online/page/channel.js	1443350	1443356	
+index	2805	XH	offlineGraceMs	online/page/channel.js	1443357	1443363	
+index	2806	Ryt	onlineWarmupMs	online/page/channel.js	1443364	1443372	
+index	2807	Ayt	slowPollMs	online/page/channel.js	1443373	1443380	
+index	2808	Av	slowPollLimit	online/page/channel.js	1443381	1443385	
+index	2809	Tyt	listingRefreshMs	online/page/channel.js	1443386	1443393	
+index	2810	_yt	offerRefreshMs	online/page/channel.js	1443394	1443401	
+index	2811	Lyt	pageUnreachableMessage	online/page/channel.js	1443402	1443445	
+index	2812	b9	pageCancelledMessage	online/page/channel.js	1443446	1443461	
+index	2813	Eyt	PageRoomChannel	online/page/channel.js	1443462	1448430	113
+index	2814	Cyt	createPageCarrier	online/page/carrier.js	1448430	1449963	111
+index	2817	zyt	socketOpenTimeoutMs	online/transports/socket.js	1450451	1450458	111
+index	2818	Dyt	roomListTimeoutMs	online/transports/socket.js	1450459	1450467	111
+index	2819	Oyt	frameBufferLimitBytes	online/transports/socket.js	1450468	1450478	111
+index	2820	DT	serverUnreachableMessage	online/transports/socket.js	1450479	1450513	111
+index	2821	Nyt	createWebSocketCarrier	online/transports/socket.js	1450514	1451317	111
+index	2822	Fyt	pageRoomTimeoutMs	online/transports/discovery.js	1451323	1451330	111
+index	2823	OT	roomStorageKey	online/transports/discovery.js	1451331	1451349	
+index	2824	pet	roomNow	online/transports/discovery.js	1451350	1451375	
+index	2825	met	randomRoomWord	online/transports/discovery.js	1451376	1451429	
+index	2826	Byt	pageCarrierEnvironment	online/transports/discovery.js	1451430	1451474	111
+index	2827	NT	pageRoomPromise	online/transports/discovery.js	1451479	1451486	111
+index	2828	Uyt	requestPageRoom	online/transports/discovery.js	1451487	1451739	111
+index	2829	Hyt	discoverRoomCarrier	online/transports/discovery.js	1451739	1451986	111
+index	2830	VH	lastRoomNote	online/client/visit.js	1451990	1451997	
+index	2831	Gyt	roomVisitStorage	online/client/visit.js	1452004	1452167	
+index	2832	$yt	createRoomClient	online/transports/client.js	1452168	1452256	111
 index	2833	Wyt	maxCatchUpTicks	match/session.js	1452262	1452267	
 index	2834	y9	tickTolerance	match/session.js	1452268	1452275	
 index	2835	qyt	driftCorrection	match/session.js	1452276	1452283	
@@ -2904,7 +2904,7 @@ index	3021	Lw	frostColor	presentation/powers.js	1576861	1576881
 index	3022	mvt	PowerEffects	presentation/powers.js	1576882	1584473	
 index	3023	gvt	impactFrameSeconds	presentation/impact.js	1584479	1584487	
 index	3024	AG	doubleFrameSeconds	presentation/impact.js	1584488	1584495	
-index	3025	wvt	longFrameSeconds	presentation/impact.js	1584496	1584502	
+index	3025	wvt	impactLongFrameSeconds	presentation/impact.js	1584496	1584502	
 index	3026	TG	impactCapacity	presentation/impact.js	1584503	1584507	
 index	3027	_G	impactWindowSeconds	presentation/impact.js	1584508	1584515	
 index	3028	LG	jitterSeed	presentation/impact.js	1584516	1584606	
@@ -6237,16 +6237,16 @@ index	6445	NN	creatorSeed	modes/creator/draft/roll.js	3692936	3692974
 index	6446	SK	rollAthlete	modes/creator/draft/roll.js	3692975	3693149	
 index	6447	mVt	rollSection	modes/creator/draft/roll.js	3693149	3693358	
 index	6448	gVt	suggestPlayerName	modes/creator/draft/roll.js	3693364	3693434	112
-index	6449	Uot	getRoomReloadAction	ui/online.js	3693435	3693520	112
-index	6450	wVt	roomPhaseLabels	ui/online.js	3693521	3693608	112
-index	6451	bVt	OnlineDirectoryScreen	ui/online.js	3693609	3698070	112
-index	6452	yVt	NoLinePanel	ui/online.js	3698070	3698719	112
-index	6453	xVt	lobbyChatPresets	ui/online.js	3698725	3698895	115
-index	6454	tM	lobbyHostFocusOrder	ui/online.js	3698896	3698943	115
-index	6455	vVt	lobbyTeamZeroLabelWidths	ui/online.js	3698944	3698961	115
-index	6456	kVt	LobbyScreen	ui/online.js	3698962	3709116	115
-index	6457	MVt	formatSpectatorSummary	ui/online.js	3709122	3709266	115
-index	6458	SVt	LobbyCourtPicker	ui/online.js	3709267	3709594	115
+index	6449	Uot	getRoomReloadAction	ui/online/directory/screen.js	3693435	3693520	112
+index	6450	wVt	roomPhaseLabels	ui/online/directory/screen.js	3693521	3693608	112
+index	6451	bVt	OnlineDirectoryScreen	ui/online/directory/screen.js	3693609	3698070	112
+index	6452	yVt	NoLinePanel	ui/online/directory/screen.js	3698070	3698719	112
+index	6453	xVt	lobbyChatPresets	ui/online/lobby/screen.js	3698725	3698895	115
+index	6454	tM	lobbyHostFocusOrder	ui/online/lobby/screen.js	3698896	3698943	115
+index	6455	vVt	lobbyTeamZeroLabelWidths	ui/online/lobby/screen.js	3698944	3698961	115
+index	6456	kVt	LobbyScreen	ui/online/lobby/screen.js	3698962	3709116	115
+index	6457	MVt	formatSpectatorSummary	ui/online/lobby/screen.js	3709122	3709266	115
+index	6458	SVt	LobbyCourtPicker	ui/online/lobby/court-picker.js	3709267	3709594	115
 index	6459	RVt	directionDescriptions	modes/gym/moves.js	3709600	3709730	
 index	6460	AVt	triggerDescriptions	modes/gym/moves.js	3709731	3709786	
 index	6461	RK	deviceInstruction	modes/gym/moves.js	3709787	3709899	
@@ -6383,7 +6383,7 @@ lantern	13	wt	jadeLight	courts/venues/lantern.js	853	865
 lantern	14	n0	foodIcons	courts/venues/lantern.js	866	993	
 lantern	15	oo	foodPaths	courts/venues/lantern.js	994	4266	
 lantern	16	G	drawMarketIcon	courts/venues/lantern.js	4267	4718	
-lantern	17	kt	drawStallBoard	courts/venues/lantern.js	4718	5362	
+lantern	17	kt	drawStallBoard	courts/venues/lantern.js	4718	5362	58
 lantern	18	ao	drawStallBanner	courts/venues/lantern.js	5362	5712	
 lantern	19	$0	paintMenu	courts/venues/lantern.js	5712	6077	
 lantern	20	E	stallSign	courts/venues/lantern.js	6083	6134	
@@ -6406,8 +6406,8 @@ lantern	36	bo	lanternDropGLSL	courts/venues/lantern.js	21135	21336
 lantern	37	mo	lanternGlowVertexGLSL	courts/venues/lantern.js	21337	22152	
 lantern	38	vo	lanternGlowFragmentGLSL	courts/venues/lantern.js	22153	22292	
 lantern	39	yo	lanternGeometry	courts/venues/lantern.js	22293	23494	
-lantern	40	xo	activeRipple	courts/venues/lantern.js	23500	23527	
-lantern	41	go	LanternStrings	courts/venues/lantern.js	23528	27344	
+lantern	40	xo	activeRipple	courts/venues/lantern.js	23500	23527	58
+lantern	41	go	LanternStrings	courts/venues/lantern.js	23528	27344	58
 lantern	42	et	roomColors	courts/venues/lantern.js	27350	27414	
 lantern	43	st	stockColors	courts/venues/lantern.js	27415	27479	
 lantern	44	h0	drawSilhouette	courts/venues/lantern.js	27480	27970	
@@ -6421,7 +6421,7 @@ lantern	51	So	jointMatrix	courts/venues/lantern.js	32074	32083
 lantern	52	rt	jointRotation	courts/venues/lantern.js	32084	32093	
 lantern	53	Co	MarketRig	courts/venues/lantern.js	32094	33575	
 lantern	54	Lo	addVendor	courts/venues/lantern.js	33575	35749	
-lantern	55	Ro	updateVendor	courts/venues/lantern.js	35749	36538	
+lantern	55	Ro	updateVendor	courts/venues/lantern.js	35749	36538	58
 lantern	56	Po	addCat	courts/venues/lantern.js	36538	37799	
 lantern	57	To	updateCat	courts/venues/lantern.js	37799	38389	
 lantern	58	M0	bambooColor	courts/venues/lantern.js	38395	38407	
@@ -6431,8 +6431,8 @@ lantern	61	b0	addPot	courts/venues/lantern.js	39298	39884
 lantern	62	K0	stackBowls	courts/venues/lantern.js	39890	40044	
 lantern	63	Ct	arrangeBottles	courts/venues/lantern.js	40045	40382	
 lantern	64	Eo	hangGoods	courts/venues/lantern.js	40383	40669	
-lantern	65	zo	buildCounter	courts/venues/lantern.js	40670	47592	
-lantern	66	K	buildFoodStall	courts/venues/lantern.js	47592	51768	
+lantern	65	zo	buildCounter	courts/venues/lantern.js	40670	47592	58
+lantern	66	K	buildFoodStall	courts/venues/lantern.js	47592	51768	58
 lantern	67	Io	stallDirection	courts/venues/lantern.js	51774	51865	
 lantern	68	x0	buildStallRoof	courts/venues/lantern.js	51866	53317	
 lantern	69	e0	stockCounter	courts/venues/lantern.js	53317	55205	
@@ -6455,18 +6455,18 @@ lantern	85	qo	addPuppet	courts/venues/lantern.js	64877	65059
 lantern	86	jo	updatePuppet	courts/venues/lantern.js	65059	65291	
 lantern	87	Fo	addWalker	courts/venues/lantern.js	65291	67143	
 lantern	88	Go	updateWalker	courts/venues/lantern.js	67143	67621	
-lantern	89	Uo	animateScooter	courts/venues/lantern.js	67621	69178	
+lantern	89	Uo	animateScooter	courts/venues/lantern.js	67621	69178	58
 lantern	90	Yo	stringFlags	courts/venues/lantern.js	69178	69692	
 lantern	91	U0	stackMarketCrates	courts/venues/lantern.js	69698	69908	
 lantern	92	_o	addParasol	courts/venues/lantern.js	69909	69979	
-lantern	93	Vo	addSkyLanterns	courts/venues/lantern.js	69980	72267	
+lantern	93	Vo	addSkyLanterns	courts/venues/lantern.js	69980	72267	58
 lantern	94	$o	marketShade	courts/venues/lantern.js	72273	72374	
 lantern	95	k0	rippleCount	courts/venues/lantern.js	72375	72379	
-lantern	96	Y0	PuddleRipples	courts/venues/lantern.js	72380	73142	
+lantern	96	Y0	PuddleRipples	courts/venues/lantern.js	72380	73142	58
 lantern	97	A0	festivalColors	courts/venues/lantern.js	73148	73199	
 lantern	98	Ko	addMarketArcade	courts/venues/lantern.js	73200	78371	
 lantern	99	Xo	buildFarShops	courts/venues/lantern.js	78371	78759	
-lantern	100	Qo	assembleNightMarket	courts/venues/lantern.js	78759	81025	
+lantern	100	Qo	assembleNightMarket	courts/venues/lantern.js	78759	81025	58
 lantern	101	Jo	addFoodCarts	courts/venues/lantern.js	81025	83346	
 lantern	102	dt	archRed	courts/venues/lantern.js	83352	83364	
 lantern	103	ta	buildLanternArch	courts/venues/lantern.js	83365	84524	
@@ -6474,7 +6474,7 @@ lantern	104	oa	paintCentralLantern	courts/venues/lantern.js	84524	85384
 lantern	105	i0	centralRadius	courts/venues/lantern.js	85390	85396	
 lantern	106	P	centralOffset	courts/venues/lantern.js	85397	85404	
 lantern	107	o0	envelopeProfile	courts/venues/lantern.js	85405	85536	
-lantern	108	aa	addGiantLantern	courts/venues/lantern.js	85537	88567	
+lantern	108	aa	addGiantLantern	courts/venues/lantern.js	85537	88567	58
 lantern	109	ea	lightGiantLantern	courts/venues/lantern.js	88567	88893	
 lantern	110	sa	lanternSupports	courts/venues/lantern.js	88893	90361	
 lantern	111	na	lanternLook	courts/venues/lantern.js	90367	90800	
@@ -6490,12 +6490,12 @@ lantern	120	ra	marketCrowd	courts/venues/lantern.js	91014	92392
 lantern	121	H	foodStand	courts/venues/lantern.js	92393	92455	
 lantern	122	Pt	marketStands	courts/venues/lantern.js	92456	92972	
 lantern	123	ia	streetModules	courts/venues/lantern.js	92973	93030	
-lantern	124	ca	addMarketFence	courts/venues/lantern.js	93031	94572	
-lantern	125	fa	lightMarketStreets	courts/venues/lantern.js	94572	95991	
-lantern	126	da	buildStreetFront	courts/venues/lantern.js	95991	99685	
+lantern	124	ca	addMarketFence	courts/venues/lantern.js	93031	94572	58
+lantern	125	fa	lightMarketStreets	courts/venues/lantern.js	94572	95991	58
+lantern	126	da	buildStreetFront	courts/venues/lantern.js	95991	99685	58
 lantern	127	pa	buildCentralMarket	courts/venues/lantern.js	99685	100488	
 lantern	128	ha	wetSlabsGLSL	courts/venues/lantern.js	100494	101846	
-lantern	129	Ma	buildLanternRow	courts/venues/lantern.js	101847	107565	
+lantern	129	Ma	buildLanternRow	courts/venues/lantern.js	101847	107565	58
 lights	2	v	addFixture	courts/props/lights.js	115	787	48
 lights	3	b	tintLamp	courts/props/lights.js	793	838	
 lights	4	L	addPendantLamp	courts/props/lights.js	839	2100	48
@@ -6510,7 +6510,7 @@ mirage	9	fo	headlightVertexGLSL	courts/venues/mirage.js	691	1752
 mirage	10	ho	headlightFragmentGLSL	courts/venues/mirage.js	1753	2196	
 mirage	11	uo	beamVertexGLSL	courts/venues/mirage.js	2197	2966	
 mirage	12	po	beamFragmentGLSL	courts/venues/mirage.js	2967	3214	
-mirage	13	mo	DriveInLights	courts/venues/mirage.js	3215	4461	
+mirage	13	mo	DriveInLights	courts/venues/mirage.js	3215	4461	56
 mirage	14	Z0	roundCarSection	courts/venues/mirage.js	4461	4749	
 mirage	15	ct	cometBody	courts/venues/mirage.js	4755	4925	
 mirage	16	vo	cometRoof	courts/venues/mirage.js	4926	5065	
@@ -6541,18 +6541,18 @@ mirage	40	E	carPoint	courts/venues/mirage.js	13279	13383
 mirage	41	wo	carSeats	courts/venues/mirage.js	13384	14403	
 mirage	42	So	buildParking	courts/venues/mirage.js	14404	14557	
 mirage	43	G	smoothDunes	courts/venues/mirage.js	14563	14578	
-mirage	44	H	duneHeight	courts/venues/mirage.js	14579	14928	
+mirage	44	H	duneHeight	courts/venues/mirage.js	14579	14928	56
 mirage	45	F0	sandColor	courts/venues/mirage.js	14934	14946	
 mirage	46	To	sandPaintGLSL	courts/venues/mirage.js	14947	15537	
 mirage	47	Ao	buildSand	courts/venues/mirage.js	15538	16409	
 mirage	48	Lo	mesaRows	courts/venues/mirage.js	16415	17089	
-mirage	49	Co	buildMesas	courts/venues/mirage.js	17090	20887	
+mirage	49	Co	buildMesas	courts/venues/mirage.js	17090	20887	56
 mirage	50	Ot	addDesertPlant	courts/venues/mirage.js	20887	21900	
 mirage	51	Po	addPylon	courts/venues/mirage.js	21900	23254	
 mirage	52	Ro	addPowerLines	courts/venues/mirage.js	23254	24147	
 mirage	53	Io	addDustDevils	courts/venues/mirage.js	24147	26869	
-mirage	54	Eo	addTumbleweed	courts/venues/mirage.js	26869	28286	
-mirage	55	Oo	buildDesert	courts/venues/mirage.js	28286	29200	
+mirage	54	Eo	addTumbleweed	courts/venues/mirage.js	26869	28286	56
+mirage	55	Oo	buildDesert	courts/venues/mirage.js	28286	29200	56
 mirage	56	W	orbitOffset	courts/venues/mirage.js	29206	29212	
 mirage	57	r0	orbitRadius	courts/venues/mirage.js	29213	29219	
 mirage	58	N0	ticketCream	courts/venues/mirage.js	29220	29232	
@@ -6579,9 +6579,9 @@ mirage	78	Ko	addMotelSign	courts/venues/mirage.js	35056	38066
 mirage	79	Uo	paintMotelWindow	courts/venues/mirage.js	38072	38845	
 mirage	80	Wo	buildMotel	courts/venues/mirage.js	38846	42670	
 mirage	81	_o	addSnackBar	courts/venues/mirage.js	42670	45573	
-mirage	82	Bo	buildRoadside	courts/venues/mirage.js	45573	45652	
+mirage	82	Bo	buildRoadside	courts/venues/mirage.js	45573	45652	56
 mirage	83	Q0	skyLights	courts/venues/mirage.js	45658	45738	
-mirage	84	Xo	addDesertSky	courts/venues/mirage.js	45739	52075	
+mirage	84	Xo	addDesertSky	courts/venues/mirage.js	45739	52075	56
 mirage	85	dt	oasisInk	courts/venues/mirage.js	52081	52093	
 mirage	86	o0	oasisCream	courts/venues/mirage.js	52094	52106	
 mirage	87	ut	oasisTeal	courts/venues/mirage.js	52107	52119	
@@ -6611,15 +6611,15 @@ mirage	110	ie	filmButtesGLSL	courts/venues/mirage.js	61139	63353
 mirage	111	ne	filmActorsGLSL	courts/venues/mirage.js	63354	66409	
 mirage	112	le	filmSunsGLSL	courts/venues/mirage.js	66410	67672	
 mirage	113	ce	filmStepsGLSL	courts/venues/mirage.js	67673	70065	
-mirage	114	e0	filmScenes	courts/venues/mirage.js	70066	70456	
+mirage	114	e0	filmScenes	courts/venues/mirage.js	70066	70456	56
 mirage	115	mt	filmDuration	courts/venues/mirage.js	70457	70487	
 mirage	116	vt	filmFade	courts/venues/mirage.js	70488	70494	
-mirage	117	re	filmShader	courts/venues/mirage.js	70495	77330	
-mirage	118	fe	DriveInFilm	courts/venues/mirage.js	77331	81802	
+mirage	117	re	filmShader	courts/venues/mirage.js	70495	77330	56
+mirage	118	fe	DriveInFilm	courts/venues/mirage.js	77331	81802	56
 mirage	119	Y	screenWidth	courts/venues/mirage.js	81808	81815	
 mirage	120	l0	screenHeight	courts/venues/mirage.js	81816	81822	
 mirage	121	$	screenBottom	courts/venues/mirage.js	81823	81829	
-mirage	122	k	screenLayout	courts/venues/mirage.js	81830	81865	
+mirage	122	k	screenLayout	courts/venues/mirage.js	81830	81865	56
 mirage	123	Dt	projectorPosition	courts/venues/mirage.js	81866	81881	
 mirage	124	he	marqueeInk	courts/venues/mirage.js	81882	81894	
 mirage	125	m0	marqueeCream	courts/venues/mirage.js	81895	81907	
@@ -6627,8 +6627,8 @@ mirage	126	bt	marqueeTeal	courts/venues/mirage.js	81908	81920
 mirage	127	xt	marqueeRed	courts/venues/mirage.js	81921	81933	
 mirage	128	yt	marqueeGold	courts/venues/mirage.js	81934	81946	
 mirage	129	t0	screenDepth	courts/venues/mirage.js	81947	81977	
-mirage	130	de	buildScreen	courts/venues/mirage.js	81978	84055	
-mirage	131	ue	addProjectionBeam	courts/venues/mirage.js	84055	86759	
+mirage	130	de	buildScreen	courts/venues/mirage.js	81978	84055	56
+mirage	131	ue	addProjectionBeam	courts/venues/mirage.js	84055	86759	56
 mirage	132	pe	boothInk	courts/venues/mirage.js	86765	86777	
 mirage	133	R	boothCream	courts/venues/mirage.js	86778	86789	
 mirage	134	D	boothTeal	courts/venues/mirage.js	86790	86801	
@@ -6645,10 +6645,10 @@ mirage	144	ge	addProjectionBooth	courts/venues/mirage.js	95758	97965
 mirage	145	Me	addDecorativeLamps	courts/venues/mirage.js	97965	101377	
 mirage	146	ke	buildDriveIn	courts/venues/mirage.js	101377	101416	
 mirage	147	Ft	mirageFog	courts/venues/mirage.js	101422	101434	
-mirage	148	we	mirageLook	courts/venues/mirage.js	101435	101855	
+mirage	148	we	mirageLook	courts/venues/mirage.js	101435	101855	56
 mirage	149	gt	filmTint	courts/venues/mirage.js	101856	101873	
 mirage	150	Mt	mirageChants	courts/venues/mirage.js	101874	102113	
-mirage	151	Re	buildMirage	courts/venues/mirage.js	102114	107165	
+mirage	151	Re	buildMirage	courts/venues/mirage.js	102114	107165	56
 morro	7	X0	morroLumenMap	courts/venues/morro.js	662	679	
 morro	8	So	lumenRect	courts/venues/morro.js	680	700	
 morro	9	lt	lumenLayer	courts/venues/morro.js	701	1834	

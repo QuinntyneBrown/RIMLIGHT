@@ -1,6 +1,6 @@
 // Profile schema, filtering, migration and save retry. See issues 016.
 
-import { protocolText1 } from '../online/protocol.js'
+import { defaultPlayerName } from '../online/protocol/fields.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
 import { courts } from '../catalog/courts.js'
 import { validateAthlete } from '../catalog/validation.js'
@@ -50,7 +50,7 @@ const emptyRecords = () => ({
 });
 // Start PLAYER 1 with fresh settings, zeroed records, no campaign or custom players and the tutorial still pending.
 const createDefaultProfile = () => ({
-  name: protocolText1,
+  name: defaultPlayerName,
   settings: defaultSettings(),
   circuit: null,
   customs: [],

@@ -29,6 +29,7 @@ const headlightFragmentGLSL = `
 const beamFragmentGLSL = `
   varying vec3 vQ; varying vec4 vC;
   void main() { float s = 1.0 - min( 1.0, abs( vQ.x ) / max( vQ.z, 1e-4 ) ), e = s * s * ( 3.0 - 2.0 * s ), a = 1.0 - vQ.y; gl_FragColor = vec4( vC.rgb * e * a * a * smoothstep( 0.0, 0.04, vQ.y ), 1.0 ); }`;
+// Batch all lamps and only positive-length beams, then decay each flash exponentially while waiting 0.36 seconds for the next pulse in the sequence.
 class DriveInLights {
   at = [];
   dir = [];
@@ -41,23 +42,23 @@ class DriveInLights {
   wait = 0;
   strength = 0;
   add(at, direction, color, size, intensity, beam, phase) {
-    const value = Math.hypot(direction[0], direction[1], direction[2]) || 1;
-    const color2 = newColor(size).multiplyScalar(intensity);
+    const directionLength = Math.hypot(direction[0], direction[1], direction[2]) || 1;
+    const lampColor = newColor(size).multiplyScalar(intensity);
     this.at.push(at[0], at[1], at[2], color);
-    this.dir.push(direction[0] / value, direction[1] / value, direction[2] / value, beam);
-    this.col.push(color2.r, color2.g, color2.b, phase);
-    this.beam.push(color2.r * .045, color2.g * .045, color2.b * .045, phase);
+    this.dir.push(direction[0] / directionLength, direction[1] / directionLength, direction[2] / directionLength, beam);
+    this.col.push(lampColor.r, lampColor.g, lampColor.b, phase);
+    this.beam.push(lampColor.r * .045, lampColor.g * .045, lampColor.b * .045, phase);
   }
   finish(court) {
-    const apply = (name, vertexShader, fragmentShader, value, renderOrder, callback) => {
+    const addInstancedMesh = (name, vertexShader, fragmentShader, value, renderOrder, callback) => {
       const length = this.at.length / 4;
-      const apply2 = value2 => new InstancedBufferAttribute(Float32Array.from(value2.filter((item, index) => callback(index >> 2))), 4);
+      const apply = value2 => new InstancedBufferAttribute(Float32Array.from(value2.filter((item, index) => callback(index >> 2))), 4);
       const instancedBufferGeometry = new InstancedBufferGeometry();
       instancedBufferGeometry.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
       instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-      instancedBufferGeometry.setAttribute("aAt", apply2(this.at));
-      instancedBufferGeometry.setAttribute("aDir", apply2(this.dir));
-      instancedBufferGeometry.setAttribute("aCol", apply2(value));
+      instancedBufferGeometry.setAttribute("aAt", apply(this.at));
+      instancedBufferGeometry.setAttribute("aDir", apply(this.dir));
+      instancedBufferGeometry.setAttribute("aCol", apply(value));
       instancedBufferGeometry.instanceCount = Array.from({
         length
       }, (first, second) => second).filter(callback).length;
@@ -82,8 +83,8 @@ class DriveInLights {
         reflect: false
       });
     };
-    apply("headlamps", headlightVertexGLSL, headlightFragmentGLSL, this.col, 12, () => true);
-    apply("headbeams", beamVertexGLSL, beamFragmentGLSL, this.beam, 11, value => this.beam[value * 4 + 3] > 0);
+    addInstancedMesh("headlamps", headlightVertexGLSL, headlightFragmentGLSL, this.col, 12, () => true);
+    addInstancedMesh("headbeams", beamVertexGLSL, beamFragmentGLSL, this.beam, 11, value => this.beam[value * 4 + 3] > 0);
   }
   flash(duration, strength = 1) {
     this.left = duration;
@@ -650,14 +651,15 @@ function buildParking(court) {
   return driveInLights;
 }
 const smoothDunes = MathUtils.smoothstep;
+// Return ground height in metres at world X and Z, blending the two raised parking rows into rolling dunes beyond the lot.
 function duneHeight(x, z) {
-  const value = Math.abs(x);
-  const value2 = -z;
-  const value3 = (smoothDunes(value2, 10.6, 11.4) * frontRowY + smoothDunes(value2, 16.8, 17.8) * (backRowY - frontRowY) - smoothDunes(value2, 23.6, 27) * backRowY) * (1 - smoothDunes(value, 23.4, 29));
-  const maxValue = Math.max(smoothDunes(value, 33, 58), smoothDunes(value2, 34, 58), smoothDunes(z, 30, 52));
-  const value4 = .5 + .5 * Math.sin(x * .071 + 1.3 + Math.sin(z * .053) * 1.4) * Math.cos(z * .083 - .7 + Math.sin(x * .037) * 1.2);
-  const value5 = .5 + .5 * Math.sin(x * .19 + z * .13) * Math.sin(z * .21 - x * .07 + 2);
-  return value3 + maxValue * (.25 + 2.1 * value4 * value4 + .7 * value5) - .08 * (1 - maxValue);
+  const absX = Math.abs(x);
+  const depthTowardScreen = -z;
+  const parkingRise = (smoothDunes(depthTowardScreen, 10.6, 11.4) * frontRowY + smoothDunes(depthTowardScreen, 16.8, 17.8) * (backRowY - frontRowY) - smoothDunes(depthTowardScreen, 23.6, 27) * backRowY) * (1 - smoothDunes(absX, 23.4, 29));
+  const duneWeight = Math.max(smoothDunes(absX, 33, 58), smoothDunes(depthTowardScreen, 34, 58), smoothDunes(z, 30, 52));
+  const duneWave = .5 + .5 * Math.sin(x * .071 + 1.3 + Math.sin(z * .053) * 1.4) * Math.cos(z * .083 - .7 + Math.sin(x * .037) * 1.2);
+  const rippleWave = .5 + .5 * Math.sin(x * .19 + z * .13) * Math.sin(z * .21 - x * .07 + 2);
+  return parkingRise + duneWeight * (.25 + 2.1 * duneWave * duneWave + .7 * rippleWave) - .08 * (1 - duneWeight);
 }
 const sandColor = "#a66c4e";
 const sandPaintGLSL = `{
@@ -711,56 +713,57 @@ function buildSand(court) {
   }, (first, second) => second / value4 * Math.PI * 2);
   apply2(value5, [30, 35, 41, 48, 56, 66, 80, 100, 130, 180, 260], (first, second) => apply(Math.sin(first) * second, -Math.cos(first) * second));
 }
+// Combine 42 mesas into one mesh with three haze bands and reduce radial segments at detail zero without moving the mesas.
 function buildMesas(court) {
-  const values = [];
-  const items = [];
-  const items2 = [];
-  const items3 = [];
-  const values2 = [[1.95, -.06], [1.5, .16], [1.13, .39], [1.04, .4], [1, .68], [.95, .7], [.92, .985], [.84, 1], [0, 1.02]];
-  const matches = court.quality.detail === 0;
+  const positions = [];
+  const normals = [];
+  const mesaAttributes = [];
+  const triangleIndices = [];
+  const radiusHeightProfile = [[1.95, -.06], [1.5, .16], [1.13, .39], [1.04, .4], [1, .68], [.95, .7], [.92, .985], [.84, 1], [0, 1.02]];
+  const lowDetail = court.quality.detail === 0;
   mesaRows.forEach((item, index) => item.forEach(([item2, item3, item4, item5], index2) => {
-    const rounded = Math.round([30, 24, 18][index] * (matches ? .6 : 1));
+    const rounded = Math.round([30, 24, 18][index] * (lowDetail ? .6 : 1));
     const value = index * 31 + index2 * 7.7;
     const ratio = item2 * Math.PI / 180;
     const value2 = Math.sin(ratio) * item3;
     const value3 = -Math.cos(ratio) * item3;
-    const ratio2 = values.length / 3;
+    const ratio2 = positions.length / 3;
     const apply = value13 => 1 + .16 * Math.sin(value13 * 2 + value) + .11 * Math.sin(value13 * 3 + value * 2.3) + .06 * Math.sin(value13 * 5 + value * 1.7);
     const apply2 = value13 => .075 * Math.sin(value13 * 9 + value * 3.1) + .05 * Math.sin(value13 * 14 + value);
     const apply3 = (first, second) => {
       const value13 = first > 2 ? 1 : first / 5;
-      const value14 = item4 * values2[first][0] * (apply(second) + apply2(second) * value13);
+      const value14 = item4 * radiusHeightProfile[first][0] * (apply(second) + apply2(second) * value13);
       const value15 = first > 5 ? .035 * Math.sin(second * 2 + value * 4) + .02 * Math.sin(second * 6 + value) : 0;
-      return [value2 + Math.cos(second) * value14 * 1.15, (values2[first][1] + value15) * item5 - .5, value3 + Math.sin(second) * value14 * .8];
+      return [value2 + Math.cos(second) * value14 * 1.15, (radiusHeightProfile[first][1] + value15) * item5 - .5, value3 + Math.sin(second) * value14 * .8];
     };
-    for (let index3 = 0; index3 < values2.length; index3++) {
+    for (let index3 = 0; index3 < radiusHeightProfile.length; index3++) {
       for (let index4 = 0; index4 <= rounded; index4++) {
         const value4 = index4 / rounded * Math.PI * 2;
         const value5 = apply3(index3, value4);
         const value6 = apply3(index3, value4 + .08);
         const value7 = apply3(index3, value4 - .08);
         const value8 = apply3(Math.max(0, index3 - 1), value4);
-        const value9 = apply3(Math.min(values2.length - 1, index3 + 1), value4);
-        const items4 = [value6[0] - value7[0], value6[1] - value7[1], value6[2] - value7[2]];
-        const items5 = [value9[0] - value8[0], value9[1] - value8[1], value9[2] - value8[2]];
-        const value10 = index3 > 6 ? [0, 1, 0] : [items5[1] * items4[2] - items5[2] * items4[1], items5[2] * items4[0] - items5[0] * items4[2], items5[0] * items4[1] - items5[1] * items4[0]];
+        const value9 = apply3(Math.min(radiusHeightProfile.length - 1, index3 + 1), value4);
+        const items = [value6[0] - value7[0], value6[1] - value7[1], value6[2] - value7[2]];
+        const items2 = [value9[0] - value8[0], value9[1] - value8[1], value9[2] - value8[2]];
+        const value10 = index3 > 6 ? [0, 1, 0] : [items2[1] * items[2] - items2[2] * items[1], items2[2] * items[0] - items2[0] * items[2], items2[0] * items[1] - items2[1] * items[0]];
         const value11 = Math.hypot(value10[0], value10[1], value10[2]) || 1;
-        values.push(value5[0], value5[1], value5[2]);
-        items.push(value10[0] / value11, value10[1] / value11, value10[2] / value11);
-        items2.push(value4 * item4, Math.max(0, values2[index3][1]), index, value);
-        if (index3 < values2.length - 1 && index4 < rounded) {
+        positions.push(value5[0], value5[1], value5[2]);
+        normals.push(value10[0] / value11, value10[1] / value11, value10[2] / value11);
+        mesaAttributes.push(value4 * item4, Math.max(0, radiusHeightProfile[index3][1]), index, value);
+        if (index3 < radiusHeightProfile.length - 1 && index4 < rounded) {
           const value12 = ratio2 + index3 * (rounded + 1) + index4;
-          items3.push(value12, value12 + rounded + 1, value12 + rounded + 2, value12, value12 + rounded + 2, value12 + 1);
+          triangleIndices.push(value12, value12 + rounded + 1, value12 + rounded + 2, value12, value12 + rounded + 2, value12 + 1);
         }
       }
     }
   }));
-  const bufferGeometry = new BufferGeometry();
-  bufferGeometry.setAttribute("position", new Float32BufferAttribute(values, 3));
-  bufferGeometry.setAttribute("normal", new Float32BufferAttribute(items, 3));
-  bufferGeometry.setAttribute("aM", new Float32BufferAttribute(items2, 4));
-  bufferGeometry.setIndex(items3);
-  const mesh = new Mesh(bufferGeometry, new ShaderMaterial({
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("aM", new Float32BufferAttribute(mesaAttributes, 4));
+  geometry.setIndex(triangleIndices);
+  const mesas = new Mesh(geometry, new ShaderMaterial({
     name: "mesas",
     side: DoubleSide,
     toneMapped: false,
@@ -794,9 +797,9 @@ function buildMesas(court) {
         gl_FragColor = vec4( mix( col * mix( 1.0, 0.035, uLightsOut ), air * mix( 1.0, 0.045, uLightsOut ), hz ), 1.0 );
       }`
   }));
-  mesh.name = "mesas";
-  mesh.frustumCulled = false;
-  court.add(mesh, {
+  mesas.name = "mesas";
+  mesas.frustumCulled = false;
+  court.add(mesas, {
     reflect: false
   });
 }
@@ -1058,28 +1061,29 @@ function addDustDevils(court) {
     reflect: false
   });
 }
+// Start the tumbleweed 36 percent along its path, roll and bounce it to the end and hide it until travel exceeds 135 percent of the path length.
 function addTumbleweed(court) {
-  const value = court.part({
+  const tumbleweed = court.part({
     at: [0, -50, 0]
   }, () => {
-    const value4 = court.std("matte");
+    const value = court.std("matte");
     const iterator = court.rng;
     for (let index = 0; index < 46; index++) {
-      const value5 = iterator.next() * 6.2832;
-      const value6 = Math.acos(iterator.range(-1, 1));
-      const value7 = .44 * iterator.range(.62, 1.04);
-      const value8 = iterator.range(1.1, 2.6);
-      const value9 = iterator.next() * 6.2832;
-      const vector32 = new Vector3(Math.sin(value6) * Math.cos(value5), Math.cos(value6), Math.sin(value6) * Math.sin(value5));
-      const point = new Vector3(-vector32.y, vector32.x, 0).normalize().applyAxisAngle(vector32, value9);
-      const value10 = Array.from({
+      const value2 = iterator.next() * 6.2832;
+      const value3 = Math.acos(iterator.range(-1, 1));
+      const value4 = .44 * iterator.range(.62, 1.04);
+      const value5 = iterator.range(1.1, 2.6);
+      const value6 = iterator.next() * 6.2832;
+      const vector3 = new Vector3(Math.sin(value3) * Math.cos(value2), Math.cos(value3), Math.sin(value3) * Math.sin(value2));
+      const point = new Vector3(-vector3.y, vector3.x, 0).normalize().applyAxisAngle(vector3, value6);
+      const value7 = Array.from({
         length: 6
       }, (first, second) => {
-        const value11 = second / 5 * value8;
-        const value12 = value7 * (1 - .1 * second * iterator.next() * .6);
-        return [(vector32.x * Math.cos(value11) + point.x * Math.sin(value11)) * value12, (vector32.y * Math.cos(value11) + point.y * Math.sin(value11)) * value12, (vector32.z * Math.cos(value11) + point.z * Math.sin(value11)) * value12];
+        const value8 = second / 5 * value5;
+        const value9 = value4 * (1 - .1 * second * iterator.next() * .6);
+        return [(vector3.x * Math.cos(value8) + point.x * Math.sin(value8)) * value9, (vector3.y * Math.cos(value8) + point.y * Math.sin(value8)) * value9, (vector3.z * Math.cos(value8) + point.z * Math.sin(value8)) * value9];
       });
-      value4.tube(value10, value11 => .012 * (1.2 - value11 * .7), {
+      value.tube(value7, value8 => .012 * (1.2 - value8 * .7), {
         color: iterator.pick(["#b98a56", "#94683e", "#d3a868", "#7a5238"]),
         sides: 3,
         cap: false,
@@ -1087,44 +1091,45 @@ function addTumbleweed(court) {
       });
     }
   });
-  const catmullRomCurve3 = new CatmullRomCurve3([[46, -52], [34, -33], [27, -17], [19, -10.6], [13, -9.32], [0, -9.26], [-13, -9.32], [-20, -9.9], [-33, -16], [-58, -34], [-84, -48]].map(([item, item2]) => new Vector3(item, 0, item2)));
-  const length = catmullRomCurve3.getLength();
-  const value2 = 260;
-  const value3 = Float32Array.from(catmullRomCurve3.getSpacedPoints(value2).flatMap(point => [point.x, point.z]));
-  const quaternion = new Quaternion();
-  const vector3 = new Vector3();
-  let result = length * .36;
-  let result2 = 0;
-  let result3 = 0;
-  let result4 = .7;
-  let result5 = 3;
-  court.onFrame(value4 => {
-    const value5 = 4.3 + 1.6 * Math.sin(value4.time * .7) + .9 * Math.sin(value4.time * 1.9);
-    result += value5 * value4.dt;
-    result3 += value5 * value4.dt / result5;
-    if (result3 >= 1) {
-      result3 -= 1;
-      result2++;
-      const value6 = Math.sin(result2 * 12.99) * 43758.5 % 1;
-      result4 = .35 + .95 * Math.abs(value6);
-      result5 = 2 + 2.4 * result4;
+  const path = new CatmullRomCurve3([[46, -52], [34, -33], [27, -17], [19, -10.6], [13, -9.32], [0, -9.26], [-13, -9.32], [-20, -9.9], [-33, -16], [-58, -34], [-84, -48]].map(([item, item2]) => new Vector3(item, 0, item2)));
+  const pathLength = path.getLength();
+  const segmentCount = 260;
+  const pathSamplesXZ = Float32Array.from(path.getSpacedPoints(segmentCount).flatMap(point => [point.x, point.z]));
+  const rollRotation = new Quaternion();
+  const rollAxis = new Vector3();
+  let distanceTravelled = pathLength * .36;
+  let bounceCount = 0;
+  let bouncePhase = 0;
+  let bounceScale = .7;
+  let bounceDistance = 3;
+  court.onFrame(value => {
+    const value2 = 4.3 + 1.6 * Math.sin(value.time * .7) + .9 * Math.sin(value.time * 1.9);
+    distanceTravelled += value2 * value.dt;
+    bouncePhase += value2 * value.dt / bounceDistance;
+    if (bouncePhase >= 1) {
+      bouncePhase -= 1;
+      bounceCount++;
+      const value3 = Math.sin(bounceCount * 12.99) * 43758.5 % 1;
+      bounceScale = .35 + .95 * Math.abs(value3);
+      bounceDistance = 2 + 2.4 * bounceScale;
     }
-    if (result > length * 1.35) {
-      result = 0;
+    if (distanceTravelled > pathLength * 1.35) {
+      distanceTravelled = 0;
     }
-    const value7 = Math.min(.9999, result / length) * value2;
-    const value8 = Math.floor(value7) * 2;
-    const value9 = value3[value8 + 2] - value3[value8];
-    const value10 = value3[value8 + 3] - value3[value8 + 1];
-    const value11 = value3[value8] + value9 * (value7 % 1);
-    const value12 = value3[value8 + 1] + value10 * (value7 % 1);
-    value.visible = result < length;
-    value.position.set(value11, Math.max(0, duneHeight(value11, value12)) + .44 * .94 + 4 * result4 * .86 * result3 * (1 - result3), value12);
-    vector3.set(value10, 0, -value9).normalize();
-    quaternion.setFromAxisAngle(vector3, value5 * value4.dt / .44 * (.55 + .4 * Math.abs(result3 - .5)));
-    value.quaternion.premultiply(quaternion);
+    const value4 = Math.min(.9999, distanceTravelled / pathLength) * segmentCount;
+    const value5 = Math.floor(value4) * 2;
+    const value6 = pathSamplesXZ[value5 + 2] - pathSamplesXZ[value5];
+    const value7 = pathSamplesXZ[value5 + 3] - pathSamplesXZ[value5 + 1];
+    const value8 = pathSamplesXZ[value5] + value6 * (value4 % 1);
+    const value9 = pathSamplesXZ[value5 + 1] + value7 * (value4 % 1);
+    tumbleweed.visible = distanceTravelled < pathLength;
+    tumbleweed.position.set(value8, Math.max(0, duneHeight(value8, value9)) + .44 * .94 + 4 * bounceScale * .86 * bouncePhase * (1 - bouncePhase), value9);
+    rollAxis.set(value7, 0, -value6).normalize();
+    rollRotation.setFromAxisAngle(rollAxis, value2 * value.dt / .44 * (.55 + .4 * Math.abs(bouncePhase - .5)));
+    tumbleweed.quaternion.premultiply(rollRotation);
   });
 }
+// Build sand and mesas before the windmill, power lines, dust devils, tumbleweed and distant traffic, then place cacti and scatter shrubs and rocks outside the reserved areas.
 function buildDesert(court) {
   buildSand(court);
   buildMesas(court);
@@ -1144,7 +1149,7 @@ function buildDesert(court) {
     intensity: 2.2,
     survives: .7
   }))(150, -52, -150, -96);
-  const colors = ["#7d8a66", "#94996f", "#66765c"];
+  const shrubColors = ["#7d8a66", "#94996f", "#66765c"];
   [[14.4, -27.4, 6.4, 3], [-27.5, -29, 6.3, 2], [23.2, -29.5, 7.2, 3], [-29.5, -13, 4.8, 3], [32.5, -20, 4.4, 2], [-33, -30, 5.8, 3], [38, 4, 5.2, 3], [-36, 8, 5, 2], [22.6, 24.5, 4.2, 3], [44, -40, 6.2, 3]].forEach(([item, item2, item3, item4], index) => addDesertPlant(court, [item, Math.max(0, duneHeight(item, item2)) - .05, item2], item3, item4, index));
   for (let seed = 0; seed < 28; seed++) {
     const ry = seed * 2.39996;
@@ -1157,7 +1162,7 @@ function buildDesert(court) {
           at: [value2, Math.max(0, duneHeight(value2, value3)) - .04, value3],
           ry,
           size: [.9 + seed % 4 * .35, .55 + seed % 3 * .22, .9],
-          colors,
+          colors: shrubColors,
           leaf: .2
         });
       } else {
@@ -2181,15 +2186,17 @@ function addSnackBar(court, x, z) {
     }
   });
 }
+// Set the LAST LIGHT motel sign into the terrain to the right of the screen, build the office and rooms, then place the popcorn stand on the left.
 function buildRoadside(court) {
   addMotelSign(court, [17.6, duneHeight(17.6, -23.6) - .1, -23.6], -.3);
   buildMotel(court);
   addSnackBar(court, -18.7, -21.4);
 }
 const skyLights = [[14.9, 10.4, 6.6, 1], [-14.2, 10.8, 6.8, 4], [-46, 25, 21, 2], [6, 30, 22, 5], [56, 26, 21, 3]];
+// Show the night dome above 0.2 darkness and use the screen's beat steps to animate five dancing constellations as the stars and meteors fade in.
 function addDesertSky(court, uniforms) {
-  const sphereGeometry = new SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .52);
-  const mesh = new Mesh(sphereGeometry, new ShaderMaterial({
+  const domeGeometry = new SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .52);
+  const nightSky = new Mesh(domeGeometry, new ShaderMaterial({
     name: "night sky",
     side: BackSide,
     transparent: true,
@@ -2255,15 +2262,15 @@ function addDesertSky(court, uniforms) {
         gl_FragColor = vec4( col * lo, 1.0 );
       }`
   }));
-  mesh.name = "night sky";
-  mesh.renderOrder = -1;
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  court.add(mesh, {
+  nightSky.name = "night sky";
+  nightSky.renderOrder = -1;
+  nightSky.frustumCulled = false;
+  nightSky.visible = false;
+  court.add(nightSky, {
     reflect: false
   });
   court.onFrame(value => {
-    mesh.visible = value.lightsOut > .2;
+    nightSky.visible = value.lightsOut > .2;
   });
 }
 const oasisInk = "#23163a";
@@ -2769,6 +2776,7 @@ const filmStepsGLSL = `
     if ( big > 0.5 && h.y <= 0.0 ) { put( c, INK, ring * 0.6 ); if ( h.y > -0.26 && abs( h.x ) < 0.25 + h.y * 0.35 ) { float net = min( abs( fract( ( h.x + h.y ) * 9.0 ) - 0.5 ), abs( fract( ( h.x - h.y ) * 9.0 ) - 0.5 ) ) / 9.0; put( c, CREAM, net - 0.006 ); } }
     return c;
   }`;
+// Schedule the leader, comets, dancers, suns and bounce for 4, 10, 12, 10 and 12 seconds respectively, pairing each shader with its framing and light colour.
 const filmScenes = [{
   glsl: filmLeaderGLSL,
   call: "leader( q, uT, uSpan )",
@@ -2802,6 +2810,7 @@ const filmScenes = [{
 }];
 const filmDuration = filmScenes.reduce((first, second) => first + second.len, 0);
 const filmFade = .42;
+// Generate GLSL that jitters the film and title card while keeping the score and clock steady and highlighting their outlines through the Lights Out burn.
 const filmShader = settings => `
   vec3 film( vec2 q ) {
     const float Y = ${settings.frame[0].toFixed(3)}, S = ${settings.frame[1].toFixed(3)};
@@ -2875,6 +2884,7 @@ const filmShader = settings => `
     }
     gl_FragColor = vec4( mix( col * uLevel, uAir, 0.05 * ( 1.0 - 0.8 * uLightsOut ) ), 1.0 );
   }`;
+// Start the scoreboard's 48-second film loop at the first frame's playback time, rewind when darkness drops from above 0.5 to 0.5 or less and hold the winning title until tip-off.
 class DriveInFilm {
   mesh = new Group();
   tone = {
@@ -2897,8 +2907,8 @@ class DriveInFilm {
   popB = 9;
   over = false;
   constructor(court, options) {
-    const [size, size2] = options.size;
-    const value = court.own(makeCanvasTexture(160 * digitCount, 240, (drawing, y, z) => {
+    const [width, height] = options.size;
+    const digitAtlas = court.own(makeCanvasTexture(160 * digitCount, 240, (drawing, y, z) => {
       drawing.fillStyle = "#000";
       drawing.fillRect(0, 0, y, z);
       for (let index2 = 0; index2 < digitCount; index2++) {
@@ -2912,7 +2922,7 @@ class DriveInFilm {
       srgb: false,
       aniso: 8
     }));
-    const value2 = court.own(makeCanvasTexture(1024, 256 * filmCards.length, (drawing, y, z) => {
+    const titleCardAtlas = court.own(makeCanvasTexture(1024, 256 * filmCards.length, (drawing, y, z) => {
       drawing.fillStyle = "#000";
       drawing.fillRect(0, 0, y, z);
       filmCards.forEach((values, index2) => environmentPaintText(drawing, values, y / 2, 256 * (index2 + .5), y - 60, 216, {
@@ -2989,37 +2999,37 @@ class DriveInFilm {
         value: newColor(options.air)
       },
       tDigits: {
-        value
+        value: digitAtlas
       },
       tNames: {
         value: this.tNames
       },
       tCards: {
-        value: value2
+        value: titleCardAtlas
       }
     };
-    const value3 = 24;
-    const items = [];
-    const items2 = [];
-    const items3 = [];
-    for (let index = 0; index <= value3; index++) {
-      const value4 = index / value3 * 2 - 1;
+    const segmentCount = 24;
+    const positions = [];
+    const filmCoordinates = [];
+    const triangleIndices = [];
+    for (let index = 0; index <= segmentCount; index++) {
+      const value = index / segmentCount * 2 - 1;
       for (const item of [-1, 1]) {
-        items.push(value4 * size / 2, item * size2 / 2, value4 * value4 * options.curve);
-        items2.push(value4 * size / size2, item);
+        positions.push(value * width / 2, item * height / 2, value * value * options.curve);
+        filmCoordinates.push(value * width / height, item);
       }
-      if (index < value3) {
-        const value5 = index * 2;
-        items3.push(value5, value5 + 2, value5 + 3, value5, value5 + 3, value5 + 1);
+      if (index < segmentCount) {
+        const value2 = index * 2;
+        triangleIndices.push(value2, value2 + 2, value2 + 3, value2, value2 + 3, value2 + 1);
       }
     }
-    const bufferGeometry = new BufferGeometry();
-    bufferGeometry.setAttribute("position", new Float32BufferAttribute(items, 3));
-    bufferGeometry.setAttribute("aQ", new Float32BufferAttribute(items2, 2));
-    bufferGeometry.setIndex(items3);
-    bufferGeometry.computeBoundingBox();
+    const screenGeometry = new BufferGeometry();
+    screenGeometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    screenGeometry.setAttribute("aQ", new Float32BufferAttribute(filmCoordinates, 2));
+    screenGeometry.setIndex(triangleIndices);
+    screenGeometry.computeBoundingBox();
     filmScenes.forEach((item2, index2) => {
-      const mesh = new Mesh(bufferGeometry, court.own(new ShaderMaterial({
+      const mesh = new Mesh(screenGeometry, court.own(new ShaderMaterial({
         name: "film",
         uniforms: this.u,
         toneMapped: false,
@@ -3032,24 +3042,24 @@ class DriveInFilm {
       this.mesh.add(mesh);
     });
   }
-  repaint(value) {
-    const drawing = this.names.getContext("2d");
-    drawing.setTransform(1, 0, 0, 1, 0, 0);
-    drawing.fillStyle = "#000";
-    drawing.fillRect(0, 0, 1024, 256);
+  repaint(teamNames) {
+    const nameCanvasContext = this.names.getContext("2d");
+    nameCanvasContext.setTransform(1, 0, 0, 1, 0, 0);
+    nameCanvasContext.fillStyle = "#000";
+    nameCanvasContext.fillRect(0, 0, 1024, 256);
     for (const item of [0, 1]) {
-      drawing.save();
-      drawing.beginPath();
-      drawing.rect(0, item * 128, 1024, 128);
-      drawing.clip();
-      const values = value[item].toUpperCase();
+      nameCanvasContext.save();
+      nameCanvasContext.beginPath();
+      nameCanvasContext.rect(0, item * 128, 1024, 128);
+      nameCanvasContext.clip();
+      const values = teamNames[item].toUpperCase();
       const minValue = Math.min(980, 40 + values.length * 74);
-      environmentPaintText(drawing, values, item ? 14 + minValue / 2 : 1010 - minValue / 2, 64 + item * 128, minValue, 92, {
+      environmentPaintText(nameCanvasContext, values, item ? 14 + minValue / 2 : 1010 - minValue / 2, 64 + item * 128, minValue, 92, {
         color: "#fff",
         width: "semi-expanded",
         stretch: true
       });
-      drawing.restore();
+      nameCanvasContext.restore();
     }
     flushCanvas(this.names);
     this.tNames.needsUpdate = true;
@@ -3061,7 +3071,7 @@ class DriveInFilm {
     this.u.uCardCol.value.set(duration);
   }
   event(event) {
-    const value = event.x < 0 ? 0 : 1;
+    const basketSide = event.x < 0 ? 0 : 1;
     if (this.over) {
       if (event.type === "tip") {
         this.over = false;
@@ -3073,7 +3083,7 @@ class DriveInFilm {
     switch (event.type) {
       case "dunk":
       case "oop":
-        this.show("SMASH HIT!", value ? filmOrange : filmGold);
+        this.show("SMASH HIT!", basketSide ? filmOrange : filmGold);
         break;
       case "poster":
         this.show("SENSATIONAL", filmOrange);
@@ -3107,7 +3117,7 @@ class DriveInFilm {
     }
   }
   update(frame) {
-    const value = this.u;
+    const uniforms = this.u;
     if (frame.names[0] !== this.shown[0] || frame.names[1] !== this.shown[1]) {
       this.shown[0] = frame.names[0];
       this.shown[1] = frame.names[1];
@@ -3116,24 +3126,24 @@ class DriveInFilm {
     if (frame.colors[0] !== this.paint[0] || frame.colors[1] !== this.paint[1]) {
       this.paint[0] = frame.colors[0];
       this.paint[1] = frame.colors[1];
-      value.uColA.value.set(frame.colors[0]);
-      value.uColB.value.set(frame.colors[1]);
+      uniforms.uColA.value.set(frame.colors[0]);
+      uniforms.uColB.value.set(frame.colors[1]);
     }
-    value.uDigit.value.set(Math.floor(frame.score[0] / 10) % 10, frame.score[0] % 10, Math.floor(frame.score[1] / 10) % 10, frame.score[1] % 10);
-    const value2 = Math.ceil(frame.shotClock);
-    value.uSec.value.set(Math.floor(value2 / 10) % 10, value2 % 10);
-    value.uClock.value = Math.min(1, frame.shotClock / 20);
-    const lastBeat = sharedSceneUniforms.uBeat.value;
-    if (lastBeat < this.lastBeat - .5) {
+    uniforms.uDigit.value.set(Math.floor(frame.score[0] / 10) % 10, frame.score[0] % 10, Math.floor(frame.score[1] / 10) % 10, frame.score[1] % 10);
+    const displayedShotSeconds = Math.ceil(frame.shotClock);
+    uniforms.uSec.value.set(Math.floor(displayedShotSeconds / 10) % 10, displayedShotSeconds % 10);
+    uniforms.uClock.value = Math.min(1, frame.shotClock / 20);
+    const beatPhase = sharedSceneUniforms.uBeat.value;
+    if (beatPhase < this.lastBeat - .5) {
       this.bar++;
     }
-    this.lastBeat = lastBeat;
-    this.step.value = (this.bar + lastBeat) * 4;
-    const wasDark = frame.lightsOut > .5;
+    this.lastBeat = beatPhase;
+    this.step.value = (this.bar + beatPhase) * 4;
+    const isDark = frame.lightsOut > .5;
     if (this.at < 0) {
       this.at = frame.time % filmDuration;
     } else {
-      if (this.wasDark && !wasDark) {
+      if (this.wasDark && !isDark) {
         this.at = 0;
       } else {
         if (!this.over) {
@@ -3141,38 +3151,39 @@ class DriveInFilm {
         }
       }
     }
-    this.wasDark = wasDark;
-    let at = this.at;
-    let result = 0;
-    for (; at >= filmScenes[result].len;) {
-      at -= filmScenes[result].len;
-      result++;
+    this.wasDark = isDark;
+    let elapsedFilmSeconds = this.at;
+    let filmIndex = 0;
+    for (; elapsedFilmSeconds >= filmScenes[filmIndex].len;) {
+      elapsedFilmSeconds -= filmScenes[filmIndex].len;
+      filmIndex++;
     }
-    const value3 = filmScenes[result].len - at;
-    const value4 = result ? MathUtils.clamp(1 - value3 / filmFade, 0, 1) : 0;
-    value.uT.value = at;
-    value.uIris.value = result ? Math.min(1, at / filmFade) * (1 - value4) : 1;
-    value.uCue.value = result && value3 > .6 && value3 < 1 && !this.over ? 1 : 0;
+    const remainingFilmSeconds = filmScenes[filmIndex].len - elapsedFilmSeconds;
+    const irisCloseProgress = filmIndex ? MathUtils.clamp(1 - remainingFilmSeconds / filmFade, 0, 1) : 0;
+    uniforms.uT.value = elapsedFilmSeconds;
+    uniforms.uIris.value = filmIndex ? Math.min(1, elapsedFilmSeconds / filmFade) * (1 - irisCloseProgress) : 1;
+    uniforms.uCue.value = filmIndex && remainingFilmSeconds > .6 && remainingFilmSeconds < 1 && !this.over ? 1 : 0;
     for (let index = 0; index < filmScenes.length; index++) {
-      this.mesh.children[index].visible = index === result;
+      this.mesh.children[index].visible = index === filmIndex;
     }
-    value.uCardT.value += frame.dt;
+    uniforms.uCardT.value += frame.dt;
     this.popA += frame.dt;
     this.popB += frame.dt;
-    const point = value.uPop.value;
-    point.x = Math.exp(-this.popA * 3) * Math.abs(Math.cos(this.popA * 9));
-    point.y = Math.exp(-this.popB * 3) * Math.abs(Math.cos(this.popB * 9));
-    value.uBurn.value = MathUtils.smoothstep(frame.lightsOut, .12, .96);
+    const scorePulses = uniforms.uPop.value;
+    scorePulses.x = Math.exp(-this.popA * 3) * Math.abs(Math.cos(this.popA * 9));
+    scorePulses.y = Math.exp(-this.popB * 3) * Math.abs(Math.cos(this.popB * 9));
+    uniforms.uBurn.value = MathUtils.smoothstep(frame.lightsOut, .12, .96);
     this.power = 1 - MathUtils.smoothstep(frame.lightsOut, .2, .7);
-    this.tone.value.copy(filmScenes[result].tone).multiplyScalar(this.over ? 1 : .7 + .3 * value.uIris.value);
-    if (this.over || value.uCardT.value < 2.3 && value.uCard.value >= 0) {
-      this.tone.value.lerp(value.uCardCol.value, .5);
+    this.tone.value.copy(filmScenes[filmIndex].tone).multiplyScalar(this.over ? 1 : .7 + .3 * uniforms.uIris.value);
+    if (this.over || uniforms.uCardT.value < 2.3 && uniforms.uCard.value >= 0) {
+      this.tone.value.lerp(uniforms.uCardCol.value, .5);
     }
   }
 }
 const screenWidth = 18.05;
 const screenHeight = 7.6;
 const screenBottom = 2.85;
+// Centre the 18.05 by 7.6 metre screen at (0, 6.65, -30) with its edges one metre closer to the court so the frame, beam, floor reflection and landmark line up.
 const screenLayout = {
   w: screenWidth,
   h: screenHeight,
@@ -3187,58 +3198,59 @@ const marqueeTeal = "#1b8f8b";
 const marqueeRed = "#d64e2c";
 const marqueeGold = "#d8962c";
 const screenDepth = value => screenLayout.z + (value / (screenWidth / 2)) ** 2 * screenLayout.curve;
+// Mount the film surface on a curved twelve-panel backing, place the MIRAGE and DRIVE-IN neon above it and attach the projector before returning the screen.
 function buildScreen(court, uniforms) {
-  const driveInFilm = new DriveInFilm(court, {
+  const screen = new DriveInFilm(court, {
     size: [screenWidth, screenHeight],
     air: uniforms,
     curve: screenLayout.curve
   });
-  driveInFilm.mesh.position.set(0, screenLayout.y, screenLayout.z);
-  court.add(driveInFilm.mesh, {
+  screen.mesh.position.set(0, screenLayout.y, screenLayout.z);
+  court.add(screen.mesh, {
     reflect: false
   });
-  const value = court.std("satin");
-  const value2 = court.std("metal");
-  const value3 = 12;
-  const value4 = screenWidth / 2 + .3;
-  const value5 = screenBottom + screenHeight + .3;
-  for (let index = 0; index < value3; index++) {
-    const value6 = -value4 + 2 * value4 * index / value3;
-    const value7 = -value4 + 2 * value4 * (index + 1) / value3;
-    const value8 = screenDepth(value6);
-    const value9 = screenDepth(value7);
-    value.patch([value6, screenBottom - .35, value8 - .06], [value7, screenBottom - .35, value9 - .06], [value7, value5 + .05, value9 - .06], [value6, value5 + .05, value8 - .06], {
+  const satin = court.std("satin");
+  const metal = court.std("metal");
+  const panelCount = 12;
+  const frameHalfWidth = screenWidth / 2 + .3;
+  const frameTopY = screenBottom + screenHeight + .3;
+  for (let index = 0; index < panelCount; index++) {
+    const value = -frameHalfWidth + 2 * frameHalfWidth * index / panelCount;
+    const value2 = -frameHalfWidth + 2 * frameHalfWidth * (index + 1) / panelCount;
+    const value3 = screenDepth(value);
+    const value4 = screenDepth(value2);
+    satin.patch([value, screenBottom - .35, value3 - .06], [value2, screenBottom - .35, value4 - .06], [value2, frameTopY + .05, value4 - .06], [value, frameTopY + .05, value3 - .06], {
       color: "#0d0a14"
     });
-    value.beam([value6, value5 + .18, value8 + .12], [value7, value5 + .18, value9 + .12], .62, .34, {
+    satin.beam([value, frameTopY + .18, value3 + .12], [value2, frameTopY + .18, value4 + .12], .62, .34, {
       color: marqueeCream,
       bevel: .03
     });
-    value.beam([value6, screenBottom - .45, value8 + .12], [value7, screenBottom - .45, value9 + .12], .62, .3, {
+    satin.beam([value, screenBottom - .45, value3 + .12], [value2, screenBottom - .45, value4 + .12], .62, .3, {
       color: marqueeCream,
       bevel: .03
     });
-    value.patch([value6, 0, value8 - .1], [value7, 0, value9 - .1], [value7, screenBottom - .5, value9 - .1], [value6, screenBottom - .5, value8 - .1], {
+    satin.patch([value, 0, value3 - .1], [value2, 0, value4 - .1], [value2, screenBottom - .5, value4 - .1], [value, screenBottom - .5, value3 - .1], {
       color: index % 2 ? marqueeTeal : scaleColor(marqueeTeal, .72)
     });
   }
   for (const item of [-1, 1]) {
-    value.box(.34, screenHeight + 1.2, .62, {
-      at: [item * (value4 + .1), screenLayout.y, screenDepth(value4) + .12],
+    satin.box(.34, screenHeight + 1.2, .62, {
+      at: [item * (frameHalfWidth + .1), screenLayout.y, screenDepth(frameHalfWidth) + .12],
       color: marqueeCream,
       bevel: .03
     });
     [[12.4, marqueeRed], [10.2, marqueeCream], [7.9, marqueeGold]].forEach(([item7, color], index2) => {
-      const value11 = value4 + .42 + index2 * .86;
-      const items = [[value11, 0], [value11 + .78, 0], [value11 + .78 + .26, item7 - .9], [value11 + .05, item7]];
-      value.prism(items.map(item8 => [item8[0] * item, item8[1]]), .34, {
-        at: [0, 0, screenDepth(value4) + .35 + index2 * .5],
+      const value5 = frameHalfWidth + .42 + index2 * .86;
+      const items = [[value5, 0], [value5 + .78, 0], [value5 + .78 + .26, item7 - .9], [value5 + .05, item7]];
+      satin.prism(items.map(item8 => [item8[0] * item, item8[1]]), .34, {
+        at: [0, 0, screenDepth(frameHalfWidth) + .35 + index2 * .5],
         color,
         bevel: .04,
         seg: 2
       });
       court.lamps.push({
-        at: [item * (value11 + .5), .6, screenDepth(value4) + 1.7 + index2 * .5],
+        at: [item * (value5 + .5), .6, screenDepth(frameHalfWidth) + 1.7 + index2 * .5],
         color: "#ffd8a0",
         power: 9,
         range: 11,
@@ -3248,19 +3260,19 @@ function buildScreen(court, uniforms) {
       });
     });
   }
-  const value10 = value5 + .3;
+  const signBaseY = frameTopY + .3;
   for (const item2 of [-6.2, -4.4, -2.6, -.8, 1, 2.8, 4.6, 6.4]) {
-    value2.beam([item2, value10 - .1, screenDepth(item2) - .2], [item2, value10 + 1.2, screenDepth(item2) - .2], .07, .07, {
+    metal.beam([item2, signBaseY - .1, screenDepth(item2) - .2], [item2, signBaseY + 1.2, screenDepth(item2) - .2], .07, .07, {
       color: "#2c2438"
     });
   }
-  for (const item3 of [value10 + .25, value10 + 1]) {
-    value2.beam([-6.6, item3, screenLayout.z - .16], [6.8, item3, screenLayout.z - .16], .06, .06, {
+  for (const item3 of [signBaseY + .25, signBaseY + 1]) {
+    metal.beam([-6.6, item3, screenLayout.z - .16], [6.8, item3, screenLayout.z - .16], .06, .06, {
       color: "#2c2438"
     });
   }
   addNeon(court, {
-    at: [-1.9, value10 + .7, screenLayout.z + .15],
+    at: [-1.9, signBaseY + .7, screenLayout.z + .15],
     text: "MIRAGE",
     size: 1.22,
     tube: .046,
@@ -3271,7 +3283,7 @@ function buildScreen(court, uniforms) {
     light: .6
   });
   addNeon(court, {
-    at: [3.6, value10 + .42, screenLayout.z + .15],
+    at: [3.6, signBaseY + .42, screenLayout.z + .15],
     text: "DRIVE-IN",
     size: .62,
     tube: .026,
@@ -3298,14 +3310,14 @@ function buildScreen(court, uniforms) {
     ppm: 60,
     draw: (drawing, y, z) => {
       for (let index2 = 0; index2 < 24; index2++) {
-        const value11 = (index2 + .5) * (y / 24);
-        if (!(Math.abs(value11 - y / 2) < y * .37)) {
+        const value5 = (index2 + .5) * (y / 24);
+        if (!(Math.abs(value5 - y / 2) < y * .37)) {
           drawing.fillStyle = [marqueeRed, marqueeCream, marqueeGold][index2 % 3];
           drawing.beginPath();
-          drawing.moveTo(value11, z * .05);
-          drawing.lineTo(value11 + 22, z / 2);
-          drawing.lineTo(value11, z * .95);
-          drawing.lineTo(value11 - 22, z / 2);
+          drawing.moveTo(value5, z * .05);
+          drawing.lineTo(value5 + 22, z / 2);
+          drawing.lineTo(value5, z * .95);
+          drawing.lineTo(value5 - 22, z / 2);
           drawing.fill();
         }
       }
@@ -3320,31 +3332,32 @@ function buildScreen(court, uniforms) {
     }
   });
   for (const [item5, item6] of [[-5.6, "#ff6a34"], [5.9, "#4ff0dc"]]) {
-    addHalo(court, [item5, value10 + 1.3, screenLayout.z + .2], .9, item6, .5, {
+    addHalo(court, [item5, signBaseY + 1.3, screenLayout.z + .2], .9, item6, .5, {
       fx: "twinkle"
     });
   }
-  addProjectionBeam(court, driveInFilm);
-  return driveInFilm;
+  addProjectionBeam(court, screen);
+  return screen;
 }
+// Project a dusty beam from the booth lens to the screen using the screen's live colour and the previous frame's power because the beam callback runs first.
 function addProjectionBeam(court, film) {
-  const value = screenLayout.z + screenLayout.curve + .1;
-  const bufferGeometry = new BufferGeometry();
-  const [projectorPosition2, projectorPosition3, projectorPosition4] = projectorPosition;
-  const items = [[-screenWidth / 2, screenBottom], [screenWidth / 2, screenBottom], [screenWidth / 2, screenBottom + screenHeight], [-screenWidth / 2, screenBottom + screenHeight]];
-  const items2 = [];
-  for (const item of items) {
-    items2.push(projectorPosition2 + (item[0] < 0 ? -.08 : .08), projectorPosition3 + (item[1] < 4 ? -.05 : .05), projectorPosition4);
+  const beamEndZ = screenLayout.z + screenLayout.curve + .1;
+  const beamGeometry = new BufferGeometry();
+  const [lensX, lensY, lensZ] = projectorPosition;
+  const screenCorners = [[-screenWidth / 2, screenBottom], [screenWidth / 2, screenBottom], [screenWidth / 2, screenBottom + screenHeight], [-screenWidth / 2, screenBottom + screenHeight]];
+  const positions = [];
+  for (const screenCorner of screenCorners) {
+    positions.push(lensX + (screenCorner[0] < 0 ? -.08 : .08), lensY + (screenCorner[1] < 4 ? -.05 : .05), lensZ);
   }
-  for (const item2 of items) {
-    items2.push(item2[0], item2[1], value);
+  for (const screenCorner2 of screenCorners) {
+    positions.push(screenCorner2[0], screenCorner2[1], beamEndZ);
   }
-  bufferGeometry.setAttribute("position", new Float32BufferAttribute(items2, 3));
-  bufferGeometry.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0]);
-  const uPower = {
+  beamGeometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  beamGeometry.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 1, 5, 6, 1, 6, 2, 2, 6, 7, 2, 7, 3, 3, 7, 4, 3, 4, 0]);
+  const powerUniform = {
     value: 1
   };
-  const mesh = new Mesh(bufferGeometry, new ShaderMaterial({
+  const beamMesh = new Mesh(beamGeometry, new ShaderMaterial({
     name: "projector",
     side: BackSide,
     transparent: true,
@@ -3354,14 +3367,14 @@ function addProjectionBeam(court, film) {
       ...latticeUniforms,
       uTime: sharedSceneUniforms.uTime,
       uTone: film.tone,
-      uPower
+      uPower: powerUniform
     },
     vertexShader: "varying vec3 vW; void main() { vW = position; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }",
     fragmentShader: `
       varying vec3 vW; uniform float uTime, uPower; uniform vec3 uTone;
       #define K_LATTICE
       ${latticeNoiseGLSL}
-      const vec3 L = vec3( ${projectorPosition2.toFixed(2)}, ${projectorPosition3.toFixed(2)}, ${projectorPosition4.toFixed(2)} ); const float LEN = ${(projectorPosition4 - value).toFixed(3)}, CY = ${(screenLayout.y - projectorPosition3).toFixed(3)}, HX = ${(screenWidth / 2).toFixed(3)}, HY = ${(screenHeight / 2).toFixed(3)};
+      const vec3 L = vec3( ${lensX.toFixed(2)}, ${lensY.toFixed(2)}, ${lensZ.toFixed(2)} ); const float LEN = ${(lensZ - beamEndZ).toFixed(3)}, CY = ${(screenLayout.y - lensY).toFixed(3)}, HX = ${(screenWidth / 2).toFixed(3)}, HY = ${(screenHeight / 2).toFixed(3)};
       void main() {
         vec3 d = vW - cameraPosition; float t1 = length( d ); d /= t1; vec3 o = cameraPosition - L; float t0 = 0.0;
         // Four slanted walls, each a line in t: keep what lies inside all of them.
@@ -3381,15 +3394,15 @@ function addProjectionBeam(court, film) {
         float len = min( t1 - t0, 26.0 ); gl_FragColor = vec4( uTone * uPower * sum / float( N ) * len * 0.0052, 1.0 );
       }`
   }));
-  mesh.name = "projector";
-  mesh.renderOrder = 10;
-  mesh.frustumCulled = false;
-  court.add(mesh, {
+  beamMesh.name = "projector";
+  beamMesh.renderOrder = 10;
+  beamMesh.frustumCulled = false;
+  court.add(beamMesh, {
     reflect: false
   });
   court.onFrame(() => {
-    uPower.value = film.power;
-    mesh.visible = film.power > .01;
+    powerUniform.value = film.power;
+    beamMesh.visible = film.power > .01;
   });
 }
 const boothInk = "#23163a";
@@ -4354,6 +4367,7 @@ function buildDriveIn(court) {
   addProjectionBooth(court);
 }
 const mirageFog = "#8f4552";
+// Pair the orange fill and rim lights with violet sky light, fog from 34 to 260 metres and a colour grade that warms highlights and cools shadows.
 const mirageLook = {
   key: {
     color: "#fff0e6",
@@ -4401,6 +4415,7 @@ const filmTint = {
   value: new Color()
 };
 const mirageChants = ["NO/BRAKES", "RECAST/THEM ALL", "PARK/AND SHOUT", "ROLL/CREDITS", "THE SEQUEL/IS WORSE", "POPCORN/> YOUR GAME", "TWO/DAWNS", "MATINEE", "HONK FOR/MERCY", "DUST/DEVILS", "ONE MORE/REEL", "STAY/FOR NOVA", "HANK/HAULS", "LATE/SHOW", "SPOILER/YOU LOSE"];
+// Build Mirage with seed 1957, set the landmark one metre above screen centre and connect the film, car lights, dust and confetti to match events.
 const buildMirage = context => buildCourtFromSpec(context, {
   id: "mirage",
   look: mirageLook,
@@ -4551,19 +4566,19 @@ const buildMirage = context => buildCourtFromSpec(context, {
       at: [7.1, .8, -8.93]
     }]
   },
-  build(group) {
-    const screen = buildScreen(group, mirageFog);
+  build(court) {
+    const screen = buildScreen(court, mirageFog);
     filmTint.value = screen.tone.value;
-    group.onFrame(value3 => screen.update(value3));
-    group.on(["dunk", "oop", "poster", "block", "ankles", "score", "win", "steal", "gamePoint", "heat", "tip"], value3 => screen.event(value3));
-    const parking = buildParking(group);
-    addOasis(group, parking);
-    parking.finish(group);
-    buildDesert(group);
-    buildRoadside(group);
-    buildDriveIn(group);
-    addDesertSky(group, screen.step);
-    addParticles(group, {
+    court.onFrame(value => screen.update(value));
+    court.on(["dunk", "oop", "poster", "block", "ankles", "score", "win", "steal", "gamePoint", "heat", "tip"], value => screen.event(value));
+    const headlights = buildParking(court);
+    addOasis(court, headlights);
+    headlights.finish(court);
+    buildDesert(court);
+    buildRoadside(court);
+    buildDriveIn(court);
+    addDesertSky(court, screen.step);
+    addParticles(court, {
       kind: "dust",
       count: 220,
       color: "#ffb27a",
@@ -4572,7 +4587,7 @@ const buildMirage = context => buildCourtFromSpec(context, {
       velocity: [.5, .02, .12]
     });
     for (const item of [-13, 0, 13]) {
-      addHaze(group, {
+      addHaze(court, {
         at: [item, 1.5, -11.9],
         size: [17, 3.2],
         color: "#d98450",
@@ -4580,38 +4595,38 @@ const buildMirage = context => buildCourtFromSpec(context, {
       });
     }
     for (const item2 of [-9, 9]) {
-      addHaze(group, {
+      addHaze(court, {
         at: [item2, 2.3, -17.4],
         size: [20, 3.6],
         color: "#c86a52",
         alpha: .2
       });
     }
-    const apply = (x, y, z) => {
+    const createLightTarget = (x, y, z) => {
       const object3D = new Object3D();
       object3D.position.set(x, y, z);
-      group.add(object3D);
+      court.add(object3D);
       object3D.updateMatrixWorld();
       return object3D;
     };
-    const value = group.practical(new SpotLight("#ffffff", 1.5, 0, .62, .9, 0), 0);
-    value.position.set(0, 8.5, screenLayout.z + 3);
-    value.target = apply(0, 0, 1);
-    const items = [-1, 1].map(item3 => {
-      const value3 = group.practical(new SpotLight("#ffd9a0", 1.1, 0, .42, .8, 0), 0);
-      value3.position.set(item3 * 15, 1.5, -13);
-      value3.target = apply(-item3 * 3, .9, 2);
-      return value3;
+    const screenSpotlight = court.practical(new SpotLight("#ffffff", 1.5, 0, .62, .9, 0), 0);
+    screenSpotlight.position.set(0, 8.5, screenLayout.z + 3);
+    screenSpotlight.target = createLightTarget(0, 0, 1);
+    const carSpotlights = [-1, 1].map(item3 => {
+      const value = court.practical(new SpotLight("#ffd9a0", 1.1, 0, .42, .8, 0), 0);
+      value.position.set(item3 * 15, 1.5, -13);
+      value.target = createLightTarget(-item3 * 3, .9, 2);
+      return value;
     });
-    let result = 0;
-    group.onFrame(value3 => {
-      result = parking.update(value3.dt);
-      value.color.copy(screen.tone.value);
-      value.intensity = 1.25 * screen.power;
-      const value4 = 1 - MathUtils.smoothstep(value3.lightsOut, .1, .55);
-      items[0].intensity = items[1].intensity = (1.1 + 2.2 * result) * value4;
+    let flashIntensity = 0;
+    court.onFrame(value => {
+      flashIntensity = headlights.update(value.dt);
+      screenSpotlight.color.copy(screen.tone.value);
+      screenSpotlight.intensity = 1.25 * screen.power;
+      const value2 = 1 - MathUtils.smoothstep(value.lightsOut, .1, .55);
+      carSpotlights[0].intensity = carSpotlights[1].intensity = (1.1 + 2.2 * flashIntensity) * value2;
     });
-    const value2 = addBurst(group, {
+    const confetti = addBurst(court, {
       kind: "confetti",
       from: [[-9, 1.9, -12, 8, 1], [9, 1.9, -12, 8, 1], [16.6, 2.2, -1.5, .8, 5]],
       count: 420,
@@ -4621,7 +4636,7 @@ const buildMirage = context => buildCourtFromSpec(context, {
       spread: .7,
       life: 2.6
     });
-    const items2 = [-1, 1].map(item3 => addBurst(group, {
+    const dustByBasket = [-1, 1].map(item3 => addBurst(court, {
       kind: "dust",
       from: [[item3 * 11.2, .1, 0, .9, .9]],
       count: 46,
@@ -4631,26 +4646,26 @@ const buildMirage = context => buildCourtFromSpec(context, {
       spread: 1.6,
       life: 1.3
     }));
-    group.on(["dunk", "oop", "poster"], value3 => {
-      parking.flash(3);
-      value2.fire(1);
-      items2[value3.x < 0 ? 0 : 1].fire(1);
+    court.on(["dunk", "oop", "poster"], value => {
+      headlights.flash(3);
+      confetti.fire(1);
+      dustByBasket[value.x < 0 ? 0 : 1].fire(1);
     });
-    group.on(["block", "ankles", "steal"], () => parking.flash(1, .7));
-    group.on("score", () => {
-      parking.flash(1, .55);
+    court.on(["block", "ankles", "steal"], () => headlights.flash(1, .7));
+    court.on("score", () => {
+      headlights.flash(1, .55);
     });
-    group.on("win", () => {
-      parking.flash(8);
-      value2.fire(1);
+    court.on("win", () => {
+      headlights.flash(8);
+      confetti.fire(1);
     });
-    group.on("lightsOut", () => {
-      parking.flash(1);
-      items2.forEach(item3 => item3.fire(1));
+    court.on("lightsOut", () => {
+      headlights.flash(1);
+      dustByBasket.forEach(item3 => item3.fire(1));
     });
-    group.on("lightsOn", () => {
-      parking.flash(2, .8);
-      value2.fire(.6);
+    court.on("lightsOn", () => {
+      headlights.flash(2, .8);
+      confetti.fire(.6);
     });
   }
 });

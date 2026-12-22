@@ -4,7 +4,7 @@ import { copyState, createMatchState } from './state.js'
 import { neutralCommand, tickSeconds } from '../catalog/rules.js'
 import { normalizeCommand } from './commands.js'
 import { advanceTick } from './tick.js'
-import { interpolateState } from '../online/prediction.js'
+import { interpolateState } from '../online/client/interpolate.js'
 
 const maxCatchUpTicks = 5;
 const tickTolerance = 1e-4;

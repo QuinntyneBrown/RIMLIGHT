@@ -52,6 +52,7 @@ function drawMarketIcon(ctx, icon, x, y, size, fill, stroke, angle = 0) {
   }
   ctx.restore();
 }
+// Return a sign painter that draws a gradient, accent stripes and an icon medallion, moving the centred title up when a subtitle is present.
 function drawStallBoard(sign) {
   return (drawing, y, z) => {
     const linearGradient = drawing.createLinearGradient(0, 0, 0, z);
@@ -625,7 +626,9 @@ function lanternGeometry(detail) {
   bufferGeometry.setIndex(items4);
   return bufferGeometry;
 }
+// Keep the droplet mesh eligible for drawing while any shock is strictly less than 3.2 seconds old, reading the timestamp from the third vector component.
 const activeRipple = ripple => sharedSceneUniforms.uTime.value - ripple.z < 3.2;
+// Batch lanterns by detail level, keep the last three shocks, ramp darkness up in 1.5 s or down in 1.1 s and exponentially decay the stronger of the current and incoming flashes.
 class LanternStrings {
   constructor(court, colors) {
     this.c = court;
@@ -664,120 +667,120 @@ class LanternStrings {
   uni;
   count = 0;
   hang(at, options = {}) {
-    const value = options.r ?? .24;
-    const value2 = this.c.b.world(at);
-    const color = lanternTints[options.paper ?? "red"];
-    const iterator = this.c.rng;
-    const value3 = iterator.range(.86, 1.14);
-    this.rows[options.lod ?? 0].push(value2[0], value2[1], value2[2], options.drop ?? .12, value, value * (options.tall ?? .86), options.shape ?? 2.2, iterator.next(), color.r * value3, color.g * value3, color.b * value3, options.dead ? .03 : 1, options.icon ? foodIcons.indexOf(options.icon) : -1);
+    const radius = options.r ?? .24;
+    const worldPosition = this.c.b.world(at);
+    const paperColor = lanternTints[options.paper ?? "red"];
+    const rng = this.c.rng;
+    const brightness = rng.range(.86, 1.14);
+    this.rows[options.lod ?? 0].push(worldPosition[0], worldPosition[1], worldPosition[2], options.drop ?? .12, radius, radius * (options.tall ?? .86), options.shape ?? 2.2, rng.next(), paperColor.r * brightness, paperColor.g * brightness, paperColor.b * brightness, options.dead ? .03 : 1, options.icon ? foodIcons.indexOf(options.icon) : -1);
     this.count++;
   }
   rope(from, to, options) {
     const {
-      c: state
+      c: court
     } = this;
-    const distance = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    const values = hangingCurve(from, to, options.sag ?? distance * .07, Math.max(6, Math.round(distance / 1.1)));
+    const spanLength = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+    const cablePoints = hangingCurve(from, to, options.sag ?? spanLength * .07, Math.max(6, Math.round(spanLength / 1.1)));
     if (options.rope !== false) {
-      state.std("metal").tube(values, .011, {
+      court.std("metal").tube(cablePoints, .011, {
         color: options.rope ?? "#1c1219",
         sides: 3,
         cap: false,
         seg: 9
       });
     }
-    const maxValue = Math.max(1, Math.round(distance / options.gap));
-    const [value, value2] = options.drop ?? [.06, .2];
-    for (let index = 0; index < maxValue; index++) {
-      const value3 = (index + .5 + state.rng.range(-.16, .16)) / maxValue * (values.length - 1);
-      const minValue = Math.min(values.length - 2, Math.floor(value3));
-      const value4 = value3 - minValue;
-      const items = [values[minValue][0] + (values[minValue + 1][0] - values[minValue][0]) * value4, values[minValue][1] + (values[minValue + 1][1] - values[minValue][1]) * value4, values[minValue][2] + (values[minValue + 1][2] - values[minValue][2]) * value4];
-      if (options.skip?.(items) || state.rng.chance(.04)) {
+    const slotCount = Math.max(1, Math.round(spanLength / options.gap));
+    const [minDrop, maxDrop] = options.drop ?? [.06, .2];
+    for (let index = 0; index < slotCount; index++) {
+      const value = (index + .5 + court.rng.range(-.16, .16)) / slotCount * (cablePoints.length - 1);
+      const minValue = Math.min(cablePoints.length - 2, Math.floor(value));
+      const value2 = value - minValue;
+      const items = [cablePoints[minValue][0] + (cablePoints[minValue + 1][0] - cablePoints[minValue][0]) * value2, cablePoints[minValue][1] + (cablePoints[minValue + 1][1] - cablePoints[minValue][1]) * value2, cablePoints[minValue][2] + (cablePoints[minValue + 1][2] - cablePoints[minValue][2]) * value2];
+      if (options.skip?.(items) || court.rng.chance(.04)) {
         continue;
       }
-      const value5 = state.rng.next();
+      const value3 = court.rng.next();
       this.hang(items, {
         lod: options.lod,
-        r: options.r[0] + (options.r[1] - options.r[0]) * value5 * value5,
-        drop: state.rng.range(value, value2),
+        r: options.r[0] + (options.r[1] - options.r[0]) * value3 * value3,
+        drop: court.rng.range(minDrop, maxDrop),
         paper: options.papers[(index * 5 + this.count % 3) % options.papers.length],
-        tall: (options.tall ?? .86) * state.rng.range(.92, 1.1),
-        shape: options.shape ?? (state.rng.chance(.2) ? 4.4 : 2.2),
-        icon: options.icons && index % options.icons === 1 ? state.rng.pick(foodIcons) : undefined,
-        dead: state.rng.chance(.012) && value5 < .5
+        tall: (options.tall ?? .86) * court.rng.range(.92, 1.1),
+        shape: options.shape ?? (court.rng.chance(.2) ? 4.4 : 2.2),
+        icon: options.icons && index % options.icons === 1 ? court.rng.pick(foodIcons) : undefined,
+        dead: court.rng.chance(.012) && value3 < .5
       });
     }
   }
   finish() {
     const {
-      c: group,
+      c: court,
       uni: uniforms
     } = this;
-    const value = 512;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = value;
-    const drawing = canvas.getContext("2d");
-    drawing.fillStyle = "#000";
-    drawing.fillRect(0, 0, value, value);
-    foodIcons.forEach((item3, index3) => drawMarketIcon(drawing, item3, (index3 % 4 + .5) * (value / 4), (Math.floor(index3 / 4) + .5) * (value / 4), value * .2, "#ffffff", "#000000"));
-    const value2 = group.own(new CanvasTexture(canvas));
-    value2.anisotropy = 4;
-    uniforms.tIcon.value = value2;
-    const matches = group.quality.detail === 0;
-    const shaderMaterial = new ShaderMaterial({
+    const atlasSize = 512;
+    const iconCanvas = document.createElement("canvas");
+    iconCanvas.width = iconCanvas.height = atlasSize;
+    const iconContext = iconCanvas.getContext("2d");
+    iconContext.fillStyle = "#000";
+    iconContext.fillRect(0, 0, atlasSize, atlasSize);
+    foodIcons.forEach((item3, index3) => drawMarketIcon(iconContext, item3, (index3 % 4 + .5) * (atlasSize / 4), (Math.floor(index3 / 4) + .5) * (atlasSize / 4), atlasSize * .2, "#ffffff", "#000000"));
+    const iconTexture = court.own(new CanvasTexture(iconCanvas));
+    iconTexture.anisotropy = 4;
+    uniforms.tIcon.value = iconTexture;
+    const lowDetail = court.quality.detail === 0;
+    const lanternMaterial = new ShaderMaterial({
       name: "lanterns",
       vertexShader: lanternVertexGLSL,
       fragmentShader: lanternFragmentGLSL,
       uniforms
     });
-    const apply = (values, value3, value4, renderOrder, name) => {
+    const addInstances = (values, value, value2, renderOrder, name) => {
       const ratio = values.length / 13;
       if (!ratio) {
         return;
       }
-      const instancedBufferGeometry2 = new InstancedBufferGeometry();
-      for (const [item3, item4] of Object.entries(value3.attributes)) {
-        instancedBufferGeometry2.setAttribute(item3, item4);
+      const instancedBufferGeometry = new InstancedBufferGeometry();
+      for (const [item3, item4] of Object.entries(value.attributes)) {
+        instancedBufferGeometry.setAttribute(item3, item4);
       }
-      instancedBufferGeometry2.setIndex(value3.index);
-      const instancedInterleavedBuffer2 = new InstancedInterleavedBuffer(new Float32Array(values), 13);
-      instancedBufferGeometry2.setAttribute("aAt", new InterleavedBufferAttribute(instancedInterleavedBuffer2, 4, 0));
-      instancedBufferGeometry2.setAttribute("aDim", new InterleavedBufferAttribute(instancedInterleavedBuffer2, 4, 4));
-      instancedBufferGeometry2.setAttribute("aCol", new InterleavedBufferAttribute(instancedInterleavedBuffer2, 4, 8));
-      instancedBufferGeometry2.setAttribute("aIcon", new InterleavedBufferAttribute(instancedInterleavedBuffer2, 1, 12));
-      instancedBufferGeometry2.instanceCount = ratio;
-      const mesh = new Mesh(instancedBufferGeometry2, value4);
+      instancedBufferGeometry.setIndex(value.index);
+      const instancedInterleavedBuffer = new InstancedInterleavedBuffer(new Float32Array(values), 13);
+      instancedBufferGeometry.setAttribute("aAt", new InterleavedBufferAttribute(instancedInterleavedBuffer, 4, 0));
+      instancedBufferGeometry.setAttribute("aDim", new InterleavedBufferAttribute(instancedInterleavedBuffer, 4, 4));
+      instancedBufferGeometry.setAttribute("aCol", new InterleavedBufferAttribute(instancedInterleavedBuffer, 4, 8));
+      instancedBufferGeometry.setAttribute("aIcon", new InterleavedBufferAttribute(instancedInterleavedBuffer, 1, 12));
+      instancedBufferGeometry.instanceCount = ratio;
+      const mesh = new Mesh(instancedBufferGeometry, value2);
       mesh.name = name;
       mesh.renderOrder = renderOrder;
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
-      group.add(mesh);
+      court.add(mesh);
     };
-    this.rows.forEach((item3, index3) => apply(item3, lanternGeometry(matches ? Math.min(2, index3 + 1) : index3), shaderMaterial, 0, `lanterns:${index3}`));
-    const bufferGeometry = new BufferGeometry();
-    bufferGeometry.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
-    bufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-    const items = [];
+    this.rows.forEach((item3, index3) => addInstances(item3, lanternGeometry(lowDetail ? Math.min(2, index3 + 1) : index3), lanternMaterial, 0, `lanterns:${index3}`));
+    const billboardQuad = new BufferGeometry();
+    billboardQuad.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    billboardQuad.setIndex([0, 1, 2, 0, 2, 3]);
+    const dropInstances = [];
     for (const row of this.rows) {
       for (let index = 0; index < row.length; index += 13) {
         if (row[index + 2] > -18 && Math.abs(row[index]) < 26) {
-          for (let index2 = 0; index2 < 1 + 2 * group.quality.density; index2++) {
-            items.push(row[index] + group.rng.gauss() * row[index + 4] * .5, row[index + 1] - row[index + 3] - row[index + 5] * 2, row[index + 2] + group.rng.gauss() * row[index + 4] * .5, group.rng.next(), row[index + 8] * .6, row[index + 9] * .6, row[index + 10] * .6);
+          for (let index2 = 0; index2 < 1 + 2 * court.quality.density; index2++) {
+            dropInstances.push(row[index] + court.rng.gauss() * row[index + 4] * .5, row[index + 1] - row[index + 3] - row[index + 5] * 2, row[index + 2] + court.rng.gauss() * row[index + 4] * .5, court.rng.next(), row[index + 8] * .6, row[index + 9] * .6, row[index + 10] * .6);
           }
         }
       }
     }
-    const instancedBufferGeometry = new InstancedBufferGeometry();
-    for (const [item, item2] of Object.entries(bufferGeometry.attributes)) {
-      instancedBufferGeometry.setAttribute(item, item2);
+    const dropGeometry = new InstancedBufferGeometry();
+    for (const [item, item2] of Object.entries(billboardQuad.attributes)) {
+      dropGeometry.setAttribute(item, item2);
     }
-    instancedBufferGeometry.setIndex(bufferGeometry.index);
-    const instancedInterleavedBuffer = new InstancedInterleavedBuffer(new Float32Array(items), 7);
-    instancedBufferGeometry.setAttribute("aAt", new InterleavedBufferAttribute(instancedInterleavedBuffer, 4, 0));
-    instancedBufferGeometry.setAttribute("aCol", new InterleavedBufferAttribute(instancedInterleavedBuffer, 3, 4));
-    instancedBufferGeometry.instanceCount = items.length / 7;
-    this.drops = new Mesh(instancedBufferGeometry, new ShaderMaterial({
+    dropGeometry.setIndex(billboardQuad.index);
+    const dropBuffer = new InstancedInterleavedBuffer(new Float32Array(dropInstances), 7);
+    dropGeometry.setAttribute("aAt", new InterleavedBufferAttribute(dropBuffer, 4, 0));
+    dropGeometry.setAttribute("aCol", new InterleavedBufferAttribute(dropBuffer, 3, 4));
+    dropGeometry.instanceCount = dropInstances.length / 7;
+    this.drops = new Mesh(dropGeometry, new ShaderMaterial({
       name: "lantern drops",
       vertexShader: lanternGlowVertexGLSL,
       fragmentShader: lanternGlowFragmentGLSL,
@@ -790,8 +793,8 @@ class LanternStrings {
     this.drops.frustumCulled = false;
     this.drops.renderOrder = 12;
     this.drops.visible = false;
-    group.add(this.drops);
-    apply(this.rows.flat(), bufferGeometry, new ShaderMaterial({
+    court.add(this.drops);
+    addInstances(this.rows.flat(), billboardQuad, new ShaderMaterial({
       name: "lantern glow",
       vertexShader: lanternLightGLSL,
       fragmentShader: lanternDropGLSL,
@@ -806,9 +809,9 @@ class LanternStrings {
     this.next = (this.next + 1) % 3;
   }
   update(dt, darkness) {
-    const entry = this.uni.uOut;
-    const value = darkness - entry.value;
-    entry.value += Math.max(-dt / 1.1, Math.min(dt / 1.5, value));
+    const darknessUniform = this.uni.uOut;
+    const darknessDelta = darkness - darknessUniform.value;
+    darknessUniform.value += Math.max(-dt / 1.1, Math.min(dt / 1.5, darknessDelta));
     this.uni.uFlash.value *= Math.exp(-dt * 2.2);
     if (this.drops) {
       this.drops.visible = this.shock.some(activeRipple);
@@ -1286,38 +1289,39 @@ function addVendor(court, rig, options, yaw = 0) {
     up: 0
   };
 }
+// Reduce the cook’s excitement by 0.45 per second and blend from the usual work motion into a raised-arm cheer while the remaining level exceeds 0.12.
 function updateVendor(rig, vendor, time, dt) {
   vendor.hot = Math.max(0, vendor.hot - dt * .45);
   const phase = vendor.phase;
-  const value = Math.sin(time * .31 + phase) * .5 + Math.sin(time * .13 + phase * 2.7) * .35;
-  const value2 = .05 + .03 * Math.sin(time * .9 + phase);
-  rig.pose(vendor.body, value2, value * .5, Math.sin(time * 1.1 + phase) * .02, Math.sin(time * .37 + phase) * .12, vendor.hot * .06 * Math.abs(Math.sin(time * 8)));
-  const sine = Math.sin(time * (vendor.job === "chop" ? 11 : vendor.job === "fan" ? 9 : 3.1) + phase);
-  let result = 0;
-  let result2 = 0;
-  let result3 = 0;
+  const bodyTurn = Math.sin(time * .31 + phase) * .5 + Math.sin(time * .13 + phase * 2.7) * .35;
+  const bodyLean = .05 + .03 * Math.sin(time * .9 + phase);
+  rig.pose(vendor.body, bodyLean, bodyTurn * .5, Math.sin(time * 1.1 + phase) * .02, Math.sin(time * .37 + phase) * .12, vendor.hot * .06 * Math.abs(Math.sin(time * 8)));
+  const workCycle = Math.sin(time * (vendor.job === "chop" ? 11 : vendor.job === "fan" ? 9 : 3.1) + phase);
+  let rightPitch = 0;
+  let rightYaw = 0;
+  let rightRoll = 0;
   if (vendor.job === "chop") {
-    result = -.12 + .2 * Math.max(0, sine);
+    rightPitch = -.12 + .2 * Math.max(0, workCycle);
   } else {
     if (vendor.job === "fan") {
-      result = .1 * sine;
-      result2 = .35 * sine;
+      rightPitch = .1 * workCycle;
+      rightYaw = .35 * workCycle;
     } else {
       if (vendor.job === "wave") {
-        result = -2.1;
-        result3 = -.2 + .35 * Math.sin(time * 5);
+        rightPitch = -2.1;
+        rightRoll = -.2 + .35 * Math.sin(time * 5);
       } else {
-        result = .07 * Math.cos(time * 3.1 + phase);
-        result2 = .26 * sine;
+        rightPitch = .07 * Math.cos(time * 3.1 + phase);
+        rightYaw = .26 * workCycle;
       }
     }
   }
-  const value3 = vendor.job === "wok" ? Math.max(0, Math.sin(time * 2.3 + phase)) ** 3 : 0;
+  const wokLift = vendor.job === "wok" ? Math.max(0, Math.sin(time * 2.3 + phase)) ** 3 : 0;
   vendor.up += ((vendor.hot > .12 ? 1 : 0) - vendor.up) * (1 - Math.exp(-dt * 13));
-  const up = vendor.up;
-  const value4 = 1 - up;
-  rig.pose(vendor.right, result * value4 + up * (-1.9 + .25 * Math.sin(time * 9)), result2 * value4, result3 * value4 - .25 * up, 0, 0, 0, vendor.body);
-  rig.pose(vendor.left, (-.35 * value3 + .04 * Math.sin(time * 1.7 + phase)) * value4 + up * (-1.9 + .25 * Math.cos(time * 9)), .08 * Math.sin(time * .8 + phase) * value4, .25 * up, 0, 0, 0, vendor.body);
+  const cheerWeight = vendor.up;
+  const workWeight = 1 - cheerWeight;
+  rig.pose(vendor.right, rightPitch * workWeight + cheerWeight * (-1.9 + .25 * Math.sin(time * 9)), rightYaw * workWeight, rightRoll * workWeight - .25 * cheerWeight, 0, 0, 0, vendor.body);
+  rig.pose(vendor.left, (-.35 * wokLift + .04 * Math.sin(time * 1.7 + phase)) * workWeight + cheerWeight * (-1.9 + .25 * Math.cos(time * 9)), .08 * Math.sin(time * .8 + phase) * workWeight, .25 * cheerWeight, 0, 0, 0, vendor.body);
 }
 function addCat(court, rig, options) {
   const layer = rig.layer;
@@ -1573,22 +1577,23 @@ const hangGoods = (court, left, right, y, z, count, colors) => {
     }
   }
 };
+// Arrange food, cookware and heat effects on the 1.05 m counter by stall type, using the fallback for umbrellas and keys and omitting hanging goods at plain stalls.
 function buildCounter(court, stall, width, detail) {
-  const value = court.std("matte");
-  const value2 = court.std("satin");
-  const value3 = court.std("glow");
-  const value4 = 1.05;
-  const value5 = width / 2 - .2;
-  const apply = (first, second) => {
+  const matte = court.std("matte");
+  const satin = court.std("satin");
+  const glow = court.std("glow");
+  const counterHeight = 1.05;
+  const usableHalfWidth = width / 2 - .2;
+  const buildCharcoalGrill = (first, second) => {
     court.std("metal").box(second - first, .16, .36, {
-      at: [(first + second) / 2, value4 + .08, -.34],
+      at: [(first + second) / 2, counterHeight + .08, -.34],
       color: "#33343b",
       bevel: .012
     });
     for (let index19 = 0, index20 = Math.round((second - first) / .13); index19 < index20; index19++) {
       for (const item5 of [-.42, -.27]) {
-        value3.sphere(.05, {
-          at: [first + (index19 + .5) / index20 * (second - first), value4 + .145, item5],
+        glow.sphere(.05, {
+          at: [first + (index19 + .5) / index20 * (second - first), counterHeight + .145, item5],
           color: blendColors("#ff3a0c", "#ffb050", court.rng.next() * .6).multiplyScalar(court.rng.range(.7, 2.2)),
           sides: 5,
           scale: [1, .5, 1],
@@ -1597,18 +1602,18 @@ function buildCounter(court, stall, width, detail) {
         });
       }
     }
-    addHalo(court, [(first + second) / 2, value4 + .25, -.25], .9, "#ff5a1c", .3, {
+    addHalo(court, [(first + second) / 2, counterHeight + .25, -.25], .9, "#ff5a1c", .3, {
       fx: "twinkle",
       survives: .9,
       core: .2
     });
-    addHalo(court, [(first + second) / 2, value4 + .65, -.95], 1.5, "#ff5414", .1, {
+    addHalo(court, [(first + second) / 2, counterHeight + .65, -.95], 1.5, "#ff5414", .1, {
       fx: "twinkle",
       survives: 7,
       core: 0
     });
     court.lamps.push({
-      at: court.b.world([(first + second) / 2, value4 + .5, -.1]),
+      at: court.b.world([(first + second) / 2, counterHeight + .5, -.1]),
       color: "#ff6a2a",
       power: 2.6,
       range: 4,
@@ -1616,36 +1621,36 @@ function buildCounter(court, stall, width, detail) {
     });
   };
   if (stall === "noodle") {
-    addPot(court, [-value5 + .42, value4, -.36], .27, .4, {
+    addPot(court, [-usableHalfWidth + .42, counterHeight, -.36], .27, .4, {
       soup: "#b0672a"
     });
-    addPot(court, [-value5 + 1.06, value4, -.36], .24, .34, {
+    addPot(court, [-usableHalfWidth + 1.06, counterHeight, -.36], .24, .34, {
       soup: "#c8923a"
     });
     for (let index = 0; index < 3; index++) {
       court.std("metal").cyl(.05, .065, .1, {
-        at: [-value5 + .92 + index * .14, value4 + .34, -.3 - index % 2 * .12],
+        at: [-usableHalfWidth + .92 + index * .14, counterHeight + .34, -.3 - index % 2 * .12],
         color: "#c9ced6",
         sides: 8,
         cap: "none"
       });
     }
     for (let index2 = 0; index2 < 5; index2++) {
-      stackBowls(court, [value5 - .14 - index2 * .2, value4, -.12], 3 + court.rng.int(3), index2 % 2 ? "#d9cdb4" : "#b8382c");
+      stackBowls(court, [usableHalfWidth - .14 - index2 * .2, counterHeight, -.12], 3 + court.rng.int(3), index2 % 2 ? "#d9cdb4" : "#b8382c");
     }
     court.std("metal").lathe([[.03, .12], [.2, .17], [.3, .29], [.31, .3]], {
-      at: [value5 - .76, value4, -.46],
+      at: [usableHalfWidth - .76, counterHeight, -.46],
       color: "#2a2b33",
       sides: 16
     });
     court.std("metal").cyl(.17, .2, .12, {
-      at: [value5 - .76, value4, -.46],
+      at: [usableHalfWidth - .76, counterHeight, -.46],
       color: "#3a3c46",
       sides: 12
     });
     for (let index3 = 0; index3 < 12; index3++) {
-      value3.sphere(.022, {
-        at: [value5 - .76 + Math.sin(index3 * .524) * .19, value4 + .125, -.46 + Math.cos(index3 * .524) * .19],
+      glow.sphere(.022, {
+        at: [usableHalfWidth - .76 + Math.sin(index3 * .524) * .19, counterHeight + .125, -.46 + Math.cos(index3 * .524) * .19],
         color: newColor("#5a9aff").multiplyScalar(2.4),
         sides: 5,
         scale: [.8, 1.5, .8],
@@ -1654,7 +1659,7 @@ function buildCounter(court, stall, width, detail) {
       });
     }
     addSparks(court, {
-      at: [value5 - .76, value4 + .24, -.46],
+      at: [usableHalfWidth - .76, counterHeight + .24, -.46],
       count: 9,
       size: [.16, .05],
       velocity: [0, .7, 0],
@@ -1662,44 +1667,44 @@ function buildCounter(court, stall, width, detail) {
       alpha: .7
     });
     for (let index4 = 0; index4 < 7; index4++) {
-      value2.torus(.05, .027, {
-        at: [-.18 + index4 % 4 * .13, value4 + .03, -.36 - (index4 > 3 ? .13 : 0)],
+      satin.torus(.05, .027, {
+        at: [-.18 + index4 % 4 * .13, counterHeight + .03, -.36 - (index4 > 3 ? .13 : 0)],
         color: "#e0c078",
         sides: 8,
         tube: 4
       });
     }
   } else if (stall === "steamer") {
-    addSteamers(court, [-value5 + .34, value4, -.36], .29, 5);
-    addSteamers(court, [-value5 + 1, value4, -.4], .29, 7, {
+    addSteamers(court, [-usableHalfWidth + .34, counterHeight, -.36], .29, 5);
+    addSteamers(court, [-usableHalfWidth + 1, counterHeight, -.4], .29, 7, {
       steam: 1.2
     });
-    addSteamers(court, [-value5 + 1.62, value4, -.34], .26, 3, {
+    addSteamers(court, [-usableHalfWidth + 1.62, counterHeight, -.34], .26, 3, {
       lid: false,
       steam: .7
     });
     if (!detail) {
-      addSteamers(court, [value5 - .34, value4, -.38], .29, 6);
+      addSteamers(court, [usableHalfWidth - .34, counterHeight, -.38], .29, 6);
     }
   } else if (stall === "grill") {
-    apply(-value5 + .05, value5 - .75);
+    buildCharcoalGrill(-usableHalfWidth + .05, usableHalfWidth - .75);
     for (let index5 = 0, index6 = Math.round((width - 1.2) / .105); index5 < index6; index5++) {
-      const value6 = -value5 + .14 + index5 * .105;
-      value2.pipe([value6, value4 + .2, -.02], [value6, value4 + .19, -.58], .005, {
+      const value = -usableHalfWidth + .14 + index5 * .105;
+      satin.pipe([value, counterHeight + .2, -.02], [value, counterHeight + .19, -.58], .005, {
         color: "#c8a468",
         sides: 3,
         cap: false
       });
       for (let index7 = 0; index7 < 4; index7++) {
-        value2.sphere(.03, {
-          at: [value6, value4 + .205, -.2 - index7 * .075],
+        satin.sphere(.03, {
+          at: [value, counterHeight + .205, -.2 - index7 * .075],
           color: varyColor(court.rng.pick(["#a8482a", "#c8752f", "#7a3a22", "#8a9a3a"]), court.rng),
           sides: 5
         });
       }
     }
     addSmoke(court, {
-      at: [-.3, value4 + .25, -.35],
+      at: [-.3, counterHeight + .25, -.35],
       color: newColor("#a86a4a").multiplyScalar(.5),
       count: 14,
       velocity: [.25, .9, .05],
@@ -1707,13 +1712,13 @@ function buildCounter(court, stall, width, detail) {
       life: 4,
       alpha: .16
     });
-    arrangeBottles(court, [value5 - .6, value4, -.16], [value5, value4, -.16], 5, ["#8a1f16", "#c8842a", "#3a2014"]);
+    arrangeBottles(court, [usableHalfWidth - .6, counterHeight, -.16], [usableHalfWidth, counterHeight, -.16], 5, ["#8a1f16", "#c8842a", "#3a2014"]);
   } else if (stall === "egg") {
     for (let index8 = 0; index8 < 2; index8++) {
       for (let index9 = 0; index9 < 6; index9++) {
         for (let index10 = 0; index10 < 3; index10++) {
-          value2.sphere(.034, {
-            at: [-value5 + .2 + index9 * .085, value4 + .05 + index8 * .02, -.16 - index10 * .085 - index8 * .28],
+          satin.sphere(.034, {
+            at: [-usableHalfWidth + .2 + index9 * .085, counterHeight + .05 + index8 * .02, -.16 - index10 * .085 - index8 * .28],
             color: index8 ? "#d8b088" : "#efe4d0",
             sides: 6,
             scale: [1, 1.25, 1]
@@ -1722,28 +1727,28 @@ function buildCounter(court, stall, width, detail) {
       }
     }
     court.std("metal").lathe([[.12, 0], [.24, .05], [.26, .055]], {
-      at: [.35, value4 + .1, -.36],
+      at: [.35, counterHeight + .1, -.36],
       color: "#23242a",
       sides: 16
     });
     court.std("metal").cyl(.17, .17, .1, {
-      at: [.35, value4, -.36],
+      at: [.35, counterHeight, -.36],
       color: "#4a4c54",
       sides: 12
     });
-    value2.cyl(.13, .13, .012, {
-      at: [.35, value4 + .125, -.36],
+    satin.cyl(.13, .13, .012, {
+      at: [.35, counterHeight + .125, -.36],
       color: "#efe8d8",
       sides: 11
     });
-    value2.sphere(.05, {
-      at: [.36, value4 + .135, -.35],
+    satin.sphere(.05, {
+      at: [.36, counterHeight + .135, -.35],
       color: "#ffa82a",
       sides: 8,
       scale: [1, .55, 1]
     });
     addSparks(court, {
-      at: [.35, value4 + .03, -.32],
+      at: [.35, counterHeight + .03, -.32],
       count: 8,
       size: [.1, .03],
       velocity: [0, .35, .04],
@@ -1751,39 +1756,39 @@ function buildCounter(court, stall, width, detail) {
       alpha: .5
     });
     addSteam(court, {
-      at: [.35, value4 + .2, -.36],
+      at: [.35, counterHeight + .2, -.36],
       color: newColor("#ffd9b0").multiplyScalar(.36),
       count: 8,
       size: [.12, .8],
       life: 3,
       alpha: .2
     });
-    addPot(court, [value5 - .4, value4, -.38], .23, .26, {
+    addPot(court, [usableHalfWidth - .4, counterHeight, -.38], .23, .26, {
       soup: "#5a2a14",
       steam: .8,
       color: "#7a2a22"
     });
   } else if (stall === "corn") {
-    apply(-value5 + .1, value5 - .5);
+    buildCharcoalGrill(-usableHalfWidth + .1, usableHalfWidth - .5);
     for (let index11 = 0; index11 < 9; index11++) {
-      const value7 = -value5 + .26 + index11 * ((width - 1.2) / 9);
-      value2.lathe([[.012, -.12], [.036, -.09], [.04, .02], [.028, .1], [.008, .13]], {
-        at: [value7, value4 + .21, -.34],
+      const value2 = -usableHalfWidth + .26 + index11 * ((width - 1.2) / 9);
+      satin.lathe([[.012, -.12], [.036, -.09], [.04, .02], [.028, .1], [.008, .13]], {
+        at: [value2, counterHeight + .21, -.34],
         rot: [Math.PI / 2, court.rng.gauss() * .15, 0],
         color: varyColor("#f2b63a", court.rng, .01, .05, .04),
         sides: 8
       });
     }
     for (let index12 = 0; index12 < 12; index12++) {
-      value2.lathe([[.01, -.12], [.04, -.06], [.034, .08], [.006, .15]], {
-        at: [value5 - .2 + court.rng.range(-.13, .13), value4 + .05 + index12 % 3 * .07, -.35 + court.rng.range(-.2, .2)],
+      satin.lathe([[.01, -.12], [.04, -.06], [.034, .08], [.006, .15]], {
+        at: [usableHalfWidth - .2 + court.rng.range(-.13, .13), counterHeight + .05 + index12 % 3 * .07, -.35 + court.rng.range(-.2, .2)],
         rot: [Math.PI / 2, court.rng.range(-.6, .6), 0],
         color: varyColor("#8a9a3a", court.rng),
         sides: 6
       });
     }
     addSmoke(court, {
-      at: [0, value4 + .25, -.35],
+      at: [0, counterHeight + .25, -.35],
       color: newColor("#a87a4a").multiplyScalar(.45),
       count: 10,
       size: [.16, 1],
@@ -1792,15 +1797,15 @@ function buildCounter(court, stall, width, detail) {
     });
   } else if (stall === "tea") {
     for (let index13 = 0; index13 < 3; index13++) {
-      const value8 = -value5 + .42 + index13 * .72;
+      const value3 = -usableHalfWidth + .42 + index13 * .72;
       const color = ["#b8783a", "#8a2a22", "#c9a24a"][index13];
       court.std("metal").cyl(.15, .13, .08, {
-        at: [value8, value4, -.36],
+        at: [value3, counterHeight, -.36],
         color: "#2a2b31",
         sides: 10
       });
       addSparks(court, {
-        at: [value8, value4 + .05, -.36],
+        at: [value3, counterHeight + .05, -.36],
         count: 6,
         size: [.1, .03],
         velocity: [0, .25, 0],
@@ -1808,25 +1813,25 @@ function buildCounter(court, stall, width, detail) {
         alpha: .45
       });
       court.std("gloss").lathe([[.13, .1], [.2, .15], [.21, .24], [.13, .34], [.06, .37]], {
-        at: [value8, value4, -.36],
+        at: [value3, counterHeight, -.36],
         color,
         sides: 14
       });
       court.std("gloss").sphere(.026, {
-        at: [value8, value4 + .39, -.36],
+        at: [value3, counterHeight + .39, -.36],
         color: "#1b1518",
         sides: 7
       });
-      court.std("gloss").tube(smoothPath([[value8 + .17, value4 + .18, -.36], [value8 + .27, value4 + .24, -.34], [value8 + .32, value4 + .36, -.33]], 6), value13 => .032 - value13 * .017, {
+      court.std("gloss").tube(smoothPath([[value3 + .17, counterHeight + .18, -.36], [value3 + .27, counterHeight + .24, -.34], [value3 + .32, counterHeight + .36, -.33]], 6), value8 => .032 - value8 * .017, {
         color,
         sides: 7
       });
-      court.std("metal").tube(smoothPath([[value8 - .12, value4 + .33, -.36], [value8 - .12, value4 + .52, -.36], [value8 + .12, value4 + .52, -.36], [value8 + .12, value4 + .33, -.36]], 10), .01, {
+      court.std("metal").tube(smoothPath([[value3 - .12, counterHeight + .33, -.36], [value3 - .12, counterHeight + .52, -.36], [value3 + .12, counterHeight + .52, -.36], [value3 + .12, counterHeight + .33, -.36]], 10), .01, {
         color: "#d0a860",
         sides: 5
       });
       addSteam(court, {
-        at: [value8 + .33, value4 + .4, -.33],
+        at: [value3 + .33, counterHeight + .4, -.33],
         color: newColor("#ffe0b8").multiplyScalar(.4),
         count: 8,
         velocity: [.3, .55, .05],
@@ -1836,53 +1841,53 @@ function buildCounter(court, stall, width, detail) {
       });
     }
     for (let index14 = 0; index14 < 10; index14++) {
-      value2.lathe([[.03, 0], [.044, .09]], {
-        at: [-value5 + .2 + index14 * ((width - .8) / 10), value4, -.09],
+      satin.lathe([[.03, 0], [.044, .09]], {
+        at: [-usableHalfWidth + .2 + index14 * ((width - .8) / 10), counterHeight, -.09],
         color: index14 % 3 ? "#e4d6b8" : "#b8382c",
         sides: 8
       });
     }
   } else if (stall === "ice") {
     ["#ff5a7a", "#ffb93a", "#7fe06a", "#5ad0e8", "#d88aff", "#ff7a3a"].forEach((item5, index19) => {
-      const value13 = -value5 + .24 + index19 * .27;
-      value3.cyl(.075, .075, .26, {
-        at: [value13, value4 + .03, -.24],
+      const value8 = -usableHalfWidth + .24 + index19 * .27;
+      glow.cyl(.075, .075, .26, {
+        at: [value8, counterHeight + .03, -.24],
         color: scaleColor(item5, .42),
         top: scaleColor(item5, .9),
         sides: 10,
         survives: .12
       });
       court.std("metal").cyl(.08, .08, .04, {
-        at: [value13, value4 + .29, -.24],
+        at: [value8, counterHeight + .29, -.24],
         color: "#c9ced6",
         sides: 10
       });
       court.std("metal").cyl(.082, .082, .03, {
-        at: [value13, value4, -.24],
+        at: [value8, counterHeight, -.24],
         color: "#c9ced6",
         sides: 10
       });
     });
-    value2.box(.5, .62, .42, {
-      at: [value5 - .35, value4 + .31, -.38],
+    satin.box(.5, .62, .42, {
+      at: [usableHalfWidth - .35, counterHeight + .31, -.38],
       color: "#d8e4e4",
       bevel: .05
     });
     court.std("metal").torus(.15, .016, {
-      at: [value5 - .06, value4 + .4, -.38],
+      at: [usableHalfWidth - .06, counterHeight + .4, -.38],
       rot: [0, 0, Math.PI / 2],
       color: "#c9ced6",
       sides: 14,
       tube: 5
     });
-    value2.sphere(.13, {
-      at: [value5 - .35, value4 + .13, -.1],
+    satin.sphere(.13, {
+      at: [usableHalfWidth - .35, counterHeight + .13, -.1],
       color: "#eef8f8",
       sides: 8,
       scale: [1, .8, 1]
     });
     addSteam(court, {
-      at: [value5 - .35, value4 + .1, -.05],
+      at: [usableHalfWidth - .35, counterHeight + .1, -.05],
       color: newColor("#9fe8e0").multiplyScalar(.3),
       count: 7,
       velocity: [.02, -.1, .22],
@@ -1891,25 +1896,25 @@ function buildCounter(court, stall, width, detail) {
       alpha: .2
     });
   } else if (stall === "bun") {
-    const value9 = -value5 + .1;
-    const value10 = value5 - .7;
-    court.std("metal").box(value10 - value9, .05, .5, {
-      at: [(value9 + value10) / 2, value4 + .025, -.34],
+    const value4 = -usableHalfWidth + .1;
+    const value5 = usableHalfWidth - .7;
+    court.std("metal").box(value5 - value4, .05, .5, {
+      at: [(value4 + value5) / 2, counterHeight + .025, -.34],
       color: "#b98a3c",
       bevel: .01
     });
-    court.std("metal").box(value10 - value9, .05, .5, {
-      at: [(value9 + value10) / 2, value4 + .74, -.34],
+    court.std("metal").box(value5 - value4, .05, .5, {
+      at: [(value4 + value5) / 2, counterHeight + .74, -.34],
       color: "#b98a3c",
       bevel: .01
     });
-    value3.box(value10 - value9 - .1, .02, .05, {
-      at: [(value9 + value10) / 2, value4 + .7, -.2],
+    glow.box(value5 - value4 - .1, .02, .05, {
+      at: [(value4 + value5) / 2, counterHeight + .7, -.2],
       color: "#ffd9a0",
       survives: .04
     });
     court.lamps.push({
-      at: court.b.world([(value9 + value10) / 2, value4 + .62, -.05]),
+      at: court.b.world([(value4 + value5) / 2, counterHeight + .62, -.05]),
       color: "#ffc27a",
       power: 1.4,
       range: 2.2,
@@ -1917,15 +1922,15 @@ function buildCounter(court, stall, width, detail) {
     });
     for (const item of [.06, .38]) {
       if (item > .1) {
-        value2.box(value10 - value9, .012, .44, {
-          at: [(value9 + value10) / 2, value4 + item, -.34],
+        satin.box(value5 - value4, .012, .44, {
+          at: [(value4 + value5) / 2, counterHeight + item, -.34],
           color: "#c8ccd2"
         });
       }
-      for (let index15 = 0, index16 = Math.round((value10 - value9) / .155); index15 < index16; index15++) {
+      for (let index15 = 0, index16 = Math.round((value5 - value4) / .155); index15 < index16; index15++) {
         for (const item2 of [-.2, -.36]) {
-          value2.sphere(.07, {
-            at: [value9 + .08 + index15 * .155, value4 + item + .05, item2],
+          satin.sphere(.07, {
+            at: [value4 + .08 + index15 * .155, counterHeight + item + .05, item2],
             color: varyColor(item > .1 ? "#e8b470" : "#f0e2c8", court.rng, .006, .04, .03),
             sides: 7,
             scale: [1, .72, 1]
@@ -1933,109 +1938,110 @@ function buildCounter(court, stall, width, detail) {
         }
       }
     }
-    for (const item3 of [value9, value10]) {
+    for (const item3 of [value4, value5]) {
       for (const item4 of [-.1, -.58]) {
         court.std("metal").box(.025, .7, .025, {
-          at: [item3, value4 + .38, item4],
+          at: [item3, counterHeight + .38, item4],
           color: "#b98a3c"
         });
       }
     }
-    addSteamers(court, [value5 - .34, value4, -.38], .27, 4);
+    addSteamers(court, [usableHalfWidth - .34, counterHeight, -.38], .27, 4);
   } else {
     for (let index17 = 0; index17 < 9; index17++) {
-      const value11 = -value5 + .2 + index17 * .27;
+      const value6 = -usableHalfWidth + .2 + index17 * .27;
       const color2 = court.rng.pick(["#c8322a", "#e8b13a", "#2f6f7a", "#e6dcc6", "#6a3a7a", "#1f2a4a"]);
-      value2.lathe([[.004, 0], [.034, .1], [.045, .5], [.02, .62]], {
-        at: [value11, .4, .14],
+      satin.lathe([[.004, 0], [.034, .1], [.045, .5], [.02, .62]], {
+        at: [value6, .4, .14],
         rot: [.12, 0, court.rng.gauss() * .06],
         color: color2,
         sides: 7
       });
-      value2.pipe([value11, .98, .21], [value11, 1.16, .23], .009, {
+      satin.pipe([value6, .98, .21], [value6, 1.16, .23], .009, {
         color: "#3a2a20",
         sides: 5
       });
     }
-    const value12 = allocateSign(court, {
+    const value7 = allocateSign(court, {
       size: [1.6, .7],
       draw: paintMenu([["key", "2.-"], ["key", "3.50"], ["umbrella", "6.-"]], "#e8d8b0", "#3a1a1c", "keys")
     });
-    value12.layer.plane(1.6, .7, {
-      at: [.3, value4 + .5, -.3],
+    value7.layer.plane(1.6, .7, {
+      at: [.3, counterHeight + .5, -.3],
       rot: [-.12, 0, 0],
-      rect: value12.rect
+      rect: value7.rect
     });
     for (let index18 = 0; index18 < 26; index18++) {
       court.std("metal").box(.018, .07, .004, {
-        at: [-value5 + .12 + index18 % 13 * .07, value4 + .55 - Math.floor(index18 / 13) * .13, -.16],
+        at: [-usableHalfWidth + .12 + index18 % 13 * .07, counterHeight + .55 - Math.floor(index18 / 13) * .13, -.16],
         rot: [0, court.rng.range(-.5, .5), 0],
         color: court.rng.pick(["#d8b050", "#b9bec4", "#c8843a"])
       });
     }
   }
   if (!detail && stall !== "keys") {
-    hangGoods(court, value5 - .95, value5 - .1, 2.72, -.05, 4, stall === "corn" ? ["#b8862a"] : ["#8a1c14", "#a89c84", "#8a1c14", "#9a5a1c"]);
-    value.box(.3, .02, .2, {
-      at: [value5 - .28, value4 + .01, -.16],
+    hangGoods(court, usableHalfWidth - .95, usableHalfWidth - .1, 2.72, -.05, 4, stall === "corn" ? ["#b8862a"] : ["#8a1c14", "#a89c84", "#8a1c14", "#9a5a1c"]);
+    matte.box(.3, .02, .2, {
+      at: [usableHalfWidth - .28, counterHeight + .01, -.16],
       color: "#8a5a33"
     });
   }
 }
+// Build the counter, roof, lamps, illuminated sign and wares in stall coordinates, reverse the menu on the right and return the cooks rigged with the stall yaw.
 function buildFoodStall(court, strings, options) {
-  const value = options.w ?? 3.2;
-  const color = options.wood ?? "#5a3423";
-  const value2 = options.ry ?? 0;
-  const items = [];
-  const value3 = court.std("wood");
-  const value4 = court.std("matte");
-  const value5 = court.std("satin");
-  const value6 = court.std("glow");
+  const width = options.w ?? 3.2;
+  const woodColor = options.wood ?? "#5a3423";
+  const yaw = options.ry ?? 0;
+  const cooks = [];
+  const wood = court.std("wood");
+  const matte = court.std("matte");
+  const satin = court.std("satin");
+  const glow = court.std("glow");
   court.b.group({
     at: options.at,
     ry: options.ry
   }, () => {
-    const ratio = value / 2;
+    const ratio = width / 2;
     for (const item of [-ratio + .05, ratio - .05]) {
       for (const item2 of [.02, -2.2]) {
-        value3.box(.09, item2 > 0 ? 3 : 3.35, .09, {
+        wood.box(.09, item2 > 0 ? 3 : 3.35, .09, {
           at: [item, item2 > 0 ? 1.5 : 1.675, item2],
-          color: scaleColor(color, .8),
+          color: scaleColor(woodColor, .8),
           bevel: .01,
           foot: .4
         });
       }
     }
-    value4.box(value - .1, .34, 1.35, {
+    matte.box(width - .1, .34, 1.35, {
       at: [0, .17, -1.45],
       color: "#241a1c",
       skip: "-y"
     });
-    value3.box(value, .98, .06, {
+    wood.box(width, .98, .06, {
       at: [0, .49, -.03],
-      color,
+      color: woodColor,
       foot: .5,
       bevel: .01
     });
     for (const item3 of [-ratio + .03, ratio - .03]) {
-      value3.box(.06, .98, .7, {
+      wood.box(.06, .98, .7, {
         at: [item3, .49, -.35],
-        color,
+        color: woodColor,
         foot: .5
       });
     }
-    value5.box(value + .12, .055, .84, {
+    satin.box(width + .12, .055, .84, {
       at: [0, 1.02, -.33],
-      color: blendColors(color, "#c8b08a", .35),
+      color: blendColors(woodColor, "#c8b08a", .35),
       bevel: .012,
       seg: .8
     });
-    const value7 = court.std("cloth");
-    const rounded = Math.round(value / .32);
+    const value = court.std("cloth");
+    const rounded = Math.round(width / .32);
     for (let index = 0; index < rounded; index++) {
-      const value8 = -ratio + .04 + index / rounded * (value - .08);
-      const value9 = value8 + (value - .08) / rounded;
-      value7.patch([value8, .3, .05], [value9, .3, .05], [value9, .97, .025], [value8, .97, .025], {
+      const value2 = -ratio + .04 + index / rounded * (width - .08);
+      const value3 = value2 + (width - .08) / rounded;
+      value.patch([value2, .3, .05], [value3, .3, .05], [value3, .97, .025], [value2, .97, .025], {
         color: scaleColor(options.colors[index % 2], .62),
         foot: .4,
         nu: 1,
@@ -2058,46 +2064,46 @@ function buildFoodStall(court, strings, options) {
         bump: .6
       }, {
         roughness: .24
-      }).box(value - .1, 2.9, .05, {
+      }).box(width - .1, 2.9, .05, {
         at: [0, 1.6, -2.22],
         color: options.tiles,
         seg: .9
       });
     } else {
-      value3.box(value - .1, 2.9, .05, {
+      wood.box(width - .1, 2.9, .05, {
         at: [0, 1.6, -2.22],
-        color: blendColors(color, "#8a5a3a", .4),
+        color: blendColors(woodColor, "#8a5a3a", .4),
         seg: .9
       });
     }
     for (const item4 of [1.72, 2.2]) {
-      value5.box(value - .24, .03, .26, {
+      satin.box(width - .24, .03, .26, {
         at: [0, item4, -2.06],
-        color: blendColors(color, "#d8b080", .3)
+        color: blendColors(woodColor, "#d8b080", .3)
       });
       if (item4 < 2) {
         arrangeBottles(court, [-ratio + .2, item4 + .015, -2.04], [ratio - .2, item4 + .015, -2.04], options.plain ? 7 : 13, ["#8a1f16", "#c8842a", "#3a5a2a", "#e6d8b8", "#6a2a1a", "#2f5a6a"]);
       } else {
-        for (let index2 = 0, index3 = Math.round(value / .3); index2 < index3; index2++) {
+        for (let index2 = 0, index3 = Math.round(width / .3); index2 < index3; index2++) {
           stackBowls(court, [-ratio + .28 + index2 * .3, item4 + .015, -2.04], 2 + court.rng.int(4), court.rng.pick(["#e0d4bc", "#b8382c", "#2f5a6a", "#d8a04a"]));
         }
       }
     }
-    const value10 = options.plain ? 2 : 3;
-    for (let index4 = 0; index4 < value10; index4++) {
-      const value11 = ((index4 + .5) / value10 - .5) * (value - .5);
-      court.std("metal").pipe([value11, 2.6, -.42], [value11, 2.98, -.42], .005, {
+    const value4 = options.plain ? 2 : 3;
+    for (let index4 = 0; index4 < value4; index4++) {
+      const value5 = ((index4 + .5) / value4 - .5) * (width - .5);
+      court.std("metal").pipe([value5, 2.6, -.42], [value5, 2.98, -.42], .005, {
         color: "#15121a",
         sides: 3,
         cap: false
       });
-      value6.sphere(.052, {
-        at: [value11, 2.54, -.42],
+      glow.sphere(.052, {
+        at: [value5, 2.54, -.42],
         color: blendColors(options.light, "#ffffff", .35).multiplyScalar(4.2),
         sides: 8,
         survives: .03
       });
-      addHalo(court, [value11, 2.54, -.38], .42, options.light, .42, {
+      addHalo(court, [value5, 2.54, -.38], .42, options.light, .42, {
         survives: .03
       });
     }
@@ -2117,80 +2123,80 @@ function buildFoodStall(court, strings, options) {
       angle: 80,
       bounce: 0
     });
-    const value12 = .72;
-    const value13 = -2.45;
+    const value6 = .72;
+    const value7 = -2.45;
     if (options.roof === "tile") {
       buildStallRoof(court, {
-        at: [0, 3.02, value12],
-        w: value + .44,
-        run: value12 - value13,
+        at: [0, 3.02, value6],
+        w: width + .44,
+        run: value6 - value7,
         rise: .86,
         color: options.colors[0]
       });
     } else {
-      const value14 = options.roof === "stripe" ? Math.round(value / .36) : 1;
-      const value15 = options.roof === "tarp" ? .16 : .03;
-      for (let index5 = 0; index5 < value14; index5++) {
-        const value16 = -ratio - .16 + index5 / value14 * (value + .32);
-        const value17 = value16 + (value + .32) / value14;
-        const color2 = options.colors[index5 % 2];
-        const value18 = options.roof === "tarp" ? 8 : 1;
-        const value19 = 6;
+      const value8 = options.roof === "stripe" ? Math.round(width / .36) : 1;
+      const value9 = options.roof === "tarp" ? .16 : .03;
+      for (let index5 = 0; index5 < value8; index5++) {
+        const value10 = -ratio - .16 + index5 / value8 * (width + .32);
+        const value11 = value10 + (width + .32) / value8;
+        const color = options.colors[index5 % 2];
+        const value12 = options.roof === "tarp" ? 8 : 1;
+        const value13 = 6;
         const apply = (first, second) => {
-          const value30 = value16 + (value17 - value16) * first;
-          const ratio3 = (value30 + ratio) / value;
-          return [value30, 2.98 + .52 * second - value15 * 4 * second * (1 - second) - (options.roof === "tarp" ? .12 * Math.sin(Math.max(0, Math.min(1, ratio3)) * Math.PI) : 0), value12 + (value13 - value12) * second];
+          const value24 = value10 + (value11 - value10) * first;
+          const ratio3 = (value24 + ratio) / width;
+          return [value24, 2.98 + .52 * second - value9 * 4 * second * (1 - second) - (options.roof === "tarp" ? .12 * Math.sin(Math.max(0, Math.min(1, ratio3)) * Math.PI) : 0), value6 + (value7 - value6) * second];
         };
-        value7.begin({
-          color: color2
+        value.begin({
+          color
         }, 2.9, 3.6);
-        const vertexCount = value7.vertexCount;
-        for (let index6 = 0; index6 <= value19; index6++) {
-          for (let index7 = 0; index7 <= value18; index7++) {
-            const value20 = apply(index7 / value18, index6 / value19);
-            value7.v(value20[0], value20[1], value20[2], 0, 1, .18);
+        const vertexCount = value.vertexCount;
+        for (let index6 = 0; index6 <= value13; index6++) {
+          for (let index7 = 0; index7 <= value12; index7++) {
+            const value14 = apply(index7 / value12, index6 / value13);
+            value.v(value14[0], value14[1], value14[2], 0, 1, .18);
           }
         }
-        for (let index8 = 0; index8 < value19; index8++) {
-          for (let index9 = 0; index9 < value18; index9++) {
-            const value21 = vertexCount + index9 + index8 * (value18 + 1);
-            value7.quad(value21, value21 + 1, value21 + value18 + 2, value21 + value18 + 1);
+        for (let index8 = 0; index8 < value13; index8++) {
+          for (let index9 = 0; index9 < value12; index9++) {
+            const value15 = vertexCount + index9 + index8 * (value12 + 1);
+            value.quad(value15, value15 + 1, value15 + value12 + 2, value15 + value12 + 1);
           }
         }
-        const value22 = options.roof === "tarp" ? 9 : 1;
-        for (let index10 = 0; index10 < value22; index10++) {
-          const value23 = value16 + index10 / value22 * (value17 - value16);
-          const value24 = value23 + (value17 - value16) / value22;
-          const value25 = apply((index10 + .5) / value22, 0)[1];
-          let result = value7.v(value23, value25, value12, 0, 0, 1);
-          const value26 = value7.v((value23 + value24) / 2, value25, value12, 0, 0, 1);
+        const value16 = options.roof === "tarp" ? 9 : 1;
+        for (let index10 = 0; index10 < value16; index10++) {
+          const value17 = value10 + index10 / value16 * (value11 - value10);
+          const value18 = value17 + (value11 - value10) / value16;
+          const value19 = apply((index10 + .5) / value16, 0)[1];
+          let result = value.v(value17, value19, value6, 0, 0, 1);
+          const value20 = value.v((value17 + value18) / 2, value19, value6, 0, 0, 1);
           for (let index11 = 0; index11 <= 4; index11++) {
             const ratio2 = index11 / 4;
-            const value27 = value7.v(value23 + (value24 - value23) * ratio2, value25 - .16 - Math.sin(ratio2 * Math.PI) * .07, value12 + .01, 0, 0, 1, 0, 0, .9);
-            value7.tri(value26, result, value27);
-            result = value27;
+            const value21 = value.v(value17 + (value18 - value17) * ratio2, value19 - .16 - Math.sin(ratio2 * Math.PI) * .07, value6 + .01, 0, 0, 1, 0, 0, .9);
+            value.tri(value20, result, value21);
+            result = value21;
           }
-          value7.tri(value26, result, value7.v(value24, value25, value12, 0, 0, 1));
+          value.tri(value20, result, value.v(value18, value19, value6, 0, 0, 1));
         }
-        value7.end();
+        value.end();
       }
       for (const item5 of [-ratio - .1, ratio + .1]) {
-        value3.beam([item5, 2.95, value12 - .02], [item5, 3.47, value13 + .05], .05, .06, {
-          color: scaleColor(color, .7)
+        wood.beam([item5, 2.95, value6 - .02], [item5, 3.47, value7 + .05], .05, .06, {
+          color: scaleColor(woodColor, .7)
         });
       }
-      value3.beam([-ratio - .16, 2.95, value12 - .03], [ratio + .16, 2.95, value12 - .03], .05, .05, {
-        color: scaleColor(color, .7)
+      wood.beam([-ratio - .16, 2.95, value6 - .03], [ratio + .16, 2.95, value6 - .03], .05, .05, {
+        color: scaleColor(woodColor, .7)
       });
     }
-    const value28 = .62;
-    const minValue = Math.min(value - .1, 3.1);
+    const value22 = .62;
+    const minValue = Math.min(width - .1, 3.1);
     court.b.group({
-      at: [0, options.roof === "tile" ? 3.62 : 3.4, value12 + .02],
+      at: [0, options.roof === "tile" ? 3.62 : 3.4, value6 + .02],
       rot: [.06, 0, 0]
     }, () => {
       addSign(court, {
-        size: [minValue, value28],
+        size: [minValue, value22],
         kind: "light",
         depth: .15,
         edge: "#241318",
@@ -2212,7 +2218,7 @@ function buildFoodStall(court, strings, options) {
     });
     if (!options.plain) {
       court.lamps.push({
-        at: court.b.world([0, 3.45, value12 + .9]),
+        at: court.b.world([0, 3.45, value6 + .9]),
         color: options.sign.bg,
         power: 1.5,
         range: 4.5,
@@ -2221,21 +2227,21 @@ function buildFoodStall(court, strings, options) {
     }
     if (options.menu) {
       for (const item6 of options.plain ? [-1] : [-1, 1]) {
-        const value29 = item6 < 0 ? options.menu : [...options.menu].reverse();
+        const value23 = item6 < 0 ? options.menu : [...options.menu].reverse();
         addSign(court, {
           at: [item6 * (ratio - .34), 2.5, .06],
           size: [.5, .66],
           kind: "light",
           intensity: .42,
           survives: .12,
-          draw: paintMenu(value29, item6 < 0 ? "#ffd890" : "#d8301c", item6 < 0 ? "#4a1410" : "#ffd890", `${options.sign.text}${item6}`)
+          draw: paintMenu(value23, item6 < 0 ? "#ffd890" : "#d8301c", item6 < 0 ? "#4a1410" : "#ffd890", `${options.sign.text}${item6}`)
         });
       }
     }
-    buildCounter(court, options.food, value, !!options.plain);
+    buildCounter(court, options.food, width, !!options.plain);
     for (let index12 = 0; index12 < (options.stools ?? 0); index12++) {
       addStool(court, {
-        at: [((index12 + .5) / options.stools - .5) * (value - .3), 0, .62],
+        at: [((index12 + .5) / options.stools - .5) * (width - .3), 0, .62],
         color: index12 % 2 ? "#c23a2a" : "#d8a23a",
         h: .45
       });
@@ -2243,10 +2249,10 @@ function buildFoodStall(court, strings, options) {
     for (const cook of options.cooks) {
       court.b.group({
         at: [cook.x, .34, -1.05]
-      }, () => items.push(addVendor(court, strings, cook, value2)));
+      }, () => cooks.push(addVendor(court, strings, cook, yaw)));
     }
   });
-  return items;
+  return cooks;
 }
 const stallDirection = (court, vector) => {
   const value = court.b.world([0, 0, 0]);
@@ -3230,8 +3236,9 @@ function updateWalker(rig, walker, time) {
   rig.pose(walker.legs[0], value8, 0, 0, 0, 0, 0, walker.bone);
   rig.pose(walker.legs[1], -value8, 0, 0, 0, 0, 0, walker.bone);
 }
+// Return a time-based updater that moves the scooter and rider along the spline at 7.5 m/s, hides them for seven seconds after each pass and reverses the heading on the return leg.
 function animateScooter(court, path) {
-  const mesh = court.part({
+  const scooter = court.part({
     at: [path[0][0], 0, path[0][2]],
     cast: false
   }, () => {
@@ -3240,45 +3247,45 @@ function animateScooter(court, path) {
       box: "#c8322a",
       seat: "#1b1520"
     });
-    const value3 = court.std("satin");
-    value3.lathe([[.3, .72], [.27, .9], [.2, 1.2], [.19, 1.36], [.08, 1.46]], {
+    const value = court.std("satin");
+    value.lathe([[.3, .72], [.27, .9], [.2, 1.2], [.19, 1.36], [.08, 1.46]], {
       at: [-.4, .06, 0],
       color: "#e8b830",
       sides: 10,
       squash: .95
     });
-    value3.tube(smoothPath([[-.32, 1.38, .17], [-.05, 1.2, .27], [.3, 1.04, .32]], 5), .055, {
+    value.tube(smoothPath([[-.32, 1.38, .17], [-.05, 1.2, .27], [.3, 1.04, .32]], 5), .055, {
       color: "#e8b830",
       sides: 6
     });
-    value3.tube(smoothPath([[-.32, 1.38, -.17], [-.05, 1.2, -.27], [.3, 1.04, -.32]], 5), .055, {
+    value.tube(smoothPath([[-.32, 1.38, -.17], [-.05, 1.2, -.27], [.3, 1.04, -.32]], 5), .055, {
       color: "#e8b830",
       sides: 6
     });
     for (const item of [-.16, .16]) {
-      value3.tube(smoothPath([[-.4, .84, item], [.02, .78, item * 1.35], [.12, .34, item]], 5), .07, {
+      value.tube(smoothPath([[-.4, .84, item], [.02, .78, item * 1.35], [.12, .34, item]], 5), .07, {
         color: "#23283f",
         sides: 6
       });
     }
-    value3.sphere(.145, {
+    value.sphere(.145, {
       at: [-.34, 1.66, 0],
       color: "#c8322a",
       sides: 12
     });
-    value3.box(.06, .09, .2, {
+    value.box(.06, .09, .2, {
       at: [-.21, 1.64, 0],
       color: "#15161c",
       bevel: .02
     });
-    const value4 = court.std("glow");
-    value4.sphere(.062, {
+    const value2 = court.std("glow");
+    value2.sphere(.062, {
       at: [.56, .98, 0],
       color: newColor("#fff0c8").multiplyScalar(9),
       sides: 8,
       survives: 1
     });
-    value4.box(.02, .06, .12, {
+    value2.box(.02, .06, .12, {
       at: [-.95, .62, 0],
       color: newColor("#ff2a1a").multiplyScalar(4),
       survives: 1
@@ -3300,31 +3307,31 @@ function animateScooter(court, path) {
       survives: 1
     });
   });
-  const catmullRomCurve3 = new CatmullRomCurve3(path.map(item => new Vector3(item[0], item[1], item[2])), false, "centripetal");
-  catmullRomCurve3.arcLengthDivisions = 120;
-  const length = catmullRomCurve3.getLength();
-  const vector3 = new Vector3();
-  const vector32 = new Vector3();
-  const value = 7.5;
-  const value2 = length / value + 7;
-  return value3 => {
-    const value4 = value3 % (2 * value2);
-    const matches = value4 >= value2;
-    const ratio = (matches ? value4 - value2 : value4) * value / length;
-    mesh.visible = ratio < 1;
-    if (!mesh.visible) {
+  const route = new CatmullRomCurve3(path.map(item => new Vector3(item[0], item[1], item[2])), false, "centripetal");
+  route.arcLengthDivisions = 120;
+  const routeLength = route.getLength();
+  const position = new Vector3();
+  const direction = new Vector3();
+  const speed = 7.5;
+  const legSeconds = routeLength / speed + 7;
+  return value => {
+    const value2 = value % (2 * legSeconds);
+    const matches = value2 >= legSeconds;
+    const ratio = (matches ? value2 - legSeconds : value2) * speed / routeLength;
+    scooter.visible = ratio < 1;
+    if (!scooter.visible) {
       return;
     }
-    mesh.scale.setScalar(Math.max(.001, Math.min(1, ratio * 14, (1 - ratio) * 14)));
-    const value5 = matches ? 1 - ratio : ratio;
-    catmullRomCurve3.getPointAt(Math.max(0, value5 - .001), vector3);
-    catmullRomCurve3.getPointAt(Math.min(1, value5 + .001), vector32).sub(vector3);
+    scooter.scale.setScalar(Math.max(.001, Math.min(1, ratio * 14, (1 - ratio) * 14)));
+    const value3 = matches ? 1 - ratio : ratio;
+    route.getPointAt(Math.max(0, value3 - .001), position);
+    route.getPointAt(Math.min(1, value3 + .001), direction).sub(position);
     if (matches) {
-      vector32.multiplyScalar(-1);
+      direction.multiplyScalar(-1);
     }
-    catmullRomCurve3.getPointAt(value5, vector3);
-    mesh.position.set(vector3.x, 0, vector3.z);
-    mesh.rotation.set(0, Math.atan2(-vector32.z, vector32.x), 0);
+    route.getPointAt(value3, position);
+    scooter.position.set(position.x, 0, position.z);
+    scooter.rotation.set(0, Math.atan2(-direction.z, direction.x), 0);
   };
 }
 function stringFlags(court, from, to) {
@@ -3370,27 +3377,28 @@ const addParasol = (court, at, colors) => addUmbrella(court, {
   h: 2.35,
   tilt: .06
 });
+// Launch 90 sky lanterns with up to 2.6 seconds of stagger on each win and hide their mesh on the first frame more than 26 seconds after the latest launch.
 function addSkyLanterns(court) {
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  instancedBufferGeometry.setIndex([0, 1, 2, 0, 2, 3]);
-  const float32Array = new Float32Array(360);
+  const geometry = new InstancedBufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  const instancePositionsAndDelays = new Float32Array(360);
   for (let index = 0; index < 90; index++) {
     const value = court.rng.next();
-    float32Array.set([court.rng.range(-26, 26) * (.7 + value), 6 + court.rng.range(0, 4) + value * 4, -19 - value * 30, court.rng.next()], index * 4);
+    instancePositionsAndDelays.set([court.rng.range(-26, 26) * (.7 + value), 6 + court.rng.range(0, 4) + value * 4, -19 - value * 30, court.rng.next()], index * 4);
   }
-  instancedBufferGeometry.setAttribute("aAt", new InstancedBufferAttribute(float32Array, 4));
-  instancedBufferGeometry.instanceCount = 90;
-  const uStart = {
+  geometry.setAttribute("aAt", new InstancedBufferAttribute(instancePositionsAndDelays, 4));
+  geometry.instanceCount = 90;
+  const launchTimeUniform = {
     value: -1e3
   };
-  const mesh = new Mesh(instancedBufferGeometry, new ShaderMaterial({
+  const mesh = new Mesh(geometry, new ShaderMaterial({
     name: "sky lanterns",
     transparent: true,
     depthWrite: false,
     uniforms: {
       uTime: sharedSceneUniforms.uTime,
-      uStart
+      uStart: launchTimeUniform
     },
     vertexShader: `
       attribute vec4 aAt; varying vec2 vQ; varying float vK; uniform float uTime, uStart;
@@ -3416,19 +3424,20 @@ function addSkyLanterns(court) {
   mesh.renderOrder = 9;
   court.add(mesh);
   court.onFrame(() => {
-    if (mesh.visible && sharedSceneUniforms.uTime.value - uStart.value > 26) {
+    if (mesh.visible && sharedSceneUniforms.uTime.value - launchTimeUniform.value > 26) {
       mesh.visible = false;
     }
   });
   return {
     fire: () => {
-      uStart.value = sharedSceneUniforms.uTime.value;
+      launchTimeUniform.value = sharedSceneUniforms.uTime.value;
       mesh.visible = true;
     }
   };
 }
 const marketShade = court => scaleColor(blendColors(court.rng.pick(["#8a2f2a", "#2c3a62", "#3f5a5a", "#b88a3a", "#5a3a5c", "#6a5a48"]), "#1a1626", .25), 1);
 const rippleCount = 8;
+// Cycle through eight timestamped floor impacts whose rings perturb the wet stone normals for up to three seconds at 1.5 m/s below strength one or 8.5 m/s otherwise.
 class PuddleRipples {
   slot = Array.from({
     length: rippleCount
@@ -3861,11 +3870,12 @@ function buildFarShops(court) {
     });
   }
 }
+// Line the positive X street with seeded shopfronts and alternating signs, string lanterns across the road and park three scooters near the entrance.
 function assembleNightMarket(court, strings, rig) {
   const rng = court.rng;
-  const items = ["#ffb050", "#ffd9a0", "#ff7a34", "#ffc87a"];
-  const items2 = ["#3f5a66", "#8a5a3c", "#6a4a5c", "#9a7c52", "#7a3f3a", "#454a78"];
-  const items3 = ["#7a2f28", "#2f5a58", "#b8863c", "#3a3f6a"];
+  const shopLightColors = ["#ffb050", "#ffd9a0", "#ff7a34", "#ffc87a"];
+  const facadeColors2 = ["#3f5a66", "#8a5a3c", "#6a4a5c", "#9a7c52", "#7a3f3a", "#454a78"];
+  const shutterColors2 = ["#7a2f28", "#2f5a58", "#b8863c", "#3a3f6a"];
   for (const item of [-1, 1]) {
     let result = item < 0 ? 19.6 : 18.6;
     for (let index = 0; result < 58; index++) {
@@ -3876,11 +3886,11 @@ function assembleNightMarket(court, strings, rig) {
         ry: item < 0 ? 0 : Math.PI,
         w: value,
         floors: value2 % 3 === 1 ? 3 : 2,
-        color: items2[value2 % 6],
-        shutter: items3[value2 * 3 % 4],
+        color: facadeColors2[value2 % 6],
+        shutter: shutterColors2[value2 * 3 % 4],
         roof: "#4a3a44",
         detail: index < 1 ? 2 : index < 4 ? 1 : 0,
-        shop: index % 4 === 3 ? null : items[value2 % 4],
+        shop: index % 4 === 3 ? null : shopLightColors[value2 % 4],
         awning: [["#2f5a66", "#d8c8a0"], ["#b8322a", "#e8d2a4"], ["#c8842a", "#5a2420"]][value2 % 3],
         balcony: value2 % 2 ? 0 : undefined,
         washing: value2 % 4 === 1,
@@ -4307,8 +4317,9 @@ function paintCentralLantern(ctx, width, height) {
 const centralRadius = 2.1;
 const centralOffset = -1.55;
 const envelopeProfile = [[1, 0], [.99, .14], [.965, .34], [.925, .58], [.865, .84], [.78, 1.09], [.67, 1.31], [.545, 1.48], [.43, 1.58], [.37, 1.62], [.355, 1.75], [.37, 1.9]];
+// Wrap the sign artwork around two halves of the glowing noodle bowl and return the complete suspended assembly so it can sway about its anchor.
 function addGiantLantern(court, at) {
-  const options = {
+  const glowSettings = {
     survives: 1.15,
     team: 1,
     phase: 0
@@ -4334,7 +4345,7 @@ function addGiantLantern(court, at) {
     for (const item2 of [0, 1]) {
       layer.begin({
         color: newColor("#ffffff"),
-        ...options
+        ...glowSettings
       }, centralOffset - 1.9, centralOffset);
       const vertexCount = layer.vertexCount;
       envelopeProfile.forEach(([item20, item21], index8) => {
@@ -4357,7 +4368,7 @@ function addGiantLantern(court, at) {
     const value4 = court.std("glow");
     const apply = (first, second) => ({
       color: newColor(first).multiplyScalar(second),
-      ...options
+      ...glowSettings
     });
     value4.torus(centralRadius + .015, .06, {
       at: [0, centralOffset + .01, 0],
@@ -4765,51 +4776,52 @@ const marketStands = [foodStand("THE SLOW EGG", undefined, "egg", "#ffb23c", "#4
 const streetModules = Array.from({
   length: 11
 }, (first, second) => [second % 2 ? .104 : .088, second * .0115]);
+// Place 12 advertising boards along the stall side and seven along each end, continuing the sign sequence around the corners and leaving the centre fence span free of fabric strips.
 function addMarketFence(court) {
-  const value = court.std("wood");
-  const value2 = court.std("satin");
-  const color = "#8a6f4e";
-  const value3 = fenceLayer(court, {
+  const wood = court.std("wood");
+  const satin = court.std("satin");
+  const meshColor = "#8a6f4e";
+  const fenceMesh = fenceLayer(court, {
     mesh: .15,
     gauge: .0065
   });
-  let result = 0;
-  const apply = (value5, value6, ry, value7, value8) => court.b.group({
-    at: [value5, 0, value6],
+  let boardIndex = 0;
+  const buildBoardRun = (value2, value3, ry, value4, value5) => court.b.group({
+    at: [value2, 0, value3],
     ry
   }, () => {
-    const ratio = value7 / value8;
-    for (let index2 = 0; index2 < value8; index2++) {
-      const value9 = (index2 + .5) * ratio;
-      const stallName = stallNames[(result * 7 + 2) % stallNames.length];
+    const ratio = value4 / value5;
+    for (let index2 = 0; index2 < value5; index2++) {
+      const value6 = (index2 + .5) * ratio;
+      const stallName = stallNames[(boardIndex * 7 + 2) % stallNames.length];
       addSign(court, {
-        at: [value9, .5, 0],
+        at: [value6, .5, 0],
         size: [ratio - .1, .8],
         kind: "board",
         depth: .05,
         edge: "#2a1a1c",
         ppm: 150,
-        draw: drawPriceCard(stallName, result % 2 > 0)
+        draw: drawPriceCard(stallName, boardIndex % 2 > 0)
       });
-      value.box(.1, .98, .1, {
-        at: [value9 - ratio / 2, .49, -.02],
+      wood.box(.1, .98, .1, {
+        at: [value6 - ratio / 2, .49, -.02],
         color: "#5a3a28",
         foot: .4
       });
-      result++;
+      boardIndex++;
     }
-    value.box(.1, .98, .1, {
-      at: [value7, .49, -.02],
+    wood.box(.1, .98, .1, {
+      at: [value4, .49, -.02],
       color: "#5a3a28",
       foot: .4
     });
-    value.box(value7 + .1, .05, .13, {
-      at: [value7 / 2, .945, 0],
+    wood.box(value4 + .1, .05, .13, {
+      at: [value4 / 2, .945, 0],
       color: "#6a4630",
       bevel: .01,
       seg: 1.1
     });
-    addLightStrip(court, [[0, .975, .055], [value7, .975, .055]], {
+    addLightStrip(court, [[0, .975, .055], [value4, .975, .055]], {
       color: bambooGold,
       r: .009,
       intensity: .3,
@@ -4817,41 +4829,41 @@ function addMarketFence(court) {
       team: 1
     });
   });
-  apply(-13.95, -8.56, 0, 27.9, 12);
-  apply(-13.95, 8.55, Math.PI / 2, 17.1, 7);
-  apply(13.95, -8.55, -Math.PI / 2, 17.1, 7);
-  const apply2 = (x, y, z) => {
-    value.cyl(.085, .07, z, {
+  buildBoardRun(-13.95, -8.56, 0, 27.9, 12);
+  buildBoardRun(-13.95, 8.55, Math.PI / 2, 17.1, 7);
+  buildBoardRun(13.95, -8.55, -Math.PI / 2, 17.1, 7);
+  const buildPost = (x, y, z) => {
+    wood.cyl(.085, .07, z, {
       at: [x, 0, y],
       color: "#6a4430",
       sides: 8,
       foot: .4
     });
     for (const [item3, item4] of [[1.35, lanternRed], [z - .5, bambooGold]]) {
-      value2.lathe(streetModules, {
+      satin.lathe(streetModules, {
         at: [x, item3, y],
         color: scaleColor(item4, .6),
         sides: 8
       });
     }
-    value2.sphere(.1, {
+    satin.sphere(.1, {
       at: [x, z + .05, y],
       color: bambooGold,
       sides: 8
     });
   };
   for (const wireColumn of wireColumns) {
-    apply2(wireColumn, -8.74, wireHeight);
+    buildPost(wireColumn, -8.74, wireHeight);
   }
   for (let index = 0; index < wireColumns.length - 1; index++) {
     const wireColumn2 = wireColumns[index];
     const wireColumn3 = wireColumns[index + 1];
-    value3.patch([wireColumn2, .95, -8.64], [wireColumn3, .95, -8.64], [wireColumn3, 4.2, -8.64], [wireColumn2, 4.2, -8.64], {
-      color,
+    fenceMesh.patch([wireColumn2, .95, -8.64], [wireColumn3, .95, -8.64], [wireColumn3, 4.2, -8.64], [wireColumn2, 4.2, -8.64], {
+      color: meshColor,
       rect: [wireColumn2, 0, wireColumn3, 3.25]
     });
     court.std("matte").tube([[wireColumn2, 4.2, -8.64], [(wireColumn2 + wireColumn3) / 2, 4.16, -8.64], [wireColumn3, 4.2, -8.64]], .015, {
-      color,
+      color: meshColor,
       sides: 4,
       cap: false
     });
@@ -4860,23 +4872,24 @@ function addMarketFence(court) {
     }
   }
   for (const item of [-1, 1]) {
-    const value4 = item * 13.99;
+    const value = item * 13.99;
     for (const item2 of [-4.3, 4.3, 8.65]) {
-      apply2(value4 + item * .1, item2, 4.3);
+      buildPost(value + item * .1, item2, 4.3);
     }
-    value3.patch([value4, .95, 8.6], [value4, .95, -8.6], [value4, 3.6, -8.6], [value4, 3.6, 8.6], {
-      color,
+    fenceMesh.patch([value, .95, 8.6], [value, .95, -8.6], [value, 3.6, -8.6], [value, 3.6, 8.6], {
+      color: meshColor,
       rect: [0, 0, 17.2, 2.65]
     });
-    court.std("matte").tube([[value4, 3.6, 8.6], [value4, 3.57, 4.3], [value4, 3.6, 0], [value4, 3.57, -4.3], [value4, 3.6, -8.6]], .015, {
-      color,
+    court.std("matte").tube([[value, 3.6, 8.6], [value, 3.57, 4.3], [value, 3.6, 0], [value, 3.57, -4.3], [value, 3.6, -8.6]], .015, {
+      color: meshColor,
       sides: 4,
       cap: false
     });
   }
 }
+// Span the fence and stalls with lanterns on either side of the central gap, add individual icon lanterns and omit the cable geometry on the most distant cross-street strings.
 function lightMarketStreets(court, strings) {
-  const items = [[-24, -3.1], [3.1, 24]];
+  const stallSideSpans = [[-24, -3.1], [3.1, 24]];
   for (let index = 0; index < wireColumns.length - 1; index++) {
     if (index !== 2) {
       strings.rope([wireColumns[index], wireHeight - .08, -8.78], [wireColumns[index + 1], wireHeight - .08, -8.78], {
@@ -4889,27 +4902,27 @@ function lightMarketStreets(court, strings) {
       });
     }
   }
-  for (const [item, item2] of items) {
-    const value = Math.sign(item + item2);
-    const apply = value2 => item + (item2 - item) * value2;
-    for (const [item3, item4, sag, gap, item5] of [[-10.6, 6.2, .85, .82, [.19, .27]], [-12.5, 6.75, .9, .86, [.2, .3]], [-14.3, 7.3, .8, .9, [.2, .3]]]) {
-      for (const [item6, item7] of [[0, .36], [.36, .7], [.7, 1]]) {
-        strings.rope([apply(item6), item4, item3], [apply(item7), item4, item3], {
+  for (const [stallSideSpan, stallSideSpan2] of stallSideSpans) {
+    const value = Math.sign(stallSideSpan + stallSideSpan2);
+    const apply = value2 => stallSideSpan + (stallSideSpan2 - stallSideSpan) * value2;
+    for (const [item, item2, sag, gap, item3] of [[-10.6, 6.2, .85, .82, [.19, .27]], [-12.5, 6.75, .9, .86, [.2, .3]], [-14.3, 7.3, .8, .9, [.2, .3]]]) {
+      for (const [item4, item5] of [[0, .36], [.36, .7], [.7, 1]]) {
+        strings.rope([apply(item4), item2, item], [apply(item5), item2, item], {
           gap,
-          r: item5,
+          r: item3,
           sag,
           papers: value > 0 ? wireColors : [...wireColors].reverse(),
           icons: 5,
-          lod: item3 > -11 && Math.abs(apply((item6 + item7) / 2)) < 15 ? 0 : 1
+          lod: item > -11 && Math.abs(apply((item4 + item5) / 2)) < 15 ? 0 : 1
         });
       }
     }
   }
-  for (const [item8, item9, item10, item11, icon] of [[-4.6, 7, -13.2, .44, "cat"], [5, 7.2, -13.4, .46, "fish"], [10.9, 6.7, -12, .42, "bowl"], [-11, 6.7, -12.1, .42, "chilli"], [17.6, 7, -13, .46, "kettle"], [-17.4, 7, -13, .46, "dumpling"]]) {
-    strings.hang([item8, item9, item10], {
-      r: item11,
+  for (const [item6, item7, item8, item9, icon] of [[-4.6, 7, -13.2, .44, "cat"], [5, 7.2, -13.4, .46, "fish"], [10.9, 6.7, -12, .42, "bowl"], [-11, 6.7, -12.1, .42, "chilli"], [17.6, 7, -13, .46, "kettle"], [-17.4, 7, -13, .46, "dumpling"]]) {
+    strings.hang([item6, item7, item8], {
+      r: item9,
       drop: .3,
-      paper: item8 < 0 ? "gold" : "cream",
+      paper: item6 < 0 ? "gold" : "cream",
       icon,
       tall: .9
     });
@@ -4927,12 +4940,12 @@ function lightMarketStreets(court, strings) {
       tall: 1.15
     });
   }
-  for (const item12 of [-1, 1]) {
-    for (const [item13, item14, drop] of [[13, .15, .16], [13.62, .19, .3]]) {
-      strings.hang([item12 * item13, 3.68, 0], {
-        r: item14,
+  for (const item10 of [-1, 1]) {
+    for (const [item11, item12, drop] of [[13, .15, .16], [13.62, .19, .3]]) {
+      strings.hang([item10 * item11, 3.68, 0], {
+        r: item12,
         drop,
-        paper: item14 > .17 ? "red" : "gold",
+        paper: item12 > .17 ? "red" : "gold",
         shape: 2.4
       });
     }
@@ -4967,10 +4980,11 @@ function lightMarketStreets(court, strings) {
     });
   }
 }
+// Place eight stalls in pairs from the centre out at z = -11.4 m, collect their ten cooks in order and frame the receding street with the Lantern Row gate and shopfronts.
 function buildStreetFront(court, strings, rig, options) {
-  const apply = value => [value, 0, frontStallsZ];
+  const stallPosition = value => [value, 0, frontStallsZ];
   options.push(...buildFoodStall(court, strings, {
-    at: apply(-8.9),
+    at: stallPosition(-8.9),
     sign: foodStand("SECOND DINNER", "NOODLES TILL THE POT IS EMPTY", "bowl", "#d8301c", "#ffe6b4", "#ffc24e"),
     roof: "stripe",
     colors: ["#c8322a", "#ead7ae"],
@@ -4998,7 +5012,7 @@ function buildStreetFront(court, strings, rig, options) {
       h: .95
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(8.9),
+    at: stallPosition(8.9),
     sign: foodStand("BIG BATCH", "ONE POT. EVERYBODY.", "flame", "#ffb636", "#5a1414", "#a81f18"),
     roof: "tile",
     colors: ["#7a3a34", "#e8b23a"],
@@ -5025,7 +5039,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "chop"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(-12.6),
+    at: stallPosition(-12.6),
     sign: foodStand("STEAM DEPT.", "DUMPLINGS & RELATED MATTERS", "dumpling", "#f2dcae", "#7a1d1a", "#c8322a"),
     roof: "tile",
     colors: ["#3f5358", "#c8322a"],
@@ -5043,7 +5057,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "ladle"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(12.6),
+    at: stallPosition(12.6),
     sign: foodStand("GOOD BURNT THINGS", undefined, "skewer", "#a81f1a", "#ffd98a", "#ffb23c"),
     roof: "stripe",
     colors: ["#c8882a", "#6a1f1f"],
@@ -5060,7 +5074,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "fan"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(-16.4),
+    at: stallPosition(-16.4),
     sign: foodStand("CORN, PROBABLY", undefined, "corn", "#ffc23a", "#4a1c10", "#7a2a14"),
     roof: "tarp",
     colors: ["#2f5f66", "#2f5f66"],
@@ -5078,7 +5092,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "fan"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(16.4),
+    at: stallPosition(16.4),
     sign: foodStand("COLD SPOT", "SHAVED ICE, SHORT TEMPER", "ice", "#8fe8d4", "#123c46", "#0f5a5e"),
     roof: "stripe",
     colors: ["#bfeee0", "#2f7f80"],
@@ -5097,7 +5111,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "wave"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(-20.2),
+    at: stallPosition(-20.2),
     sign: foodStand("UMBRELLAS", "ALSO KEYS", "umbrella", "#c8322a", "#ffe6b4", "#ffc24e"),
     roof: "stripe",
     colors: ["#31406e", "#d8c8a0"],
@@ -5114,7 +5128,7 @@ function buildStreetFront(court, strings, rig, options) {
       job: "chop"
     }]
   }), ...buildFoodStall(court, strings, {
-    at: apply(20.2),
+    at: stallPosition(20.2),
     sign: foodStand("THE LATE KETTLE", undefined, "kettle", "#7a1a2c", "#ffcf7a", "#ffb23c"),
     roof: "tarp",
     colors: ["#7a2a3a", "#7a2a3a"],
@@ -5132,7 +5146,7 @@ function buildStreetFront(court, strings, rig, options) {
     }]
   }));
   buildLanternArch(court, rearStallsZ, 7);
-  const apply2 = (x, y, z) => {
+  const buildShopfrontRow = (x, y, z) => {
     let result = x;
     for (const item of z) {
       buildTenement(court, {
@@ -5143,7 +5157,7 @@ function buildStreetFront(court, strings, rig, options) {
       result += y * (item.w + .04);
     }
   };
-  apply2(7.6, 1, [{
+  buildShopfrontRow(7.6, 1, [{
     w: 5.6,
     floors: 2,
     color: "#9a6a42",
@@ -5178,7 +5192,7 @@ function buildStreetFront(court, strings, rig, options) {
     shutter: "#3a3f6a",
     lit: .5
   }]);
-  apply2(-7.6, -1, [{
+  buildShopfrontRow(-7.6, -1, [{
     w: 5.4,
     floors: 3,
     color: "#4e5468",
@@ -5299,6 +5313,7 @@ const wetSlabsGLSL = `{
   diffuseColor.rgb *= 1.0 - 0.25 * full;
   ${PuddleRipples.body}
 }`;
+// Build the rain-soaked night court with seed 1140, finish the hanging lanterns after placing the streets and register frame and play reactions on this court instance.
 const buildLanternRow = context => {
   const ripples = new PuddleRipples();
   return buildCourtFromSpec(context, {
@@ -5410,22 +5425,22 @@ const buildLanternRow = context => {
         amount: .16
       }
     },
-    build(value) {
-      const marketRig = new MarketRig(value);
-      const lanternStrings = new LanternStrings(value, [centralLightPost[0], centralLightPost[2]]);
-      const items = [];
-      value.root.getObjectByName("signs")?.material.color.set("#a08468");
-      addMarketFence(value);
-      buildStreetFront(value, marketRig, lanternStrings, items);
-      addMarketArcade(value, lanternStrings);
-      assembleNightMarket(value, lanternStrings, marketStands);
-      addFoodCarts(value, lanternStrings);
-      buildFarShops(value);
-      lightMarketStreets(value, lanternStrings);
-      const value2 = addGiantLantern(value, centralLightPost);
-      lightGiantLantern(value, centralLightPost);
-      lanternStrings.finish();
-      addScoreboard(value, {
+    build(court) {
+      const streetRig = new MarketRig(court);
+      const lanterns = new LanternStrings(court, [centralLightPost[0], centralLightPost[2]]);
+      const cooks = [];
+      court.root.getObjectByName("signs")?.material.color.set("#a08468");
+      addMarketFence(court);
+      buildStreetFront(court, streetRig, lanterns, cooks);
+      addMarketArcade(court, lanterns);
+      assembleNightMarket(court, lanterns, marketStands);
+      addFoodCarts(court, lanterns);
+      buildFarShops(court);
+      lightMarketStreets(court, lanterns);
+      const suspendedBowl = addGiantLantern(court, centralLightPost);
+      lightGiantLantern(court, centralLightPost);
+      lanterns.finish();
+      addScoreboard(court, {
         at: [4.75, 4.75, rearStallsZ + .3],
         size: [2.3, 1.15],
         style: "flip",
@@ -5433,13 +5448,13 @@ const buildLanternRow = context => {
         colors: ["#ff8a1f", "#4fc3ff", lanternGold]
       });
       for (const item of [3.85, 5.65]) {
-        value.std("metal").pipe([item, 5.4, rearStallsZ + .25], [item, 6.6, rearStallsZ + .1], .02, {
+        court.std("metal").pipe([item, 5.4, rearStallsZ + .25], [item, 6.6, rearStallsZ + .1], .02, {
           color: "#1c1219",
           sides: 5
         });
       }
       for (const [item2, item3, item4, count, item5] of [[7.2, 3.6, -13.9, 14, 1], [-10.8, 3.4, -13.9, 14, 1], [2.4, 0, -13.2, 10, .5], [-4.8, 0, -17.5, 9, .6], [15, 3.4, -13.9, 10, .9]]) {
-        addSteam(value, {
+        addSteam(court, {
           at: [item2, item3, item4],
           color: "#a8664a",
           count,
@@ -5450,7 +5465,7 @@ const buildLanternRow = context => {
         });
       }
       for (let index = -21; index <= 21; index += 6) {
-        value.lamps.push({
+        court.lamps.push({
           at: [index, 5.9, -12.4],
           color: "#ff5a2a",
           power: 5,
@@ -5459,7 +5474,7 @@ const buildLanternRow = context => {
         });
       }
       for (const item6 of [-20, -27, -35, -45, -57]) {
-        value.lamps.push({
+        court.lamps.push({
           at: [0, 5.6, item6],
           color: "#ff7a3a",
           power: 14,
@@ -5467,14 +5482,14 @@ const buildLanternRow = context => {
           bounce: 0
         });
       }
-      addParticles(value, {
+      addParticles(court, {
         kind: "rain",
         count: 1100,
         color: "#8a9ad8",
         color2: "#ffb27a",
         velocity: [.5, -9.5, .15]
       });
-      addSkyline(value, {
+      addSkyline(court, {
         radius: [94, 150],
         layers: 3,
         arc: [-140, 140],
@@ -5489,65 +5504,65 @@ const buildLanternRow = context => {
         glow: .5,
         windows: ["#ff9a48", "#ffc27a", "#d8a888"]
       });
-      const items2 = [];
-      const apply = (at, y, z = 0) => value.b.group({
+      const cats = [];
+      const placeCat = (at, y, z = 0) => court.b.group({
         at,
         ry: z,
         scale: 1.3
-      }, () => items2.push(addCat(value, marketRig, {
+      }, () => cats.push(addCat(court, streetRig, {
         ...y,
         yaw: z
       })));
-      apply([10.1, 3.93, frontStallsZ + .72], {
+      placeCat([10.1, 3.93, frontStallsZ + .72], {
         color: "#d8853a",
         belly: "#f4e6cc"
       }, -.1);
-      apply([14.2, 3.93, frontStallsZ + .72], {
+      placeCat([14.2, 3.93, frontStallsZ + .72], {
         color: "#2a2630",
         belly: "#d8cfc0",
         lie: true
       }, .3);
-      apply([-11.4, 3.95, frontStallsZ + .72], {
+      placeCat([-11.4, 3.95, frontStallsZ + .72], {
         color: "#cfc6b8",
         belly: "#f4eee2"
       }, -.1);
-      apply([-7.7, 3.93, frontStallsZ + .72], {
+      placeCat([-7.7, 3.93, frontStallsZ + .72], {
         color: "#c87a34",
         belly: "#efe0c4",
         lie: true
       }, -.3);
-      apply([-18.9 + 2.3, 7.25, -5.2], {
+      placeCat([-18.9 + 2.3, 7.25, -5.2], {
         color: "#b8642c",
         belly: "#f0dcc0"
       }, Math.PI / 2);
-      const items3 = [];
-      const values = [["#a8281e", "#d8c296"], ["#22406a", "#2f6a78"], ["#d89a30", "#7a2a20"], ["#2f6a60", "#d8c296"], ["#5a2430", "#c8a468"], ["#1c2c48", "#24465a"], ["#c8b48a", "#a8281e"]];
-      [[-15.2, -10.25], [-12.9, -10.3], [-5.7, -10.2], [-3.3, -10.3], [3.2, -10.3], [5.4, -10.2], [12.3, -10.3], [14.4, -10.2], [16.2, -5.6], [16.3, 3.6], [16.2, 6.4], [-16.3, -5.4], [-16.2, 4.4]].forEach(([item8, item9], index2) => items3.push(addPuppet(value, marketRig, [item8, 0, item9], values[index2 % values.length], .58 + index2 % 3 * .05, [.14, 0, index2 * 5 % 7 * .03 - .09])));
-      const items4 = [];
-      [[-4.4, -19, -5, -40], [4.7, -20, 5, -36], [-1, -19.2, -.6, -46], [2.4, -30, 1.2, -19.6], [-4.9, -33, -4.4, -18.6], [.6, -24, 1, -52], [5.1, -18.6, 4.6, -30], [-6.6, -16.9, 6.3, -17.3], [6.4, -18.2, -6.2, -18]].forEach(([item8, item9, item10, item11], index2) => items4.push(addWalker(value, marketRig, [item8, 0, item9], [item10, 0, item11], {
-        coat: marketShade(value),
-        umbrella: index2 % 4 === 3 ? undefined : values[index2 * 3 % values.length],
+      const umbrellas = [];
+      const umbrellaPalettes = [["#a8281e", "#d8c296"], ["#22406a", "#2f6a78"], ["#d89a30", "#7a2a20"], ["#2f6a60", "#d8c296"], ["#5a2430", "#c8a468"], ["#1c2c48", "#24465a"], ["#c8b48a", "#a8281e"]];
+      [[-15.2, -10.25], [-12.9, -10.3], [-5.7, -10.2], [-3.3, -10.3], [3.2, -10.3], [5.4, -10.2], [12.3, -10.3], [14.4, -10.2], [16.2, -5.6], [16.3, 3.6], [16.2, 6.4], [-16.3, -5.4], [-16.2, 4.4]].forEach(([item8, item9], index2) => umbrellas.push(addPuppet(court, streetRig, [item8, 0, item9], umbrellaPalettes[index2 % umbrellaPalettes.length], .58 + index2 % 3 * .05, [.14, 0, index2 * 5 % 7 * .03 - .09])));
+      const pedestrians = [];
+      [[-4.4, -19, -5, -40], [4.7, -20, 5, -36], [-1, -19.2, -.6, -46], [2.4, -30, 1.2, -19.6], [-4.9, -33, -4.4, -18.6], [.6, -24, 1, -52], [5.1, -18.6, 4.6, -30], [-6.6, -16.9, 6.3, -17.3], [6.4, -18.2, -6.2, -18]].forEach(([item8, item9, item10, item11], index2) => pedestrians.push(addWalker(court, streetRig, [item8, 0, item9], [item10, 0, item11], {
+        coat: marketShade(court),
+        umbrella: index2 % 4 === 3 ? undefined : umbrellaPalettes[index2 * 3 % umbrellaPalettes.length],
         skin: ["#9a6a4a", "#d8a27a", "#6a4028", "#c98d62"][index2 % 4],
         speed: .8 + index2 % 4 * .16,
         offset: index2 * 7.3
       })));
-      const callback = animateScooter(value, [[1.6, 0, -64], [1.7, 0, -30], [1.9, 0, -21], [4.2, 0, -16.3], [8.5, 0, -14.75], [20, 0, -14.7], [29, 0, -14.2], [34.5, 0, -12.6], [36, 0, -9.4]]);
-      const value3 = addSkyLanterns(value);
+      const updateScooter = animateScooter(court, [[1.6, 0, -64], [1.7, 0, -30], [1.9, 0, -21], [4.2, 0, -16.3], [8.5, 0, -14.75], [20, 0, -14.7], [29, 0, -14.2], [34.5, 0, -12.6], [36, 0, -9.4]]);
+      const skyLanterns = addSkyLanterns(court);
       for (const item7 of [-7.4, 7.4]) {
-        value.practical(new PointLight("#ffdcb4", 26, 11, 1.7)).position.set(item7, 5.9, 2.6);
+        court.practical(new PointLight("#ffdcb4", 26, 11, 1.7)).position.set(item7, 5.9, 2.6);
       }
-      const value4 = value.practical(new PointLight("#ff7a34", 60, 17, 1.6), 1);
-      value4.position.set(0, 3.4, -13.2);
-      const copy = value4.color.clone();
-      const value5 = value.practical(new PointLight("#ff8a3a", 90, 13, 1.6), 1);
-      value5.position.set(-8.2, 2.2, -11.2);
-      const value6 = value.part({
+      const bowlLight = court.practical(new PointLight("#ff7a34", 60, 17, 1.6), 1);
+      bowlLight.position.set(0, 3.4, -13.2);
+      const baseBowlLightColor = bowlLight.color.clone();
+      const stoveLight = court.practical(new PointLight("#ff8a3a", 90, 13, 1.6), 1);
+      stoveLight.position.set(-8.2, 2.2, -11.2);
+      const stallFlames = court.part({
         at: [0, 1.3, frontStallsZ - .45],
         reflect: true,
         cast: false
       }, () => {
         for (const item8 of [-8.24, 7.9, 8.5]) {
-          addSparks(value, {
+          addSparks(court, {
             at: [item8, 0, 0],
             count: 20,
             velocity: [0, 2.3, 0],
@@ -5557,7 +5572,7 @@ const buildLanternRow = context => {
           });
         }
       });
-      const value7 = addBurst(value, {
+      const sparks = addBurst(court, {
         kind: "sparks",
         from: [[-8.24, 1.6, -11.9, .2, .1], [8.2, 1.5, -11.8, .7, .1]],
         count: 130,
@@ -5565,7 +5580,7 @@ const buildLanternRow = context => {
         spread: 1.5,
         life: 1.6
       });
-      const value8 = addBurst(value, {
+      const blockConfetti = addBurst(court, {
         kind: "confetti",
         from: [[-7.8, 4.1, -8.5, 2, .05], [7.8, 4.1, -8.5, 2, .05], [-11.8, 4.1, -8.5, 1.9, .05], [11.8, 4.1, -8.5, 1.9, .05]],
         colors: ["#e2cf9e", "#e8dab4", "#e0a23a", "#c8583a"],
@@ -5575,88 +5590,88 @@ const buildLanternRow = context => {
         size: .055,
         life: 5
       });
-      const value9 = addBurst(value, {
+      const winConfetti = addBurst(court, {
         kind: "confetti",
         from: [[-9, 5.4, -8.6, 5, .3], [9, 5.4, -8.6, 5, .3], [0, 7.5, 0, 11, 2.5]],
         colors: [lanternRed, lanternGold, ricePaper, jadeLight, "#ff8a1f", "#4fc3ff"],
         count: 420,
         velocity: [0, 4.2, 1.2]
       });
-      let result = 0;
-      let result2 = 0;
-      value.onFrame(value10 => {
-        lanternStrings.update(value10.dt, value10.lightsOut);
-        for (const item8 of items) {
-          updateVendor(marketRig, item8, value10.time, value10.dt);
+      let flameBurstLevel = 0;
+      let smoothedFlameLevel = 0;
+      court.onFrame(value => {
+        lanterns.update(value.dt, value.lightsOut);
+        for (const cook of cooks) {
+          updateVendor(streetRig, cook, value.time, value.dt);
         }
-        for (const item9 of items2) {
-          updateCat(marketRig, item9, value10.time, value10.dt, value10.ball);
+        for (const cat of cats) {
+          updateCat(streetRig, cat, value.time, value.dt, value.ball);
         }
-        for (const item10 of items3) {
-          updatePuppet(marketRig, item10, value10.time, value10.dt);
+        for (const umbrella of umbrellas) {
+          updatePuppet(streetRig, umbrella, value.time, value.dt);
         }
-        for (const item11 of items4) {
-          updateWalker(marketRig, item11, value10.time);
+        for (const pedestrian of pedestrians) {
+          updateWalker(streetRig, pedestrian, value.time);
         }
-        callback(value10.time);
-        const time = value10.time;
-        value2.rotation.z = Math.sin(time * .5) * .02;
-        result = Math.max(0, result - value10.dt * .7);
-        result2 += (Math.min(1, result * 1.6) - result2) * (1 - Math.exp(-value10.dt * 16));
-        value6.visible = result2 > .02;
-        value6.scale.set(1, result2 * 1.2, 1);
-        value.dim(value5, .16 + .05 * Math.sin(time * 13) * Math.sin(time * 7.1) + result2 * .84);
-        value4.color.copy(copy).lerp(value10.lightsColor, value10.lightsOut);
-        value.dim(value4, .9 + .1 * Math.sin(time * 1.3) - value10.lightsOut * (.45 - .45 * Math.exp(-(time / 2.4 % 1) * 5)));
+        updateScooter(value.time);
+        const time = value.time;
+        suspendedBowl.rotation.z = Math.sin(time * .5) * .02;
+        flameBurstLevel = Math.max(0, flameBurstLevel - value.dt * .7);
+        smoothedFlameLevel += (Math.min(1, flameBurstLevel * 1.6) - smoothedFlameLevel) * (1 - Math.exp(-value.dt * 16));
+        stallFlames.visible = smoothedFlameLevel > .02;
+        stallFlames.scale.set(1, smoothedFlameLevel * 1.2, 1);
+        court.dim(stoveLight, .16 + .05 * Math.sin(time * 13) * Math.sin(time * 7.1) + smoothedFlameLevel * .84);
+        bowlLight.color.copy(baseBowlLightColor).lerp(value.lightsColor, value.lightsOut);
+        court.dim(bowlLight, .9 + .1 * Math.sin(time * 1.3) - value.lightsOut * (.45 - .45 * Math.exp(-(time / 2.4 % 1) * 5)));
       });
-      const apply2 = (x, y, z) => {
-        lanternStrings.hit(x, y, z);
+      const triggerShockAndRipple = (x, y, z) => {
+        lanterns.hit(x, y, z);
         ripples.drop(x, y, 1);
       };
-      value.on(["dunk", "oop", "poster"], point => {
-        apply2(point.x, point.z, 1);
-        result = 1;
-        value7.fire();
-        for (const item8 of items) {
-          item8.hot = 1;
+      court.on(["dunk", "oop", "poster"], point => {
+        triggerShockAndRipple(point.x, point.z, 1);
+        flameBurstLevel = 1;
+        sparks.fire();
+        for (const cook of cooks) {
+          cook.hot = 1;
         }
-        for (const item9 of items3) {
-          item9.pop = 1;
+        for (const umbrella of umbrellas) {
+          umbrella.pop = 1;
         }
-        for (const item10 of items2) {
-          item10.hop = 1;
+        for (const cat of cats) {
+          cat.hop = 1;
         }
       });
-      value.on("block", point => {
-        value8.fire();
-        lanternStrings.hit(point.x, point.z, .5);
+      court.on("block", point => {
+        blockConfetti.fire();
+        lanterns.hit(point.x, point.z, .5);
       });
-      value.on("score", point => {
-        lanternStrings.flash(.8);
-        lanternStrings.hit(point.x, point.z, .35);
+      court.on("score", point => {
+        lanterns.flash(.8);
+        lanterns.hit(point.x, point.z, .35);
       });
-      value.on(["ankles", "knocked"], point => {
+      court.on(["ankles", "knocked"], point => {
         ripples.drop(point.x, point.z, 1);
-        for (const item8 of items2) {
-          item8.hop = 1;
+        for (const cat of cats) {
+          cat.hop = 1;
         }
       });
-      value.on("dribble", point => ripples.drop(point.x, point.z, .55));
-      value.on(["bounce", "land"], point => ripples.drop(point.x, point.z, .85));
-      value.on("lightsOut", () => {
-        value7.fire(.6);
-        result = .8;
+      court.on("dribble", point => ripples.drop(point.x, point.z, .55));
+      court.on(["bounce", "land"], point => ripples.drop(point.x, point.z, .85));
+      court.on("lightsOut", () => {
+        sparks.fire(.6);
+        flameBurstLevel = .8;
       });
-      value.on("lightsOn", () => {
-        lanternStrings.flash(1.4);
-        lanternStrings.hit(centralLightPost[0], centralLightPost[2], .6);
+      court.on("lightsOn", () => {
+        lanterns.flash(1.4);
+        lanterns.hit(centralLightPost[0], centralLightPost[2], .6);
       });
-      value.on("win", () => {
-        value3.fire();
-        value9.fire();
-        apply2(0, 0, 1);
-        for (const item8 of items) {
-          item8.hot = 3;
+      court.on("win", () => {
+        skyLanterns.fire();
+        winConfetti.fire();
+        triggerShockAndRipple(0, 0, 1);
+        for (const cook of cooks) {
+          cook.hot = 3;
         }
       });
     }

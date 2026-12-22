@@ -2,7 +2,7 @@
 
 import { MenuFocusLayer, focusHelper11, useGameUiContext } from './navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { normalizeRoomCode } from '../online/protocol.js'
+import { normalizeRoomCode } from '../online/protocol/fields.js'
 import { jsx } from 'preact/jsx-runtime'
 import { ProgressLamps, RimlightWordmark } from './loading.js'
 

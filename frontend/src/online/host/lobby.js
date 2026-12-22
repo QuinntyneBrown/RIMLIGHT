@@ -1,15 +1,17 @@
 // Page lobby, client roles and host actions. See issues 114, 120.
 
-import { defaultRules } from '../match/config.js'
-import { RoomTokenBucket, buildRoomMatchConfig, parseRoomClientMessage, protocolLimit1, protocolText1, resolveRoomAthlete, roomGameDataHash, roomLimits } from './protocol.js'
-import { decodeInputPacket, packetsHelper2, packetsHelper4 } from './packets.js'
-import { transportLimit10, transportLimit11, transportLimit12, transportLimit13, transportLimit14, transportLimit15, transportLimit7, transportLimit8, transportLimit9, transportValue1, transportValue2 } from './transport.js'
-import { athleteCount, teamNames, teamOf, teamSize } from '../catalog/rules.js'
-import { courts } from '../catalog/courts.js'
-import { HostController2 } from './host.js'
-import { crews, roster } from '../catalog/roster.js'
+import { defaultRules } from '../../match/config.js'
+import { RoomTokenBucket, defaultPlayerName, roomLimits, roomProtocolVersion } from '../protocol/fields.js'
+import { buildRoomMatchConfig, resolveRoomAthlete, roomGameDataHash } from '../protocol/game.js'
+import { acceptsRoomPass, hashRoomKey } from '../protocol/resume.js'
+import { parseRoomClientMessage } from '../protocol/requests.js'
+import { countdownSeconds, emptyRoomExpiryMs, hostTransferMs, kickDurationMs, maxRetainedClients, minimumResultsMs, overrideWindowMs, pingIntervalMs, pingSequenceMask, rematchSeconds, resultsTimeoutMs, seatReleaseMs } from './limits.js'
+import { decodeInputPacket } from '../codec/inputs.js'
+import { athleteCount, teamNames, teamOf, teamSize } from '../../catalog/rules.js'
+import { courts } from '../../catalog/courts.js'
+import { HostSession } from './session.js'
+import { crews, roster } from '../../catalog/roster.js'
 
-const lobbyLimit1 = 65535;
 // Enforce phase, role and seat ownership checks on the hosting page, limit each client's chat burst to five lines and pair human slots with drivers in seat order at launch.
 class PageLobbyAuthority {
   lobby;
@@ -63,17 +65,17 @@ class PageLobbyAuthority {
   }
   connect(port, hello, origin = "") {
     const nowMs = this.o.now();
-    if (hello.v !== protocolLimit1 || hello.data !== roomGameDataHash) {
+    if (hello.v !== roomProtocolVersion || hello.data !== roomGameDataHash) {
       return this.refuse(port, "version", "This page is from an older version of the game. Reload it and try again.");
     }
     if (this.closed) {
       return this.refuse(port, "missing", "That game is over.");
     }
     let client = hello.resume ? this.clients.get(hello.resume) : undefined;
-    if (client && !packetsHelper4(hello.key, client.key)) {
+    if (client && !acceptsRoomPass(hello.key, client.key)) {
       client = undefined;
     }
-    if (!client && origin && hello.name.toLowerCase() !== protocolText1.toLowerCase()) {
+    if (!client && origin && hello.name.toLowerCase() !== defaultPlayerName.toLowerCase()) {
       client = [...this.clients.values()].find(entry => !entry.port && entry.origin === origin && entry.name.toLowerCase() === hello.name.toLowerCase());
     }
     if (client) {
@@ -142,7 +144,7 @@ class PageLobbyAuthority {
         this.act(client, message.a, nowMs);
         break;
       case "pong":
-        if (client.pingAt >= 0 && message.n === (this.pingNo & lobbyLimit1)) {
+        if (client.pingAt >= 0 && message.n === (this.pingNo & pingSequenceMask)) {
           const minValue = Math.min(999, nowMs - client.pingAt);
           client.rtt = Math.round(client.rtt ? client.rtt * .6 + minValue * .4 : minValue);
           client.pingAt = -1;
@@ -198,7 +200,7 @@ class PageLobbyAuthority {
     const nowMs = this.o.now();
     this.forgetAbsent(nowMs);
     if (nowMs >= this.nextPing) {
-      this.nextPing = nowMs + transportLimit14;
+      this.nextPing = nowMs + pingIntervalMs;
       this.sendPings(nowMs);
     }
     if (this.lobby.phase === "starting") {
@@ -207,7 +209,7 @@ class PageLobbyAuthority {
     if (this.runner) {
       this.runMatch(this.runner, nowMs);
     }
-    if (this.lobby.phase === "results" && (nowMs >= this.lobbyAt || nowMs - this.resultsAt > transportLimit12)) {
+    if (this.lobby.phase === "results" && (nowMs >= this.lobbyAt || nowMs - this.resultsAt > resultsTimeoutMs)) {
       this.toLobby();
     } else {
       if (this.lobby.phase === "results") {
@@ -370,7 +372,7 @@ class PageLobbyAuthority {
             this.toLobby();
           } else {
             if (lobby.phase === "results" && this.seatsOf(client).length) {
-              this.lobbyAt = Math.min(this.lobbyAt, Math.max(nowMs, this.resultsAt + transportLimit11));
+              this.lobbyAt = Math.min(this.lobbyAt, Math.max(nowMs, this.resultsAt + minimumResultsMs));
             }
           }
           break;
@@ -396,7 +398,7 @@ class PageLobbyAuthority {
             break;
           }
           if (entry.origin) {
-            this.banned.set(entry.origin, nowMs + transportLimit15);
+            this.banned.set(entry.origin, nowMs + kickDurationMs);
           }
           this.throwOut(entry, "kicked", "The host showed you the gate.", `${entry.name} was shown the gate`);
           break;
@@ -512,7 +514,7 @@ class PageLobbyAuthority {
     if (customAthlete) {
       const value4 = Object.hasOwn(this.lobby.customs, requestedId) ? this.lobby.customs[requestedId] : null;
       if (value4 && JSON.stringify(value4) !== JSON.stringify(customAthlete) && this.lobby.seats.some(item29 => item29.athlete === requestedId && item29.peer !== client.id)) {
-        resolvedId = `custom-${client.id}-${packetsHelper2(JSON.stringify(customAthlete)).slice(0, 8)}`;
+        resolvedId = `custom-${client.id}-${hashRoomKey(JSON.stringify(customAthlete)).slice(0, 8)}`;
         customAthlete = {
           ...customAthlete,
           id: resolvedId
@@ -543,12 +545,12 @@ class PageLobbyAuthority {
   }
   tryRematch(client) {
     if (this.seatsOf(client).length && !this.waitingFor(null).length) {
-      this.beginCountdown(transportLimit8);
+      this.beginCountdown(rematchSeconds);
     }
   }
   goOnWithoutThem(nowMs) {
     const seatedClients = [...this.clients.values()].filter(item29 => this.seatsOf(item29).length > 0);
-    if (seatedClients.some(item29 => (item29.port || nowMs - item29.lostAt < transportLimit9) && this.seatsOf(item29).some(item30 => !item30.ready))) {
+    if (seatedClients.some(item29 => (item29.port || nowMs - item29.lostAt < hostTransferMs) && this.seatsOf(item29).some(item30 => !item30.ready))) {
       return;
     }
     const connectedPlayer = seatedClients.find(item29 => item29.port !== null);
@@ -558,7 +560,7 @@ class PageLobbyAuthority {
   }
   requestStart(host, nowMs) {
     const unreadyGuests = this.lobby.phase === "results" ? [] : this.waitingFor(host);
-    if (unreadyGuests.length && nowMs - this.urgedAt > transportLimit13) {
+    if (unreadyGuests.length && nowMs - this.urgedAt > overrideWindowMs) {
       this.urgedAt = nowMs;
       this.whisper(host, `Waiting for ${unreadyGuests.map(entry => entry.name).join(", ")}. Once more, and the CPU plays for them`);
       return;
@@ -567,7 +569,7 @@ class PageLobbyAuthority {
     for (const item29 of this.seatsOf(host)) {
       item29.ready = true;
     }
-    this.beginCountdown(this.lobby.phase === "results" ? transportLimit8 : transportLimit7);
+    this.beginCountdown(this.lobby.phase === "results" ? rematchSeconds : countdownSeconds);
   }
   beginCountdown(durationSeconds) {
     this.runner = null;
@@ -643,7 +645,7 @@ class PageLobbyAuthority {
   runMatchFrom(startRecord, savedState, expectedDriverClients, nowMs) {
     this.scored = false;
     this.desertedAt = 1 / 0;
-    this.runner = new HostController2({
+    this.runner = new HostSession({
       start: startRecord,
       customs: this.lobby.customs,
       now: nowMs,
@@ -703,7 +705,7 @@ class PageLobbyAuthority {
       if (this.desertedAt === 1 / 0) {
         this.desertedAt = nowMs;
       } else {
-        if (nowMs - this.desertedAt > transportValue1) {
+        if (nowMs - this.desertedAt > emptyRoomExpiryMs) {
           this.system("Nobody left to play this one");
           this.toLobby();
         }
@@ -778,7 +780,7 @@ class PageLobbyAuthority {
     };
   }
   makeRoom() {
-    if (this.clients.size < transportValue2) {
+    if (this.clients.size < maxRetainedClients) {
       return;
     }
     const disconnectedOldestFirst = [...this.clients.values()].filter(item29 => !item29.port).sort((left, right) => left.lostAt - right.lostAt);
@@ -809,7 +811,7 @@ class PageLobbyAuthority {
       if (!item29.port) {
         if (nowMs - item29.lostAt > roomLimits.resumeMs) {
           this.remove(item29, null);
-        } else if (nowMs - item29.lostAt > transportLimit10 && this.lobby.phase === "lobby") {
+        } else if (nowMs - item29.lostAt > seatReleaseMs && this.lobby.phase === "lobby") {
           for (const item30 of this.seatsOf(item29)) {
             this.freeSeat(item30);
           }
@@ -817,7 +819,7 @@ class PageLobbyAuthority {
       }
     }
     const host = this.clients.get(this.lobby.hostId);
-    if (!host || !host.port && nowMs - host.lostAt > transportLimit9) {
+    if (!host || !host.port && nowMs - host.lostAt > hostTransferMs) {
       this.moveHost();
     }
   }
@@ -986,7 +988,7 @@ class PageLobbyAuthority {
     this.pingNo++;
     this.send({
       t: "ping",
-      n: this.pingNo & lobbyLimit1
+      n: this.pingNo & pingSequenceMask
     });
     if (this.pingNo % 2 === 0) {
       this.send({

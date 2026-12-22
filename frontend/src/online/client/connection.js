@@ -1,21 +1,24 @@
 // Discovery and connection state. See issues 111, 112, 119.
 
-import { ProtocolController1, buildRoomMatchConfig, normalizeRoomCode, parseRoomHostMessage, protocolHelper1, protocolLimit1, roomGameDataHash, roomLimits } from './protocol.js'
-import { packetsHelper3, packetsLimit1 } from './packets.js'
-import { applyLobbyUpdate } from './transport.js'
-import { PredictionController4 } from './prediction.js'
+import { normalizeRoomCode, roomLimits, roomProtocolVersion } from '../protocol/fields.js'
+import { RoomConnectionError, withRoomTimeout } from '../protocol/timeouts.js'
+import { makeRoomPass, roomPassCount } from '../protocol/resume.js'
+import { buildRoomMatchConfig, roomGameDataHash } from '../protocol/game.js'
+import { parseRoomHostMessage } from '../protocol/responses.js'
+import { applyLobbyUpdate } from './lobby.js'
+import { ClientSession } from './session.js'
 
-const connectionLimit1 = 12e3;
-const connectionLimit2 = 6e3;
-const connectionLimit3 = 6e3;
-const connectionLimit4 = 1e3;
-const connectionTable1 = [150, 400, 800, 1500, 2500];
-const connectionText1 = "Lost the line. The server stopped answering.";
-const connectionText2 = "Cannot reach other players from here.";
-const connectionText3 = "Nobody answered. Try again.";
-const connectionText4 = "That is not a room code. They have four letters or numbers.";
-const connectionText5 = "Cancelled.";
-class ConnectionController1 extends Error {
+const connectTimeoutMs = 12e3;
+const reconnectTimeoutMs = 6e3;
+const silenceTimeoutMs = 6e3;
+const heartbeatMs = 1e3;
+const retryDelaysMs = [150, 400, 800, 1500, 2500];
+const lineLostMessage = "Lost the line. The server stopped answering.";
+const unreachableMessage = "Cannot reach other players from here.";
+const noAnswerMessage = "Nobody answered. Try again.";
+const invalidCodeMessage = "That is not a room code. They have four letters or numbers.";
+const cancelledMessage = "Cancelled.";
+class LineDroppedError extends Error {
   constructor() {
     super("The line dropped. Try again.");
   }
@@ -98,21 +101,21 @@ class RoomClient {
       isPublic: entry.isPublic
     }, entry.name);
   }
-  quick(value4) {
+  quick(name) {
     return this.enter({
       kind: "quick"
-    }, value4);
+    }, name);
   }
-  join(first, second) {
-    const code = normalizeRoomCode(first);
+  join(rawCode, name) {
+    const code = normalizeRoomCode(rawCode);
     if (code) {
       return this.enter({
         kind: "join",
         code
-      }, second);
+      }, name);
     }
-    this.fail(connectionText4);
-    return Promise.reject(new Error(connectionText4));
+    this.fail(invalidCodeMessage);
+    return Promise.reject(new Error(invalidCodeMessage));
   }
   get unfinished() {
     if (this.lobby) {
@@ -120,7 +123,7 @@ class RoomClient {
     }
     return this.recall()?.code ?? null;
   }
-  async enter(first, name) {
+  async enter(want, name) {
     const value4 = this.recall();
     this.leave();
     const visit = this.visit;
@@ -131,46 +134,46 @@ class RoomClient {
     try {
       await this.probe();
       if (visit !== this.visit) {
-        throw new Error(connectionText5);
+        throw new Error(cancelledMessage);
       }
       if (!this.carrier) {
-        throw new Error(connectionText2);
+        throw new Error(unreachableMessage);
       }
-      this.place = first.kind === "join" && value4?.code === first.code ? value4 : this.freshPlace();
+      this.place = want.kind === "join" && value4?.code === want.code ? value4 : this.freshPlace();
       this.remember();
-      const value5 = this.env.now() + connectionLimit1;
+      const value5 = this.env.now() + connectTimeoutMs;
       for (let index16 = 0;; index16++) {
         try {
-          await this.dial(first, connectionLimit1);
+          await this.dial(want, connectTimeoutMs);
           break;
         } catch (error) {
           if (visit !== this.visit) {
             throw error;
           }
-          if (first.kind === "quick" && error instanceof ProtocolController1 && (error.why === "full" || error.why === "missing")) {
-            first = {
+          if (want.kind === "quick" && error instanceof RoomConnectionError && (error.why === "full" || error.why === "missing")) {
+            want = {
               kind: "create",
               isPublic: true
             };
           } else {
-            if (!(error instanceof ConnectionController1) || this.env.now() > value5) {
+            if (!(error instanceof LineDroppedError) || this.env.now() > value5) {
               throw error;
             }
             await new Promise(resolve => {
-              this.env.after(connectionTable1[Math.min(index16, connectionTable1.length - 1)], resolve);
+              this.env.after(retryDelaysMs[Math.min(index16, retryDelaysMs.length - 1)], resolve);
             });
           }
         }
         if (visit !== this.visit) {
-          throw new Error(connectionText5);
+          throw new Error(cancelledMessage);
         }
       }
       if (visit !== this.visit) {
-        throw new Error(connectionText5);
+        throw new Error(cancelledMessage);
       }
     } catch (error2) {
       if (visit === this.visit) {
-        this.fail(error2.message, !(error2 instanceof ProtocolController1));
+        this.fail(error2.message, !(error2 instanceof RoomConnectionError));
       }
       throw error2;
     }
@@ -184,11 +187,11 @@ class RoomClient {
       code: "",
       id: "",
       seed,
-      pass: packetsLimit1 - 1,
+      pass: roomPassCount - 1,
       at: 0
     };
   }
-  async dial(want, second) {
+  async dial(want, timeoutMs) {
     const value4 = ++this.era;
     const apply3 = () => value4 === this.era;
     const record = this.place;
@@ -211,10 +214,10 @@ class RoomClient {
       }
     });
     const apply4 = () => {
-      throw new Error(connectionText3);
+      throw new Error(noAnswerMessage);
     };
     try {
-      const line = await protocolHelper1(value5, second, this.env.after, apply4);
+      const line = await withRoomTimeout(value5, timeoutMs, this.env.after, apply4);
       if (!apply3()) {
         line.close();
         return;
@@ -223,10 +226,10 @@ class RoomClient {
       this.heardAt = this.env.now();
       const message = {
         t: "hello",
-        v: protocolLimit1,
+        v: roomProtocolVersion,
         data: roomGameDataHash,
         name: this.name,
-        key: packetsHelper3(record.seed, Math.max(0, record.pass--)),
+        key: makeRoomPass(record.seed, Math.max(0, record.pass--)),
         want
       };
       if (record.id && record.pass >= 0) {
@@ -240,7 +243,7 @@ class RoomClient {
         };
       });
       line.send(JSON.stringify(message));
-      await protocolHelper1(promise, second, this.env.after, apply4);
+      await withRoomTimeout(promise, timeoutMs, this.env.after, apply4);
     } catch (error) {
       if (apply3()) {
         this.hangUp();
@@ -280,7 +283,7 @@ class RoomClient {
     this.line = null;
     const knock = this.knock;
     this.knock = null;
-    knock?.fail(new Error(connectionText3));
+    knock?.fail(new Error(noAnswerMessage));
   }
   clear() {
     this.visit++;
@@ -296,8 +299,8 @@ class RoomClient {
     this.rtt = 0;
     this.lostAt = -1;
   }
-  fail(error, second = false) {
-    if (!second) {
+  fail(error, preserveVisit = false) {
+    if (!preserveVisit) {
       this.forget();
     }
     this.clear();
@@ -310,7 +313,7 @@ class RoomClient {
     const knock = this.knock;
     this.knock = null;
     if (knock) {
-      knock.fail(new ConnectionController1());
+      knock.fail(new LineDroppedError());
       return;
     }
     if (!(!this.lobby || this.lostAt >= 0)) {
@@ -323,18 +326,18 @@ class RoomClient {
       this.retry(0);
     }
   }
-  retry(value4) {
+  retry(attempt) {
     if (this.env.now() - this.lostAt > roomLimits.resumeMs) {
-      this.fail(connectionText1);
+      this.fail(lineLostMessage);
       return;
     }
-    this.cancelRetry = this.env.after(connectionTable1[Math.min(value4, connectionTable1.length - 1)], () => {
+    this.cancelRetry = this.env.after(retryDelaysMs[Math.min(attempt, retryDelaysMs.length - 1)], () => {
       this.dial({
         kind: "join",
         code: this.place.code
-      }, connectionLimit2).catch(() => {
+      }, reconnectTimeoutMs).catch(() => {
         if (this.lobby && this.lostAt >= 0) {
-          this.retry(value4 + 1);
+          this.retry(attempt + 1);
         }
       });
     });
@@ -346,14 +349,14 @@ class RoomClient {
     return 0;
   }
   check() {
-    const value4 = this.env.now() + connectionLimit4;
-    this.cancelCheck = this.env.after(connectionLimit4, () => {
+    const value4 = this.env.now() + heartbeatMs;
+    this.cancelCheck = this.env.after(heartbeatMs, () => {
       this.remember();
       const now = this.env.now();
       if (now - value4 > 1e3) {
-        this.heardAt = Math.max(this.heardAt, now - connectionLimit3 + 2e3);
+        this.heardAt = Math.max(this.heardAt, now - silenceTimeoutMs + 2e3);
       }
-      if (this.status === "online" && this.env.now() - this.heardAt > connectionLimit3) {
+      if (this.status === "online" && this.env.now() - this.heardAt > silenceTimeoutMs) {
         this.era++;
         this.line?.close();
         this.dropped();
@@ -373,10 +376,10 @@ class RoomClient {
             const knock = this.knock;
             this.knock = null;
             if (knock && !this.lobby) {
-              knock.fail(new ProtocolController1(message.why, message.text || connectionText3));
+              knock.fail(new RoomConnectionError(message.why, message.text || noAnswerMessage));
             } else {
-              this.fail(message.text || connectionText1);
-              knock?.fail(new Error(message.text || connectionText1));
+              this.fail(message.text || lineLostMessage);
+              knock?.fail(new Error(message.text || lineLostMessage));
             }
             break;
           }
@@ -446,7 +449,7 @@ class RoomClient {
       ...item29,
       slot
     })).filter(item29 => item29.peer === this.you).sort((left, right) => left.player - right.player).map(item29 => item29.slot);
-    this.session = new PredictionController4({
+    this.session = new ClientSession({
       start: startRecord,
       cfg: matchConfig,
       localSlots,

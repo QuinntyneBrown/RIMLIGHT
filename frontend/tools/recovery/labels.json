@@ -12588,16 +12588,44 @@
         "r": "features"
       }
     },
-    "IM": "ProtocolController1",
-    "f9": "protocolHelper1",
-    "tO": "protocolHelper2",
-    "N8t": "protocolHelper3",
+    "IM": {
+      "name": "RoomConnectionError",
+      "methods": {
+        "constructor": {
+          "t": "reason",
+          "s": "message"
+        }
+      }
+    },
+    "f9": {
+      "name": "withRoomTimeout",
+      "locals": {
+        "e": "promise",
+        "t": "delayMs",
+        "s": "schedule",
+        "n": "onTimeout"
+      }
+    },
+    "tO": {
+      "name": "scheduleTimeout",
+      "locals": {
+        "e": "delayMs",
+        "t": "callback"
+      }
+    },
+    "N8t": {
+      "name": "stableRoomValue",
+      "locals": {
+        "e": "key",
+        "t": "value"
+      }
+    },
     "Htt": {
       "name": "roomGameDataHash",
       "purpose": "Compute the 32-bit hello data value for protocol version 4 by hashing selected athlete fields, court modifiers, sorted perk values and simulation tables with object keys sorted and numbers rounded to ten significant digits.",
       "issue": 110
     },
-    "F8t": "protocolObject1",
+    "F8t": "builtInById",
     "oI": {
       "name": "resolveRoomAthlete",
       "purpose": "Look up built-ins first, then check only own properties of the room's custom roster and return null for an unknown ID.",
@@ -12656,17 +12684,29 @@
         "s": "normalizedText"
       }
     },
-    "tl": "protocolHelper4",
-    "Jn": "protocolHelper5",
-    "hy": "protocolLimit1",
-    "p9": "protocolText1",
+    "tl": {
+      "name": "isMessageRecord",
+      "locals": {
+        "e": "value"
+      }
+    },
+    "Jn": {
+      "name": "isIntegerBetween",
+      "locals": {
+        "e": "value",
+        "t": "min",
+        "s": "max"
+      }
+    },
+    "hy": "roomProtocolVersion",
+    "p9": "defaultPlayerName",
     "ni": {
       "name": "roomLimits",
       "purpose": "Limit rooms to 16 clients, four local players per client and 40 chat entries while setting text and frame size limits and a 60,000 ms reconnection window.",
       "issue": 110
     },
-    "B5": "protocolText2",
-    "u5": "protocolLimit2",
+    "B5": "codeAlphabet",
+    "u5": "codeLength",
     "m9": {
       "name": "normalizeRoomCode",
       "purpose": "Uppercase the input and strip whitespace and hyphens, returning null unless exactly four characters from CDFGHJKLMNPQRTVWXZ3479 remain.",
@@ -12676,10 +12716,31 @@
         "t": "code"
       }
     },
-    "b1": "protocolHelper6",
-    "$tt": "protocolHelper7",
-    "_d": "protocolHelper8",
-    "Wtt": "protocolHelper9",
+    "b1": {
+      "name": "isRoomIdentifier",
+      "locals": {
+        "e": "value",
+        "t": "maxLength"
+      }
+    },
+    "$tt": {
+      "name": "isEncodedKey",
+      "locals": {
+        "e": "value"
+      }
+    },
+    "_d": {
+      "name": "isBoolean",
+      "locals": {
+        "e": "value"
+      }
+    },
+    "Wtt": {
+      "name": "isDuration",
+      "locals": {
+        "e": "value"
+      }
+    },
     "sO": {
       "name": "parseRoomRules",
       "purpose": "Require a target of 11, 15 or 21, boolean switches, numeric difficulty from -0.5 through 3 and an integer shot clock of 0 or 8 through 60 seconds, then force practice off.",
@@ -12703,7 +12764,12 @@
         "e": "action"
       }
     },
-    "U8t": "protocolHelper10",
+    "U8t": {
+      "name": "parseEntryRequest",
+      "locals": {
+        "e": "request"
+      }
+    },
     "H8t": {
       "name": "parseRoomHello",
       "purpose": "Check the version and data ranges and the 64-digit lowercase hex key, default an empty name to PLAYER and retain valid optional resume and want fields without normalizing the join code.",
@@ -12723,13 +12789,41 @@
         "t": "message"
       }
     },
-    "qtt": "protocolHelper11",
-    "Xtt": "protocolObject2",
-    "G8t": "protocolObject3",
-    "$8t": "protocolHelper12",
-    "Vtt": "protocolHelper13",
-    "k5": "protocolHelper14",
-    "W8t": "protocolHelper15",
+    "qtt": {
+      "name": "readRoomJSON",
+      "locals": {
+        "e": "payload"
+      }
+    },
+    "Xtt": "roomPhases",
+    "G8t": "refusalReasons",
+    "$8t": {
+      "name": "parseLobbySeat",
+      "locals": {
+        "e": "seat",
+        "t": "index"
+      }
+    },
+    "Vtt": {
+      "name": "parseChatLine",
+      "locals": {
+        "e": "line"
+      }
+    },
+    "k5": {
+      "name": "parseBoundedList",
+      "locals": {
+        "e": "entries",
+        "t": "maxLength",
+        "s": "parseEntry"
+      }
+    },
+    "W8t": {
+      "name": "parseCustomRoster",
+      "locals": {
+        "e": "customs"
+      }
+    },
     "Ytt": {
       "name": "parseLobbyPatch",
       "purpose": "Copy only recognized, defined fields into a fresh patch and reject the entire patch if any fails validation, requiring all six seats in index order whenever seats are supplied.",
@@ -12740,8 +12834,13 @@
         "s": "hasField"
       }
     },
-    "q8t": "protocolTable1",
-    "X8t": "protocolHelper16",
+    "q8t": "requiredLobbyFields",
+    "X8t": {
+      "name": "parseLobby",
+      "locals": {
+        "e": "lobby"
+      }
+    },
     "kH": {
       "name": "parseRoomMatchStart",
       "purpose": "Require a known court, valid rules, six athlete IDs and equally sized slot and driver lists of at most six, deriving each slot's team from its athlete index and deferring ID lookup.",
@@ -12754,8 +12853,18 @@
         "i": "drivers"
       }
     },
-    "V8t": "protocolHelper17",
-    "Ktt": "protocolHelper18",
+    "V8t": {
+      "name": "parseAuthoritySnapshot",
+      "locals": {
+        "e": "snapshot"
+      }
+    },
+    "Ktt": {
+      "name": "parseRoomSummary",
+      "locals": {
+        "e": "summary"
+      }
+    },
     "nO": {
       "name": "parseRoomHostMessage",
       "purpose": "Decode host replies, requiring a complete lobby and a valid or explicitly null start for welcome, allowing partial lobby patches and filtering invalid entries from the first 16 pings or 200 room listings.",
@@ -12765,25 +12874,48 @@
         "t": "message"
       }
     },
-    "jtt": "protocolObject4",
-    "Ztt": "protocolObject5",
-    "$2": "packetsHelper1",
-    "g9": "packetsHelper2",
-    "Y8t": "packetsLimit1",
-    "K8t": "packetsLimit2",
-    "j8t": "packetsHelper3",
-    "Z8t": "packetsHelper4",
-    "Jtt": "packetsLimit3",
-    "Qtt": "packetsLimit4",
-    "tet": "packetsLimit5",
-    "J8t": "packetsLimit6",
-    "PM": "packetsLimit7",
-    "Q8t": "packetsSettings1",
-    "eet": "packetsResult1",
-    "tbt": "packetsObject1",
-    "MH": "packetsObject2",
-    "mb": "packetsLimit8",
-    "P6": "packetsLimit9",
+    "jtt": "sha256RoundConstants",
+    "Ztt": "sha256InitialState",
+    "$2": {
+      "name": "rotateRight32",
+      "locals": {
+        "e": "value",
+        "t": "count"
+      }
+    },
+    "g9": {
+      "name": "hashRoomKey",
+      "locals": {
+        "e": "hex"
+      }
+    },
+    "Y8t": "roomPassCount",
+    "K8t": "roomResumeWindow",
+    "j8t": {
+      "name": "makeRoomPass",
+      "locals": {
+        "e": "seed",
+        "t": "pass"
+      }
+    },
+    "Z8t": {
+      "name": "acceptsRoomPass",
+      "locals": {
+        "e": "key",
+        "t": "previous"
+      }
+    },
+    "Jtt": "snapshotPacketTag",
+    "Qtt": "inputPacketTag",
+    "tet": "maxInputTicks",
+    "J8t": "minResendTicks",
+    "PM": "noTimingSample",
+    "Q8t": "roomEventCodes",
+    "eet": "roomEventTypes",
+    "tbt": "roomEventIds",
+    "MH": "lowPriorityEvents",
+    "mb": "eventRecordBytes",
+    "P6": "eventUnitsPerMetre",
     "set": {
       "name": "hashEventKey",
       "purpose": "Hash the original event key to the same unsigned 32-bit value for local predictions and snapshot confirmations so the receiver can match events without the original string.",
@@ -12792,7 +12924,12 @@
         "e": "eventKey"
       }
     },
-    "Rw": "packetsHelper5",
+    "Rw": {
+      "name": "clampInt16",
+      "locals": {
+        "e": "value"
+      }
+    },
     "ebt": {
       "name": "encodeSnapshotPacket",
       "purpose": "Write tag 83, held, match, epoch and uint32 tick, then echoes (index, uint16 stamp and hold in ms, int16 last and at tick offsets, int8 margin in ticks), future input groups and events each prefixed by a uint8 count, then a uint16 length and state bytes.",
@@ -12864,76 +13001,251 @@
         "r": "byteOffset"
       }
     },
-    "RH": "hostValue1",
-    "ibt": "hostLimit1",
-    "obt": "hostLimit2",
-    "abt": "hostLimit3",
-    "rbt": "hostLimit4",
-    "rI": "hostValue2",
-    "lbt": "hostLimit5",
-    "hbt": "hostLimit6",
-    "cbt": "hostLimit7",
-    "dbt": "hostLimit8",
-    "ubt": "hostLimit9",
-    "AH": "hostLimit10",
-    "fbt": "hostLimit11",
-    "$f": "hostLimit12",
-    "pbt": "HostController1",
-    "mbt": "HostController2",
-    "_4": "predictionValue1",
-    "TH": "predictionLimit1",
-    "gbt": "predictionLimit2",
-    "wbt": "predictionLimit3",
-    "bbt": "predictionLimit4",
-    "ybt": "predictionLimit5",
-    "xbt": "predictionLimit6",
-    "_H": "predictionLimit7",
-    "vbt": "predictionLimit8",
-    "kbt": "predictionLimit9",
-    "iet": "predictionLimit10",
-    "LH": "predictionLimit11",
-    "_T": "predictionLimit12",
-    "EH": "PredictionController1",
-    "Mbt": "PredictionController2",
-    "Sbt": "predictionLimit13",
-    "Rbt": "predictionLimit14",
-    "CH": "predictionLimit15",
-    "Abt": "PredictionController3",
-    "Tbt": "predictionLimit16",
-    "_bt": "predictionLimit17",
-    "Lbt": "predictionLimit18",
-    "Ebt": "predictionHelper1",
-    "Cbt": "predictionHelper2",
-    "Ibt": "predictionHelper3",
-    "w9": "interpolateState",
-    "IH": "predictionLimit19",
-    "Pbt": "predictionLimit20",
-    "zbt": "predictionLimit21",
-    "Dbt": "predictionLimit22",
-    "Obt": "predictionLimit23",
-    "PH": "predictionLimit24",
-    "Nbt": "predictionLimit25",
-    "Fbt": "predictionValue2",
-    "LT": "predictionLimit26",
-    "Bbt": "predictionLimit27",
-    "Wf": "predictionLimit28",
-    "zH": "predictionLimit29",
-    "Ubt": "predictionLimit30",
-    "DH": "predictionSettings1",
-    "OH": "predictionHelper4",
-    "Hbt": "predictionHelper5",
-    "Gbt": "PredictionController4",
-    "NH": "connectionLimit1",
-    "$bt": "connectionLimit2",
-    "FH": "connectionLimit3",
-    "BH": "connectionLimit4",
-    "Rv": "connectionTable1",
-    "ET": "connectionText1",
-    "Wbt": "connectionText2",
-    "CT": "connectionText3",
-    "UH": "connectionText4",
-    "IT": "connectionText5",
-    "HH": "ConnectionController1",
+    "RH": "hostTickMs",
+    "ibt": "snapshotEveryTicks",
+    "obt": "maxCatchUpMs",
+    "abt": "maxHeldInputTicks",
+    "rbt": "activeDriverMs",
+    "rI": "driverGraceTicks",
+    "lbt": "loadTimeoutMs",
+    "hbt": "heldSnapshotMs",
+    "cbt": "feedJoinWaitMs",
+    "dbt": "resultsGraceMs",
+    "ubt": "maxFutureTicks",
+    "AH": "eventResendTicks",
+    "fbt": "extraFramesPerSlot",
+    "$f": "feedRingSize",
+    "pbt": {
+      "name": "HostInputBuffer",
+      "methods": {
+        "put": {
+          "t": "tick",
+          "s": "command",
+          "n": "currentTick"
+        },
+        "take": {
+          "t": "tick"
+        },
+        "ahead": {
+          "t": "tick"
+        }
+      }
+    },
+    "mbt": {
+      "name": "HostSession",
+      "methods": {
+        "constructor": {
+          "t": "options"
+        },
+        "join": {
+          "t": "clientIndex",
+          "s": "slots",
+          "n": "nowMs"
+        },
+        "leave": {
+          "t": "clientIndex"
+        },
+        "input": {
+          "t": "clientIndex",
+          "s": "packet",
+          "n": "nowMs"
+        },
+        "update": {
+          "t": "nowMs"
+        },
+        "ready": {
+          "t": "nowMs"
+        },
+        "markLive": {
+          "t": "nowMs"
+        },
+        "tick": {
+          "t": "nowMs"
+        },
+        "snapshot": {
+          "t": "nowMs"
+        }
+      }
+    },
+    "_4": "ticksPerMs",
+    "TH": "maxClockRateChange",
+    "gbt": "clockGain",
+    "wbt": "clockJumpTicks",
+    "bbt": "clockWarmupMs",
+    "ybt": "longFrameSeconds",
+    "xbt": "frameDriftMs",
+    "_H": "leadPaddingTicks",
+    "vbt": "timingWindowMs",
+    "kbt": "minLeadSamples",
+    "iet": "timingBucketMs",
+    "LH": "maxRttDeltaMs",
+    "_T": "sentOffsetCapacity",
+    "EH": {
+      "name": "TimingWindow",
+      "methods": {
+        "add": {
+          "t": "nowMs",
+          "s": "value"
+        },
+        "percentile": {
+          "t": "percentile"
+        }
+      }
+    },
+    "Mbt": {
+      "name": "ClientClock",
+      "methods": {
+        "restart": {
+          "t": "nowMs",
+          "s": "tick"
+        },
+        "sent": {
+          "t": "tick",
+          "s": "held"
+        },
+        "snapshot": {
+          "t": "nowMs",
+          "s": "tick"
+        },
+        "roundTrip": {
+          "t": "nowMs",
+          "s": "rttMs"
+        },
+        "arrived": {
+          "t": "nowMs",
+          "s": "tick",
+          "n": "margin"
+        },
+        "goal": {
+          "t": "nowMs"
+        },
+        "advance": {
+          "t": "deltaSeconds",
+          "s": "nowMs"
+        }
+      }
+    },
+    "Sbt": "eventTickTolerance",
+    "Rbt": "duplicateTickTolerance",
+    "CH": "eventHistoryTicks",
+    "Abt": {
+      "name": "EventJournal",
+      "methods": {
+        "claim": {
+          "t": "hash",
+          "s": "event"
+        },
+        "known": {
+          "t": "hash",
+          "s": "event"
+        },
+        "confirm": {
+          "t": "hash",
+          "s": "event"
+        },
+        "exact": {
+          "t": "hash",
+          "s": "event"
+        },
+        "nearest": {
+          "t": "event",
+          "s": "matches"
+        }
+      }
+    },
+    "Tbt": "athleteCutDistance",
+    "_bt": "ballCutDistance",
+    "Lbt": "maxBlendSpeed",
+    "Ebt": {
+      "name": "mixCycle",
+      "locals": {
+        "e": "start",
+        "t": "end",
+        "s": "alpha"
+      }
+    },
+    "Cbt": {
+      "name": "interpolateAthlete",
+      "locals": {
+        "e": "previous",
+        "t": "next",
+        "s": "alpha",
+        "n": "elapsed",
+        "i": "threshold",
+        "o": "out"
+      }
+    },
+    "Ibt": {
+      "name": "interpolateBall",
+      "locals": {
+        "e": "previous",
+        "t": "next",
+        "s": "alpha",
+        "n": "elapsed",
+        "i": "threshold",
+        "o": "out"
+      }
+    },
+    "w9": {
+      "name": "interpolateState",
+      "locals": {
+        "e": "previous",
+        "t": "next",
+        "s": "alpha",
+        "n": "out"
+      }
+    },
+    "IH": "correctionSeconds",
+    "Pbt": "ballCorrectionSeconds",
+    "zbt": "actionCorrectionSeconds",
+    "Dbt": "athleteCorrectionLimit",
+    "Obt": "ballCorrectionLimit",
+    "PH": "maxActionOffset",
+    "Nbt": "maxCorrectionSpeed",
+    "Fbt": "maxPredictionLead",
+    "LT": "correctionTickLimit",
+    "Bbt": "maxQueuedSnapshots",
+    "Wf": "inputHistoryCapacity",
+    "zH": "reportEveryMs",
+    "Ubt": "staleEventTicks",
+    "DH": "eventPredictionPolicy",
+    "OH": "newCorrection",
+    "Hbt": {
+      "name": "cycleDelta",
+      "locals": {
+        "e": "from",
+        "t": "to"
+      }
+    },
+    "Gbt": {
+      "name": "ClientSession",
+      "methods": {
+        "reconnect": {
+          "t": "clientIndex"
+        },
+        "frame": {
+          "t": "bytes"
+        },
+        "advance": {
+          "t": "deltaSeconds",
+          "s": "inputs"
+        },
+        "fade": {
+          "t": "deltaSeconds"
+        }
+      }
+    },
+    "NH": "connectTimeoutMs",
+    "$bt": "reconnectTimeoutMs",
+    "FH": "silenceTimeoutMs",
+    "BH": "heartbeatMs",
+    "Rv": "retryDelaysMs",
+    "ET": "lineLostMessage",
+    "Wbt": "unreachableMessage",
+    "CT": "noAnswerMessage",
+    "UH": "invalidCodeMessage",
+    "IT": "cancelledMessage",
+    "HH": "LineDroppedError",
     "qbt": {
       "name": "RoomClient",
       "purpose": "Apply room updates before notifying listeners and map drivers to their original slot indices before filtering by peer and sorting by local player number, yielding an empty list for spectators.",
@@ -12962,6 +13274,29 @@
         },
         "follow": {
           "t": "roomPhase"
+        },
+        "quick": {
+          "t": "name"
+        },
+        "join": {
+          "t": "rawCode",
+          "s": "name"
+        },
+        "enter": {
+          "t": "want",
+          "s": "name"
+        },
+        "dial": {
+          "t": "want",
+          "s": "timeoutMs"
+        },
+        "emit": {},
+        "fail": {
+          "t": "error",
+          "s": "preserveVisit"
+        },
+        "retry": {
+          "t": "attempt"
         }
       }
     },
@@ -12974,10 +13309,10 @@
         "t": "message"
       }
     },
-    "PT": "transportLimit1",
-    "Xbt": "transportLimit2",
-    "Vbt": "transportObject1",
-    "Ybt": "transportHelper1",
+    "PT": "maxChunkBytes",
+    "Xbt": "maxPartialCharacters",
+    "Vbt": "pageTextEncoder",
+    "Ybt": "utf8Length",
     "aet": {
       "name": "swapPageQuotesAndTildes",
       "purpose": "Exchange double quotes and tildes to reduce JSON escaping on send and apply the same swap after assembly to restore both characters.",
@@ -13049,13 +13384,31 @@
         }
       }
     },
-    "cet": "transportHelper2",
-    "oO": "transportHelper3",
-    "det": "transportLimit3",
-    "jbt": "transportLimit4",
-    "hI": "transportLimit5",
-    "uet": "transportLimit6",
-    "Zbt": "transportHelper4",
+    "cet": {
+      "name": "encodePageBytes",
+      "locals": {
+        "e": "bytes"
+      }
+    },
+    "oO": {
+      "name": "decodePageBytes",
+      "locals": {
+        "e": "encoded"
+      }
+    },
+    "det": "pagePresenceBudget",
+    "jbt": "pageSnapshotBudget",
+    "hI": "pageHostExpiryMs",
+    "uet": "pageCloseGraceMs",
+    "Zbt": {
+      "name": "pageHostHeader",
+      "locals": {
+        "e": "epoch",
+        "t": "beat",
+        "s": "lastWord",
+        "n": "player"
+      }
+    },
     "zM": {
       "name": "readPageHostAnnouncement",
       "purpose": "Read the epoch and player from the host header and the stream ID from a valid chunk batch, using zero for a missing or invalid final sequence.",
@@ -13066,7 +13419,12 @@
         "s": "chunkBatch"
       }
     },
-    "cI": "transportHelper5",
+    "cI": {
+      "name": "readPageOffer",
+      "locals": {
+        "e": "presence"
+      }
+    },
     "Jbt": {
       "name": "readPageGuestAck",
       "purpose": "Read the guest's two acknowledgement fields as a nonzero host stream ID and the last host sequence consumed, with zero meaning no chunks yet.",
@@ -13105,8 +13463,18 @@
         "s": "recipientText"
       }
     },
-    "fet": "transportHelper6",
-    "dI": "transportHelper7",
+    "fet": {
+      "name": "newPageStream",
+      "locals": {
+        "e": "environment"
+      }
+    },
+    "dI": {
+      "name": "pageProgress",
+      "locals": {
+        "e": "copy"
+      }
+    },
     "syt": {
       "name": "PageGuestConnection",
       "purpose": "Ignore broadcasts until addressed on this guest stream, then deliver complete messages before reporting a sequence gap but disconnect before reading a different host stream.",
@@ -13149,18 +13517,18 @@
         }
       }
     },
-    "nyt": "transportLimit7",
-    "GH": "transportLimit8",
-    "$H": "transportLimit9",
-    "iyt": "transportLimit10",
-    "oyt": "transportLimit11",
-    "ayt": "transportLimit12",
-    "ryt": "transportLimit13",
-    "lyt": "transportValue1",
-    "hyt": "transportLimit14",
-    "cyt": "transportLimit15",
-    "dyt": "transportValue2",
-    "WH": "lobbyLimit1",
+    "nyt": "countdownSeconds",
+    "GH": "rematchSeconds",
+    "$H": "hostTransferMs",
+    "iyt": "seatReleaseMs",
+    "oyt": "minimumResultsMs",
+    "ayt": "resultsTimeoutMs",
+    "ryt": "overrideWindowMs",
+    "lyt": "emptyRoomExpiryMs",
+    "hyt": "pingIntervalMs",
+    "cyt": "kickDurationMs",
+    "dyt": "maxRetainedClients",
+    "WH": "pingSequenceMask",
     "uyt": {
       "name": "PageLobbyAuthority",
       "purpose": "Enforce phase, role and seat ownership checks on the hosting page, limit each client's chat burst to five lines and pair human slots with drivers in seat order at launch.",
@@ -13428,11 +13796,11 @@
         }
       }
     },
-    "zT": "presenceLimit1",
-    "fyt": "presenceLimit2",
-    "pyt": "presenceLimit3",
-    "myt": "presenceValue1",
-    "gyt": "presenceLimit4",
+    "zT": "guestExpiryMs",
+    "fyt": "congestedAckExpiryMs",
+    "pyt": "pageHeartbeatMs",
+    "myt": "maxGuestStreams",
+    "gyt": "maxKnownStreams",
     "wyt": {
       "name": "PageHostLoopback",
       "purpose": "Route the hosting player's messages and frames locally through microtasks, withholding broadcasts until the first direct reply and suppressing delivery after disconnection.",
@@ -13532,21 +13900,21 @@
         }
       }
     },
-    "byt": "presenceLimit5",
-    "yyt": "presenceLimit6",
-    "xyt": "presenceLimit7",
-    "vyt": "presenceLimit8",
-    "kyt": "presenceLimit9",
-    "Myt": "presenceLimit10",
-    "Syt": "presenceLimit11",
-    "XH": "presenceLimit12",
-    "Ryt": "presenceLimit13",
-    "Ayt": "presenceLimit14",
-    "Av": "presenceLimit15",
-    "Tyt": "presenceLimit16",
-    "_yt": "presenceLimit17",
-    "Lyt": "presenceText1",
-    "b9": "presenceText2",
+    "byt": "activePollMs",
+    "yyt": "idlePollMs",
+    "xyt": "findHostTimeoutMs",
+    "vyt": "joinPageTimeoutMs",
+    "kyt": "electionDelayMs",
+    "Myt": "candidateDelayMs",
+    "Syt": "candidateTickTolerance",
+    "XH": "offlineGraceMs",
+    "Ryt": "onlineWarmupMs",
+    "Ayt": "slowPollMs",
+    "Av": "slowPollLimit",
+    "Tyt": "listingRefreshMs",
+    "_yt": "offerRefreshMs",
+    "Lyt": "pageUnreachableMessage",
+    "b9": "pageCancelledMessage",
     "Eyt": {
       "name": "PageRoomChannel",
       "purpose": "Track peers on the named room channel, refresh public listings every 1000 ms while hosting and finish a requested leave once both host and guest are gone by stopping the ticker, evicting the room and leaving the channel.",
@@ -13721,9 +14089,9 @@
       "purpose": "Limit each caller's wait for the page capability to 4000 ms before allowing carrier discovery to continue.",
       "issue": 111
     },
-    "OT": "carriersText1",
-    "pet": "carriersHelper1",
-    "met": "carriersHelper2",
+    "OT": "roomStorageKey",
+    "pet": "roomNow",
+    "met": "randomRoomWord",
     "Byt": {
       "name": "pageCarrierEnvironment",
       "purpose": "Supply the page carrier with a monotonic millisecond clock, random unsigned 32-bit values, cancellable timeouts and a ticker factory.",
@@ -13751,8 +14119,8 @@
         "t": "socketCarrier"
       }
     },
-    "VH": "carriersValue1",
-    "Gyt": "carriersSettings1",
+    "VH": "lastRoomNote",
+    "Gyt": "roomVisitStorage",
     "$yt": {
       "name": "createRoomClient",
       "purpose": "Build the room client with browser timing, randomness, carrier discovery and saved-room storage, applying caller overrides last.",
@@ -14677,7 +15045,7 @@
     },
     "gvt": "impactFrameSeconds",
     "AG": "doubleFrameSeconds",
-    "wvt": "longFrameSeconds",
+    "wvt": "impactLongFrameSeconds",
     "TG": "impactCapacity",
     "_G": "impactWindowSeconds",
     "LG": {
@@ -33624,6 +33992,8 @@
     },
     "kt": {
       "name": "drawStallBoard",
+      "purpose": "Return a sign painter that draws a gradient, accent stripes and an icon medallion, moving the centred title up when a subtitle is present.",
+      "issue": 58,
       "locals": {
         "t": "sign"
       }
@@ -33741,12 +34111,16 @@
     },
     "xo": {
       "name": "activeRipple",
+      "purpose": "Keep the droplet mesh eligible for drawing while any shock is strictly less than 3.2 seconds old, reading the timestamp from the third vector component.",
+      "issue": 58,
       "locals": {
         "t": "ripple"
       }
     },
     "go": {
       "name": "LanternStrings",
+      "purpose": "Batch lanterns by detail level, keep the last three shocks, ramp darkness up in 1.5 s or down in 1.1 s and exponentially decay the stronger of the current and incoming flashes.",
+      "issue": 58,
       "methods": {
         "constructor": {
           "a": "court",
@@ -33754,12 +34128,38 @@
         },
         "hang": {
           "a": "at",
-          "o": "options"
+          "o": "options",
+          "e": "radius",
+          "s": "worldPosition",
+          "i": "paperColor",
+          "p": "rng",
+          "r": "brightness"
         },
         "rope": {
           "a": "from",
           "o": "to",
-          "e": "options"
+          "e": "options",
+          "s": "court",
+          "i": "spanLength",
+          "p": "cablePoints",
+          "r": "slotCount",
+          "n": "minDrop",
+          "c": "maxDrop"
+        },
+        "finish": {
+          "a": "court",
+          "o": "uniforms",
+          "e": "atlasSize",
+          "s": "iconCanvas",
+          "i": "iconContext",
+          "p": "iconTexture",
+          "r": "lowDetail",
+          "n": "lanternMaterial",
+          "c": "addInstances",
+          "f": "billboardQuad",
+          "l": "dropInstances",
+          "d": "dropGeometry",
+          "h": "dropBuffer"
         },
         "hit": {
           "a": "x",
@@ -33768,7 +34168,9 @@
         },
         "update": {
           "a": "dt",
-          "o": "darkness"
+          "o": "darkness",
+          "e": "darknessUniform",
+          "s": "darknessDelta"
         },
         "flash": {
           "a": "amount"
@@ -33856,11 +34258,23 @@
     },
     "Ro": {
       "name": "updateVendor",
+      "purpose": "Reduce the cook’s excitement by 0.45 per second and blend from the usual work motion into a raised-arm cheer while the remaining level exceeds 0.12.",
+      "issue": 58,
       "locals": {
         "t": "rig",
         "a": "vendor",
         "o": "time",
-        "e": "dt"
+        "e": "dt",
+        "s": "phase",
+        "i": "bodyTurn",
+        "p": "bodyLean",
+        "r": "workCycle",
+        "n": "rightPitch",
+        "c": "rightYaw",
+        "f": "rightRoll",
+        "l": "wokLift",
+        "d": "cheerWeight",
+        "h": "workWeight"
       }
     },
     "Po": {
@@ -33936,19 +34350,37 @@
     },
     "zo": {
       "name": "buildCounter",
+      "purpose": "Arrange food, cookware and heat effects on the 1.05 m counter by stall type, using the fallback for umbrellas and keys and omitting hanging goods at plain stalls.",
+      "issue": 58,
       "locals": {
         "t": "court",
         "a": "stall",
         "o": "width",
-        "e": "detail"
+        "e": "detail",
+        "s": "matte",
+        "i": "satin",
+        "p": "glow",
+        "r": "counterHeight",
+        "n": "usableHalfWidth",
+        "c": "buildCharcoalGrill"
       }
     },
     "K": {
       "name": "buildFoodStall",
+      "purpose": "Build the counter, roof, lamps, illuminated sign and wares in stall coordinates, reverse the menu on the right and return the cooks rigged with the stall yaw.",
+      "issue": 58,
       "locals": {
         "t": "court",
         "a": "strings",
-        "o": "options"
+        "o": "options",
+        "e": "width",
+        "s": "woodColor",
+        "i": "yaw",
+        "p": "cooks",
+        "r": "wood",
+        "n": "matte",
+        "c": "satin",
+        "f": "glow"
       }
     },
     "Io": {
@@ -34097,9 +34529,18 @@
     },
     "Uo": {
       "name": "animateScooter",
+      "purpose": "Return a time-based updater that moves the scooter and rider along the spline at 7.5 m/s, hides them for seven seconds after each pass and reverses the heading on the return leg.",
+      "issue": 58,
       "locals": {
         "t": "court",
-        "a": "path"
+        "a": "path",
+        "o": "scooter",
+        "e": "route",
+        "s": "routeLength",
+        "i": "position",
+        "p": "direction",
+        "r": "speed",
+        "n": "legSeconds"
       }
     },
     "Yo": {
@@ -34129,8 +34570,14 @@
     },
     "Vo": {
       "name": "addSkyLanterns",
+      "purpose": "Launch 90 sky lanterns with up to 2.6 seconds of stagger on each win and hide their mesh on the first frame more than 26 seconds after the latest launch.",
+      "issue": 58,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "geometry",
+        "e": "instancePositionsAndDelays",
+        "s": "launchTimeUniform",
+        "i": "mesh"
       }
     },
     "$o": {
@@ -34142,6 +34589,8 @@
     "k0": "rippleCount",
     "Y0": {
       "name": "PuddleRipples",
+      "purpose": "Cycle through eight timestamped floor impacts whose rings perturb the wet stone normals for up to three seconds at 1.5 m/s below strength one or 8.5 m/s otherwise.",
+      "issue": 58,
       "methods": {
         "drop": {
           "a": "x",
@@ -34166,10 +34615,16 @@
     },
     "Qo": {
       "name": "assembleNightMarket",
+      "purpose": "Line the positive X street with seeded shopfronts and alternating signs, string lanterns across the road and park three scooters near the entrance.",
+      "issue": 58,
       "locals": {
         "t": "court",
         "a": "strings",
-        "o": "rig"
+        "o": "rig",
+        "e": "rng",
+        "s": "shopLightColors",
+        "i": "facadeColors",
+        "p": "shutterColors"
       }
     },
     "Jo": {
@@ -34201,9 +34656,12 @@
     "o0": "envelopeProfile",
     "aa": {
       "name": "addGiantLantern",
+      "purpose": "Wrap the sign artwork around two halves of the glowing noodle bowl and return the complete suspended assembly so it can sway about its anchor.",
+      "issue": 58,
       "locals": {
         "t": "court",
-        "a": "at"
+        "a": "at",
+        "o": "glowSettings"
       }
     },
     "ea": {
@@ -34244,24 +34702,40 @@
     "ia": "streetModules",
     "ca": {
       "name": "addMarketFence",
+      "purpose": "Place 12 advertising boards along the stall side and seven along each end, continuing the sign sequence around the corners and leaving the centre fence span free of fabric strips.",
+      "issue": 58,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "a": "wood",
+        "o": "satin",
+        "e": "meshColor",
+        "s": "fenceMesh",
+        "i": "boardIndex",
+        "p": "buildBoardRun",
+        "r": "buildPost"
       }
     },
     "fa": {
       "name": "lightMarketStreets",
+      "purpose": "Span the fence and stalls with lanterns on either side of the central gap, add individual icon lanterns and omit the cable geometry on the most distant cross-street strings.",
+      "issue": 58,
       "locals": {
         "t": "court",
-        "a": "strings"
+        "a": "strings",
+        "o": "stallSideSpans"
       }
     },
     "da": {
       "name": "buildStreetFront",
+      "purpose": "Place eight stalls in pairs from the centre out at z = -11.4 m, collect their ten cooks in order and frame the receding street with the Lantern Row gate and shopfronts.",
+      "issue": 58,
       "locals": {
         "t": "court",
         "a": "strings",
         "o": "rig",
-        "e": "options"
+        "e": "options",
+        "s": "stallPosition",
+        "i": "buildShopfrontRow"
       }
     },
     "pa": {
@@ -34274,9 +34748,37 @@
     "ha": "wetSlabsGLSL",
     "Ma": {
       "name": "buildLanternRow",
+      "purpose": "Build the rain-soaked night court with seed 1140, finish the hanging lanterns after placing the streets and register frame and play reactions on this court instance.",
+      "issue": 58,
       "locals": {
         "t": "context",
         "a": "ripples"
+      },
+      "methods": {
+        "build": {
+          "o": "court",
+          "e": "streetRig",
+          "s": "lanterns",
+          "i": "cooks",
+          "r": "suspendedBowl",
+          "n": "cats",
+          "c": "placeCat",
+          "f": "umbrellas",
+          "l": "umbrellaPalettes",
+          "d": "pedestrians",
+          "h": "updateScooter",
+          "u": "skyLanterns",
+          "b": "bowlLight",
+          "v": "baseBowlLightColor",
+          "m": "stoveLight",
+          "x": "stallFlames",
+          "y": "sparks",
+          "g": "blockConfetti",
+          "w": "winConfetti",
+          "C": "flameBurstLevel",
+          "R": "smoothedFlameLevel",
+          "U": "triggerShockAndRipple"
+        }
       }
     }
   },
@@ -34382,6 +34884,8 @@
     "po": "beamFragmentGLSL",
     "mo": {
       "name": "DriveInLights",
+      "purpose": "Batch all lamps and only positive-length beams, then decay each flash exponentially while waiting 0.36 seconds for the next pulse in the sequence.",
+      "issue": 56,
       "methods": {
         "add": {
           "s": "at",
@@ -34390,10 +34894,13 @@
           "r": "size",
           "u": "intensity",
           "h": "beam",
-          "d": "phase"
+          "d": "phase",
+          "c": "directionLength",
+          "a": "lampColor"
         },
         "finish": {
-          "s": "court"
+          "s": "court",
+          "n": "addInstancedMesh"
         },
         "flash": {
           "s": "duration",
@@ -34507,9 +35014,17 @@
     "G": "smoothDunes",
     "H": {
       "name": "duneHeight",
+      "purpose": "Return ground height in metres at world X and Z, blending the two raised parking rows into rolling dunes beyond the lot.",
+      "issue": 56,
       "locals": {
         "t": "x",
-        "s": "z"
+        "s": "z",
+        "n": "absX",
+        "l": "depthTowardScreen",
+        "r": "parkingRise",
+        "u": "duneWeight",
+        "h": "duneWave",
+        "d": "rippleWave"
       }
     },
     "F0": "sandColor",
@@ -34523,8 +35038,18 @@
     "Lo": "mesaRows",
     "Co": {
       "name": "buildMesas",
+      "purpose": "Combine 42 mesas into one mesh with three haze bands and reduce radial segments at detail zero without moving the mesas.",
+      "issue": 56,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "s": "positions",
+        "n": "normals",
+        "l": "mesaAttributes",
+        "r": "triangleIndices",
+        "u": "radiusHeightProfile",
+        "h": "lowDetail",
+        "d": "geometry",
+        "c": "mesas"
       }
     },
     "Ot": {
@@ -34563,14 +35088,31 @@
     },
     "Eo": {
       "name": "addTumbleweed",
+      "purpose": "Start the tumbleweed 36 percent along its path, roll and bounce it to the end and hide it until travel exceeds 135 percent of the path length.",
+      "issue": 56,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "n": "tumbleweed",
+        "l": "path",
+        "r": "pathLength",
+        "u": "segmentCount",
+        "h": "pathSamplesXZ",
+        "d": "rollRotation",
+        "c": "rollAxis",
+        "a": "distanceTravelled",
+        "o": "bounceCount",
+        "e": "bouncePhase",
+        "i": "bounceScale",
+        "f": "bounceDistance"
       }
     },
     "Oo": {
       "name": "buildDesert",
+      "purpose": "Build sand and mesas before the windmill, power lines, dust devils, tumbleweed and distant traffic, then place cacti and scatter shrubs and rocks outside the reserved areas.",
+      "issue": 56,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "n": "shrubColors"
       }
     },
     "W": "orbitOffset",
@@ -34687,6 +35229,8 @@
     },
     "Bo": {
       "name": "buildRoadside",
+      "purpose": "Set the LAST LIGHT motel sign into the terrain to the right of the screen, build the office and rooms, then place the popcorn stand on the left.",
+      "issue": 56,
       "locals": {
         "t": "court"
       }
@@ -34694,9 +35238,13 @@
     "Q0": "skyLights",
     "Xo": {
       "name": "addDesertSky",
+      "purpose": "Show the night dome above 0.2 darkness and use the screen's beat steps to animate five dancing constellations as the stars and meteors fade in.",
+      "issue": 56,
       "locals": {
         "t": "court",
-        "s": "uniforms"
+        "s": "uniforms",
+        "n": "domeGeometry",
+        "l": "nightSky"
       }
     },
     "dt": "oasisInk",
@@ -34750,39 +35298,74 @@
     "ne": "filmActorsGLSL",
     "le": "filmSunsGLSL",
     "ce": "filmStepsGLSL",
-    "e0": "filmScenes",
+    "e0": {
+      "name": "filmScenes",
+      "purpose": "Schedule the leader, comets, dancers, suns and bounce for 4, 10, 12, 10 and 12 seconds respectively, pairing each shader with its framing and light colour.",
+      "issue": 56
+    },
     "mt": "filmDuration",
     "vt": "filmFade",
     "re": {
       "name": "filmShader",
+      "purpose": "Generate GLSL that jitters the film and title card while keeping the score and clock steady and highlighting their outlines through the Lights Out burn.",
+      "issue": 56,
       "locals": {
         "t": "settings"
       }
     },
     "fe": {
       "name": "DriveInFilm",
+      "purpose": "Start the scoreboard's 48-second film loop at the first frame's playback time, rewind when darkness drops from above 0.5 to 0.5 or less and hold the winning title until tip-off.",
+      "issue": 56,
       "methods": {
         "constructor": {
           "s": "court",
-          "n": "options"
+          "n": "options",
+          "l": "width",
+          "r": "height",
+          "u": "digitAtlas",
+          "h": "titleCardAtlas",
+          "d": "segmentCount",
+          "c": "positions",
+          "a": "filmCoordinates",
+          "o": "triangleIndices",
+          "e": "screenGeometry"
         },
-        "update": {
-          "s": "frame"
-        },
-        "event": {
-          "s": "event"
+        "repaint": {
+          "s": "teamNames",
+          "n": "nameCanvasContext"
         },
         "show": {
           "s": "card",
           "n": "duration",
           "l": "force"
+        },
+        "event": {
+          "s": "event",
+          "n": "basketSide"
+        },
+        "update": {
+          "s": "frame",
+          "n": "uniforms",
+          "r": "displayedShotSeconds",
+          "u": "beatPhase",
+          "h": "isDark",
+          "d": "elapsedFilmSeconds",
+          "c": "filmIndex",
+          "a": "remainingFilmSeconds",
+          "o": "irisCloseProgress",
+          "e": "scorePulses"
         }
       }
     },
     "Y": "screenWidth",
     "l0": "screenHeight",
     "$": "screenBottom",
-    "k": "screenLayout",
+    "k": {
+      "name": "screenLayout",
+      "purpose": "Centre the 18.05 by 7.6 metre screen at (0, 6.65, -30) with its edges one metre closer to the court so the frame, beam, floor reflection and landmark line up.",
+      "issue": 56
+    },
     "Dt": "projectorPosition",
     "he": "marqueeInk",
     "m0": "marqueeCream",
@@ -34792,16 +35375,36 @@
     "t0": "screenDepth",
     "de": {
       "name": "buildScreen",
+      "purpose": "Mount the film surface on a curved twelve-panel backing, place the MIRAGE and DRIVE-IN neon above it and attach the projector before returning the screen.",
+      "issue": 56,
       "locals": {
         "t": "court",
-        "s": "uniforms"
+        "s": "uniforms",
+        "n": "screen",
+        "l": "satin",
+        "r": "metal",
+        "u": "panelCount",
+        "h": "frameHalfWidth",
+        "d": "frameTopY",
+        "c": "signBaseY"
       }
     },
     "ue": {
       "name": "addProjectionBeam",
+      "purpose": "Project a dusty beam from the booth lens to the screen using the screen's live colour and the previous frame's power because the beam callback runs first.",
+      "issue": 56,
       "locals": {
         "t": "court",
-        "s": "film"
+        "s": "film",
+        "n": "beamEndZ",
+        "l": "beamGeometry",
+        "r": "lensX",
+        "u": "lensY",
+        "h": "lensZ",
+        "d": "screenCorners",
+        "c": "positions",
+        "a": "powerUniform",
+        "o": "beamMesh"
       }
     },
     "pe": "boothInk",
@@ -34850,13 +35453,32 @@
       }
     },
     "Ft": "mirageFog",
-    "we": "mirageLook",
+    "we": {
+      "name": "mirageLook",
+      "purpose": "Pair the orange fill and rim lights with violet sky light, fog from 34 to 260 metres and a colour grade that warms highlights and cools shadows.",
+      "issue": 56
+    },
     "gt": "filmTint",
     "Mt": "mirageChants",
     "Re": {
       "name": "buildMirage",
+      "purpose": "Build Mirage with seed 1957, set the landmark one metre above screen centre and connect the film, car lights, dust and confetti to match events.",
+      "issue": 56,
       "locals": {
         "t": "context"
+      },
+      "methods": {
+        "build": {
+          "s": "court",
+          "n": "screen",
+          "l": "headlights",
+          "r": "createLightTarget",
+          "u": "screenSpotlight",
+          "h": "carSpotlights",
+          "d": "flashIntensity",
+          "c": "confetti",
+          "a": "dustByBasket"
+        }
       }
     }
   },

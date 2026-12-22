@@ -1,391 +1,24 @@
 // Online entry, lobby and spectator controls. See issues 112, 115.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from './navigation/focus.js'
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { protocolText1, roomLimits } from '../online/protocol.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from '../../navigation/focus.js'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
+import { getRoomReloadAction } from '../directory/screen.js'
+import { InputGlyph, MenuButton } from '../../shared/controls.js'
+import { canShareRoom, shareLink } from '../../../online/invites.js'
+import { roomLimits } from '../../../online/protocol/fields.js'
+import { classNames } from '../../shared/styles.js'
+import { AthletePortrait } from '../../shared/athletes.js'
+import { iconsHelper1 } from '../../icons.js'
+import { FittedMenuText, loadingHelper1, loadingHelper2 } from '../../loading.js'
 import { Fragment } from 'preact'
-import { classNames, cssVariables } from './shared/styles.js'
-import { SideSelection } from '../modes/pickup/seats.js'
-import { InputGlyph, MenuButton } from './shared/controls.js'
-import { ShareButton, canShareRoom, shareLink } from '../online/invites.js'
-import { FittedMenuText, loadingHelper1, loadingHelper2 } from './loading.js'
-import { WordMenu } from './shared/words.js'
-import { MenuSlab } from './shared/slab.js'
-import { TextEntryDialog } from './shared/entry.js'
-import { suggestPlayerName } from '../modes/creator/draft/roll.js'
-import { iconsHelper1 } from './icons.js'
-import { AthletePortrait } from './shared/athletes.js'
-import { teamLabels } from '../presentation/teams.js'
-import { RulesPanel, describeRules } from '../modes/pickup/rules-panel.js'
-import { AthletePicker } from './shared/picker.js'
-import { CourtStrip } from '../modes/pickup/courts.js'
+import { teamLabels } from '../../../presentation/teams.js'
+import { MenuSlab } from '../../shared/slab.js'
+import { RulesPanel, describeRules } from '../../../modes/pickup/rules-panel.js'
+import { AthletePicker } from '../../shared/picker.js'
+import { LobbyCourtPicker } from './court-picker.js'
+import { TextEntryDialog } from '../../shared/entry.js'
 
-// Offer a reload callback only when the error contains the whole word reload in any case, restoring the attempted room code to the URL fragment first if present.
-const getRoomReloadAction = (errorMessage, roomCode) => errorMessage && /\breload\b/i.test(errorMessage) ? () => {
-  if (roomCode) {
-    location.hash = roomCode;
-  }
-  location.reload();
-} : null;
-// Supply the directory's phase labels unless a full lobby calls for the “Full, you can watch” message.
-const roomPhaseLabels = {
-  lobby: "Waiting",
-  starting: "About to start",
-  match: "Playing",
-  results: "Between games"
-};
-// Poll while mounted, consume the invitation once and defer entry for PLAYER 1 until a name is saved, recording the active device before dialing and opening the lobby only on success.
-function OnlineDirectoryScreen() {
-  const menuContext = useGameUiContext();
-  const {
-    nav: navigation,
-    flow: menuFlow
-  } = menuContext;
-  const app = useGameApp();
-  const roomClient = useRoomClient();
-  const [focusedId, setFocusedId] = useState("quick");
-  const [promptKind, setPromptKind] = useState(null);
-  const [choosingPrivacy, setChoosingPrivacy] = useState(false);
-  const pendingEntryRef = useRef(null);
-  const lastJoinCodeRef = useRef(null);
-  const [discoverySettled, setDiscoverySettled] = useState(roomClient.backend !== "none");
-  const [rooms, setRooms] = useState([]);
-  const mountedRef = useRef(true);
-  const menuHandleRef = useRef(null);
-  const isConnecting = roomClient.status === "connecting";
-  const hasCarrier = roomClient.backend !== "none";
-  const focusedRoom = rooms.find(item => focusedId === `r:${item.code}`);
-  const showQuietLayout = (hasCarrier || !discoverySettled) && !rooms.length;
-  focusHelper11(focusedRoom && focusedRoom.court !== "random" ? "court" : "title", focusedRoom && focusedRoom.court !== "random" ? {
-    court: focusedRoom.court
-  } : showQuietLayout ? {
-    lit: true,
-    padL: 760
-  } : {
-    lit: true,
-    padL: 730,
-    padR: 890
-  });
-  const requestEntry = current => {
-    if (roomClient.status === "connecting") {
-      return;
-    }
-    const {
-      name
-    } = app.profile;
-    if (name === protocolText1) {
-      pendingEntryRef.current = current;
-      setPromptKind("name");
-      return;
-    }
-    menuFlow.locals = [app.input.active.id];
-    lastJoinCodeRef.current = current.kind === "join" ? current.code : null;
-    (current.kind === "quick" ? roomClient.quick(name) : current.kind === "create" ? roomClient.create({
-      name,
-      isPublic: current.isPublic
-    }) : roomClient.join(current.code, name)).then(() => {
-      if (mountedRef.current) {
-        navigation.go({
-          name: "lobby"
-        });
-      }
-    }, () => {
-      if (mountedRef.current && roomClient.status === "error") {
-        app.audio.ui("error");
-      }
-    });
-  };
-  useEffect(() => {
-    let result = 0;
-    let result2 = 0;
-    const apply = async () => {
-      const value = await roomClient.probe();
-      if (!mountedRef.current) {
-        return;
-      }
-      if (value === "none") {
-        if (++result2 > 1) {
-          setDiscoverySettled(true);
-        }
-        result = window.setTimeout(apply, result2 > 1 ? 8e3 : 600);
-        return;
-      }
-      setDiscoverySettled(true);
-      const value2 = await roomClient.listRooms();
-      if (mountedRef.current) {
-        setRooms(value2);
-        result = window.setTimeout(apply, 4e3);
-      }
-    };
-    apply();
-    const code = menuFlow.invite;
-    menuFlow.invite = null;
-    if (code) {
-      requestEntry({
-        kind: "join",
-        code
-      });
-    }
-    return () => {
-      mountedRef.current = false;
-      clearTimeout(result);
-    };
-  }, []);
-  useLayoutEffect(() => {
-    if (discoverySettled && !hasCarrier) {
-      menuHandleRef.current?.focus("couch");
-    }
-  }, [discoverySettled, hasCarrier]);
-  const reloadAction = roomClient.status === "error" ? getRoomReloadAction(roomClient.error, lastJoinCodeRef.current) : null;
-  useLayoutEffect(() => {
-    if (reloadAction) {
-      menuHandleRef.current?.focus("reload");
-    }
-  }, [!reloadAction]);
-  const chooseEntryOption = value => {
-    if (!isConnecting) {
-      if (value === "quick") {
-        requestEntry({
-          kind: "quick"
-        });
-      } else {
-        if (value === "open") {
-          setChoosingPrivacy(true);
-        } else {
-          if (value === "code") {
-            setPromptKind("code");
-          } else {
-            if (value === "friends" || value === "anybody") {
-              requestEntry({
-                kind: "create",
-                isPublic: value === "anybody"
-              });
-            }
-          }
-        }
-      }
-    }
-  };
-  const handleBack = () => {
-    if (isConnecting) {
-      roomClient.leave();
-      return;
-    }
-    if (choosingPrivacy) {
-      setChoosingPrivacy(false);
-      return;
-    }
-    navigation.back();
-  };
-  const connectionLabel = discoverySettled ? hasCarrier ? roomClient.backend === "page" ? "Line is up. This page connects you" : "Line is up" : "No line" : "Looking for a line";
-  const directoryContent = jsx(Fragment, {
-    children: [jsx("p", {
-      class: classNames("online-line", hasCarrier && "up", discoverySettled && !hasCarrier && "down"),
-      children: [jsx("i", {}), connectionLabel]
-    }), discoverySettled && !hasCarrier ? jsx(NoLinePanel, {
-      onCouch: () => SideSelection(menuContext)
-    }) : jsx("div", {
-      class: "rooms",
-      "data-scroll": true,
-      "data-look": true,
-      children: [jsx("h2", {
-        children: "Open courts"
-      }), rooms.map(item => {
-        const entry = app.courts.find(record => record.id === item.court);
-        return jsx(MenuButton, {
-          id: `r:${item.code}`,
-          class: "room",
-          style: cssVariables({
-            "--a": entry?.palette.a ?? "#b9b3ab"
-          }),
-          onClick: () => requestEntry({
-            kind: "join",
-            code: item.code
-          }),
-          children: [jsx("b", {
-            children: entry?.name ?? "Anywhere"
-          }), jsx("span", {
-            children: [item.host, jsx("i", {
-              children: item.phase === "lobby" && item.players >= item.max ? "Full, you can watch" : roomPhaseLabels[item.phase]
-            })]
-          }), jsx("em", {
-            "aria-label": `${item.players} of ${item.max}`,
-            children: Array.from({
-              length: item.max
-            }, (first, second) => jsx("u", {
-              class: second < item.players ? "on" : ""
-            }, second))
-          }), jsx("code", {
-            children: item.code
-          })]
-        }, item.code);
-      }), discoverySettled && !rooms.length && jsx("p", {
-        class: "m-copy",
-        children: ["Nobody out tonight. Open one and send somebody ", roomClient.backend === "page" ? "this page and the code" : "the code", "."]
-      }), roomClient.backend === "page" && jsx(ShareButton, {
-        text: "Share the game",
-        class: "online-share"
-      })]
-    })]
-  });
-  return jsx(Fragment, {
-    children: [jsx(MenuFocusLayer, {
-      class: "online",
-      name: "online",
-      initial: choosingPrivacy ? "friends" : "quick",
-      onFocus: setFocusedId,
-      onBack: handleBack,
-      handle: current => {
-        menuHandleRef.current = current;
-      },
-      acts: [{
-        a: "back",
-        label: isConnecting ? "Hang up" : "Back",
-        run: handleBack
-      }, {
-        a: "alt",
-        label: "Change name",
-        run: () => setPromptKind("name")
-      }, {
-        a: "confirm",
-        label: focusedId.startsWith("r:") ? "Walk in" : "Select"
-      }],
-      children: [focusedRoom && focusedRoom.court !== "random" && jsx(loadingHelper1, {
-        c: app.courts.find(record => record.id === focusedRoom.court)
-      }), jsx("div", {
-        class: "menu-shade"
-      }), jsx("h1", {
-        class: "m-title online-title",
-        children: "Online"
-      }), jsx(MenuButton, {
-        id: "name",
-        class: "online-name",
-        onClick: () => setPromptKind("name"),
-        children: ["You are ", jsx("b", {
-          children: app.profile.name
-        })]
-      }), choosingPrivacy ? jsx(WordMenu, {
-        class: "online-ways",
-        below: true,
-        size: 116,
-        at: focusedId,
-        onPick: chooseEntryOption,
-        items: [{
-          id: "friends",
-          word: "Friends only",
-          line: canShareRoom(roomClient.backend) ? "You get a link to send them." : "They need this page and the code."
-        }, {
-          id: "anybody",
-          word: "Anybody",
-          line: "It goes up on the list. Brave."
-        }]
-      }) : jsx(WordMenu, {
-        class: "online-ways",
-        below: true,
-        size: 116,
-        at: focusedId,
-        onPick: chooseEntryOption,
-        items: [{
-          id: "quick",
-          word: "Quick game",
-          line: "The first court with room for you. No questions asked.",
-          off: !hasCarrier
-        }, {
-          id: "open",
-          word: "Open a room",
-          line: "Your court, your rules, your problem.",
-          off: !hasCarrier
-        }, {
-          id: "code",
-          word: "Enter a code",
-          line: "Somebody called you out. Go and answer.",
-          off: !hasCarrier
-        }]
-      }), (isConnecting || roomClient.status === "error") && jsx("p", {
-        class: classNames("online-say", !isConnecting && "bad"),
-        children: [isConnecting ? "Calling. This can take a moment." : roomClient.error, reloadAction && jsx(MenuButton, {
-          id: "reload",
-          onClick: reloadAction,
-          children: "Reload"
-        })]
-      }, roomClient.error ?? "busy"), showQuietLayout ? jsx("div", {
-        class: "online-quiet",
-        children: directoryContent
-      }) : jsx(MenuSlab, {
-        side: "r",
-        w: 760,
-        children: directoryContent
-      })]
-    }, choosingPrivacy ? "ask" : "ways"), promptKind === "name" && jsx(TextEntryDialog, {
-      title: "What do they shout when you are open?",
-      value: app.profile.name === protocolText1 ? suggestPlayerName(roomLimits.name) : app.profile.name,
-      max: roomLimits.name,
-      ok: pendingEntryRef.current ? "Go" : "Keep it",
-      onDone: name => {
-        const current = pendingEntryRef.current;
-        pendingEntryRef.current = null;
-        setPromptKind(null);
-        if (name) {
-          app.updateProfile({
-            name
-          });
-          if (current) {
-            requestEntry(current);
-          }
-        }
-      }
-    }), promptKind === "code" && jsx(TextEntryDialog, {
-      title: "Four letters or numbers. Ask whoever opened the room.",
-      kind: "code",
-      value: "",
-      max: 4,
-      ok: "Walk in",
-      onDone: code => {
-        setPromptKind(null);
-        if (code) {
-          requestEntry({
-            kind: "join",
-            code
-          });
-        }
-      }
-    })]
-  });
-}
-// Explain the unavailable service and route Play on this screen through the directory's local Pick-up callback.
-function NoLinePanel(props) {
-  return jsx("div", {
-    class: "noline",
-    children: [jsx("h2", {
-      children: "Nobody at the other end"
-    }), jsx("p", {
-      class: "m-copy",
-      children: "This copy of the game runs on its own. To play with people in other places, one of you has to switch on a server. It comes with the game:"
-    }), jsx("ol", {
-      children: [jsx("li", {
-        children: jsx("code", {
-          children: "npm run build"
-        })
-      }), jsx("li", {
-        children: jsx("code", {
-          children: "npm start"
-        })
-      }), jsx("li", {
-        children: "It prints an address. Everybody opens that one instead of this."
-      })]
-    }), jsx("p", {
-      class: "m-copy",
-      children: "On one couch you need none of this."
-    }), jsx(MenuButton, {
-      id: "couch",
-      onClick: props.onCouch,
-      children: [jsx(iconsHelper1, {
-        n: "pad"
-      }), "Play on this screen"]
-    })]
-  });
-}
 // Supply ten quick chat lines in menu order before the option to type a message.
 const lobbyChatPresets = ["Run it.", "One more.", "Give me a minute.", "Switch courts?", "You again?", "Bold pick. Bad one.", "Bring a towel.", "That was luck.", "Talk less, play more.", "Good game."];
 // Provide the up and down neighbors of the host's visibility, court and rules buttons between the invitation and chat controls.
@@ -443,13 +76,13 @@ function LobbyScreen() {
     menuFlow.up = null;
     app.onlineDevices = menuFlow.locals;
   }, []);
-  const countdownSeconds = lobby?.phase === "starting" ? lobby.countdown : 0;
+  const countdownSeconds2 = lobby?.phase === "starting" ? lobby.countdown : 0;
   useEffect(() => {
-    if (countdownSeconds > 0) {
+    if (countdownSeconds2 > 0) {
       app.audio.ui("countdown");
       setDialog(null);
     }
-  }, [countdownSeconds]);
+  }, [countdownSeconds2]);
   if (!lobby) {
     if (roomClient.status === "offline") {
       return jsx("div", {
@@ -749,7 +382,7 @@ function LobbyScreen() {
   const closeDialog = () => setDialog(null);
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
-      class: classNames("lobby", countdownSeconds > 0 && "counting"),
+      class: classNames("lobby", countdownSeconds2 > 0 && "counting"),
       name: "lobby",
       initial: "go",
       acts: lobbyActions,
@@ -806,10 +439,10 @@ function LobbyScreen() {
           children: [jsx(iconsHelper1, {
             n: lobby.isPublic ? "eye" : "lock"
           }), lobby.isPublic ? "Anybody can walk in" : canShareRoom(roomClient.backend) ? "Friends only. The link brings them here" : "Friends only. They need this page and the code"]
-        })), countdownSeconds > 0 && jsx("strong", {
+        })), countdownSeconds2 > 0 && jsx("strong", {
           class: "lobby-count",
-          children: countdownSeconds
-        }, countdownSeconds), renderHostControl("court", "lobby-court", () => setDialog({
+          children: countdownSeconds2
+        }, countdownSeconds2), renderHostControl("court", "lobby-court", () => setDialog({
           k: "court"
         }), jsx(FittedMenuText, {
           text: displayedCourt?.name ?? "Anywhere",
@@ -1054,30 +687,5 @@ function LobbyScreen() {
 }
 // For a nonempty watcher list, name up to three spectators in order with singular or plural wording and switch to a count at four.
 const formatSpectatorSummary = spectatorNames => spectatorNames.length > 3 ? `${spectatorNames.length} people are watching` : `${spectatorNames.length > 1 ? `${spectatorNames.slice(0, -1).join(", ")} and ${spectatorNames[spectatorNames.length - 1]} are` : `${spectatorNames[0]} is`} watching`;
-// Strip the focus prefix to preview a court locally and forward the chosen court ID only when the host confirms a selection.
-function LobbyCourtPicker(props) {
-  const [focusedCourtId, setFocusedCourtId] = useState(props.at);
-  return jsx(MenuFocusLayer, {
-    class: "courts over",
-    initial: `c:${props.at}`,
-    onBack: props.onBack,
-    acts: [{
-      a: "back",
-      label: "Back",
-      run: props.onBack
-    }, {
-      a: "confirm",
-      label: "Play here"
-    }],
-    onFocus: values => setFocusedCourtId(values.slice(2)),
-    children: [jsx(CourtStrip, {
-      at: focusedCourtId,
-      onPick: props.onPick
-    }), jsx("p", {
-      class: "lobby-hostnote",
-      children: "Everybody in the room comes along."
-    })]
-  });
-}
 
-export { LobbyScreen, OnlineDirectoryScreen }
+export { LobbyScreen }

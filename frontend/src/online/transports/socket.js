@@ -1,6 +1,7 @@
 // Network interval worker, timing adapters and WebSocket transport. See issues 111.
 
-import { parseRoomHostMessage, protocolHelper1 } from './protocol.js'
+import { parseRoomHostMessage } from '../protocol/responses.js'
+import { withRoomTimeout } from '../protocol/timeouts.js'
 
 // Close a socket still waiting to open after 6000 ms and cancel the deadline on open or close.
 const socketOpenTimeoutMs = 6e3;
@@ -11,12 +12,12 @@ const frameBufferLimitBytes = 8 * 1024;
 // Report the same error when the socket closes before opening, closes while awaiting the room list or misses the reply deadline.
 const serverUnreachableMessage = "Cannot reach the game server.";
 // Send each list request over a temporary socket that accepts only a decoded rooms reply and closes in a finally block, leaving live traffic on a separate connection.
-function createWebSocketCarrier(url, scheduleTimeout) {
+function createWebSocketCarrier(url, scheduleTimeout2) {
   function connectSocket() {
     return new Promise((callback, callback2) => {
       const webSocket = new WebSocket(url);
       webSocket.binaryType = "arraybuffer";
-      const callback3 = scheduleTimeout(socketOpenTimeoutMs, () => webSocket.close());
+      const callback3 = scheduleTimeout2(socketOpenTimeoutMs, () => webSocket.close());
       webSocket.onopen = () => {
         callback3();
         callback(webSocket);
@@ -42,7 +43,7 @@ function createWebSocketCarrier(url, scheduleTimeout) {
         socket.send('{"t":"list"}');
       });
       try {
-        return await protocolHelper1(roomsReply, roomListTimeoutMs, scheduleTimeout, () => {
+        return await withRoomTimeout(roomsReply, roomListTimeoutMs, scheduleTimeout2, () => {
           throw new Error(serverUnreachableMessage);
         });
       } finally {

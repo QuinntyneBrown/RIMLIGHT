@@ -5,7 +5,7 @@ import { clamp, damp, saturate } from '../match/math.js'
 
 const impactFrameSeconds = .036;
 const doubleFrameSeconds = .072;
-const longFrameSeconds = .1;
+const impactLongFrameSeconds = .1;
 const impactCapacity = 4;
 const impactWindowSeconds = 1.05;
 function jitterSeed(index, seed) {
@@ -166,7 +166,7 @@ class ScreenImpact {
     const value4 = this.planN > 0 && this.planT === 0 && this.planI === 0 ? this.plan[this.planN - 1] : null;
     const value5 = value4?.star === y && !value4.negative;
     const value6 = this.now?.star === y ? this.now : null;
-    const maxValue = Math.max(w === 2 ? longFrameSeconds : doubleFrameSeconds, value5 ? value4.secs : 0);
+    const maxValue = Math.max(w === 2 ? impactLongFrameSeconds : doubleFrameSeconds, value5 ? value4.secs : 0);
     const value7 = z >= 0 ? z : value5 ? value4.other : value6?.other ?? -1;
     const value8 = value5 && this.planN > 1;
     this.planN = this.planI = this.planT = 0;

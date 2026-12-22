@@ -1,7 +1,7 @@
 // Replay buffers, candidate choice and event filtering. See issues 094.
 
 import { copyState } from '../match/state.js'
-import { interpolateState } from '../online/prediction.js'
+import { interpolateState } from '../online/client/interpolate.js'
 import { lerp, saturate, smoothstep } from '../match/math.js'
 import { alleyOops, dunks } from '../catalog/moves.js'
 import { ballModes, matchPhases } from '../catalog/rules.js'
