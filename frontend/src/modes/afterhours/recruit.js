@@ -10,6 +10,7 @@ import { Fragment } from 'preact'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { AthleteSheet } from '../../ui/shared/player.js'
 
+// Return to the map with the crew's concession after any choice, saving only a selected athlete so Back or Nobody leaves the offer open.
 function RecruitScreen(props) {
   const {
     nav,
@@ -17,31 +18,31 @@ function RecruitScreen(props) {
   } = useGameUiContext();
   const app = useGameApp();
   const circuit = app.profile.circuit;
-  const items = availableResidents(app, circuit, props.court);
-  const [value, onFocus] = useState(items[0] ?? "nobody");
-  const focus = items.includes(value) ? app.character(value) : null;
-  const value2 = focus ?? app.character(items[0]);
+  const recruitIds = availableResidents(app, circuit, props.court);
+  const [focusedId, setFocusedId] = useState(recruitIds[0] ?? "nobody");
+  const focusedRecruit = recruitIds.includes(focusedId) ? app.character(focusedId) : null;
+  const previewAthlete = focusedRecruit ?? app.character(recruitIds[0]);
   useMenuStage("select", {
-    focus,
+    focus: focusedRecruit,
     padL: 700,
     padR: 546
   });
-  const apply = () => {
+  const returnToMap = () => {
     flow.say = blockStories[props.court].bow;
     nav.to("circuit");
   };
   return jsx(MenuFocusLayer, {
     class: "recruit",
-    initial: value,
-    onFocus,
-    onBack: apply,
+    initial: focusedId,
+    onFocus: setFocusedId,
+    onBack: returnToMap,
     acts: [{
       a: "back",
       label: "Nobody",
-      run: apply
+      run: returnToMap
     }, {
       a: "confirm",
-      label: focus ? "Bring them along" : "Walk alone"
+      label: focusedRecruit ? "Bring them along" : "Walk alone"
     }],
     children: [jsx("div", {
       class: "menu-shade"
@@ -52,35 +53,35 @@ function RecruitScreen(props) {
       class: "recruit-list",
       look: true,
       size: 128,
-      at: value,
-      onPick: value3 => {
-        if (value3 !== "nobody") {
+      at: focusedId,
+      onPick: value => {
+        if (value !== "nobody") {
           app.audio.ui("unlock");
           app.updateProfile({
-            circuit: recruitAthlete(circuit, value3)
+            circuit: recruitAthlete(circuit, value)
           });
         }
-        apply();
+        returnToMap();
       },
-      items: [...items.map(id => ({
+      items: [...recruitIds.map(id => ({
         id,
         word: app.character(id).nick
       })), {
         id: "nobody",
         word: "Nobody"
       }]
-    }), focus && jsx(Fragment, {
+    }), focusedRecruit && jsx(Fragment, {
       children: [jsx(MenuSlab, {
         side: "r",
         w: 470
       }), jsx(AthleteSheet, {
-        c: value2,
+        c: previewAthlete,
         class: "side-sheet hot"
       })]
-    }), focus && jsx("q", {
+    }), focusedRecruit && jsx("q", {
       class: "recruit-say",
-      children: value2.quote
-    }, value)]
+      children: previewAthlete.quote
+    }, focusedId)]
   });
 }
 

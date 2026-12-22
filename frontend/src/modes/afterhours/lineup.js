@@ -12,6 +12,7 @@ import { CompareRatings } from '../../ui/shared/compare.js'
 import { MenuButton } from '../../ui/shared/controls.js'
 import { AthletePortrait } from '../../ui/shared/athletes.js'
 
+// Keep the reserve selection local until a starter sits, then save the swap so Tip off sends the displayed teams and the court's target and difficulty to local play.
 function BlockChallenge(props) {
   const {
     nav,
@@ -19,24 +20,24 @@ function BlockChallenge(props) {
   } = useGameUiContext();
   const app = useGameApp();
   const circuit = app.profile.circuit;
-  const [value, setValue] = useState(null);
-  const away = opposingLineup(app, circuit, props.court);
-  const value2 = app.courts.find(record => record.id === props.court);
-  const entry = crewForAthlete(app.crews, {
-    crew: value2.crew
+  const [pendingReserveId, setPendingReserveId] = useState(null);
+  const opponentIds = opposingLineup(app, circuit, props.court);
+  const court = app.courts.find(record => record.id === props.court);
+  const defendingCrew = crewForAthlete(app.crews, {
+    crew: court.crew
   });
   const blockStory = blockStories[props.court];
-  const hot = circuit.active.map(item => app.character(item));
-  const cold = away.map(item => app.character(item));
+  const activePlayers = circuit.active.map(item => app.character(item));
+  const opponents = opponentIds.map(item => app.character(item));
   useMenuStage("select", {
-    hot,
-    cold,
-    cast: [...hot, ...cold],
+    hot: activePlayers,
+    cold: opponents,
+    cast: [...activePlayers, ...opponents],
     focus: null,
     padL: 150,
     padR: 150
   });
-  const onClick = () => {
+  const tipOff = () => {
     app.audio.ui("start");
     flow.circuitCourt = props.court;
     launchSetup(app, flow, {
@@ -44,7 +45,7 @@ function BlockChallenge(props) {
       court: props.court,
       rules: blockRules(circuit, props.court),
       home: circuit.active,
-      away,
+      away: opponentIds,
       humans: [{
         device: app.input.active.id,
         team: 0,
@@ -52,53 +53,53 @@ function BlockChallenge(props) {
       }]
     });
   };
-  const apply = () => {
-    if (value) {
-      setValue(null);
+  const cancelSwapOrReturn = () => {
+    if (pendingReserveId) {
+      setPendingReserveId(null);
     } else {
       nav.back();
     }
   };
-  const apply2 = value3 => {
-    if (!value) {
+  const selectPlayer = value => {
+    if (!pendingReserveId) {
       app.audio.ui("toggle");
-      setValue(value3);
+      setPendingReserveId(value);
       return;
     }
     app.audio.ui("pick");
     app.updateProfile({
-      circuit: swapStarter(circuit, value3, value)
+      circuit: swapStarter(circuit, value, pendingReserveId)
     });
-    setValue(null);
+    setPendingReserveId(null);
   };
-  const values = circuit.squad.filter(item => !circuit.active.includes(item));
+  const benchIds = circuit.squad.filter(item => !circuit.active.includes(item));
   return jsx(MenuFocusLayer, {
     class: "set corner",
     initial: "go",
-    onBack: apply,
+    onBack: cancelSwapOrReturn,
     acts: [{
       a: "back",
-      label: value ? "Never mind" : "Map",
-      run: apply
+      label: pendingReserveId ? "Never mind" : "Map",
+      run: cancelSwapOrReturn
     }, {
       a: "confirm",
-      label: value ? "Sit down" : "Select"
+      label: pendingReserveId ? "Sit down" : "Select"
     }],
     children: [jsx("div", {
       class: "set-names hot",
       children: [jsx("p", {
         children: "Your three"
       }), jsx("ul", {
-        children: hot.map(record => jsx("li", {
+        children: activePlayers.map(record => jsx("li", {
           children: record.nick
         }, record.id))
       })]
     }), jsx("div", {
       class: "set-names cold",
       children: [jsx("p", {
-        children: entry.name
+        children: defendingCrew.name
       }), jsx("ul", {
-        children: cold.map(record => jsx("li", {
+        children: opponents.map(record => jsx("li", {
           children: record.nick
         }, record.id))
       })]
@@ -108,19 +109,19 @@ function BlockChallenge(props) {
         children: isLit(circuit, props.court) ? "Again? You already have the lights. This is just rude." : blockStory.intro
       })
     }), jsx(CompareRatings, {
-      hot,
-      cold
-    }), values.length > 0 && jsx("div", {
+      hot: activePlayers,
+      cold: opponents
+    }), benchIds.length > 0 && jsx("div", {
       class: "bench",
       children: [jsx("p", {
-        children: value ? `Who sits down for ${app.character(value).nick}?` : "On the bench"
+        children: pendingReserveId ? `Who sits down for ${app.character(pendingReserveId).nick}?` : "On the bench"
       }), jsx("div", {
-        children: (value ? circuit.active : values).map(item => jsx(MenuButton, {
+        children: (pendingReserveId ? circuit.active : benchIds).map(item => jsx(MenuButton, {
           id: `s:${item}`,
           class: "bench-seat",
           snd: "none",
           label: app.character(item).nick,
-          onClick: () => apply2(item),
+          onClick: () => selectPlayer(item),
           children: [jsx(AthletePortrait, {
             c: app.character(item)
           }), jsx("b", {
@@ -134,7 +135,7 @@ function BlockChallenge(props) {
         id: "go",
         class: "m-cta",
         snd: "none",
-        onClick,
+        onClick: tipOff,
         children: "Tip off"
       })
     })]

@@ -35179,7 +35179,9 @@
       "locals": {
         "e": "app",
         "t": "court"
-      }
+      },
+      "purpose": "Find the crew assigned to the court so substitutions and recruitment use its original membership.",
+      "issue": 108
     },
     "wN": {
       "name": "availableResidents",
@@ -35187,15 +35189,21 @@
         "e": "app",
         "t": "circuit",
         "s": "court"
-      }
+      },
+      "purpose": "Keep residents in crew order and exclude the entire squad, including reserves, from both the rival lineup and the recruit list.",
+      "issue": 108
     },
     "Cit": {
       "name": "opposingLineup",
       "locals": {
         "e": "app",
         "t": "circuit",
-        "s": "court"
-      }
+        "s": "court",
+        "n": "defendingCrew",
+        "i": "opponentIds"
+      },
+      "purpose": "For each missing resident in crew order, skip the defending crew, Kilowatt, the squad and prior picks and take the lowest penalty (40 for a position mismatch plus 60 per metre of height difference plus the court and player ID hash modulo 24).",
+      "issue": 108
     },
     "CP": {
       "name": "startingCrews",
@@ -35226,22 +35234,30 @@
       "locals": {
         "e": "app",
         "t": "circuit",
-        "s": "court"
-      }
+        "s": "court",
+        "n": "residentIds",
+        "i": "startingResidentCount"
+      },
+      "purpose": "Offer an available resident from a lit court only if the squad has gained no members of that crew since the original three were picked.",
+      "issue": 108
     },
     "qGt": {
       "name": "recruitAthlete",
       "locals": {
         "e": "circuit",
         "t": "athleteId"
-      }
+      },
+      "purpose": "Append a new recruit to the squad as a reserve without changing the active three, returning the same circuit for a duplicate ID.",
+      "issue": 108
     },
     "XGt": {
       "name": "markBlockWon",
       "locals": {
         "e": "circuit",
         "t": "court"
-      }
+      },
+      "purpose": "Record each court once in victory order for team zero, reusing the list on repeat wins and keeping the run finished after The Crown.",
+      "issue": 108
     },
     "VGt": {
       "name": "swapStarter",
@@ -35249,9 +35265,15 @@
         "e": "circuit",
         "t": "outgoing",
         "s": "incoming"
-      }
+      },
+      "purpose": "Replace an active player in the same slot only when the incoming player is on the bench, preserving squad order for the recruitment check.",
+      "issue": 108
     },
-    "mx": "blockStories",
+    "mx": {
+      "name": "blockStories",
+      "purpose": "Store each court's speaker, challenge introduction, taunt after a player loss and concession after a player win.",
+      "issue": 108
+    },
     "YGt": "cityDifficultyHints",
     "KGt": "iconPaths",
     "Ll": {
@@ -40335,17 +40357,64 @@
     "aYt": {
       "name": "BlockChallenge",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "nav",
+        "s": "flow",
+        "n": "app",
+        "i": "circuit",
+        "o": "pendingReserveId",
+        "a": "setPendingReserveId",
+        "r": "opponentIds",
+        "l": "court",
+        "h": "defendingCrew",
+        "c": "blockStory",
+        "d": "activePlayers",
+        "u": "opponents",
+        "f": "tipOff",
+        "p": "cancelSwapOrReturn",
+        "g": "selectPlayer",
+        "w": "benchIds"
+      },
+      "purpose": "Keep the reserve selection local until a starter sits, then save the swap so Tip off sends the displayed teams and the court's target and difficulty to local play.",
+      "issue": 108
     },
     "rYt": {
       "name": "RecruitScreen",
       "locals": {
-        "e": "props"
+        "e": "props",
+        "t": "nav",
+        "s": "flow",
+        "n": "app",
+        "i": "circuit",
+        "o": "recruitIds",
+        "a": "focusedId",
+        "r": "setFocusedId",
+        "l": "focusedRecruit",
+        "h": "previewAthlete",
+        "c": "returnToMap"
+      },
+      "purpose": "Return to the map with the crew's concession after any choice, saving only a selected athlete so Back or Nobody leaves the offer open.",
+      "issue": 108
+    },
+    "PK": {
+      "name": "endingCaptions",
+      "purpose": "Pair the key handoff and the night the lights stay on with the first two scenes of the Crown ending.",
+      "issue": 108
+    },
+    "lYt": {
+      "name": "CityEnding",
+      "purpose": "Show nine lights before switching on The Crown, then display the active trio and career totals before returning to the saved city.",
+      "issue": 108,
+      "locals": {
+        "e": "nav",
+        "t": "app",
+        "s": "circuit",
+        "n": "step",
+        "i": "setStep",
+        "o": "activeNicknames",
+        "a": "advanceEnding"
       }
     },
-    "PK": "endingCaptions",
-    "lYt": "CityEnding",
     "hYt": {
       "name": "renderMenuScreen",
       "purpose": "Select the screen by route name and forward the court to block and recruit or the player ID to creator, leaving unknown routes undefined.",
