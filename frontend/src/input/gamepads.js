@@ -26,25 +26,26 @@ function spokenKeyName(code, layout) {
   return `${keyCaption(code, layout)} key`;
 }
 const splitCode = code => code.replace(/([a-z])([A-Z0-9])/g, "$1 $2");
+// Prefer the physical key code and fall back to the key value and location to distinguish number pad digits and right-hand modifiers when the code is missing or unidentified.
 function eventCode(event) {
   if (event.code && event.code !== "Unidentified") {
     return event.code;
   }
-  const value = event.key ?? "";
-  if (/^[a-z]$/i.test(value)) {
-    return `Key${value.toUpperCase()}`;
+  const keyValue = event.key ?? "";
+  if (/^[a-z]$/i.test(keyValue)) {
+    return `Key${keyValue.toUpperCase()}`;
   }
-  if (/^[0-9]$/.test(value)) {
-    return `${event.location === 3 ? "Numpad" : "Digit"}${value}`;
+  if (/^[0-9]$/.test(keyValue)) {
+    return `${event.location === 3 ? "Numpad" : "Digit"}${keyValue}`;
   }
-  if (value === " ") {
+  if (keyValue === " ") {
     return "Space";
   }
-  if (value === "Shift" || value === "Control" || value === "Alt" || value === "Meta") {
-    return `${value}${event.location === 2 ? "Right" : "Left"}`;
+  if (keyValue === "Shift" || keyValue === "Control" || keyValue === "Alt" || keyValue === "Meta") {
+    return `${keyValue}${event.location === 2 ? "Right" : "Left"}`;
   }
-  if (value in keyLabels) {
-    return value;
+  if (keyValue in keyLabels) {
+    return keyValue;
   }
   return "";
 }
@@ -288,17 +289,18 @@ function padCaption(code, glyphs, stick) {
 const maxBufferedPresses = 4;
 const pressLifetimeMs = 1e3;
 let lastPressOrder = 0;
+// Queue press and release times in milliseconds and consume at most one due transition per read so a quick tap between ticks can appear as a press followed by a release.
 class ActionLatch {
   down = false;
   order = 0;
   unseen = 0;
   seen = false;
   times = [];
-  set(down, second) {
-    if (down !== this.down) {
-      this.down = down;
-      this.times.push(Math.max(second, this.times[this.unseen - 1] ?? -1 / 0));
-      if (down) {
+  set(isDown, atMs) {
+    if (isDown !== this.down) {
+      this.down = isDown;
+      this.times.push(Math.max(atMs, this.times[this.unseen - 1] ?? -1 / 0));
+      if (isDown) {
         this.order = ++lastPressOrder;
       }
       if (++this.unseen > maxBufferedPresses) {
@@ -306,53 +308,53 @@ class ActionLatch {
       }
     }
   }
-  tap(value4) {
+  tap(atMs) {
     if (!this.down) {
-      this.set(true, value4);
-      this.set(false, value4);
+      this.set(true, atMs);
+      this.set(false, atMs);
     }
   }
-  undo(value4) {
+  undo(atMs) {
     if (this.unseen > 0) {
       this.unseen--;
       this.times.pop();
       this.down = !this.down;
     } else {
-      this.set(!this.down, value4);
+      this.set(!this.down, atMs);
     }
   }
-  read(first, second = 0) {
-    this.expire(first);
-    if (this.unseen > 0 && (second <= 0 || this.times[0] <= first - second)) {
+  read(nowMs, sampleAgeMs = 0) {
+    this.expire(nowMs);
+    if (this.unseen > 0 && (sampleAgeMs <= 0 || this.times[0] <= nowMs - sampleAgeMs)) {
       this.forget(1);
       this.seen = !this.seen;
     }
     return this.seen;
   }
-  peek(value4) {
-    this.expire(value4);
+  peek(nowMs) {
+    this.expire(nowMs);
     if (this.unseen > 0) {
       return !this.seen;
     }
     return this.seen;
   }
-  reset(down, second) {
-    this.down = down;
+  reset(isDown, atMs) {
+    this.down = isDown;
     this.seen = false;
-    this.unseen = down ? 1 : 0;
+    this.unseen = isDown ? 1 : 0;
     this.times.length = 0;
-    if (down) {
-      this.times.push(second);
+    if (isDown) {
+      this.times.push(atMs);
     }
   }
-  expire(value4) {
-    if (this.unseen > 1 && value4 - this.times[this.unseen - 1] > pressLifetimeMs) {
+  expire(nowMs) {
+    if (this.unseen > 1 && nowMs - this.times[this.unseen - 1] > pressLifetimeMs) {
       this.forget(this.unseen & -2);
     }
   }
-  forget(unseen) {
-    this.unseen -= unseen;
-    this.times.splice(0, unseen);
+  forget(transitionCount) {
+    this.unseen -= transitionCount;
+    this.times.splice(0, transitionCount);
   }
 }
 const vibrationSettings = {
@@ -561,9 +563,10 @@ const createActionState = project => Object.fromEntries(bindingActions.map(item 
 const continuousActions = new Set([...directionActions, "turbo", "stance"]);
 const noBindings = [];
 const isDirectional = action => directionActions.includes(action);
+// Track held codes and chords per device so muting input preserves directions, turbo and stance while suppressing held action buttons until a fresh press.
 let DeviceState = class {
-  constructor(dev) {
-    this.dev = dev;
+  constructor(device) {
+    this.dev = device;
   }
   latch = createActionState(() => new ActionLatch());
   nav = [];
@@ -573,73 +576,73 @@ let DeviceState = class {
   held = new Map();
   combos = createActionState(() => []);
   users = new Map();
-  bind(first, second) {
+  bind(bindings, atMs) {
     this.users.clear();
-    this.combos = createActionState(value4 => first[value4].filter(item27 => !(isDirectional(value4) && stickDirections.includes(item27))).map(chordParts));
+    this.combos = createActionState(value4 => bindings[value4].filter(item27 => !(isDirectional(value4) && stickDirections.includes(item27))).map(chordParts));
     for (const bindingAction of bindingActions) {
       for (const item26 of new Set(this.combos[bindingAction].flat())) {
         this.users.set(item26, [...(this.users.get(item26) ?? noBindings), bindingAction]);
       }
-      this.latch[bindingAction].set(this.level(bindingAction), second);
+      this.latch[bindingAction].set(this.level(bindingAction), atMs);
     }
   }
-  uses(value4) {
-    return this.users.has(value4);
+  uses(code) {
+    return this.users.has(code);
   }
-  press(first, second) {
-    this.held.set(first, false);
-    return this.refresh(first, second);
+  press(code, atMs) {
+    this.held.set(code, false);
+    return this.refresh(code, atMs);
   }
-  release(first, second) {
-    if (this.held.delete(first)) {
-      this.refresh(first, second);
+  release(code, atMs) {
+    if (this.held.delete(code)) {
+      this.refresh(code, atMs);
     }
   }
-  tap(first, second) {
-    const value4 = this.users.get(first) ?? noBindings;
-    for (const item26 of value4) {
-      this.latch[item26].tap(second);
+  tap(code, atMs) {
+    const boundActions = this.users.get(code) ?? noBindings;
+    for (const boundAction of boundActions) {
+      this.latch[boundAction].tap(atMs);
     }
-    return value4;
+    return boundActions;
   }
-  unrelease(first, second) {
-    this.held.set(first, false);
-    for (const item26 of this.users.get(first) ?? noBindings) {
+  unrelease(code, atMs) {
+    this.held.set(code, false);
+    for (const item26 of this.users.get(code) ?? noBindings) {
       if (this.level(item26) && !this.latch[item26].down) {
-        this.latch[item26].undo(second);
+        this.latch[item26].undo(atMs);
       }
     }
   }
-  mute(value4) {
+  mute(atMs) {
     for (const item26 of this.held.keys()) {
       this.held.set(item26, true);
     }
-    this.restart(value5 => continuousActions.has(value5) && this.level(value5), value4);
+    this.restart(value4 => continuousActions.has(value4) && this.level(value4), atMs);
   }
-  clear(value4) {
+  clear(atMs) {
     this.held.clear();
-    this.restart(() => false, value4);
+    this.restart(() => false, atMs);
   }
-  restart(callback, second) {
+  restart(isActionDown, atMs) {
     for (const bindingAction of bindingActions) {
-      this.latch[bindingAction].reset(callback(bindingAction), second);
+      this.latch[bindingAction].reset(isActionDown(bindingAction), atMs);
     }
     this.nav = [];
     this.buttons = 0;
   }
-  refresh(first, second) {
-    const value4 = this.users.get(first);
-    if (value4) {
-      return value4.filter(item26 => {
+  refresh(code, atMs) {
+    const affectedActions = this.users.get(code);
+    if (affectedActions) {
+      return affectedActions.filter(item26 => {
         const down = this.latch[item26].down;
-        this.latch[item26].set(this.level(item26), second);
+        this.latch[item26].set(this.level(item26), atMs);
         return !down && this.latch[item26].down;
       });
     }
     return noBindings;
   }
-  level(value4) {
-    return this.combos[value4].some(item26 => item26.every(item27 => this.held.has(item27) && (continuousActions.has(value4) || !this.held.get(item27))));
+  level(action) {
+    return this.combos[action].some(item26 => item26.every(item27 => this.held.has(item27) && (continuousActions.has(action) || !this.held.get(item27))));
   }
 };
 const padCodes = [...Array.from({

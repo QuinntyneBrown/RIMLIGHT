@@ -7051,8 +7051,11 @@
     "GA": {
       "name": "eventCode",
       "locals": {
-        "e": "event"
-      }
+        "e": "event",
+        "t": "keyValue"
+      },
+      "purpose": "Prefer the physical key code and fall back to the key value and location to distinguish number pad digits and right-hand modifiers when the code is missing or unidentified.",
+      "issue": 123
     },
     "jy": "padButtonCount",
     "Y5t": "blankPadState",
@@ -7141,7 +7144,40 @@
     "l3t": "maxBufferedPresses",
     "h3t": "pressLifetimeMs",
     "c3t": "lastPressOrder",
-    "d3t": "ActionLatch",
+    "d3t": {
+      "name": "ActionLatch",
+      "purpose": "Queue press and release times in milliseconds and consume at most one due transition per read so a quick tap between ticks can appear as a press followed by a release.",
+      "issue": 123,
+      "methods": {
+        "set": {
+          "t": "isDown",
+          "s": "atMs"
+        },
+        "tap": {
+          "t": "atMs"
+        },
+        "undo": {
+          "t": "atMs"
+        },
+        "read": {
+          "t": "nowMs",
+          "s": "sampleAgeMs"
+        },
+        "peek": {
+          "t": "nowMs"
+        },
+        "reset": {
+          "t": "isDown",
+          "s": "atMs"
+        },
+        "expire": {
+          "t": "nowMs"
+        },
+        "forget": {
+          "t": "transitionCount"
+        }
+      }
+    },
     "t9": "vibrationSettings",
     "u3t": "maxRumbleMs",
     "sU": {
@@ -7299,7 +7335,58 @@
         "e": "action"
       }
     },
-    "YC": "DeviceState",
+    "YC": {
+      "name": "DeviceState",
+      "purpose": "Track held codes and chords per device so muting input preserves directions, turbo and stance while suppressing held action buttons until a fresh press.",
+      "issue": 123,
+      "methods": {
+        "constructor": {
+          "t": "device"
+        },
+        "bind": {
+          "t": "bindings",
+          "s": "atMs"
+        },
+        "uses": {
+          "t": "code"
+        },
+        "press": {
+          "t": "code",
+          "s": "atMs"
+        },
+        "release": {
+          "t": "code",
+          "s": "atMs"
+        },
+        "tap": {
+          "t": "code",
+          "s": "atMs",
+          "n": "boundActions"
+        },
+        "unrelease": {
+          "t": "code",
+          "s": "atMs"
+        },
+        "mute": {
+          "t": "atMs"
+        },
+        "clear": {
+          "t": "atMs"
+        },
+        "restart": {
+          "t": "isActionDown",
+          "s": "atMs"
+        },
+        "refresh": {
+          "t": "code",
+          "s": "atMs",
+          "n": "affectedActions"
+        },
+        "level": {
+          "t": "action"
+        }
+      }
+    },
     "XA": "padCodes",
     "M3t": {
       "name": "triggerThresholds",
