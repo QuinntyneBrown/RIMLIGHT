@@ -1,6 +1,6 @@
 // Title activation. See issues 018.
 
-import { MenuFocusLayer, focusHelper12, useGameUiContext } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameUiContext } from './navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { normalizeRoomCode } from '../online/protocol.js'
 import { jsx } from 'preact/jsx-runtime'
@@ -15,7 +15,7 @@ function TitleScreen() {
   } = useGameUiContext();
   const [isLit, setLit] = useState(false);
   const activatedRef = useRef(false);
-  focusHelper12("title", {
+  focusHelper11("title", {
     lit: isLit
   });
   const activateTitle = () => {

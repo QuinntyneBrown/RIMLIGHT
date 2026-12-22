@@ -5591,10 +5591,10 @@ class AthleteDribbleMixer {
       addChannel(pose, leftArm + claviclePitch, 3 * value6 * beatStrength);
     }
     const pressureWeight = motion.oppNear * dribbleWeight * (1 - stance);
-    const opponentSide = motionUnit(motion.oppSide + .6);
+    const opponentSide2 = motionUnit(motion.oppSide + .6);
     if (pressureWeight > .001) {
-      addChannel(pose, leftArm + shoulderPitch, 9 * pressureWeight * (1.3 - opponentSide));
-      addChannel(pose, leftArm + shoulderSpread, 14 * pressureWeight * opponentSide);
+      addChannel(pose, leftArm + shoulderPitch, 9 * pressureWeight * (1.3 - opponentSide2));
+      addChannel(pose, leftArm + shoulderSpread, 14 * pressureWeight * opponentSide2);
     }
     if (motion.tired > .01) {
       const value8 = motion.tired * dribbleWeight;

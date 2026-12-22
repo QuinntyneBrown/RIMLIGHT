@@ -1,11 +1,14 @@
 // Loading pages and progress store. See issues 095, 091.
 
-import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuViewport, useRerenderOnChange } from './navigation/focus.js'
+import { MenuFocusLayer, useChangeSubscription, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
-import { AthletePortrait, NowPlaying, pauseHelper1, pauseHelper2, pauseHelper8 } from './pause.js'
+import { classNames, cssVariables } from './shared/styles.js'
 import { smoothstep } from '../match/math.js'
 import { PhraseRotation } from './hud/phrases.js'
+import { AthletePortrait } from './shared/athletes.js'
+import { crewForAthlete } from './shared/ratings.js'
+import { NowPlaying } from './music/playback.js'
 import { liftDescenders } from './hud/typography.js'
 import loadingSettings1 from '../data/ui/loading/loadingSettings1.json' with {type:'json'}
 import loadingTable3 from '../data/ui/loading/loadingTable3.json' with {type:'json'}
@@ -47,8 +50,8 @@ const loadingTable1 = [[210, 7], [330, 15], [420, 26], [486, 42], [530, 62]];
 function CourtPreviewImage(props) {
   const previewSrc = useGameApp().courtImage(props.c.id);
   return jsx("span", {
-    class: pauseHelper1("court-pic", props.class),
-    style: pauseHelper2({
+    class: classNames("court-pic", props.class),
+    style: cssVariables({
       "--a": props.c.palette.a,
       "--b": props.c.palette.b,
       "--ink-c": props.c.palette.ink
@@ -347,7 +350,7 @@ const loadingTable7 = ["Close your eyes. The rim is where you left it.", "If you
 function ProgressLamps(props) {
   const litCount = Math.round(props.k * 10);
   return jsx("div", {
-    class: pauseHelper1("lamps", props.class),
+    class: classNames("lamps", props.class),
     "aria-hidden": "true",
     children: Array.from({
       length: 10
@@ -433,13 +436,13 @@ function loadingHelper6(value) {
 }
 // Render the wordmark, lamps and label until the first load fades out, then show the court screen only when loading is active and a court ID is known.
 function LoadingOverlay(props) {
-  useRerenderOnChange(value => props.store.on(value));
+  useChangeSubscription(value => props.store.on(value));
   const {
     s: loading
   } = props.store;
   if (loading.first) {
     return jsx("div", {
-      class: pauseHelper1("boot", !loading.on && "gone"),
+      class: classNames("boot", !loading.on && "gone"),
       children: jsx("div", {
         class: "title-word",
         children: [jsx(RimlightWordmark, {}), jsx("div", {
@@ -496,13 +499,13 @@ function CourtLoadingScreen(props) {
       })]
     }, record.id))
   });
-  const homeCrew = pauseHelper8(app.crews, {
+  const homeCrew = crewForAthlete(app.crews, {
     crew: court.crew
   });
   return jsx(MenuFocusLayer, {
     class: "walk",
     raw: () => true,
-    style: pauseHelper2({
+    style: cssVariables({
       "--a": court.palette.a,
       "--ink-c": court.palette.ink,
       "--p": props.p
@@ -540,7 +543,7 @@ function CourtLoadingScreen(props) {
         }), court.rule.text]
       }), jsx("p", {
         class: "walk-home",
-        style: pauseHelper2({
+        style: cssVariables({
           "--c": homeCrew?.colors.primary ?? "#fff"
         }),
         children: ["Home of ", jsx("b", {
@@ -552,7 +555,7 @@ function CourtLoadingScreen(props) {
     }), coldTeam.length > 0 && !menuFlow.up?.plain && jsx(loadingHelper6, {
       court: props.court
     }), renderTeam(hotTeam, "hot"), renderTeam(coldTeam, "cold"), jsx("div", {
-      class: pauseHelper1("walk-tip", !coldTeam.length && "wide"),
+      class: classNames("walk-tip", !coldTeam.length && "wide"),
       children: [jsx("p", {
         children: tip
       }), jsx("p", {

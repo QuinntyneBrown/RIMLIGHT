@@ -9,14 +9,14 @@ import { tuningAir } from '../match/attributes.js'
 import { alleyOops, dunks, emotes, jumpShots, layups, passes, pumpFake, tricks } from '../catalog/moves.js'
 import { gravityMetersPerSecondSquared } from '../catalog/rules.js'
 import { styleHelper42, styleSettings9 } from './style.js'
-import finishesSettings21 from '../data/animation/finishes/finishesSettings21.json' with {type:'json'}
-import finishesSettings28 from '../data/animation/finishes/finishesSettings28.json' with {type:'json'}
+import finishesSettings19 from '../data/animation/finishes/finishesSettings19.json' with {type:'json'}
+import finishesSettings26 from '../data/animation/finishes/finishesSettings26.json' with {type:'json'}
+import finishesSettings30 from '../data/animation/finishes/finishesSettings30.json' with {type:'json'}
+import finishesSettings31 from '../data/animation/finishes/finishesSettings31.json' with {type:'json'}
 import finishesSettings32 from '../data/animation/finishes/finishesSettings32.json' with {type:'json'}
-import finishesSettings33 from '../data/animation/finishes/finishesSettings33.json' with {type:'json'}
 import finishesSettings34 from '../data/animation/finishes/finishesSettings34.json' with {type:'json'}
-import finishesSettings36 from '../data/animation/finishes/finishesSettings36.json' with {type:'json'}
-import finishesSettings40 from '../data/animation/finishes/finishesSettings40.json' with {type:'json'}
-import finishesSettings41 from '../data/animation/finishes/finishesSettings41.json' with {type:'json'}
+import finishesSettings38 from '../data/animation/finishes/finishesSettings38.json' with {type:'json'}
+import finishesSettings39 from '../data/animation/finishes/finishesSettings39.json' with {type:'json'}
 
 const finishesHelper1 = value => value2 => [bodyHelper27(.38, [92, 9, 4, 36], 14), bodyHelper28(.38, [52, 9, 4, 48], 20), bodyHelper27(value - .06, [112, 10, 4, 3], 36, "out"), bodyHelper28(value - .04, [106, 11, 4, 4], 36, "out"), bodyHelper27(value + .03, [110, 11, 4, 4]), bodyHelper28(value + .03, [104, 12, 4, 4]), bodyHelper27(bodyHelper188(value2) + .03, [-10, 14, 5, 70], 46), bodyHelper28(bodyHelper188(value2) + .04, [-4, 15, 5, 78], 46), ...bodyHelper36(value2, [54, 14, 5, 56], [46, 15, 5, 64])];
 const finishesHelper2 = (first, second) => [{
@@ -783,138 +783,139 @@ function finishesHelper24(x, y, z) {
   const value3 = z ? Math.min(1, Math.max(x / value, 225 / value2)) : x / value;
   return [-value3 * value2, -Math.sign(y) * Math.sqrt(1 - value3 * value3) * value2];
 }
-function finishesHelper25(x, y, z) {
+// Blend the captured takeoff into the authored finish, restarting interpolation 20 ms after rim contact and easing the legs, trunk and arms into the landing unless it is fully authored.
+function blendRimFinishRecordings(clipName, authoredClip, motion) {
   const {
-    L: value,
-    A: value2,
-    C: value3,
-    O: value4,
-    F: value5,
-    D: dur
-  } = z;
-  const enabled = !z.drop;
-  const value6 = enabled ? Math.max(dur, y.dur) : dur + finishesLimit1;
-  const [value7, wide] = finishesSettings9[z.on ?? "both"];
-  const record = z.drop ?? (z.back ? finishesHelper21(value7) : value7);
-  const record2 = z.rise;
-  const value8 = record.land - record.off;
-  const minValue = Math.min(.24, value8 * .42);
-  const take = contactsHelper1(record2.id, [[record2.off - value * 1.1, 0], [record2.off, value], [record2.off + .1, value + .1], [record2.off + (record2.land - record2.off) * .5, Math.max(value + .16, value3 - .16)], [record2.land, Math.max(value + .5, value3 + .3)]], record2.mirror);
-  const value9 = contactsHelper1(record.id, [[record.off - value, 0], [record.off, value], [record.land - minValue, value5 - minValue], [record.land, value5], [record.land + .2, value5 + .2], [Math.max(record.to, record.land + (value6 - value5) * .7), value6]], record.mirror);
-  const apply = value11 => {
-    const value12 = getMotion().acts.get(record.id);
-    sampleMotionFrame(value12, motionClamp((value9.at(value11) - value12.from) * captureHz, 0, value12.n - 1), !!record.mirror, finishesObject1, finishesObject2);
+    L: liftoffAt,
+    A: gatherAt,
+    C: contactAt,
+    O: rimOffAt,
+    F: landingAt,
+    D: actionDuration
+  } = motion;
+  const hasAuthoredLanding = !motion.drop;
+  const clipEnd = hasAuthoredLanding ? Math.max(actionDuration, authoredClip.dur) : actionDuration + finishesLimit1;
+  const [defaultLanding, stanceWidth] = finishesSettings9[motion.on ?? "both"];
+  const landingRecording = motion.drop ?? (motion.back ? finishesHelper21(defaultLanding) : defaultLanding);
+  const takeoffRecording = motion.rise;
+  const recordedFlightSeconds = landingRecording.land - landingRecording.off;
+  const landingLead = Math.min(.24, recordedFlightSeconds * .42);
+  const takeoffTake = contactsHelper1(takeoffRecording.id, [[takeoffRecording.off - liftoffAt * 1.1, 0], [takeoffRecording.off, liftoffAt], [takeoffRecording.off + .1, liftoffAt + .1], [takeoffRecording.off + (takeoffRecording.land - takeoffRecording.off) * .5, Math.max(liftoffAt + .16, contactAt - .16)], [takeoffRecording.land, Math.max(liftoffAt + .5, contactAt + .3)]], takeoffRecording.mirror);
+  const landingTake = contactsHelper1(landingRecording.id, [[landingRecording.off - liftoffAt, 0], [landingRecording.off, liftoffAt], [landingRecording.land - landingLead, landingAt - landingLead], [landingRecording.land, landingAt], [landingRecording.land + .2, landingAt + .2], [Math.max(landingRecording.to, landingRecording.land + (clipEnd - landingAt) * .7), clipEnd]], landingRecording.mirror);
+  const meanFootForwardAt = value => {
+    const value2 = getMotion().acts.get(landingRecording.id);
+    sampleMotionFrame(value2, motionClamp((landingTake.at(value) - value2.from) * captureHz, 0, value2.n - 1), !!landingRecording.mirror, finishesObject1, finishesObject2);
     return (finishesObject1[footOffset + footForward] + finishesObject1[footOffset + footChannels + footForward]) / 2;
   };
-  let naN = NaN;
-  let naN2 = NaN;
-  const float64Array = new Float64Array(poseSize);
-  const float64Array2 = new Float64Array(poseSize);
-  const float64Array3 = new Float64Array(poseSize);
-  const value10 = contactsHelper2(x, value6, value9, {
-    flight: [value, value5],
-    anew: value3 + .02,
+  let settledFootForward = NaN;
+  let liftoffHipHeight = NaN;
+  const finishPose = new Float64Array(poseSize);
+  const takeoffPose = new Float64Array(poseSize);
+  const liftoffPose = new Float64Array(poseSize);
+  const blendedClip = contactsHelper2(clipName, clipEnd, landingTake, {
+    flight: [liftoffAt, landingAt],
+    anew: contactAt + .02,
     shape: (target, second) => {
-      sampleKeyframes(y, Math.min(second, y.dur), float64Array);
-      const value11 = 1 - motionSmoothstep(value - .01, value2 + .05, second);
-      const value12 = 1 - motionSmoothstep(value3 - .2, value3 - .04, second);
-      const maxValue = Math.max(value11, z.legs * value12);
-      const maxValue2 = Math.max(value11, z.trunk * value12);
+      sampleKeyframes(authoredClip, Math.min(second, authoredClip.dur), finishPose);
+      const value = 1 - motionSmoothstep(liftoffAt - .01, gatherAt + .05, second);
+      const value2 = 1 - motionSmoothstep(contactAt - .2, contactAt - .04, second);
+      const maxValue = Math.max(value, motion.legs * value2);
+      const maxValue2 = Math.max(value, motion.trunk * value2);
       if (maxValue > 0) {
-        finishesHelper23(record2, take.at(second), float64Array2);
-        const value13 = 1 - motionSmoothstep(value - .085, value, second);
-        if (second < value) {
-          if (naN2 !== naN2) {
-            finishesHelper23(record2, take.at(value), float64Array3);
-            naN2 = float64Array3[hipY];
+        finishesHelper23(takeoffRecording, takeoffTake.at(second), takeoffPose);
+        const value3 = 1 - motionSmoothstep(liftoffAt - .085, liftoffAt, second);
+        if (second < liftoffAt) {
+          if (liftoffHipHeight !== liftoffHipHeight) {
+            finishesHelper23(takeoffRecording, takeoffTake.at(liftoffAt), liftoffPose);
+            liftoffHipHeight = liftoffPose[hipY];
           }
-          float64Array2[hipY] = naN2 - (4.2 + 2.4 * z.deep) * (1 - motionClamp((second - .035) / (value - .035), 0, 1) ** 2);
+          takeoffPose[hipY] = liftoffHipHeight - (4.2 + 2.4 * motion.deep) * (1 - motionClamp((second - .035) / (liftoffAt - .035), 0, 1) ** 2);
         }
-        float64Array2[pelvisPitch] += 7 * z.deep * value13;
-        float64Array2[spinePitch] += 5 * z.deep * value13;
+        takeoffPose[pelvisPitch] += 7 * motion.deep * value3;
+        takeoffPose[spinePitch] += 5 * motion.deep * value3;
         for (const item of [hipX, hipY, hipZ, pelvisPitch, pelvisRoll, spinePitch, spineRoll]) {
-          float64Array[item] += (float64Array2[item] - float64Array[item]) * maxValue2;
+          finishPose[item] += (takeoffPose[item] - finishPose[item]) * maxValue2;
         }
         for (const item2 of [pelvisYaw, spineYaw]) {
-          float64Array[item2] += (float64Array2[item2] - float64Array[item2]) * maxValue2 * .6;
+          finishPose[item2] += (takeoffPose[item2] - finishPose[item2]) * maxValue2 * .6;
         }
         for (let index = leftLeg; index < rightLeg + legChannels; index++) {
-          float64Array[index] += (float64Array2[index] - float64Array[index]) * maxValue;
+          finishPose[index] += (takeoffPose[index] - finishPose[index]) * maxValue;
         }
       }
-      if (second > value3 + .02) {
+      if (second > contactAt + .02) {
         for (const item3 of [leftArm, rightArm]) {
-          const distance = Math.hypot(float64Array[item3 + shoulderPitch], float64Array[item3 + shoulderSpread]);
-          if (distance > 190 && float64Array[item3 + shoulderPitch] < 0) {
-            float64Array[item3 + shoulderPitch] *= 1 - 360 / distance;
-            float64Array[item3 + shoulderSpread] *= 1 - 360 / distance;
+          const distance = Math.hypot(finishPose[item3 + shoulderPitch], finishPose[item3 + shoulderSpread]);
+          if (distance > 190 && finishPose[item3 + shoulderPitch] < 0) {
+            finishPose[item3 + shoulderPitch] *= 1 - 360 / distance;
+            finishPose[item3 + shoulderSpread] *= 1 - 360 / distance;
           }
         }
       }
-      if (enabled) {
-        target.set(float64Array);
+      if (hasAuthoredLanding) {
+        target.set(finishPose);
         return;
       }
-      const value14 = motionSmoothstep(Math.max(value4 + .02, value5 - .34), value5 - .07, second);
-      const value15 = motionSmoothstep(Math.max(value4 + .04, value5 - .24), value5 + .05, second);
-      const value16 = motionSmoothstep(Math.max(value4 + .1, value5 - .16), value5 + .17, second);
-      target[pelvisYaw] += z.yaw;
-      target[pelvisPitch] += z.pitch;
+      const value4 = motionSmoothstep(Math.max(rimOffAt + .02, landingAt - .34), landingAt - .07, second);
+      const value5 = motionSmoothstep(Math.max(rimOffAt + .04, landingAt - .24), landingAt + .05, second);
+      const value6 = motionSmoothstep(Math.max(rimOffAt + .1, landingAt - .16), landingAt + .17, second);
+      target[pelvisYaw] += motion.yaw;
+      target[pelvisPitch] += motion.pitch;
       for (let index2 = hipX; index2 < headPitch; index2++) {
-        target[index2] = float64Array[index2] + (target[index2] - float64Array[index2]) * value15;
+        target[index2] = finishPose[index2] + (target[index2] - finishPose[index2]) * value5;
       }
       for (let index3 = headPitch; index3 < leftArm; index3++) {
-        target[index3] = float64Array[index3] + (target[index3] - float64Array[index3]) * value15 * .6;
+        target[index3] = finishPose[index3] + (target[index3] - finishPose[index3]) * value5 * .6;
       }
       for (let index4 = leftLeg; index4 < rightLeg + legChannels; index4++) {
-        target[index4] = float64Array[index4] + (target[index4] - float64Array[index4]) * value14;
+        target[index4] = finishPose[index4] + (target[index4] - finishPose[index4]) * value4;
       }
       for (const item4 of [leftArm, rightArm]) {
         for (let index5 = 0; index5 < armChannels; index5++) {
-          const value17 = index5 < wristPitch ? value16 : value16 * .8;
-          target[item4 + index5] = float64Array[item4 + index5] + (target[item4 + index5] - float64Array[item4 + index5]) * value17;
+          const value7 = index5 < wristPitch ? value6 : value6 * .8;
+          target[item4 + index5] = finishPose[item4 + index5] + (target[item4 + index5] - finishPose[item4 + index5]) * value7;
         }
       }
-      target[lookWeight] = float64Array[lookWeight] + (.8 - float64Array[lookWeight]) * value15;
-      if (naN !== naN) {
-        naN = apply(value5 + .45);
+      target[lookWeight] = finishPose[lookWeight] + (.8 - finishPose[lookWeight]) * value5;
+      if (settledFootForward !== settledFootForward) {
+        settledFootForward = meanFootForwardAt(landingAt + .45);
       }
-      const value18 = second - value5;
-      const value19 = z.sink * motionSmoothstep(-.02, .17, value18) * motionSmoothstep(.68, .2, value18);
-      const value20 = z.sink * motionSmoothstep(.01, .22, value18) * motionSmoothstep(.78, .26, value18);
-      if (value20 > 0 || value19 > 0) {
-        target[hipY] -= 6.5 * value19;
-        target[hipZ] -= 3 * value20;
-        target[pelvisPitch] += 13 * value20;
-        target[spinePitch] += 15 * value20;
-        target[headPitch] -= 17 * value20;
+      const value8 = second - landingAt;
+      const value9 = motion.sink * motionSmoothstep(-.02, .17, value8) * motionSmoothstep(.68, .2, value8);
+      const value10 = motion.sink * motionSmoothstep(.01, .22, value8) * motionSmoothstep(.78, .26, value8);
+      if (value10 > 0 || value9 > 0) {
+        target[hipY] -= 6.5 * value9;
+        target[hipZ] -= 3 * value10;
+        target[pelvisPitch] += 13 * value10;
+        target[spinePitch] += 15 * value10;
+        target[headPitch] -= 17 * value10;
         for (const item5 of [leftArm, rightArm]) {
-          target[item5 + shoulderPitch] += 10 * value20;
+          target[item5 + shoulderPitch] += 10 * value10;
         }
       }
-      const value21 = motionSmoothstep(value5 - .34, value5 - .02, second);
-      if (value21 > 0) {
-        target[hipZ] -= .8 * value21 * Math.max(0, apply(Math.max(second, value5)) - naN);
+      const value11 = motionSmoothstep(landingAt - .34, landingAt - .02, second);
+      if (value11 > 0) {
+        target[hipZ] -= .8 * value11 * Math.max(0, meanFootForwardAt(Math.max(second, landingAt)) - settledFootForward);
       }
     }
   });
   return {
-    clip: Object.assign(value10, {
-      dur
+    clip: Object.assign(blendedClip, {
+      dur: actionDuration
     }),
-    take,
+    take: takeoffTake,
     lands: {
-      at: value4 + (value5 - value4) * .4,
-      take: enabled ? {
-        ...value9,
-        wide
-      } : value9,
+      at: rimOffAt + (landingAt - rimOffAt) * .4,
+      take: hasAuthoredLanding ? {
+        ...landingTake,
+        wide: stanceWidth
+      } : landingTake,
       stays: true
     },
-    tail: value6 - dur
+    tail: clipEnd - actionDuration
   };
 }
-const finishesHelper26 = value => [...bodyHelper29(bodyHelper4(value, .2), [-8, 12, 2], [-8, 10, 2], [-10, 0, 0]), ...bodyHelper29(bodyHelper4(value, .55), [0, -10, 5], [6, -26, 2], [-4, 0, 0]), ...bodyHelper29(bodyHelper4(value, 1), [-15, -28, 7], [-24, -46, -7], [0, 0, 0]), ...bodyHelper29(value.K, [-21, -33, 7], [-30, -50, -8]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .38), {
+const finishesHelper25 = value => [...bodyHelper29(bodyHelper4(value, .2), [-8, 12, 2], [-8, 10, 2], [-10, 0, 0]), ...bodyHelper29(bodyHelper4(value, .55), [0, -10, 5], [6, -26, 2], [-4, 0, 0]), ...bodyHelper29(bodyHelper4(value, 1), [-15, -28, 7], [-24, -46, -7], [0, 0, 0]), ...bodyHelper29(value.K, [-21, -33, 7], [-30, -50, -8]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .38), {
   R: [42, 32, -6, 22],
   rw: [36, 0, 0],
   rf: [22, -6],
@@ -928,7 +929,7 @@ const finishesHelper26 = value => [...bodyHelper29(bodyHelper4(value, .2), [-8, 
   rw: [42, 24, 0],
   rc: [12, -14]
 }), ...bodyHelper34(value)];
-const finishesHelper27 = value => [...bodyHelper29(bodyHelper4(value, .16), [6, -6, 0], [8, -8, 0]), ...bodyHelper29(bodyHelper4(value, .46), [30, -26, -5], [40, -30, -8], [6, 0, 0], .7), ...bodyHelper29(bodyHelper4(value, .98), [-8, -26, 4], [-26, -44, -6], [0, 0, 0], 1), ...bodyHelper29(value.K, [-13, -30, 4], [-34, -48, -7]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .36), {
+const finishesHelper26 = value => [...bodyHelper29(bodyHelper4(value, .16), [6, -6, 0], [8, -8, 0]), ...bodyHelper29(bodyHelper4(value, .46), [30, -26, -5], [40, -30, -8], [6, 0, 0], .7), ...bodyHelper29(bodyHelper4(value, .98), [-8, -26, 4], [-26, -44, -6], [0, 0, 0], 1), ...bodyHelper29(value.K, [-13, -30, 4], [-34, -48, -7]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .36), {
   R: [44, 26, -14, 30],
   rw: [32, -4, 0],
   rf: [20, -8],
@@ -946,7 +947,7 @@ const finishesHelper27 = value => [...bodyHelper29(bodyHelper4(value, .16), [6, 
   lw: [22, 0, 0],
   lc: [0, 12]
 }), ...bodyHelper35(value, bodyHelper4(value, .86)), bodyHelper27(bodyHelper4(value, .4), [116, 14, 8, 128], 10), bodyHelper28(bodyHelper4(value, .44), [110, 16, 8, 122], 10), bodyHelper27(bodyHelper4(value, .96), [-36, 12, 6, 98], 46, "out"), bodyHelper28(bodyHelper4(value, 1.02), [-26, 14, 6, 108], 46, "out"), bodyHelper27(value.S, [-44, 13, 6, 110]), bodyHelper28(value.S, [-36, 15, 6, 118]), ...bodyHelper36(value, [72, 12, 4, 52], [62, 13, 4, 64])];
-const finishesHelper28 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, -12, 6], [-4, -12, 6], [-8, 0, 0]), ...bodyHelper29(bodyHelper4(value, .6), [-4, -22, 20], [-6, -22, 20], [0, 0, -8]), ...bodyHelper29(bodyHelper4(value, 1), [-8, -26, 24], [-16, -32, 18], [0, 0, -12]), ...bodyHelper29(value.K, [-10, -28, 22], [-20, -36, 18]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .4), {
+const finishesHelper27 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, -12, 6], [-4, -12, 6], [-8, 0, 0]), ...bodyHelper29(bodyHelper4(value, .6), [-4, -22, 20], [-6, -22, 20], [0, 0, -8]), ...bodyHelper29(bodyHelper4(value, 1), [-8, -26, 24], [-16, -32, 18], [0, 0, -12]), ...bodyHelper29(value.K, [-10, -28, 22], [-20, -36, 18]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .4), {
   R: [36, 74, 12, 14],
   rw: [28, 6, 0],
   rf: [20, -4],
@@ -959,10 +960,10 @@ const finishesHelper28 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, 
   R: [-80, 88, 20, 4],
   rc: [13, -11]
 }), ...bodyHelper34(value, [-98, 84, 18, 5])];
-const finishesHelper29 = value => [{
+const finishesHelper28 = value => [{
   g: 0,
   wind: true,
-  main: finishesHelper26,
+  main: finishesHelper25,
   legs: bodyHelper54(value, {
     mass: bodyHelper18,
     spring: bodyHelper19,
@@ -983,7 +984,7 @@ const finishesHelper29 = value => [{
 }, {
   g: 1,
   wind: true,
-  main: finishesHelper27,
+  main: finishesHelper26,
   legs: bodyHelper13,
   arm: bodyHelper13,
   ball: bodyHelper14([.46, "r"]),
@@ -994,7 +995,7 @@ const finishesHelper29 = value => [{
 }, {
   g: 2,
   wind: true,
-  main: finishesHelper28,
+  main: finishesHelper27,
   legs: bodyHelper17(bodyHelper54(value, {
     mass: bodyHelper18,
     spring: bodyHelper19,
@@ -1013,7 +1014,7 @@ const finishesHelper29 = value => [{
     lead: .13
   }
 }];
-const finishesHelper30 = value => [keyframe(bodyHelper4(value, .16), {
+const finishesHelper29 = value => [keyframe(bodyHelper4(value, .16), {
   pel: [-4, 44, 3]
 }), keyframe(bodyHelper4(value, .5), {
   pel: [-3, 164, 4]
@@ -1070,7 +1071,7 @@ const finishesHelper30 = value => [keyframe(bodyHelper4(value, .16), {
 }), keyframe(value.C + .06, {
   L: [-20, 84, 0, 18]
 })];
-const finishesHelper31 = value => [keyframe(bodyHelper4(value, .16), {
+const finishesHelper30 = value => [keyframe(bodyHelper4(value, .16), {
   pel: [16, 40, 0]
 }), keyframe(bodyHelper4(value, .45), {
   pel: [24, 176, 2]
@@ -1138,7 +1139,7 @@ const finishesHelper31 = value => [keyframe(bodyHelper4(value, .16), {
   L: [-34, 60, 0, 26],
   lc: [0, -10]
 }), bodyHelper27(bodyHelper4(value, .18), [84, 6, 4, 112], 20), bodyHelper28(bodyHelper4(value, .2), [90, 4, 4, 118], 20), bodyHelper27(bodyHelper4(value, .5), [122, 10, 4, 140], 30, "out"), bodyHelper28(bodyHelper4(value, .5), [118, 6, 4, 138], 30, "out"), bodyHelper27(bodyHelper4(value, .9), [-52, 16, 6, 22], 46, "out"), bodyHelper28(bodyHelper4(value, .88), [84, 22, 8, 8], 34, "out"), bodyHelper27(value.S, [-56, 16, 6, 36]), bodyHelper28(value.S, [78, 22, 8, 6]), ...bodyHelper36(value, [58, 14, 4, 84], [34, 14, 4, 40])];
-const finishesHelper32 = value => [keyframe(bodyHelper4(value, .16), {
+const finishesHelper31 = value => [keyframe(bodyHelper4(value, .16), {
   pel: [0, -48, -6]
 }), keyframe(bodyHelper4(value, .55), {
   pel: [-3, -170, -9]
@@ -1196,9 +1197,9 @@ const finishesHelper32 = value => [keyframe(bodyHelper4(value, .16), {
   L: [-34, 70, 0, 16],
   lc: [2, -10]
 })];
-const finishesHelper33 = value => [{
+const finishesHelper32 = value => [{
   g: 0,
-  main: finishesHelper30,
+  main: finishesHelper29,
   turn: 360,
   legs: bodyHelper54(value, {
     mass: bodyHelper18,
@@ -1213,7 +1214,7 @@ const finishesHelper33 = value => [{
   }
 }, {
   g: 1,
-  main: finishesHelper31,
+  main: finishesHelper30,
   turn: 360,
   legs: bodyHelper13,
   arm: bodyHelper13,
@@ -1223,7 +1224,7 @@ const finishesHelper33 = value => [{
   }
 }, {
   g: 2,
-  main: finishesHelper32,
+  main: finishesHelper31,
   turn: -360,
   legs: bodyHelper17(bodyHelper54(value, {
     mass: bodyHelper18,
@@ -1237,8 +1238,8 @@ const finishesHelper33 = value => [{
     over: .36
   }
 }];
-const finishesHelper34 = value => [bodyHelper27(bodyHelper4(value, .24), [58, -18, 4, 84], 20), bodyHelper28(bodyHelper4(value, .28), [66, 36, 8, 96], 20), bodyHelper27(bodyHelper4(value, .6), [48, 40, 8, 98], 26, "out"), bodyHelper28(bodyHelper4(value, .64), [46, -18, 4, 88], 26, "out"), bodyHelper27(bodyHelper5(value, .1), [-34, 12, 4, 100], 44), bodyHelper28(bodyHelper5(value, .2), [-10, 14, 4, 104], 42), bodyHelper27(value.S, [-42, 13, 4, 108]), ...bodyHelper36(value)];
-const finishesHelper35 = value => [...bodyHelper29(bodyHelper4(value, .22), [6, 24, 16], [16, 30, 14], [6, 12, 12], .5), ...bodyHelper29(bodyHelper4(value, .6), [2, -22, -20], [8, -34, -18], [4, -10, -14]), ...bodyHelper29(bodyHelper4(value, 1.02), [-12, -30, -10], [-22, -46, -10], [0, 0, -4], 1), ...bodyHelper29(value.K, [-17, -33, -6], [-29, -48, -9], [0, 0, 0]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .26), {
+const finishesHelper33 = value => [bodyHelper27(bodyHelper4(value, .24), [58, -18, 4, 84], 20), bodyHelper28(bodyHelper4(value, .28), [66, 36, 8, 96], 20), bodyHelper27(bodyHelper4(value, .6), [48, 40, 8, 98], 26, "out"), bodyHelper28(bodyHelper4(value, .64), [46, -18, 4, 88], 26, "out"), bodyHelper27(bodyHelper5(value, .1), [-34, 12, 4, 100], 44), bodyHelper28(bodyHelper5(value, .2), [-10, 14, 4, 104], 42), bodyHelper27(value.S, [-42, 13, 4, 108]), ...bodyHelper36(value)];
+const finishesHelper34 = value => [...bodyHelper29(bodyHelper4(value, .22), [6, 24, 16], [16, 30, 14], [6, 12, 12], .5), ...bodyHelper29(bodyHelper4(value, .6), [2, -22, -20], [8, -34, -18], [4, -10, -14]), ...bodyHelper29(bodyHelper4(value, 1.02), [-12, -30, -10], [-22, -46, -10], [0, 0, -4], 1), ...bodyHelper29(value.K, [-17, -33, -6], [-29, -48, -9], [0, 0, 0]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .26), {
   R: [56, -28, -62, 100],
   rw: [-26, 38, 0],
   rf: [30, 0],
@@ -1252,7 +1253,7 @@ const finishesHelper35 = value => [...bodyHelper29(bodyHelper4(value, .22), [6, 
   rw: [24, 30, 0],
   rc: [12, -14]
 }), ...bodyHelper34(value, [-128, 54, 6, 38])];
-const finishesHelper36 = value => [keyframe(bodyHelper4(value, .24), {
+const finishesHelper35 = value => [keyframe(bodyHelper4(value, .24), {
   L: [30, 104, 10, 14],
   lw: [20, 0, 0],
   lf: [10, -20],
@@ -1261,7 +1262,7 @@ const finishesHelper36 = value => [keyframe(bodyHelper4(value, .24), {
   L: [76, 34, -30, 60],
   lc: [4, 6]
 }), ...bodyHelper35(value, bodyHelper4(value, 1))];
-const finishesHelper37 = value => [...bodyHelper29(bodyHelper4(value, .24), [10, 20, -10], [24, 30, 14], [4, 0, 0], .6), ...bodyHelper29(bodyHelper4(value, .58), [10, -10, 10], [22, -14, -4]), ...bodyHelper29(bodyHelper4(value, 1), [-4, -40, 14], [-10, -48, -14], [0, 10, 0], 1), ...bodyHelper29(value.K, [-8, -44, 14], [-17, -52, -15]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .28), {
+const finishesHelper36 = value => [...bodyHelper29(bodyHelper4(value, .24), [10, 20, -10], [24, 30, 14], [4, 0, 0], .6), ...bodyHelper29(bodyHelper4(value, .58), [10, -10, 10], [22, -14, -4]), ...bodyHelper29(bodyHelper4(value, 1), [-4, -40, 14], [-10, -48, -14], [0, 10, 0], 1), ...bodyHelper29(value.K, [-8, -44, 14], [-17, -52, -15]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .28), {
   R: [64, -38, -20, 16],
   rw: [30, 0, 0],
   rc: [0, 16],
@@ -1296,7 +1297,7 @@ const finishesHelper37 = value => [...bodyHelper29(bodyHelper4(value, .24), [10,
   L: [-24, 80, 0, 20],
   lc: [2, -8]
 })];
-const finishesHelper38 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, 14, -8], [-4, 24, -10], [-4, 6, -14], .6), ...bodyHelper29(bodyHelper4(value, .5), [6, -4, 6], [18, -4, 2], [20, 0, 0], .3), ...bodyHelper29(bodyHelper4(value, .98), [-10, -34, 9], [-18, -42, -10], [0, 0, 8], 1), ...bodyHelper29(value.K, [-14, -37, 9], [-26, -47, -12]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .24), {
+const finishesHelper37 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, 14, -8], [-4, 24, -10], [-4, 6, -14], .6), ...bodyHelper29(bodyHelper4(value, .5), [6, -4, 6], [18, -4, 2], [20, 0, 0], .3), ...bodyHelper29(bodyHelper4(value, .98), [-10, -34, 9], [-18, -42, -10], [0, 0, 8], 1), ...bodyHelper29(value.K, [-14, -37, 9], [-26, -47, -12]), ...bodyHelper30(value), keyframe(bodyHelper4(value, .24), {
   R: [112, -16, -34, 82],
   rw: [60, -16, 0],
   rf: [10, -18],
@@ -1322,12 +1323,12 @@ const finishesHelper38 = value => [...bodyHelper29(bodyHelper4(value, .2), [-4, 
   rw: [60, 26, 0],
   rc: [8, 6]
 }, "hit")];
-const finishesHelper39 = value => [{
+const finishesHelper38 = value => [{
   g: 0,
   wind: true,
-  main: finishesHelper35,
-  legs: finishesHelper34,
-  arm: finishesHelper36,
+  main: finishesHelper34,
+  legs: finishesHelper33,
+  arm: finishesHelper35,
   ball: bodyHelper14([.27, "r"]),
   rim: {
     over: .42,
@@ -1335,11 +1336,11 @@ const finishesHelper39 = value => [{
   }
 }, {
   g: 1,
-  main: finishesHelper37,
+  main: finishesHelper36,
   legs: bodyHelper54(value, {
-    mass: bodyHelper17(finishesHelper34),
+    mass: bodyHelper17(finishesHelper33),
     spring: bodyHelper21,
-    quiet: bodyHelper17(finishesHelper34),
+    quiet: bodyHelper17(finishesHelper33),
     show: bodyHelper21
   }),
   arm: bodyHelper13,
@@ -1349,7 +1350,7 @@ const finishesHelper39 = value => [{
   }
 }, {
   g: 2,
-  main: finishesHelper38,
+  main: finishesHelper37,
   legs: bodyHelper17(bodyHelper54(value, {
     mass: bodyHelper18,
     spring: bodyHelper19,
@@ -1367,7 +1368,7 @@ const finishesHelper39 = value => [{
     over: .38
   }
 }];
-const finishesHelper40 = value => [keyframe(bodyHelper4(value, .24), {
+const finishesHelper39 = value => [keyframe(bodyHelper4(value, .24), {
   pel: [0, -48, 8]
 }), keyframe(bodyHelper4(value, .7), {
   pel: [-4, -84, 18]
@@ -1410,7 +1411,7 @@ const finishesHelper40 = value => [keyframe(bodyHelper4(value, .24), {
   rw: [-40, 30, 0],
   rc: [14, 0]
 }, "hit"), bodyHelper27(bodyHelper4(value, .26), [50, 30, 4, 52], 30), bodyHelper28(bodyHelper4(value, .3), [30, 18, 8, 92], 36), bodyHelper27(bodyHelper4(value, .8), [22, 62, 0, 6], 40, "out"), bodyHelper28(bodyHelper4(value, .86), [-22, 34, 10, 88], 44, "out"), bodyHelper27(value.S, [18, 66, 0, 8]), bodyHelper28(value.S, [-26, 34, 10, 96]), bodyHelper27(value.C + .01, [44, 26, 0, 66], 10), bodyHelper28(value.C + .03, [24, 42, 6, 40], 24)];
-const finishesHelper41 = value => [keyframe(bodyHelper2(value, .36), {
+const finishesHelper40 = value => [keyframe(bodyHelper2(value, .36), {
   L: [60, 74, -10, 24],
   lw: [40, 0, 0]
 }), keyframe(value.K - .02, {
@@ -1422,7 +1423,7 @@ const finishesHelper41 = value => [keyframe(bodyHelper2(value, .36), {
   lf: [70, 20],
   lc: [2, 0]
 })];
-const finishesHelper42 = value => [keyframe(bodyHelper4(value, .2), {
+const finishesHelper41 = value => [keyframe(bodyHelper4(value, .2), {
   pel: [18, -36, 8]
 }), keyframe(bodyHelper4(value, .5), {
   pel: [16, -78, 14]
@@ -1471,7 +1472,7 @@ const finishesHelper42 = value => [keyframe(bodyHelper4(value, .2), {
   rf: [10, -20],
   rc: [16, 0]
 }, "hit")];
-const finishesHelper43 = value => [keyframe(bodyHelper4(value, .22), {
+const finishesHelper42 = value => [keyframe(bodyHelper4(value, .22), {
   pel: [2, 40, -20]
 }), keyframe(bodyHelper4(value, .75), {
   pel: [0, 82, -64]
@@ -1529,12 +1530,12 @@ const finishesHelper43 = value => [keyframe(bodyHelper4(value, .22), {
 }), keyframe(value.C + .08, {
   L: [16, 92, 0, 14]
 }), bodyHelper27(bodyHelper4(value, .22), [40, 12, 4, 40], 40), bodyHelper28(bodyHelper4(value, .2), [-14, 6, 4, 12], 46), bodyHelper27(bodyHelper4(value, .76), [2, 30, 6, 8], 46, "out"), bodyHelper28(bodyHelper4(value, .8), [-10, 4, 4, 4], 48, "out"), bodyHelper27(value.S, [6, 32, 6, 14]), bodyHelper28(value.S, [-6, 5, 4, 8]), bodyHelper27(value.C + .02, [48, 6, 4, 64], 20), bodyHelper28(value.C + .04, [40, 18, 4, 48], 24)];
-const finishesHelper44 = value => [{
+const finishesHelper43 = value => [{
   g: 0,
-  main: finishesHelper40,
+  main: finishesHelper39,
   turn: -90,
   legs: bodyHelper13,
-  arm: finishesHelper41,
+  arm: finishesHelper40,
   ball: bodyHelper14([.3, "r"]),
   rim: {
     over: .36,
@@ -1542,7 +1543,7 @@ const finishesHelper44 = value => [{
   }
 }, {
   g: 1,
-  main: finishesHelper42,
+  main: finishesHelper41,
   turn: -90,
   legs: bodyHelper54(value, {
     mass: bodyHelper23,
@@ -1550,7 +1551,7 @@ const finishesHelper44 = value => [{
     quiet: bodyHelper25,
     show: bodyHelper25
   }),
-  arm: finishesHelper41,
+  arm: finishesHelper40,
   ball: bodyHelper14([.27, "r"]),
   rim: {
     over: .36,
@@ -1558,7 +1559,7 @@ const finishesHelper44 = value => [{
   }
 }, {
   g: 2,
-  main: finishesHelper43,
+  main: finishesHelper42,
   turn: 90,
   legs: bodyHelper13,
   arm: bodyHelper13,
@@ -1568,194 +1569,196 @@ const finishesHelper44 = value => [{
     lead: .22
   }
 }];
-const finishesHelper45 = (first, second) => first < 0 ? .4 : .1 + 2 * motionSmoothstep(.3, .1, Math.abs((first - second + 1.5) % 1 - .5));
-const finishesTable5 = [value => finishesHelper45(value.foot, .85), (first, second) => (first.foot < 0 ? 3 : .3 + 2 * motionSmoothstep(6.5, 2.5, first.speed)) * (bodyHelper53(second) === "mass" ? 1.7 : 1), value => finishesHelper45(value.foot, .35)];
-const finishesHelper46 = (first, second) => second.turn === 90 ? `${first}:left` : first;
-const finishesHelper47 = record => record.tier === undefined ? tuningAir.oopLift : record.id === "glass" ? dunks.find(record2 => record2.id === "glass").liftoff : dunks[0].liftoff;
-const finishesHelper48 = value => (value.tier ?? 9) >= 3;
-function finishesHelper49(record, y, z, w) {
-  const value = finishesHelper47(record);
-  const value2 = finishesHelper48(record);
-  const value3 = value2 ? .02 : 0;
-  const value4 = record.contact - Math.min((record.contact - value) * tuningAir.diveMost, Math.sqrt(2 * record.rise / (gravityMetersPerSecondSquared * tuningAir.dive)));
-  const options2 = {
-    L: value,
+const finishesHelper44 = (first, second) => first < 0 ? .4 : .1 + 2 * motionSmoothstep(.3, .1, Math.abs((first - second + 1.5) % 1 - .5));
+const finishesTable5 = [value => finishesHelper44(value.foot, .85), (first, second) => (first.foot < 0 ? 3 : .3 + 2 * motionSmoothstep(6.5, 2.5, first.speed)) * (bodyHelper53(second) === "mass" ? 1.7 : 1), value => finishesHelper44(value.foot, .35)];
+const finishesHelper45 = (first, second) => second.turn === 90 ? `${first}:left` : first;
+const finishesHelper46 = record => record.tier === undefined ? tuningAir.oopLift : record.id === "glass" ? dunks.find(record2 => record2.id === "glass").liftoff : dunks[0].liftoff;
+const finishesHelper47 = value => (value.tier ?? 9) >= 3;
+// Assemble the dunk or alley-oop from gather through landing, converting fractional hang keys to seconds after contact and resolving each hand’s grip and release independently.
+function buildRimFinishMotion(finishTiming, recipe, variantIndex, persona) {
+  const liftoffAt = finishesHelper46(finishTiming);
+  const isTierThreePlusOrOop = finishesHelper47(finishTiming);
+  const windupDelay = isTierThreePlusOrOop ? .02 : 0;
+  const apexAt = finishTiming.contact - Math.min((finishTiming.contact - liftoffAt) * tuningAir.diveMost, Math.sqrt(2 * finishTiming.rise / (gravityMetersPerSecondSquared * tuningAir.dive)));
+  const timing = {
+    L: liftoffAt,
     A: .24,
-    M: Math.max(value4, .32),
-    K: Math.max(record.contact - .22 + value3, .37),
-    S: record.contact - .155 + value3 * .5,
-    T: record.contact - .09,
-    C: record.contact,
-    O: record.contact + record.hang,
-    F: record.dur - .07,
-    D: record.dur
+    M: Math.max(apexAt, .32),
+    K: Math.max(finishTiming.contact - .22 + windupDelay, .37),
+    S: finishTiming.contact - .155 + windupDelay * .5,
+    T: finishTiming.contact - .09,
+    C: finishTiming.contact,
+    O: finishTiming.contact + finishTiming.hang,
+    F: finishTiming.dur - .07,
+    D: finishTiming.dur
   };
-  const apply = value14 => options2.C + value14 * record.hang;
-  const value5 = y.turn ?? 0;
-  const value6 = 360 * Math.round((value5 + 80) / 360);
-  const pitch = y.flip ?? 0;
-  const matches = record.hands === 2;
-  const apply2 = items2 => items2.map(item3 => {
-    if (!item3.pose.pel) {
-      return item3;
+  const hangTimeAt = value => timing.C + value * finishTiming.hang;
+  const turnDeg = recipe.turn ?? 0;
+  const landingYawDeg = 360 * Math.round((turnDeg + 80) / 360);
+  const flipDeg = recipe.flip ?? 0;
+  const twoHanded = finishTiming.hands === 2;
+  const orientPelvisKeys = items => items.map(item2 => {
+    if (!item2.pose.pel) {
+      return item2;
     }
-    const [pel, pel2, pel3] = item3.pose.pel;
-    const value14 = motionSmoothstep(apply(.7), options2.F - .08, item3.t);
+    const [pel, pel2, pel3] = item2.pose.pel;
+    const value = motionSmoothstep(hangTimeAt(.7), timing.F - .08, item2.t);
     return {
-      ...item3,
+      ...item2,
       pose: {
-        ...item3.pose,
-        pel: [pel + pitch, value5 ? value14 < 1 ? pel2 + value5 + (value6 - value5) * value14 : value6 : pel2, pel3]
+        ...item2.pose,
+        pel: [pel + flipDeg, turnDeg ? value < 1 ? pel2 + turnDeg + (landingYawDeg - turnDeg) * value : landingYawDeg : pel2, pel3]
       }
     };
   });
-  const apply3 = items2 => y.wind ? items2.map(item3 => {
-    if (!item3.pose.R) {
-      return item3;
+  const unwrapWindupKeys = items => recipe.wind ? items.map(item2 => {
+    if (!item2.pose.R) {
+      return item2;
     }
-    const [value14, value15, value16, value17] = item3.pose.R;
+    const [value, value2, value3, value4] = item2.pose.R;
     return {
-      ...item3,
+      ...item2,
       pose: {
-        ...item3.pose,
-        R: [...finishesHelper24(value14, value15, item3.t > options2.O), value16, value17]
+        ...item2.pose,
+        R: [...finishesHelper24(value, value2, item2.t > timing.O), value3, value4]
       }
     };
-  }) : items2;
-  const apply4 = value14 => value14 && [apply(value14[0]), apply(value14[1])];
-  const [value7, value8] = y.hang.grip ?? [matches ? [0, 1] : null, [0, 1]];
-  const value9 = value7?.[1] === 1 && value8?.[1] === 1;
-  const apply5 = (first, second) => keyframe(apply(first), {
-    ...(value8 && first <= value8[1] ? {
+  }) : items;
+  const timeGripInterval = value => value && [hangTimeAt(value[0]), hangTimeAt(value[1])];
+  const [leftGrip, rightGrip] = recipe.hang.grip ?? [twoHanded ? [0, 1] : null, [0, 1]];
+  const bothGripToEnd = leftGrip?.[1] === 1 && rightGrip?.[1] === 1;
+  const buildHangingArmKey = (first, second) => keyframe(hangTimeAt(first), {
+    ...(rightGrip && first <= rightGrip[1] ? {
       R: [154, 10, 0, second]
     } : {}),
-    ...(matches && value7 && first <= value7[1] ? {
+    ...(twoHanded && leftGrip && first <= leftGrip[1] ? {
       L: [154, 10, 0, second]
     } : {})
   });
-  const value10 = value2 ? record.contact > 1.15 ? [.125, .75] : [.14, .5] : [1, 0];
-  const options3 = {
+  const rimLeadAndClearance = isTierThreePlusOrOop ? finishTiming.contact > 1.15 ? [.125, .75] : [.14, .5] : [1, 0];
+  const rimSettings = {
     lead: .17,
     over: .3,
-    ...y.rim
+    ...recipe.rim
   };
-  const rim = {
-    contact: options2.C,
-    off: options2.O,
-    free: motionClamp(options2.F - options2.O - .05, .12, .34),
-    hands: record.hands,
-    swing: y.hang.swing * (value2 ? 1.25 : 1),
-    ...options3,
-    lead: options3.lead > .17 ? options3.lead : Math.min(options3.lead, value10[0]),
-    over: Math.max(options3.over, value10[1]),
-    ...(y.hang.pull ? {
-      pull: y.hang.pull.map(([item3, item4]) => [apply(item3), item4])
+  const rimMotion = {
+    contact: timing.C,
+    off: timing.O,
+    free: motionClamp(timing.F - timing.O - .05, .12, .34),
+    hands: finishTiming.hands,
+    swing: recipe.hang.swing * (isTierThreePlusOrOop ? 1.25 : 1),
+    ...rimSettings,
+    lead: rimSettings.lead > .17 ? rimSettings.lead : Math.min(rimSettings.lead, rimLeadAndClearance[0]),
+    over: Math.max(rimSettings.over, rimLeadAndClearance[1]),
+    ...(recipe.hang.pull ? {
+      pull: recipe.hang.pull.map(([item2, item3]) => [hangTimeAt(item2), item3])
     } : {}),
-    ...(y.hang.grip ? {
-      grip: [apply4(value7), apply4(value8)]
+    ...(recipe.hang.grip ? {
+      grip: [timeGripInterval(leftGrip), timeGripInterval(rightGrip)]
     } : {})
   };
-  const values = y.land?.tail?.(options2) ?? [];
-  const values2 = (y.ball ?? (() => matches ? [heldBallKey(0, "r2"), heldBallKey(options2.D, "r2")] : [heldBallKey(0, "r2"), heldBallKey(value2 ? .36 : .26, "r"), heldBallKey(options2.D, "r")]))(options2);
-  const value11 = value2 && y.g !== 1 && !y.start && values2[0].by === "r2" ? [heldBallKey(0, "r"), ...(values2[1]?.by === "r" && values2[1].t < .3 ? [] : [heldBallKey(.13, "r2")]), ...values2.slice(1)] : values2;
-  const options4 = {
-    ...options2,
-    A: motionClamp((value11.find(item3 => item3.by === "r")?.t ?? 0) - .02, options2.A, options2.S - .16)
+  const landingTailKeys = recipe.land?.tail?.(timing) ?? [];
+  const baseBallKeys = (recipe.ball ?? (() => twoHanded ? [heldBallKey(0, "r2"), heldBallKey(timing.D, "r2")] : [heldBallKey(0, "r2"), heldBallKey(isTierThreePlusOrOop ? .36 : .26, "r"), heldBallKey(timing.D, "r")]))(timing);
+  const gatherBallKeys = isTierThreePlusOrOop && recipe.g !== 1 && !recipe.start && baseBallKeys[0].by === "r2" ? [heldBallKey(0, "r"), ...(baseBallKeys[1]?.by === "r" && baseBallKeys[1].t < .3 ? [] : [heldBallKey(.13, "r2")]), ...baseBallKeys.slice(1)] : baseBallKeys;
+  const freeArmTiming = {
+    ...timing,
+    A: motionClamp((gatherBallKeys.find(item2 => item2.by === "r")?.t ?? 0) - .02, timing.A, timing.S - .16)
   };
-  const value12 = y.hang.body(options2);
-  const lookup = new Map();
-  for (const item of value12) {
-    for (const item2 of Object.keys(item.pose)) {
-      if (item2 !== "pel") {
-        lookup.set(item2, Math.min(item.t, lookup.get(item2) ?? 1 / 0));
+  const hangBodyKeys = recipe.hang.body(timing);
+  const hangStartByChannel = new Map();
+  for (const hangBodyKey of hangBodyKeys) {
+    for (const item of Object.keys(hangBodyKey.pose)) {
+      if (item !== "pel") {
+        hangStartByChannel.set(item, Math.min(hangBodyKey.t, hangStartByChannel.get(item) ?? 1 / 0));
       }
     }
   }
-  const apply6 = items2 => items2.map(item3 => item3.t < options2.C + .03 ? item3 : {
-    ...item3,
-    pose: Object.fromEntries(Object.entries(item3.pose).filter(([item4]) => item3.t < (lookup.get(item4) ?? 1 / 0) - .06))
+  const trimOverlapWithHang = items => items.map(item2 => item2.t < timing.C + .03 ? item2 : {
+    ...item2,
+    pose: Object.fromEntries(Object.entries(item2.pose).filter(([item3]) => item2.t < (hangStartByChannel.get(item3) ?? 1 / 0) - .06))
   });
-  const items = y.down(options2, value9 ? 2 : 1);
-  const value13 = value8 && value8[1] < 1 ? items.find(item3 => item3.pose.R) : null;
-  const land = y.land;
-  const entry = styleHelper42(finishesHelper46(record.id, y), record.dur + (land ? Math.max(0, (values[values.length - 1]?.t ?? 0) - record.dur) : 0), () => [...(y.start ? y.start.keys(options2) : value2 ? bodyTable2[y.g] : bodyTable1[y.g][Math.floor(z / 3) % 2]), keyframe(options2.K, {
+  const descentKeys = recipe.down(timing, bothGripToEnd ? 2 : 1);
+  const skippedRightArmKey = rightGrip && rightGrip[1] < 1 ? descentKeys.find(item2 => item2.pose.R) : null;
+  const landing = recipe.land;
+  const authoredClip = styleHelper42(finishesHelper45(finishTiming.id, recipe), finishTiming.dur + (landing ? Math.max(0, (landingTailKeys[landingTailKeys.length - 1]?.t ?? 0) - finishTiming.dur) : 0), () => [...(recipe.start ? recipe.start.keys(timing) : isTierThreePlusOrOop ? bodyTable2[recipe.g] : bodyTable1[recipe.g][Math.floor(variantIndex / 3) % 2]), keyframe(timing.K, {
     hip: [unchangedChannel, unchangedChannel, -5]
-  }), keyframe(options2.C, {
+  }), keyframe(timing.C, {
     hip: [unchangedChannel, unchangedChannel, -11]
-  }), keyframe(apply(.4), {
+  }), keyframe(hangTimeAt(.4), {
     hip: [unchangedChannel, unchangedChannel, 0]
-  }), ...apply6(y.main(options2)), ...apply6(y.legs(options2)), ...(matches ? [] : (y.hang.free ?? y.arm)?.(options4) ?? []), ...apply2(value12), ...(matches && value9 ? [] : y.hang.arm(options2)), ...apply3([apply5(.36, 16), apply5(1, 12)]), ...apply3(apply2(items.filter(item3 => item3 !== value13)).map(item3 => land?.hands ? {
-    ...item3,
+  }), ...trimOverlapWithHang(recipe.main(timing)), ...trimOverlapWithHang(recipe.legs(timing)), ...(twoHanded ? [] : (recipe.hang.free ?? recipe.arm)?.(freeArmTiming) ?? []), ...orientPelvisKeys(hangBodyKeys), ...(twoHanded && bothGripToEnd ? [] : recipe.hang.arm(timing)), ...unwrapWindupKeys([buildHangingArmKey(.36, 16), buildHangingArmKey(1, 12)]), ...unwrapWindupKeys(orientPelvisKeys(descentKeys.filter(item2 => item2 !== skippedRightArmKey)).map(item2 => landing?.hands ? {
+    ...item2,
     pose: {
-      pel: item3.pose.pel,
-      sp: item3.pose.sp,
-      hd: item3.pose.hd,
-      look: item3.pose.look
+      pel: item2.pose.pel,
+      sp: item2.pose.sp,
+      hd: item2.pose.hd,
+      look: item2.pose.look
     }
-  } : item3)), ...apply3(land?.hands?.(options2) ?? []), ...(land ? [...land.legs(options2), ...apply2([keyframe(options2.F, land.at), keyframe(options2.D, land.floor)]), ...apply3(apply2(values))] : [keyframe(options2.O + (options2.F - options2.O) * .5, {
+  } : item2)), ...unwrapWindupKeys(landing?.hands?.(timing) ?? []), ...(landing ? [...landing.legs(timing), ...orientPelvisKeys([keyframe(timing.F, landing.at), keyframe(timing.D, landing.floor)]), ...unwrapWindupKeys(orientPelvisKeys(landingTailKeys))] : [keyframe(timing.O + (timing.F - timing.O) * .5, {
     ll: [40, 10, 6, 52],
     rl: [30, 11, 6, 46],
     la: [10, 0],
     ra: [14, 0]
-  }), ...apply2([keyframe(options2.F, {
+  }), ...orientPelvisKeys([keyframe(timing.F, {
     hip: [0, -5, 0],
     pel: [8, 0, 0],
     sp: [10, 0, 0],
     hd: [0, 0, 0]
   })])])]);
   return {
-    ...finishesHelper25(entry.name, entry, {
-      L: value,
-      A: options2.A,
-      C: options2.C,
-      O: options2.O,
-      F: options2.F,
-      D: options2.D,
-      rise: finishesHelper22(w, y.g, z, value2),
-      drop: y.drop,
-      ...(land ? {
-        on: land.on,
-        back: land.back
+    ...blendRimFinishRecordings(authoredClip.name, authoredClip, {
+      L: liftoffAt,
+      A: timing.A,
+      C: timing.C,
+      O: timing.O,
+      F: timing.F,
+      D: timing.D,
+      rise: finishesHelper22(persona, recipe.g, variantIndex, isTierThreePlusOrOop),
+      drop: recipe.drop,
+      ...(landing ? {
+        on: landing.on,
+        back: landing.back
       } : {}),
-      yaw: value5 ? value6 : 0,
-      pitch,
-      deep: (value2 ? .62 : .15) * (1 - .6 * motionSmoothstep(1.95, 2.15, w.def.body.height)),
-      legs: y.real?.[0] ?? (record.tier === 1 ? .7 : 0),
-      trunk: y.real?.[1] ?? (record.tier === 1 ? .3 : 0),
-      sink: (.55 + .45 * w.style.heavy) * (value2 ? 1.15 : .85)
+      yaw: turnDeg ? landingYawDeg : 0,
+      pitch: flipDeg,
+      deep: (isTierThreePlusOrOop ? .62 : .15) * (1 - .6 * motionSmoothstep(1.95, 2.15, persona.def.body.height)),
+      legs: recipe.real?.[0] ?? (finishTiming.tier === 1 ? .7 : 0),
+      trunk: recipe.real?.[1] ?? (finishTiming.tier === 1 ? .3 : 0),
+      sink: (.55 + .45 * persona.style.heavy) * (isTierThreePlusOrOop ? 1.15 : .85)
     }),
-    track: compileBallPath(value11),
-    rim,
+    track: compileBallPath(gatherBallKeys),
+    rim: rimMotion,
     planted: true,
-    sets: value5 % 360 ? 18 : 9,
-    leaves: value,
+    sets: turnDeg % 360 ? 18 : 9,
+    leaves: liftoffAt,
     vary: {
       pose: .7,
-      time: value5 || pitch || y.reach ? .3 : .7
+      time: turnDeg || flipDeg || recipe.reach ? .3 : .7
     },
-    rise: land ? land.rise : 8,
-    ...(land ? {
-      drawn: options2.F + .1
+    rise: landing ? landing.rise : 8,
+    ...(landing ? {
+      drawn: timing.F + .1
     } : {}),
-    suits: finishesTable5[y.g],
+    suits: finishesTable5[recipe.g],
     live: .4,
-    ...(y.reach ? {
-      reach: y.reach
+    ...(recipe.reach ? {
+      reach: recipe.reach
     } : {}),
-    beats: [value, options2.F],
-    face: y.face?.(options2) ?? [[0, "grit"], [options2.C - .08, "shout"], [options2.O, "grin"]]
+    beats: [liftoffAt, timing.F],
+    face: recipe.face?.(timing) ?? [[0, "grit"], [timing.C - .08, "shout"], [timing.O, "grin"]]
   };
 }
-const finishesSettings11 = {
+// Look up the pose factory for each of the 18 simulation dunk IDs so a quick slam and an extended finish retain their own gather and flight variants.
+const dunkRecipesById = {
   slam: bodyHelper112,
   hammer: bodyHelper117,
   tomahawk: bodyHelper121,
   reverse: bodyHelper125,
   pump: bodyHelper129,
-  windmill: finishesHelper29,
-  turn: finishesHelper33,
-  cradle: finishesHelper39,
-  sidedoor: finishesHelper44,
+  windmill: finishesHelper28,
+  turn: finishesHelper32,
+  cradle: finishesHelper38,
+  sidedoor: finishesHelper43,
   underpass: bodyHelper137,
   glass: bodyHelper144,
   cyclone: bodyHelper148,
@@ -1766,30 +1769,32 @@ const finishesSettings11 = {
   eclipse: bodyHelper177,
   meteor: bodyHelper182
 };
-const finishesSettings12 = {
+// Dispatch each lob finish to the factory that uses the receiver’s catch time to align the reach with the incoming ball.
+const alleyOopRecipesById = {
   oop_one: bodyHelper194,
   oop_two: finishesHelper2,
   oop_rev: finishesHelper7,
   oop_mill: finishesHelper12
 };
-const finishesHelper50 = value => {
-  const value2 = bodyHelper53(value);
-  const value3 = bodyHelper56(value, "hang", bodySettings23[value2]);
-  const value4 = bodyHelper56(value, "side", bodySettings24[value2]);
-  const value5 = bodyHelper56(value, "back", bodySettings25[value2]);
-  const callback = bodyHelper56(value, "down", bodySettings26[value2]);
-  const callback2 = bodyHelper56(value, "land", finishesSettings10[value2]);
-  const callback3 = bodyHelper56(value, "great", bodySettings22[value2]);
-  const rounded = Math.floor(value.quirk("odd") * 3);
+// Cycle through compatible hangs and descents by athlete style, preserving explicit landings and adding special landings on tier five and the athlete’s chosen subset of tier four.
+const createDunkStyleSelector = persona => {
+  const styleGroup = bodyHelper53(persona);
+  const nextFrontHang = bodyHelper56(persona, "hang", bodySettings23[styleGroup]);
+  const nextSideHang = bodyHelper56(persona, "side", bodySettings24[styleGroup]);
+  const nextBackHang = bodyHelper56(persona, "back", bodySettings25[styleGroup]);
+  const nextDescent = bodyHelper56(persona, "down", bodySettings26[styleGroup]);
+  const nextLandingRecording = bodyHelper56(persona, "land", finishesSettings10[styleGroup]);
+  const nextSpecialLanding = bodyHelper56(persona, "great", bodySettings22[styleGroup]);
+  const specialLandingIndexMod3 = Math.floor(persona.quirk("odd") * 3);
   return (x, y, z) => {
     const hands = y.hands;
-    const value6 = y.tier ?? 0;
-    const land = x.land ?? (value6 === 5 || value6 === 4 && z % 3 === rounded ? callback3(value8 => !(x.wind && value8.shoots)) : undefined);
-    const value7 = x.turn ?? 0;
+    const value = y.tier ?? 0;
+    const land = x.land ?? (value === 5 || value === 4 && z % 3 === specialLandingIndexMod3 ? nextSpecialLanding(value3 => !(x.wind && value3.shoots)) : undefined);
+    const value2 = x.turn ?? 0;
     return {
-      hang: (value7 === -90 ? value4 : Math.abs(value7) % 360 > 90 ? value5 : value3)(value8 => (!value8.hands || value8.hands === hands) && !(value8.free && x.arm === bodyHelper13)),
-      down: callback(),
-      drop: land ? null : callback2(),
+      hang: (value2 === -90 ? nextSideHang : Math.abs(value2) % 360 > 90 ? nextBackHang : nextFrontHang)(value3 => (!value3.hands || value3.hands === hands) && !(value3.free && x.arm === bodyHelper13)),
+      down: nextDescent(),
+      drop: land ? null : nextLandingRecording(),
       ...x,
       ...(land ? {
         land
@@ -1797,34 +1802,34 @@ const finishesHelper50 = value => {
     };
   };
 };
-const finishesHelper51 = (x, items, callback) => {
-  const callback2 = finishesHelper50(x);
-  return items.map(item => callback(item).map((item2, index) => finishesHelper49(item, callback2(item2, item, index), index, x)));
+const finishesHelper48 = (x, items, callback) => {
+  const dunkStyleSelector = createDunkStyleSelector(x);
+  return items.map(item => callback(item).map((item2, index) => buildRimFinishMotion(item, dunkStyleSelector(item2, item, index), index, x)));
 };
-const finishesHelper52 = (first, second) => {
+const finishesHelper49 = (first, second) => {
   const lookup = new Map();
   for (const item of second) {
     const value = ((item.turn ?? 0) % 360 + 360) % 360;
-    lookup.set(value, [...(lookup.get(value) ?? []), finishesHelper46(first, item)]);
+    lookup.set(value, [...(lookup.get(value) ?? []), finishesHelper45(first, item)]);
   }
   return [...lookup];
 };
-const finishesHelper53 = value => finishesHelper51(value, dunks, record => finishesSettings11[record.id](value));
-const finishesHelper54 = value => finishesHelper51(value, alleyOops.map(item => ({
+const finishesHelper50 = value => finishesHelper48(value, dunks, record => dunkRecipesById[record.id](value));
+const finishesHelper51 = value => finishesHelper48(value, alleyOops.map(item => ({
   ...item,
   tier: undefined
-})), record => finishesSettings12[record.id](value, record.catchAt));
-const finishesHelper55 = value => {
+})), record => alleyOopRecipesById[record.id](value, record.catchAt));
+const finishesHelper52 = value => {
   const callback = bodyHelper157(value);
-  return dunks.map(record => callback(record, finishesHelper52(record.id, finishesSettings11[record.id](value))));
+  return dunks.map(record => callback(record, finishesHelper49(record.id, dunkRecipesById[record.id](value))));
 };
-const finishesHelper56 = value => {
+const finishesHelper53 = value => {
   const callback = bodyHelper157(value);
-  return alleyOops.map(record => callback(record, finishesHelper52(record.id, finishesSettings12[record.id](value, record.catchAt))));
+  return alleyOops.map(record => callback(record, finishesHelper49(record.id, alleyOopRecipesById[record.id](value, record.catchAt))));
 };
 const finishesResult1 = Object.fromEntries(emotes.map(record => [record.id, record.dur]));
 const finishesLimit2 = 9;
-const finishesSettings13 = {
+const finishesSettings11 = {
   hip: [2.6, -2, 0],
   pel: [2, -6, -4],
   sp: [0, 8, 5],
@@ -1839,7 +1844,7 @@ const finishesSettings13 = {
   lc: [0, 0],
   rc: [0, 0]
 };
-const finishesHelper57 = (value, value2, values, steps, value3 = {}) => {
+const finishesHelper54 = (value, value2, values, steps, value3 = {}) => {
   const {
     likes: value32 = "",
     ...value33
@@ -1850,7 +1855,7 @@ const finishesHelper57 = (value, value2, values, steps, value3 = {}) => {
   return {
     clip: {
       ...createSparsePoseClip(value2, value5, values, {
-        base: finishesSettings13
+        base: finishesSettings11
       }),
       dur
     },
@@ -1869,48 +1874,48 @@ const finishesHelper57 = (value, value2, values, steps, value3 = {}) => {
 };
 const finishesTable6 = [createScriptedStep("L", 0, .2, 7.5, 4, 14, 4), createScriptedStep("R", .12, .34, -7.5, -3, -20, 4)];
 const finishesTable7 = [createScriptedStep("L", 0, .2, 17, 1, 28, 5), createScriptedStep("R", .06, .26, -17, -1, -28, 5)];
-const finishesHelper58 = value => [createScriptedStep("L", value, value + .2, 8, 3, 16, 4), createScriptedStep("R", value + .14, value + .36, -8, -3, -20, 4)];
-const finishesSettings14 = {
+const finishesHelper55 = value => [createScriptedStep("L", value, value + .2, 8, 3, 16, 4), createScriptedStep("R", value + .14, value + .36, -8, -3, -20, 4)];
+const finishesSettings12 = {
   on: "head",
   at: [[-1.2, .2, 11.6]],
   n: [-.35, -.2, .9],
   f: [.12, .98, .1],
   e: [-.75, -.75, .2]
 };
-const finishesSettings15 = {
+const finishesSettings13 = {
   on: "head",
   at: [[-1.6, 2.4, 12]],
   n: [-.45, -.3, .85],
   f: [.3, .9, -.1],
   e: [-.85, -.55, .2]
 };
-const finishesSettings16 = {
+const finishesSettings14 = {
   on: "head",
   at: [[-9, 4.6, 7]],
   n: [-1, .1, .35],
   f: [.15, .85, -.45],
   e: [-.8, -.6, .25]
 };
-const finishesSettings17 = {
+const finishesSettings15 = {
   on: "head",
   at: [[-3.6, 4.6, 13]],
   n: [-.3, .2, .9],
   f: [.75, .6, -.3],
   e: [-.9, -.4, .2]
 };
-const finishesSettings18 = {
+const finishesSettings16 = {
   on: "chest",
   at: [[-8.5, 1.5, 12]],
   n: [-.3, .1, 1],
   f: [-1, .15, -.3]
 };
-const finishesSettings19 = {
+const finishesSettings17 = {
   on: "chest",
   at: [[8.5, 5, 14]],
   n: [.3, .2, 1],
   f: [1, .2, -.35]
 };
-const finishesResult2 = finishesHelper57("switch", "switch", [keyframe(0, {
+const finishesResult2 = finishesHelper54("switch", "switch", [keyframe(0, {
   hd: [0, -6, 0]
 }), keyframe(.15, {
   hip: [1, -4, 0],
@@ -1977,7 +1982,7 @@ const finishesResult2 = finishesHelper57("switch", "switch", [keyframe(0, {
   face: [[0, "smug"], [.7, "grit"], [1, "smug"]],
   touch: [touchWindow(0, .3, finishesLimit2, highHipTargets[0], .22)]
 });
-const finishesResult3 = finishesHelper57("switch", "switch:lamps", [keyframe(0, {}), keyframe(.13, {
+const finishesResult3 = finishesHelper54("switch", "switch:lamps", [keyframe(0, {}), keyframe(.13, {
   hip: [0, -5, 0],
   pel: [6, 0, 0],
   sp: [9, 0, 0],
@@ -2048,7 +2053,7 @@ const finishesResult3 = finishesHelper57("switch", "switch:lamps", [keyframe(0, 
   beats: [.32, .7, 1.19],
   face: [[0, "smug"], [1.05, "grit"], [1.4, "grin"]]
 });
-const finishesResult4 = finishesHelper57("dimmer", "dimmer", [keyframe(0, {}), keyframe(.24, {
+const finishesResult4 = finishesHelper54("dimmer", "dimmer", [keyframe(0, {}), keyframe(.24, {
   hip: [0, -.6, 0],
   pel: [-2, 0, 0],
   sp: [-7, -10, 0],
@@ -2092,9 +2097,9 @@ const finishesResult4 = finishesHelper57("dimmer", "dimmer", [keyframe(0, {}), k
 })], [createScriptedStep("L", 0, .2, 12, 3, 20, 4), createScriptedStep("R", .1, .32, -12, -2, -22, 4)], {
   likes: "whistle ohm",
   face: [[0, "neutral"], [1.3, "smug"]],
-  touch: [touchWindow(0, .3, 1.3, highHipTargets[0], .22), touchWindow(0, 1.4, finishesLimit2, kneeTargets[0], .24), touchWindow(1, 1.44, finishesLimit2, finishesSettings14, .2)]
+  touch: [touchWindow(0, .3, 1.3, highHipTargets[0], .22), touchWindow(0, 1.4, finishesLimit2, kneeTargets[0], .24), touchWindow(1, 1.44, finishesLimit2, finishesSettings12, .2)]
 });
-const finishesResult5 = finishesHelper57("dimmer", "dimmer:candle", [keyframe(0, {}), keyframe(.3, {
+const finishesResult5 = finishesHelper54("dimmer", "dimmer:candle", [keyframe(0, {}), keyframe(.3, {
   hip: [2.4, -2, 0],
   pel: [2, -8, -4],
   sp: [4, 4, 4],
@@ -2159,7 +2164,7 @@ const finishesResult6 = (() => {
     n: [value, .35, 0],
     f: [-value * .3, 1, -.1]
   });
-  return finishesHelper57("crown", "crown", [keyframe(0, {}), keyframe(.13, {
+  return finishesHelper54("crown", "crown", [keyframe(0, {}), keyframe(.13, {
     hip: [0, -6, 0],
     pel: [8, 0, 0],
     sp: [8, 0, 0],
@@ -2220,7 +2225,7 @@ const finishesResult6 = (() => {
     touch: [touchWindow(0, .74, 1.18, apply(1), .3), touchWindow(1, .74, 1.18, apply(-1), .3)]
   });
 })();
-const finishesResult7 = finishesHelper57("crown", "crown:found", [keyframe(0, {
+const finishesResult7 = finishesHelper54("crown", "crown:found", [keyframe(0, {
   hd: [8, -14, 0]
 }), keyframe(.34, {
   hip: [-5, -23, -3],
@@ -2320,7 +2325,7 @@ const finishesResult8 = (() => {
     f: [-value * .85, -.2, .5],
     e: [value, .1, 0]
   });
-  return finishesHelper57("sweep", "sweep", [keyframe(0, {
+  return finishesHelper54("sweep", "sweep", [keyframe(0, {
     ...apply(-5),
     hip: [-5, -5, 0]
   }), keyframe(.18, apply(-7)), keyframe(.42, apply2(-1), "hit"), keyframe(.62, apply(0)), keyframe(.84, apply2(6), "hit"), keyframe(1.02, apply(6)), keyframe(1.2, apply2(12), "hit"), keyframe(1.5, {
@@ -2353,7 +2358,7 @@ const finishesResult8 = (() => {
     }), touchWindow(0, 1.46, finishesLimit2, apply3(1), .2), touchWindow(1, 1.5, finishesLimit2, apply3(-1), .2)]
   });
 })();
-const finishesResult9 = finishesHelper57("sweep", "sweep:counter", [keyframe(0, {}), keyframe(.18, {
+const finishesResult9 = finishesHelper54("sweep", "sweep:counter", [keyframe(0, {}), keyframe(.18, {
   hip: [2, -2, 0],
   sp: [2, 8, 2],
   hd: [6, 12, 0],
@@ -2440,7 +2445,7 @@ const finishesResult9 = finishesHelper57("sweep", "sweep:counter", [keyframe(0, 
   hd: [-12, -6, 7],
   R: [14, 28, 6, 46],
   hip: [3.4, -2.4, 0]
-})], [createScriptedStep("L", 0, .2, 12, 4, 18, 4), createScriptedStep("R", .14, .38, -13, 1, -22, 4), ...finishesHelper58(1.58)], {
+})], [createScriptedStep("L", 0, .2, 12, 4, 18, 4), createScriptedStep("R", .14, .38, -13, 1, -22, 4), ...finishesHelper55(1.58)], {
   likes: "bigbatch",
   beats: [1.56],
   face: [[0, "focus"], [1.5, "grin"]],
@@ -2452,7 +2457,7 @@ const finishesResult9 = finishesHelper57("sweep", "sweep:counter", [keyframe(0, 
     e: [-.9, -.4, .3]
   }, .16), touchWindow(1, 1.82, 1.98, bicepTarget, .18), touchWindow(0, 1.76, finishesLimit2, highHipTargets[0], .2)]
 });
-const finishesResult10 = finishesHelper57("bow", "bow", [keyframe(0, {}), keyframe(.3, {
+const finishesResult10 = finishesHelper54("bow", "bow", [keyframe(0, {}), keyframe(.3, {
   hip: [2, -1.4, 1],
   pel: [-3, 0, 0],
   sp: [-9, -4, 0],
@@ -2522,7 +2527,7 @@ const finishesResult10 = finishesHelper57("bow", "bow", [keyframe(0, {}), keyfra
     f: [-1, .1, -.1]
   }, .24)]
 });
-const finishesResult11 = finishesHelper57("bow", "bow:curtain", [keyframe(0, {}), keyframe(.22, {
+const finishesResult11 = finishesHelper54("bow", "bow:curtain", [keyframe(0, {}), keyframe(.22, {
   hip: [1, -4, 0],
   pel: [4, 0, 0],
   sp: [8, 0, 0],
@@ -2586,8 +2591,8 @@ const finishesResult11 = finishesHelper57("bow", "bow:curtain", [keyframe(0, {})
     k: 0
   }))
 });
-const finishesHelper59 = (first, second) => pairedArms([4, second, 88, first], [-64, 24, 0], [80, 30], [8, -8]);
-const finishesHelper60 = (first, second) => ({
+const finishesHelper56 = (first, second) => pairedArms([4, second, 88, first], [-64, 24, 0], [80, 30], [8, -8]);
+const finishesHelper57 = (first, second) => ({
   hip: [0, second, 1],
   pel: [22, 0, 0],
   sp: [30, 0, 0],
@@ -2600,7 +2605,7 @@ const finishesResult12 = bothHands(0, 0, [1, -1].map(item => ({
   n: [item * .1, .75, .6],
   f: [-item, -.35, .1]
 })), .12);
-const finishesResult13 = finishesHelper57("flex", "flex", [keyframe(0, {
+const finishesResult13 = finishesHelper54("flex", "flex", [keyframe(0, {
   ...pairedArms([30, 34, 20, 60], [0, 0, 0], [60, 20])
 }), keyframe(.1, {
   hip: [0, -7, 0],
@@ -2612,27 +2617,27 @@ const finishesResult13 = finishesHelper57("flex", "flex", [keyframe(0, {
   pel: [-2, 0, 0],
   sp: [-9, 0, 0],
   hd: [-6, 0, 0],
-  ...finishesHelper59(86, 96)
+  ...finishesHelper56(86, 96)
 }, "hit"), keyframe(.42, {
   hd: [-6, -24, -4],
   look: .3,
   hip: [-3, -3, 0],
   sp: [-8, -4, -6],
-  ...finishesHelper59(108, 99)
+  ...finishesHelper56(108, 99)
 }), keyframe(.58, {
   hd: [-6, 24, 4],
   hip: [3, -3, 0],
   sp: [-8, 4, 6],
-  ...finishesHelper59(98, 95)
+  ...finishesHelper56(98, 95)
 }), keyframe(.68, {
   hd: [-10, 0, 0],
   look: 1,
-  ...finishesHelper59(114, 104),
+  ...finishesHelper56(114, 104),
   hip: [0, .4, 0],
   pel: [-3, 0, 0],
   sp: [-12, 0, 0]
-}, "out"), keyframe(.91, finishesHelper60(74, -14), "hit"), keyframe(1.01, finishesHelper60(82, -12)), keyframe(1.09, finishesHelper60(74, -14)), keyframe(1.16, finishesHelper60(82, -12)), keyframe(1.25, finishesHelper60(76, -14)), keyframe(1.36, {
-  ...finishesHelper60(80, -12.4),
+}, "out"), keyframe(.91, finishesHelper57(74, -14), "hit"), keyframe(1.01, finishesHelper57(82, -12)), keyframe(1.09, finishesHelper57(74, -14)), keyframe(1.16, finishesHelper57(82, -12)), keyframe(1.25, finishesHelper57(76, -14)), keyframe(1.36, {
+  ...finishesHelper57(80, -12.4),
   hd: [-26, 12, 0]
 }), keyframe(1.62, {
   hd: [-24, -12, 0]
@@ -2682,7 +2687,7 @@ const finishesResult14 = (() => {
     hd: [-2, 44, 8],
     look: 0
   };
-  return finishesHelper57("flex", "flex:introduce", [keyframe(0, {}), keyframe(.12, {
+  return finishesHelper54("flex", "flex:introduce", [keyframe(0, {}), keyframe(.12, {
     hip: [-1, -5, 0],
     sp: [6, 4, 0],
     R: [20, 34, 10, 30],
@@ -2748,7 +2753,7 @@ const finishesResult15 = (() => {
     hd: [-14, 0, 0],
     ...pairedArms([70, 86, 54, 74], [-88, -28, 0], [4, -24], [14, 0])
   };
-  return finishesHelper57("crowd", "crowd", [keyframe(0, {
+  return finishesHelper54("crowd", "crowd", [keyframe(0, {
     ...options2,
     hip: [0, -5, 0]
   }), keyframe(.15, options2), keyframe(.36, options3, "out"), keyframe(.52, {
@@ -2807,7 +2812,7 @@ const finishesResult15 = (() => {
     touch: [touchWindow(1, 1.3, finishesLimit2, cheekTargets[1], .18), touchWindow(0, 1.3, finishesLimit2, highHipTargets[0], .18)]
   });
 })();
-const finishesResult16 = finishesHelper57("crowd", "crowd:conductor", [keyframe(0, {}), keyframe(.17, {
+const finishesResult16 = finishesHelper54("crowd", "crowd:conductor", [keyframe(0, {}), keyframe(.17, {
   hip: [5, -6, 0],
   pel: [6, 14, -6],
   sp: [9, 22, 7],
@@ -2935,7 +2940,7 @@ const finishesResult17 = (() => {
     hd: [-10, 14, 9]
   }));
   items2.push(createScriptedStep("L", 1.8, 2.03, 9, 3, 20, 4, 24), createScriptedStep("R", 2.06, 2.28, -9, -3, -22, 4, 24));
-  return finishesHelper57("twostep", "twostep", items, items2, {
+  return finishesHelper54("twostep", "twostep", items, items2, {
     likes: "satellite redwood",
     face: "grin",
     vary: {
@@ -2952,7 +2957,7 @@ const finishesResult18 = (() => {
     rc: value2 > 0 ? [-2, -4] : [8, 6]
   });
   const value = pairedArms([24, 84, 6, 16], [40, -20, 0], [8, -16], [6, -4]);
-  return finishesHelper57("twostep", "twostep:heels", [keyframe(0, {
+  return finishesHelper54("twostep", "twostep:heels", [keyframe(0, {
     hip: [0, -6, 0],
     pel: [4, 0, 0],
     sp: [4, 0, 0],
@@ -3060,7 +3065,7 @@ const finishesResult19 = (() => {
     n: [value * .15, 1, .35],
     f: [value, .1, -.35]
   });
-  return finishesHelper57("brush", "brush", [keyframe(0, {}), keyframe(.19, {
+  return finishesHelper54("brush", "brush", [keyframe(0, {}), keyframe(.19, {
     ...options4,
     ...options2
   }, "out"), keyframe(.32, {
@@ -3110,7 +3115,7 @@ const finishesResult19 = (() => {
     touch: [touchWindow(1, .21, .31, apply(1), .16), touchWindow(1, .47, .58, apply(1), .09), touchWindow(0, .99, 1.13, apply(-1), .18)]
   });
 })();
-const finishesResult20 = finishesHelper57("brush", "brush:done", [keyframe(0, {}), keyframe(.17, {
+const finishesResult20 = finishesHelper54("brush", "brush:done", [keyframe(0, {}), keyframe(.17, {
   hip: [0, -4, 0],
   sp: [5, 0, 0],
   hd: [6, 0, 0],
@@ -3192,7 +3197,7 @@ const finishesResult20 = finishesHelper57("brush", "brush:done", [keyframe(0, {}
     e: [-.85, -.5, .2]
   }, [.6, -3.4, 0], 2), .12), touchWindow(0, 1.2, finishesLimit2, highHipTargets[0], .2)]
 });
-const finishesHelper61 = value => {
+const finishesHelper58 = value => {
   const items = [108, 12, -6, 20];
   const items2 = [2, 16, -16, 88];
   return {
@@ -3211,7 +3216,7 @@ const finishesHelper61 = value => {
     rc: value > 0 ? [0, 0] : [10, 4]
   };
 };
-const finishesResult21 = finishesHelper57("kite", "kite", [keyframe(0, {}), keyframe(.22, finishesHelper61(1)), keyframe(.42, finishesHelper61(-1)), keyframe(.62, finishesHelper61(1)), keyframe(.8, finishesHelper61(-1)), keyframe(.98, finishesHelper61(1)), keyframe(1.3, {
+const finishesResult21 = finishesHelper54("kite", "kite", [keyframe(0, {}), keyframe(.22, finishesHelper58(1)), keyframe(.42, finishesHelper58(-1)), keyframe(.62, finishesHelper58(1)), keyframe(.8, finishesHelper58(-1)), keyframe(.98, finishesHelper58(1)), keyframe(1.3, {
   hip: [1, -5, -6],
   pel: [-10, -4, -3],
   sp: [-14, -10, -4],
@@ -3250,8 +3255,8 @@ const finishesResult21 = finishesHelper57("kite", "kite", [keyframe(0, {}), keyf
     e: [-.9, 0, .4]
   }, .2)]
 });
-const finishesResult22 = finishesHelper57("kite", "kite:cut", [keyframe(0, {}), keyframe(.17, {
-  ...finishesHelper61(-1),
+const finishesResult22 = finishesHelper54("kite", "kite:cut", [keyframe(0, {}), keyframe(.17, {
+  ...finishesHelper58(-1),
   R: [138, 14, -6, 16],
   hip: [0, -3, -4]
 }), keyframe(.33, {
@@ -3328,7 +3333,7 @@ const finishesResult22 = finishesHelper57("kite", "kite:cut", [keyframe(0, {}), 
   rw: [10, 0, -26]
 }), keyframe(2.3, {
   rw: [10, 0, 24]
-})], [createScriptedStep("R", 0, .2, -9, -15, -34, 4), createScriptedStep("L", .12, .3, 6, 5, 6, 3), createScriptedStep("L", .7, .88, 11, 7, 10, 4), createScriptedStep("R", .76, .96, -12, -16, -40, 4), ...finishesHelper58(1.1)], {
+})], [createScriptedStep("R", 0, .2, -9, -15, -34, 4), createScriptedStep("L", .12, .3, 6, 5, 6, 3), createScriptedStep("L", .7, .88, 11, 7, 10, 4), createScriptedStep("R", .76, .96, -12, -16, -40, 4), ...finishesHelper55(1.1)], {
   likes: "pipa",
   beats: [.33, .52, .88],
   face: [[0, "focus"], [.8, "shout"], [1.2, "grin"]],
@@ -3381,8 +3386,8 @@ const finishesResult23 = (() => {
     hd: [0, 14, 8],
     R: [40, 50, 0, 40],
     rw: [20, 40, 0]
-  }, "whip"), keyframe(2.5, finishesSettings13));
-  return finishesHelper57("swim", "swim", items, [createScriptedStep("L", 0, .18, 7, 8, 8, 4), createScriptedStep("R", .06, .28, -8, -12, -16, 4), ...finishesHelper58(1.5)], {
+  }, "whip"), keyframe(2.5, finishesSettings11));
+  return finishesHelper54("swim", "swim", items, [createScriptedStep("L", 0, .18, 7, 8, 8, 4), createScriptedStep("R", .06, .28, -8, -12, -16, 4), ...finishesHelper55(1.5)], {
     likes: "lanes",
     face: [[0, "focus"], [1.5, "grin"]],
     vary: {
@@ -3399,7 +3404,7 @@ const finishesResult23 = (() => {
     }, .16)]
   });
 })();
-const finishesResult24 = finishesHelper57("swim", "swim:under", [keyframe(0, {}), keyframe(.13, {
+const finishesResult24 = finishesHelper54("swim", "swim:under", [keyframe(0, {}), keyframe(.13, {
   hip: [0, -4, 0],
   sp: [6, 0, 0],
   L: [40, 40, 0, 40]
@@ -3480,9 +3485,9 @@ const finishesResult24 = finishesHelper57("swim", "swim:under", [keyframe(0, {})
   likes: "riptide",
   beats: [1.58],
   face: [[0, "neutral"], [1.45, "shout"], [1.8, "grin"]],
-  touch: [touchWindow(1, .34, 1.4, finishesSettings15, .2)]
+  touch: [touchWindow(1, .34, 1.4, finishesSettings13, .2)]
 });
-const finishesResult25 = finishesHelper57("phone", "phone", [keyframe(0, {}), keyframe(.24, {
+const finishesResult25 = finishesHelper54("phone", "phone", [keyframe(0, {}), keyframe(.24, {
   hip: [3.6, -2, 0],
   pel: [2, -4, -5],
   sp: [2, 4, -4],
@@ -3554,9 +3559,9 @@ const finishesResult25 = finishesHelper57("phone", "phone", [keyframe(0, {}), ke
   likes: "extraspicy",
   beats: [1.23],
   face: [[0, "focus"], [.8, "smug"], [1.08, "shout"], [1.4, "smug"]],
-  touch: [touchWindow(1, .24, .88, finishesSettings16, .18), touchWindow(0, .26, .94, highHipTargets[0], .18)]
+  touch: [touchWindow(1, .24, .88, finishesSettings14, .18), touchWindow(0, .26, .94, highHipTargets[0], .18)]
 });
-const finishesResult26 = finishesHelper57("phone", "phone:foryou", [keyframe(0, {}), keyframe(.26, {
+const finishesResult26 = finishesHelper54("phone", "phone:foryou", [keyframe(0, {}), keyframe(.26, {
   hip: [-4, -4, 0],
   pel: [6, 6, 6],
   sp: [9, 4, -9],
@@ -3622,9 +3627,9 @@ const finishesResult26 = finishesHelper57("phone", "phone:foryou", [keyframe(0, 
   likes: "antenna",
   beats: [1.56],
   face: [[0, "focus"], [.8, "shock"], [1.1, "grin"]],
-  touch: [touchWindow(1, .26, .96, finishesSettings16, .2), touchWindow(0, .28, .68, cheekTargets[0], .2), touchWindow(0, 1.16, finishesLimit2, highHipTargets[0], .2)]
+  touch: [touchWindow(1, .26, .96, finishesSettings14, .2), touchWindow(0, .28, .68, cheekTargets[0], .2), touchWindow(0, 1.16, finishesLimit2, highHipTargets[0], .2)]
 });
-const finishesResult27 = finishesHelper57("stare", "stare", [keyframe(0, {
+const finishesResult27 = finishesHelper54("stare", "stare", [keyframe(0, {
   pel: [2, -24, 0],
   sp: [2, -10, 0],
   hd: [4, -10, 0]
@@ -3675,9 +3680,9 @@ const finishesResult27 = finishesHelper57("stare", "stare", [keyframe(0, {
 })], [createScriptedStep("L", .02, .26, 11, 1, 20, 4), createScriptedStep("R", .16, .42, -11, -1, -20, 4)], {
   likes: "ladeira zero",
   live: .7,
-  touch: [touchWindow(0, .58, finishesLimit2, finishesSettings18, .26), touchWindow(1, .66, finishesLimit2, finishesSettings19, .28)]
+  touch: [touchWindow(0, .58, finishesLimit2, finishesSettings16, .26), touchWindow(1, .66, finishesLimit2, finishesSettings17, .28)]
 });
-const finishesResult28 = finishesHelper57("stare", "stare:eyes", [keyframe(0, {}), keyframe(.34, {
+const finishesResult28 = finishesHelper54("stare", "stare:eyes", [keyframe(0, {}), keyframe(.34, {
   hip: [2, -4, 1],
   pel: [4, -6, -4],
   sp: [6, 2, 4],
@@ -3736,9 +3741,9 @@ const finishesResult28 = finishesHelper57("stare", "stare:eyes", [keyframe(0, {}
   likes: "blackice",
   beats: [.78],
   face: [[0, "neutral"], [.7, "grit"], [1.2, "smug"]],
-  touch: [touchWindow(1, .34, .64, finishesSettings17, .22), touchWindow(0, .32, finishesLimit2, foldedHandTargets[0], .26)]
+  touch: [touchWindow(1, .34, .64, finishesSettings15, .22), touchWindow(0, .32, finishesLimit2, foldedHandTargets[0], .26)]
 });
-const finishesResult29 = finishesHelper57("salute", "salute", [keyframe(0, {}), keyframe(.24, {
+const finishesResult29 = finishesHelper54("salute", "salute", [keyframe(0, {}), keyframe(.24, {
   hip: [0, .4, 0],
   pel: [-1, 0, 0],
   sp: [-7, 0, 0],
@@ -3800,7 +3805,7 @@ const finishesResult29 = finishesHelper57("salute", "salute", [keyframe(0, {}), 
     e: [-.9, .05, .35]
   }, .2), touchWindow(0, .88, finishesLimit2, highHipTargets[0], .18)]
 });
-const finishesResult30 = finishesHelper57("salute", "salute:dispatch", [keyframe(0, {}), keyframe(.22, {
+const finishesResult30 = finishesHelper54("salute", "salute:dispatch", [keyframe(0, {}), keyframe(.22, {
   hip: [3, -2.4, 0],
   pel: [2, 0, -5],
   sp: [6, 6, 5],
@@ -3925,7 +3930,7 @@ const finishesResult31 = (() => {
     suits: (first, second) => first.over && second.def.id === "ohm" ? 1e3 : 0
   };
 })();
-const finishesSettings20 = {
+const finishesSettings18 = {
   switch: [finishesResult2, finishesResult3],
   dimmer: [finishesResult4, finishesResult5, finishesResult31],
   crown: [finishesResult6, finishesResult7],
@@ -3941,19 +3946,19 @@ const finishesSettings20 = {
   stare: [finishesResult27, finishesResult28],
   salute: [finishesResult29, finishesResult30]
 };
-const finishesHelper62 = value => emotes.map(record => finishesSettings20[record.id]);
+const finishesHelper59 = value => emotes.map(record => finishesSettings18[record.id]);
 const finishesResult32 = Object.fromEntries(passes.map(record => [record.id, record]));
-const finishesSettings22 = {
+const finishesSettings20 = {
   rf: [14, -20],
   lf: [22, -8]
 };
 const finishesTable8 = [rightArm + wristYaw, rightArm + wristRoll, leftArm + wristYaw, leftArm + wristRoll];
-function finishesHelper63(x, y, z, w) {
+function finishesHelper60(x, y, z, w) {
   const {
     dur,
     release
   } = finishesResult32[x];
-  const record = finishesSettings21[z];
+  const record = finishesSettings19[z];
   const value = !!record.left != !!w.flip;
   const arms = w.arms;
   const value2 = arms && !w.run ? record.body ?? record.go : record.go;
@@ -3964,7 +3969,7 @@ function finishesHelper63(x, y, z, w) {
   const value4 = w.turn ?? 1;
   const float64Array = new Float64Array(makePose({}).length);
   const value5 = w.score ? createChannelClip(`${y}:hands`, value3, w.score, {
-    base: finishesSettings22
+    base: finishesSettings20
   }) : null;
   const shape = (first, second) => {
     first[pelvisYaw] *= value4;
@@ -4037,7 +4042,7 @@ function finishesHelper63(x, y, z, w) {
     head: .5
   } : undefined;
   const options2 = {
-    base: finishesSettings22,
+    base: finishesSettings20,
     own: finishesTable8,
     shape
   };
@@ -4092,7 +4097,7 @@ function finishesHelper63(x, y, z, w) {
     ...w.more
   };
 }
-function finishesHelper64(x, y, z, w) {
+function finishesHelper61(x, y, z, w) {
   const dur = x.clip.dur;
   const release = x.release;
   const tail = Math.max(.1, (z[2] - z[1] - (dur - release)) / 1.1);
@@ -4103,7 +4108,7 @@ function finishesHelper64(x, y, z, w) {
   const text = `${x.clip.name}:${y}${w.flip ? "~" : ""}${w.run ? ">" : ""}`;
   const take = contactsHelper1(y, [[z[0], 0], [z[1], release], [z[1] + dur - release, dur], [z[2], value]], !!w.flip);
   const options2 = {
-    base: finishesSettings22,
+    base: finishesSettings20,
     own: finishesTable8,
     shape: (first, second) => {
       sampleKeyframes(x.clip, Math.min(second, dur + (x.tail || 0)), float64Array);
@@ -4185,11 +4190,11 @@ function finishesHelper64(x, y, z, w) {
     }
   };
 }
-function finishesHelper65(x, y, z = {}) {
+function finishesHelper62(x, y, z = {}) {
   const {
     id,
     go
-  } = finishesSettings21[x];
+  } = finishesSettings19[x];
   const value = z.hold ?? .06;
   const value2 = x === "two" ? .33 : .29;
   const value3 = value2 + .13;
@@ -4202,12 +4207,12 @@ function finishesHelper65(x, y, z = {}) {
     rf: [[0, [12, -22]], [y + .05, [2, -32]], [y + .18 + value, [10, -22]], [y + .4 + value, [26, -4]]],
     lf: [[0, [12, -22]], [y + .05, [2, -32]], [y + .16 + value, [10, -22]], [y + .37 + value, [26, -4]]]
   }, {
-    base: finishesSettings22
+    base: finishesSettings20
   });
   const float64Array = new Float64Array(makePose({}).length);
   return {
     clip: contactsHelper2(`arms:${x}${y}${value}${value5}${value6}${z.mirror ? "~" : ""}`, value4, contactsHelper1(id, [[.005, 0], [go, y], [value2, y + (value2 - go) + value], [value3, y + (value3 - go) + value + .03], [value3 + .2, y + (value3 - go) + value + .23]], !!z.mirror), {
-      base: finishesSettings22,
+      base: finishesSettings20,
       own: finishesTable8,
       shape: (first, second) => {
         sampleKeyframes(channelClip, second, float64Array);
@@ -4226,25 +4231,25 @@ function finishesHelper65(x, y, z = {}) {
     down: z.down
   };
 }
-const finishesHelper66 = (first, second) => createChannelClip("arms:push", second, {
+const finishesHelper63 = (first, second) => createChannelClip("arms:push", second, {
   R: [[0, [26, 34, -30, 122]], [first * .45, [26, 50, -14, 138], "out"], [first, [80, 18, -8, 16], "whip"], [first + .055, [92, 18, -6, 3], "out"], [first + .18, [88, 20, -6, 8]], [first + .36, [50, 18, 0, 30]], [second, [14, 14, 0, 32]]],
   rw: [[0, [40, -40, 0]], [first * .45, [66, -66, 0]], [first, [84, -40, 0]], [first + .05, [90, 46, 0], "hit"], [first + .2, [88, 52, 0]], [first + .42, [40, 10, 0]], [second, [20, 4, 0]]],
   rf: [[0, [12, -22]], [first + .05, [4, -28]], [first + .22, [16, -16]], [first + .5, [26, -4]]],
   rc: [[0, [0, -4]], [first * .45, [6, -11]], [first + .03, [4, 18]], [first + .2, [4, 12]], [first + .42, [0, 0]]]
 });
-const finishesHelper67 = (first, second) => ({
+const finishesHelper64 = (first, second) => ({
   rw: [[0, [40, -48, 0]], [first * .7, [50, -64, 0]], [first, [60, -24, 0]], [first + .045, [70, 44, 0], "hit"], [first + .2, [70, 50, 0]], [first + .45, [40, 12, 0]], [second, [20, 4, 0]]],
   rf: [[0, [12, -22]], [first, [6, -26]], [first + .1, [22, -10]], [second, [28, -2]]],
   lw: [[0, [20, -14, 0]], [first, [10, -10, 0]], [second, [14, 4, 0]]],
   lf: [[0, [18, -14]], [first, [12, -18]], [second, [28, -2]]]
 });
-const finishesHelper68 = (first, second) => ({
+const finishesHelper65 = (first, second) => ({
   rw: [[0, [-30, -34, 0]], [first * .7, [-40, -40, 0]], [first, [-50, -10, 0]], [first + .05, [-50, 34, 0], "hit"], [first + .22, [-40, 36, 0]], [first + .5, [0, 8, 0]], [second, [14, 4, 0]]],
   rf: [[0, [14, -20]], [first, [8, -26]], [first + .12, [18, -14]], [second, [28, -2]]],
   lw: [[0, [20, -14, 0]], [first, [14, -4, 0]], [second, [14, 4, 0]]],
   lf: [[0, [18, -14]], [first, [24, -6]], [second, [28, -2]]]
 });
-const finishesHelper69 = (first, second) => ({
+const finishesHelper66 = (first, second) => ({
   rw: [[0, [40, -40, 0]], [first * .6, [60, -70, 0]], [first, [70, -44, 0]], [first + .05, [76, 52, 0], "hit"], [first + .3, [76, 62, 0]], [first + .6, [70, 50, 0]], [first + .95, [30, 8, 0]], [second, [20, 4, 0]]],
   rf: [[0, [14, -20]], [first, [2, -30]], [first + .12, [20, -12]], [first + .6, [24, -8]], [second, [28, -2]]],
   lw: [[0, [40, -10, 0]], [first * .8, [50, -20, 0]], [first + .1, [46, -26, 0]], [first + .6, [30, -6, 0]], [second, [14, 4, 0]]],
@@ -4253,9 +4258,9 @@ const finishesHelper69 = (first, second) => ({
 const finishesTable9 = [.62, .05, -.78];
 const finishesTable10 = [.9, .05, .1];
 const finishesLimit3 = 1.6;
-const finishesHelper70 = value => 1 - .7 * value.oppNear;
-const finishesHelper71 = (first, second) => motionClamp(first.oppSide * second, 0, 1) * first.oppNear;
-const finishesHelper72 = value => {
+const finishesHelper67 = value => 1 - .7 * value.oppNear;
+const finishesHelper68 = (first, second) => motionClamp(first.oppSide * second, 0, 1) * first.oppNear;
+const finishesHelper69 = value => {
   const items = [false, true];
   const apply = value2 => value2 ? "~" : "";
   const release = finishesResult32.chest.release;
@@ -4268,8 +4273,8 @@ const finishesHelper72 = value => {
     m: finishesTable9
   })];
   for (const item of items) {
-    chest.push(finishesHelper63("chest", `chest:two${apply(item)}`, "two", {
-      arms: finishesHelper65("two", release, {
+    chest.push(finishesHelper60("chest", `chest:two${apply(item)}`, "two", {
+      arms: finishesHelper62("two", release, {
         mirror: item
       }),
       turn: .7,
@@ -4279,8 +4284,8 @@ const finishesHelper72 = value => {
       ball: apply2(release),
       suits: () => 2.4
     }));
-    chest.push(finishesHelper63("chest", `chest:wide${apply(item)}`, "wide", {
-      arms: finishesHelper65("wide", release, {
+    chest.push(finishesHelper60("chest", `chest:wide${apply(item)}`, "wide", {
+      arms: finishesHelper62("wide", release, {
         mirror: item,
         hold: .1
       }),
@@ -4292,8 +4297,8 @@ const finishesHelper72 = value => {
       suits: () => 2.2
     }));
     for (const [item2, item3, item4, bow, hold, sink] of [["walk", "two", 2.4, 10, .1, 1], ["step", "wide", .9, 14, .12, 5], ["long", "two", .9, 14, .16, 5], ["low", "wide", 1.2, 8, .12, 0]]) {
-      chest.push(finishesHelper63("chest", `chest:${item2}${apply(item)}`, item2, {
-        arms: finishesHelper65(item3, release, {
+      chest.push(finishesHelper60("chest", `chest:${item2}${apply(item)}`, item2, {
+        arms: finishesHelper62(item3, release, {
           mirror: item !== (item2 === "long"),
           hold
         }),
@@ -4306,8 +4311,8 @@ const finishesHelper72 = value => {
       }));
     }
     for (const item5 of ["two", "wide"]) {
-      chest.push(finishesHelper63("chest", `chest:${item5}>${apply(item)}`, item5, {
-        arms: finishesHelper65(item5, release, {
+      chest.push(finishesHelper60("chest", `chest:${item5}>${apply(item)}`, item5, {
+        arms: finishesHelper62(item5, release, {
           mirror: item,
           hold: item5 === "two" ? .12 : .05
         }),
@@ -4321,26 +4326,26 @@ const finishesHelper72 = value => {
     }
   }
   const arms = {
-    clip: finishesHelper66(release, finishesLimit3),
+    clip: finishesHelper63(release, finishesLimit3),
     of: [rightArm],
     home: [release + .15, release + .5]
   };
   for (const item6 of ["step", "whip"]) {
-    chest.push(finishesHelper63("chest", `chest:push:${item6}`, item6, {
+    chest.push(finishesHelper60("chest", `chest:push:${item6}`, item6, {
       arms,
       turn: .8,
       ball: [heldBallKey(0, "r2", {
         m: finishesTable10
       }), heldBallKey(release * .6, "r"), heldBallKey(release, "r")],
-      suits: (first, second) => (.8 + .8 * second.quirk("push")) * (1 + finishesHelper71(first, 1))
+      suits: (first, second) => (.8 + .8 * second.quirk("push")) * (1 + finishesHelper68(first, 1))
     }));
   }
   const release2 = finishesResult32.bounce.release;
   const bounce = [];
   for (const item7 of items) {
     for (const [item8, item9, item10, bow2, hold2, sink2] of [["two", "two", 1.6, 18, .12, 5], ["wide", "wide", 1.8, 16, .12, 4], ["walk", "two", 1.8, 18, .12, 4], ["low", "wide", 2.2, 6, .16, 0]]) {
-      bounce.push(finishesHelper63("bounce", `bounce:${item8}${apply(item7)}`, item8, {
-        arms: finishesHelper65(item9, release2, {
+      bounce.push(finishesHelper60("bounce", `bounce:${item8}${apply(item7)}`, item8, {
+        arms: finishesHelper62(item9, release2, {
           mirror: item7,
           hold: hold2,
           down: 34
@@ -4354,8 +4359,8 @@ const finishesHelper72 = value => {
       }));
     }
     for (const item11 of ["two", "wide"]) {
-      bounce.push(finishesHelper63("bounce", `bounce:${item11}>${apply(item7)}`, item11, {
-        arms: finishesHelper65(item11, release2, {
+      bounce.push(finishesHelper60("bounce", `bounce:${item11}>${apply(item7)}`, item11, {
+        arms: finishesHelper62(item11, release2, {
           mirror: item7,
           hold: .08,
           down: 34
@@ -4373,8 +4378,8 @@ const finishesHelper72 = value => {
   const over = [];
   for (const [item12, item13] of [["long", 1.2], ["whip", 1], ["over", 1], ["step", 1], ["arm", 1]]) {
     for (const run of items) {
-      over.push(finishesHelper63("over", `over:${item12}${run ? ">" : ""}`, item12, {
-        score: finishesHelper67(release3, finishesLimit3),
+      over.push(finishesHelper60("over", `over:${item12}${run ? ">" : ""}`, item12, {
+        score: finishesHelper64(release3, finishesLimit3),
         run,
         ball: [heldBallKey(0, "r2", {
           m: finishesTable10
@@ -4385,9 +4390,9 @@ const finishesHelper72 = value => {
   }
   for (const [item14, fold, sink3] of [["long", 46, 6], ["whip", 38, 6], ["step", 50, 6]]) {
     for (const run2 of items) {
-      over.push(finishesHelper63("over", `over:heave:${item14}${run2 ? ">" : ""}`, item14, {
+      over.push(finishesHelper60("over", `over:heave:${item14}${run2 ? ">" : ""}`, item14, {
         run: run2,
-        score: finishesHelper67(release3, finishesLimit3),
+        score: finishesHelper64(release3, finishesLimit3),
         bow: -6,
         fold,
         sink: sink3,
@@ -4406,8 +4411,8 @@ const finishesHelper72 = value => {
   const shovel = [];
   for (const item15 of items) {
     for (const [item16, item17, item18, bow3, bend, down] of [["two", "two", 1.4, 8, 44, 24], ["wide", "wide", 1.4, 8, 48, 18], ["walk", "two", 1.6, 8, 40, 28], ["low", "wide", .6, 4, 40, 26]]) {
-      shovel.push(finishesHelper63("shovel", `shovel:${item16}${apply(item15)}`, item16, {
-        arms: finishesHelper65(item17, release4, {
+      shovel.push(finishesHelper60("shovel", `shovel:${item16}${apply(item15)}`, item16, {
+        arms: finishesHelper62(item17, release4, {
           mirror: item15,
           hold: .02,
           bend,
@@ -4422,8 +4427,8 @@ const finishesHelper72 = value => {
       }));
     }
     for (const item19 of ["two", "wide"]) {
-      shovel.push(finishesHelper63("shovel", `shovel:${item19}>${apply(item15)}`, item19, {
-        arms: finishesHelper65(item19, release4, {
+      shovel.push(finishesHelper60("shovel", `shovel:${item19}>${apply(item15)}`, item19, {
+        arms: finishesHelper62(item19, release4, {
           mirror: item15,
           hold: .02,
           bend: 44,
@@ -4439,8 +4444,8 @@ const finishesHelper72 = value => {
     }
   }
   for (const run3 of items) {
-    shovel.push(finishesHelper63("shovel", `shovel:under${run3 ? ">" : ""}`, "under", {
-      score: finishesHelper68(release4, finishesLimit3),
+    shovel.push(finishesHelper60("shovel", `shovel:under${run3 ? ">" : ""}`, "under", {
+      score: finishesHelper65(release4, finishesLimit3),
       run: run3,
       ball: [heldBallKey(0, "r2", {
         m: finishesTable10
@@ -4451,19 +4456,19 @@ const finishesHelper72 = value => {
   const release5 = finishesResult32.lob.release;
   const lob = [];
   for (const run4 of items) {
-    lob.push(finishesHelper63("lob", `lob:under${run4 ? ">" : ""}`, "under", {
-      score: finishesHelper68(release5, finishesLimit3),
+    lob.push(finishesHelper60("lob", `lob:under${run4 ? ">" : ""}`, "under", {
+      score: finishesHelper65(release5, finishesLimit3),
       run: run4,
       ball: [heldBallKey(0, "r2", {
         m: finishesTable10
       }), heldBallKey(release5 * .4, "r"), heldBallKey(release5, "r")],
-      suits: (first, second) => 1.4 * finishesHelper70(first) * (1 - .8 * second.style.heavy)
+      suits: (first, second) => 1.4 * finishesHelper67(first) * (1 - .8 * second.style.heavy)
     }));
   }
   for (const [item20, item21, lift] of [["set", 1.6, 16], ["free", 1.2, 18], ["square", 1.6, 14], ["rhythm", 1.6, 14], ["walkin", 1.6, 14]]) {
     for (const run5 of items) {
-      lob.push(finishesHelper63("lob", `lob:${item20}${run5 ? ">" : ""}`, item20, {
-        score: finishesHelper69(release5, finishesLimit3),
+      lob.push(finishesHelper60("lob", `lob:${item20}${run5 ? ">" : ""}`, item20, {
+        score: finishesHelper66(release5, finishesLimit3),
         run: run5,
         lift,
         ball: [heldBallKey(0, "r2", {
@@ -4487,7 +4492,7 @@ const finishesHelper72 = value => {
   };
 };
 const finishesResult33 = Object.fromEntries(passes.map(record => [record.id, record]));
-const finishesSettings23 = {
+const finishesSettings21 = {
   hip: [0, -8, -1],
   pel: [12, 4, 0],
   sp: [9, -2, 0],
@@ -4502,7 +4507,7 @@ const finishesSettings23 = {
   rc: [0, -4]
 };
 const finishesLimit4 = .3;
-const finishesSettings24 = {
+const finishesSettings22 = {
   chest: .13,
   bounce: .14,
   over: .17,
@@ -4512,13 +4517,13 @@ const finishesSettings24 = {
   elbow: .26,
   lob: .17
 };
-const finishesHelper73 = (value, value2, value3, items, value4 = {}) => {
+const finishesHelper70 = (value, value2, value3, items, value4 = {}) => {
   const {
     dur,
     release
   } = finishesResult33[value];
   const tail = value4.tail ?? finishesLimit4;
-  const value5 = finishesSettings24[value];
+  const value5 = finishesSettings22[value];
   const apply = value7 => value7 < value5 ? value7 * release / value5 : value7 + release - value5;
   const value6 = Object.fromEntries(Object.entries(value3).map(([item, items2]) => [item, items2.map(([item2, ...item3]) => [apply(item2), ...item3])]));
   const steps = (value4.steps ?? [createScriptedStep("L", 0, .13, 8, 22, 0, 4), createScriptedStep("R", .4, .55, -9, 9, 0, 4)]).map(item => ({
@@ -4529,7 +4534,7 @@ const finishesHelper73 = (value, value2, value3, items, value4 = {}) => {
   return {
     clip: {
       ...createChannelClip(value2, dur + tail, value6, {
-        base: finishesSettings23
+        base: finishesSettings21
       }),
       dur
     },
@@ -4545,12 +4550,12 @@ const finishesHelper73 = (value, value2, value3, items, value4 = {}) => {
     steps
   };
 };
-const finishesHelper74 = value => 1 - motionSmoothstep(1.5, 3.2, value.speed);
-const finishesSettings25 = {
+const finishesHelper71 = value => 1 - motionSmoothstep(1.5, 3.2, value.speed);
+const finishesSettings23 = {
   n: [-.6, 0, -.8],
   m: [.6, 0, -.8]
 };
-const finishesResult34 = finishesHelper73("chest", "chest:snap", {
+const finishesResult34 = finishesHelper70("chest", "chest:snap", {
   hip: [[0, [0, -8, -1]], [.045, [0, -10, -4], "out"], [.13, [0, -9, 5]], [.21, [0, -11, 8]], [.36, [0, -10, 7]], [.52, [0, -7, 1]], [.64, [0, -6, 0]]],
   pel: [[0, [12, 4, 0]], [.05, [8, 6, 0], "out"], [.14, [22, -2, 0]], [.22, [27, -4, 0]], [.38, [22, -2, 0]], [.64, [10, 0, 0]]],
   sp: [[0, [9, -2, 0]], [.055, [2, -4, 0], "out"], [.15, [14, 4, 0]], [.24, [18, 6, 0]], [.4, [13, 4, 0]], [.64, [7, 0, 0]]],
@@ -4568,8 +4573,8 @@ const finishesResult34 = finishesHelper73("chest", "chest:snap", {
 }), ballKey(.05, "RL", [0, 66, 12], {
   n: [-.8, -.1, -.6],
   m: [.8, -.1, -.6]
-}), ballKey(.14, "RL", [0, 73, 50], finishesSettings25)]);
-const finishesResult35 = finishesHelper73("chest", "chest:push", {
+}), ballKey(.14, "RL", [0, 73, 50], finishesSettings23)]);
+const finishesResult35 = finishesHelper70("chest", "chest:push", {
   hip: [[0, [-1, -8, -1]], [.05, [-3, -11, -5], "out"], [.13, [1, -8, 6]], [.22, [3, -9, 9]], [.38, [2, -8, 7]], [.64, [0, -6, 0]]],
   pel: [[0, [10, -6, 0]], [.055, [6, -22, -4], "out"], [.14, [16, 14, 4]], [.23, [20, 26, 5]], [.38, [16, 20, 3]], [.64, [9, 2, 0]]],
   sp: [[0, [7, -8, 0]], [.06, [0, -22, -6], "out"], [.15, [8, 12, 6]], [.25, [11, 22, 7]], [.4, [8, 16, 4]], [.64, [6, 0, 0]]],
@@ -4589,7 +4594,7 @@ const finishesResult35 = finishesHelper73("chest", "chest:push", {
   steps: [createScriptedStep("R", 0, .13, -7, 24, -4, 4), createScriptedStep("L", .4, .55, 9, 10, 4, 4)],
   suits: (first, second) => .5 + .9 * second.quirk("push") + .9 * motionSmoothstep(2, 4, first.speed)
 });
-const finishesResult36 = finishesHelper73("chest", "chest:sling", {
+const finishesResult36 = finishesHelper70("chest", "chest:sling", {
   hip: [[0, [-2, -9, -2]], [.05, [-6, -13, -4], "out"], [.13, [2, -10, 5]], [.22, [6, -12, 7]], [.38, [5, -11, 5]], [.64, [0, -6, 0]]],
   pel: [[0, [12, -16, -2]], [.055, [14, -36, -6], "out"], [.14, [18, 4, 2]], [.24, [20, 22, 7]], [.4, [16, 18, 5]], [.64, [10, 2, 0]]],
   sp: [[0, [9, -16, -2]], [.065, [12, -36, -6], "out"], [.15, [12, 6, 2]], [.26, [12, 20, 8]], [.42, [10, 16, 5]], [.64, [7, 0, 0]]],
@@ -4607,11 +4612,11 @@ const finishesResult36 = finishesHelper73("chest", "chest:sling", {
 }), ballKey(.05, "RL", [-23, 55, 4], {
   n: [-.65, .1, -.75],
   m: [.7, .35, .6]
-}), ballKey(.14, "RL", [-2, 68, 50], finishesSettings25)], {
+}), ballKey(.14, "RL", [-2, 68, 50], finishesSettings23)], {
   steps: [createScriptedStep("L", .02, .15, 12, 24, 8, 4), createScriptedStep("R", .38, .54, -9, 10, 0, 4)],
-  suits: (first, second) => (.35 + 1.1 * second.quirk("sling")) * (.35 + .65 * finishesHelper74(first))
+  suits: (first, second) => (.35 + 1.1 * second.quirk("sling")) * (.35 + .65 * finishesHelper71(first))
 });
-const finishesResult37 = finishesHelper73("chest", "chest:hop", {
+const finishesResult37 = finishesHelper70("chest", "chest:hop", {
   hip: [[0, [0, -11, -1]], [.04, [0, -15, -2], "out"], [.12, [0, -3, 2]], [.2, [0, -.5, 3]], [.28, [0, -5, 2]], [.37, [0, -14, -1], "out"], [.5, [0, -9, -1]], [.64, [0, -6, 0]]],
   pel: [[0, [15, 2, 0]], [.045, [20, 2, 0], "out"], [.13, [2, 0, 0]], [.23, [-3, 0, 0]], [.37, [19, 0, 0]], [.52, [13, 0, 0]], [.64, [9, 0, 0]]],
   sp: [[0, [11, 0, 0]], [.055, [16, 0, 0], "out"], [.14, [-2, 0, 0]], [.25, [-5, 0, 0]], [.39, [13, 0, 0]], [.64, [7, 0, 0]]],
@@ -4637,9 +4642,9 @@ const finishesResult37 = finishesHelper73("chest", "chest:hop", {
   suits: (first, second) => ({
     bounce: 1.4,
     loose: .9
-  }[second.style.idle] ?? .25) * finishesHelper74(first)
+  }[second.style.idle] ?? .25) * finishesHelper71(first)
 });
-const finishesResult38 = finishesHelper73("chest", "chest:flick", {
+const finishesResult38 = finishesHelper70("chest", "chest:flick", {
   hip: [[0, [2, -6, -1]], [.06, [3, -7, -2], "out"], [.14, [4, -5, 0]], [.4, [4, -4, 0]], [.64, [3, -4, 0]]],
   pel: [[0, [6, -6, -3]], [.06, [5, -10, -5], "out"], [.15, [6, 6, -6]], [.4, [4, 8, -6]], [.64, [4, 0, -4]]],
   sp: [[0, [3, -6, 3]], [.07, [1, -10, 4], "out"], [.16, [2, 10, 7]], [.42, [-1, 10, 7]], [.64, [2, 0, 4]]],
@@ -4663,9 +4668,9 @@ const finishesResult38 = finishesHelper73("chest", "chest:flick", {
     stoic: 1.5,
     loose: .7,
     proud: .6
-  }[second.style.idle] ?? .12) * finishesHelper74(first) * (1 - .8 * first.oppNear)
+  }[second.style.idle] ?? .12) * finishesHelper71(first) * (1 - .8 * first.oppNear)
 });
-const finishesResult39 = finishesHelper73("chest", "chest:fade", {
+const finishesResult39 = finishesHelper70("chest", "chest:fade", {
   hip: [[0, [0, -9, 0]], [.045, [0, -11, 2], "out"], [.13, [0, -6, -5]], [.23, [0, -6, -10]], [.35, [0, -10, -9]], [.5, [0, -9, -3]], [.64, [0, -7, 0]]],
   pel: [[0, [14, 4, 0]], [.045, [17, 4, 0], "out"], [.14, [-6, 2, 0]], [.24, [-14, 0, 0]], [.36, [-4, 0, 0]], [.5, [14, 0, 0]], [.64, [10, 0, 0]]],
   sp: [[0, [10, 0, 0]], [.15, [0, 0, 0]], [.26, [5, 0, 0]], [.5, [13, 0, 0]], [.64, [7, 0, 0]]],
@@ -4688,7 +4693,7 @@ const finishesResult39 = finishesHelper73("chest", "chest:fade", {
   steps: [createScriptedStep("L", .07, .32, 9, 4, 6, 15, 10), createScriptedStep("R", .34, .48, -10, -9, -8, 4), createScriptedStep("L", .5, .62, 9, -2, 4, 4)],
   suits: value => .12 + 2.4 * value.oppNear * (1 - value.oppBack) * (1 - motionSmoothstep(1.5, 4, value.speed))
 });
-const finishesResult40 = finishesHelper73("bounce", "bounce:drill", {
+const finishesResult40 = finishesHelper70("bounce", "bounce:drill", {
   hip: [[0, [0, -9, -1]], [.05, [0, -12, -3], "out"], [.14, [0, -16, 5]], [.23, [0, -19, 8]], [.4, [0, -17, 7]], [.56, [0, -10, 1]], [.66, [0, -8, 0]]],
   pel: [[0, [12, 4, 0]], [.055, [12, 4, 0]], [.15, [28, 0, 0]], [.24, [34, 0, 0]], [.4, [30, 0, 0]], [.66, [12, 0, 0]]],
   sp: [[0, [9, -2, 0]], [.06, [6, -5, 0]], [.16, [19, 6, 0]], [.26, [24, 8, 0]], [.42, [19, 5, 0]], [.66, [8, 0, 0]]],
@@ -4713,7 +4718,7 @@ const finishesResult40 = finishesHelper73("bounce", "bounce:drill", {
 })], {
   steps: [createScriptedStep("L", 0, .13, 8, 22, 0, 4), createScriptedStep("R", .42, .57, -9, 11, 0, 4, 20)]
 });
-const finishesResult41 = finishesHelper73("bounce", "bounce:wrap", {
+const finishesResult41 = finishesHelper70("bounce", "bounce:wrap", {
   hip: [[0, [-1, -10, 0]], [.05, [-5, -13, -1], "out"], [.14, [6, -16, 5]], [.23, [10, -18, 6]], [.4, [8, -16, 5]], [.56, [2, -10, 1]], [.66, [0, -7, 0]]],
   pel: [[0, [14, -10, -2]], [.055, [14, -26, -6], "out"], [.15, [22, 4, 11]], [.25, [24, 18, 16]], [.42, [20, 12, 11]], [.66, [11, 0, 0]]],
   sp: [[0, [9, -8, 0]], [.06, [9, -20, -8], "out"], [.16, [14, 8, 13]], [.27, [15, 20, 17]], [.44, [12, 12, 10]], [.66, [7, 0, 0]]],
@@ -4733,7 +4738,7 @@ const finishesResult41 = finishesHelper73("bounce", "bounce:wrap", {
   steps: [createScriptedStep("L", 0, .14, 24, 17, 16, 5), createScriptedStep("R", .42, .58, -4, 6, 0, 4)],
   suits: (first, second) => .5 + .8 * second.quirk("wrap") + 1.6 * first.oppNear * (1 - first.oppBack)
 });
-const finishesResult42 = finishesHelper73("bounce", "bounce:skip", {
+const finishesResult42 = finishesHelper70("bounce", "bounce:skip", {
   hip: [[0, [-1, -9, 0]], [.06, [-2, -11, -1], "out"], [.15, [0, -13, 4]], [.25, [1, -14, 5]], [.42, [0, -10, 2]], [.6, [0, -7, 0]]],
   pel: [[0, [15, -8, -2]], [.06, [14, -18, -4], "out"], [.15, [24, 6, 0]], [.26, [26, 14, 2]], [.42, [18, 8, 0]], [.6, [12, 0, 0]]],
   sp: [[0, [9, -8, 0]], [.065, [7, -18, -4], "out"], [.16, [15, 8, 2]], [.28, [17, 16, 4]], [.44, [12, 8, 0]], [.6, [8, 0, 0]]],
@@ -4751,7 +4756,7 @@ const finishesResult42 = finishesHelper73("bounce", "bounce:skip", {
 })], {
   suits: (first, second) => .4 + .5 * second.quirk("skip") + 1.4 * motionSmoothstep(1.5, 3.5, first.speed)
 });
-const finishesResult43 = finishesHelper73("bounce", "bounce:stoop", {
+const finishesResult43 = finishesHelper70("bounce", "bounce:stoop", {
   hip: [[0, [0, -10, 0]], [.05, [3, -15, -2], "out"], [.14, [-6, -23, 5]], [.24, [-10, -27, 7]], [.4, [-8, -25, 6]], [.56, [-2, -13, 1]], [.66, [0, -8, 0]]],
   pel: [[0, [14, -6, 0]], [.055, [18, -20, 2], "out"], [.15, [29, -2, -9]], [.26, [33, 10, -13]], [.42, [29, 7, -9]], [.66, [12, 0, 0]]],
   sp: [[0, [9, -6, 0]], [.06, [13, -22, -2], "out"], [.16, [20, 2, -11]], [.28, [21, 16, -14]], [.44, [15, 10, -8]], [.66, [8, 0, 0]]],
@@ -4772,9 +4777,9 @@ const finishesResult43 = finishesHelper73("bounce", "bounce:stoop", {
   n: [-.25, .4, -.88]
 })], {
   steps: [createScriptedStep("R", 0, .14, -25, 9, -20, 5), createScriptedStep("R", .42, .58, -10, 5, -4, 4)],
-  suits: (first, second) => (.35 + 1.1 * second.quirk("stoop") + .9 * first.oppNear) * (.2 + .8 * finishesHelper74(first)) * (1 - .5 * second.style.heavy)
+  suits: (first, second) => (.35 + 1.1 * second.quirk("stoop") + .9 * first.oppNear) * (.2 + .8 * finishesHelper71(first)) * (1 - .5 * second.style.heavy)
 });
-const finishesResult44 = finishesHelper73("bounce", "bounce:bang", {
+const finishesResult44 = finishesHelper70("bounce", "bounce:bang", {
   hip: [[0, [0, -9, -1]], [.06, [0, -3, -1], "out"], [.14, [0, -10, 3]], [.22, [0, -19, 4]], [.38, [0, -18, 3]], [.54, [0, -10, 0]], [.66, [0, -8, 0]]],
   pel: [[0, [11, 2, 0]], [.06, [0, 0, 0], "out"], [.15, [20, 0, 0]], [.25, [35, 0, 0]], [.4, [31, 0, 0]], [.66, [12, 0, 0]]],
   sp: [[0, [7, 0, 0]], [.07, [-12, 0, 0], "out"], [.16, [16, 0, 0]], [.27, [30, 0, 0]], [.42, [24, 0, 0]], [.66, [8, 0, 0]]],
@@ -4801,9 +4806,9 @@ const finishesResult44 = finishesHelper73("bounce", "bounce:bang", {
 })], {
   steps: [createScriptedStep("L", .03, .17, 12, 11, 6, 6, 14), createScriptedStep("R", .045, .185, -12, 8, -6, 6, 14)],
   face: "grit",
-  suits: (first, second) => (.35 + 1.1 * second.quirk("bang") + .5 * second.style.heavy) * finishesHelper74(first) * (1 - .6 * first.oppNear)
+  suits: (first, second) => (.35 + 1.1 * second.quirk("bang") + .5 * second.style.heavy) * finishesHelper71(first) * (1 - .6 * first.oppNear)
 });
-const finishesResult45 = finishesHelper73("over", "over:crown", {
+const finishesResult45 = finishesHelper70("over", "over:crown", {
   hip: [[0, [0, -8, -1]], [.075, [0, -8, -5], "out"], [.17, [0, -5, 4]], [.27, [0, -9, 9]], [.44, [0, -10, 8]], [.6, [0, -7, 1]], [.72, [0, -6, 0]]],
   pel: [[0, [10, 2, 0]], [.075, [-6, 2, 0], "out"], [.17, [10, 0, 0]], [.28, [28, 0, 0]], [.44, [26, 0, 0]], [.72, [9, 0, 0]]],
   sp: [[0, [6, 0, 0]], [.085, [-15, 0, 0], "out"], [.18, [8, 0, 0]], [.3, [26, 0, 0]], [.46, [20, 0, 0]], [.72, [7, 0, 0]]],
@@ -4830,7 +4835,7 @@ const finishesResult45 = finishesHelper73("over", "over:crown", {
 })], {
   steps: [createScriptedStep("L", .02, .17, 8, 26, 0, 4), createScriptedStep("R", .44, .6, -9, 12, 0, 4)]
 });
-const finishesResult46 = finishesHelper73("over", "over:bolt", {
+const finishesResult46 = finishesHelper70("over", "over:bolt", {
   hip: [[0, [-1, -8, -2]], [.075, [-4, -11, -7], "out"], [.17, [1, -8, 5]], [.28, [4, -11, 10]], [.44, [3, -10, 8]], [.6, [0, -7, 2]], [.72, [0, -6, 0]]],
   pel: [[0, [8, -20, 0]], [.075, [2, -48, -4], "out"], [.165, [10, -4, 3]], [.27, [22, 28, 6]], [.44, [22, 24, 4]], [.72, [9, 0, 0]]],
   sp: [[0, [4, -18, -2]], [.085, [-8, -34, -8], "out"], [.175, [2, 0, 6]], [.29, [20, 28, 9]], [.46, [17, 22, 4]], [.72, [7, 0, 0]]],
@@ -4852,7 +4857,7 @@ const finishesResult46 = finishesHelper73("over", "over:bolt", {
   steps: [createScriptedStep("L", .02, .17, 9, 32, 0, 6), createScriptedStep("R", .42, .6, -9, 14, 0, 5)],
   suits: (first, second) => .5 + .7 * second.quirk("bolt") + .9 * motionSmoothstep(55, 90, second.def.stats.power)
 });
-const finishesResult47 = finishesHelper73("over", "over:crest", {
+const finishesResult47 = finishesHelper70("over", "over:crest", {
   hip: [[0, [0, -10, -1]], [.06, [0, -13, -1], "out"], [.16, [0, -1, 2]], [.26, [0, -.5, 2]], [.36, [0, -8, 0]], [.44, [0, -13, -1], "out"], [.58, [0, -8, 0]], [.72, [0, -6, 0]]],
   pel: [[0, [12, 6, 0]], [.06, [15, 8, 0], "out"], [.17, [-2, 2, 0]], [.28, [-4, 0, 0]], [.44, [17, 0, 0]], [.72, [9, 0, 0]]],
   sp: [[0, [8, 4, 0]], [.07, [8, 6, 0], "out"], [.18, [-6, 0, 0]], [.3, [-6, -4, 0]], [.46, [11, 0, 0]], [.72, [7, 0, 0]]],
@@ -4879,7 +4884,7 @@ const finishesResult47 = finishesHelper73("over", "over:crest", {
   steps: [createScriptedStep("L", .1, .36, 9, 6, 4, 8, 24), createScriptedStep("R", .115, .38, -9, 4, -4, 8, 24)],
   suits: (first, second) => .7 + .8 * second.quirk("crest") + .6 * first.oppNear
 });
-const finishesResult48 = finishesHelper73("shovel", "shovel:scoop", {
+const finishesResult48 = finishesHelper70("shovel", "shovel:scoop", {
   hip: [[0, [-1, -9, 0]], [.04, [-3, -12, -2], "out"], [.13, [1, -11, 4]], [.21, [2, -10, 7]], [.36, [2, -9, 5]], [.62, [0, -7, 0]]],
   pel: [[0, [14, -8, 0]], [.04, [17, -18, -3], "out"], [.14, [22, 2, 0]], [.23, [18, 14, 3]], [.38, [13, 12, 2]], [.62, [10, 0, 0]]],
   sp: [[0, [9, -8, 0]], [.045, [11, -16, -3], "out"], [.15, [12, 6, 0]], [.25, [5, 20, 4]], [.4, [2, 16, 3]], [.62, [7, 0, 0]]],
@@ -4889,7 +4894,7 @@ const finishesResult48 = finishesHelper73("shovel", "shovel:scoop", {
   rc: [[0, [0, -4]], [.18, [2, 14]], [.38, [4, 8]], [.6, [0, 0]]],
   L: [[0, [44, 34, -10, 60]], [.13, [10, 54, 0, 54]], [.24, [-22, 52, 0, 50]], [.4, [-10, 40, 0, 48]], [.62, [18, 22, 0, 46]]]
 }, [heldBallKey(0, "r"), heldBallKey(.32, "r")]);
-const finishesResult49 = finishesHelper73("shovel", "shovel:bucket", {
+const finishesResult49 = finishesHelper70("shovel", "shovel:bucket", {
   hip: [[0, [-1, -11, -1]], [.045, [-4, -16, -3], "out"], [.13, [1, -13, 5]], [.22, [3, -11, 8]], [.36, [2, -9, 6]], [.62, [0, -7, 0]]],
   pel: [[0, [18, -12, 0]], [.045, [24, -26, -5], "out"], [.14, [22, 0, 0]], [.24, [14, 10, 3]], [.4, [9, 8, 2]], [.62, [10, 0, 0]]],
   sp: [[0, [12, -10, 0]], [.055, [18, -26, -6], "out"], [.15, [12, 0, 0]], [.26, [-2, 12, 4]], [.42, [-3, 8, 2]], [.62, [7, 0, 0]]],
@@ -4908,9 +4913,9 @@ const finishesResult49 = finishesHelper73("shovel", "shovel:bucket", {
   n: [-.7, -.55, -.45],
   m: [.7, -.55, -.45]
 })], {
-  suits: (first, second) => (.4 + .9 * second.quirk("bucket")) * (.5 + .5 * finishesHelper74(first))
+  suits: (first, second) => (.4 + .9 * second.quirk("bucket")) * (.5 + .5 * finishesHelper71(first))
 });
-const finishesResult50 = finishesHelper73("shovel", "shovel:plate", {
+const finishesResult50 = finishesHelper70("shovel", "shovel:plate", {
   hip: [[0, [1, -9, 0]], [.045, [4, -12, -1], "out"], [.13, [-1, -11, 4]], [.22, [-4, -12, 6]], [.38, [-3, -10, 5]], [.62, [0, -7, 0]]],
   pel: [[0, [14, 12, 2]], [.045, [14, 28, 6], "out"], [.14, [16, 2, -2]], [.25, [14, -12, -7]], [.4, [12, -8, -4]], [.62, [10, 0, 0]]],
   sp: [[0, [9, 10, 2]], [.055, [12, 26, 6], "out"], [.15, [10, 2, -3]], [.27, [6, -15, -8]], [.42, [6, -10, -4]], [.62, [7, 0, 0]]],
@@ -4929,7 +4934,7 @@ const finishesResult50 = finishesHelper73("shovel", "shovel:plate", {
   steps: [createScriptedStep("R", 0, .13, -9, 22, -8, 4), createScriptedStep("L", .4, .55, 9, 9, 0, 4)],
   suits: (first, second) => .35 + 1.1 * second.quirk("plate")
 });
-const finishesResult51 = finishesHelper73("shovel", "shovel:glide", {
+const finishesResult51 = finishesHelper70("shovel", "shovel:glide", {
   hip: [[0, [-1, -9, 0]], [.04, [-4, -12, -1], "out"], [.13, [1, -12, 3]], [.22, [4, -11, 5]], [.38, [3, -9, 3]], [.62, [0, -7, 0]]],
   pel: [[0, [14, -10, -1]], [.045, [17, -26, -5], "out"], [.14, [20, 2, 1]], [.25, [17, 24, 6]], [.4, [13, 18, 4]], [.62, [10, 0, 0]]],
   sp: [[0, [8, -10, -1]], [.05, [12, -24, -6], "out"], [.15, [12, 6, 3]], [.27, [7, 27, 9]], [.42, [6, 20, 6]], [.62, [7, 0, 0]]],
@@ -4943,7 +4948,7 @@ const finishesResult51 = finishesHelper73("shovel", "shovel:glide", {
   onTheRun: .9,
   suits: (first, second) => (.3 + .7 * second.quirk("glide")) * (.15 + 3.2 * motionSmoothstep(1.6, 3.4, first.speed))
 });
-const finishesResult52 = finishesHelper73("shovel", "shovel:gift", {
+const finishesResult52 = finishesHelper70("shovel", "shovel:gift", {
   hip: [[0, [0, -9, -1]], [.045, [0, -14, -3], "out"], [.13, [0, -10, 3]], [.22, [-1, -8, 7]], [.38, [-1, -8, 6]], [.62, [0, -7, 0]]],
   pel: [[0, [13, 2, 0]], [.05, [11, 2, 0], "out"], [.14, [18, 0, 0]], [.26, [25, 0, 2]], [.4, [21, 0, 2]], [.62, [10, 0, 0]]],
   sp: [[0, [9, 0, 0]], [.055, [15, 0, 0], "out"], [.15, [8, 0, 0]], [.28, [15, 0, -5]], [.42, [12, 0, -4]], [.62, [7, 0, 0]]],
@@ -4965,13 +4970,13 @@ const finishesResult52 = finishesHelper73("shovel", "shovel:gift", {
 })], {
   steps: [createScriptedStep("L", 0, .13, 9, 19, 4, 4), createScriptedStep("R", .4, .55, -9, 9, 0, 4)],
   face: "grin",
-  suits: (first, second) => (.3 + 1.1 * second.quirk("gift")) * finishesHelper74(first) * (1 - .7 * first.oppNear)
+  suits: (first, second) => (.3 + 1.1 * second.quirk("gift")) * finishesHelper71(first) * (1 - .7 * first.oppNear)
 });
-const finishesHelper75 = (first, second) => {
+const finishesHelper72 = (first, second) => {
   const value = second ? -6 : 0;
   const value2 = first ? 1 : -1;
   const value3 = second ? -5 : 0;
-  return finishesHelper73("back", `back${second ? ":low" : ""}${first ? "" : "-"}`, {
+  return finishesHelper70("back", `back${second ? ":low" : ""}${first ? "" : "-"}`, {
     hip: [[0, [-2, -8 + value * .5, 1]], [.08, [-1, -10 + value, 4]], [.18, [4 * value2, -10 + value, 6]], [.28, [6 * value2, -11 + value, 6]], [.44, [4 * value2, -9 + value * .6, 3]], [.62, [0, -7, 0]], [.74, [0, -6, 0]]],
     pel: [[0, [10, 8 * value2, -4 * value2]], [.08, [8 - value, 14 * value2, -2 * value2]], [.18, [12 - value * 1.5, 28 * value2, 7 * value2]], [.3, [12 - value * 1.5, 34 * value2, 9 * value2]], [.46, [10, 20 * value2, 4 * value2]], [.74, [9, 0, 0]]],
     sp: [[0, [6, 2 * value2, -4 * value2]], [.085, [3 - value, -16 * value2, 0]], [.19, [8 - value, 6 * value2, 7 * value2]], [.32, [10 - value, 12 * value2, 9 * value2]], [.48, [8, 6 * value2, 4 * value2]], [.74, [7, 0, 0]]],
@@ -5002,9 +5007,9 @@ const finishesHelper75 = (first, second) => {
     suits: (first2, second2) => second ? .4 + 1.2 * second2.quirk("low") : 1
   });
 };
-const finishesHelper76 = value => {
+const finishesHelper73 = value => {
   const value2 = value ? 1 : -1;
-  return finishesHelper73("back", `back:sign${value ? "" : "-"}`, {
+  return finishesHelper70("back", `back:sign${value ? "" : "-"}`, {
     hip: [[0, [-2, -8, 1]], [.08, [1 * value2, -7, 3]], [.18, [5 * value2, -5, 4]], [.28, [6 * value2, -5, 3]], [.42, [4 * value2, -7, 1]], [.52, [1 * value2, -10, 0], "out"], [.74, [0, -6, 0]]],
     pel: [[0, [10, 4 * value2, -4 * value2]], [.08, [5, 0, -3 * value2]], [.18, [3, 4 * value2, 5 * value2]], [.3, [2, 6 * value2, 8 * value2]], [.46, [7, 5 * value2, 3 * value2]], [.74, [9, 0, 0]]],
     sp: [[0, [6, 0, -3 * value2]], [.085, [0, -24 * value2, 0]], [.19, [-3, -20 * value2, 6 * value2]], [.32, [-4, -16 * value2, 9 * value2]], [.48, [5, -5 * value2, 4 * value2]], [.74, [7, 0, 0]]],
@@ -5033,12 +5038,12 @@ const finishesHelper76 = value => {
   })], {
     steps: value ? [createScriptedStep("L", 0, .11, 7, 14, 6, 4), createScriptedStep("R", .08, .54, -11, -8, -8, 17, 64), createScriptedStep("L", .57, .71, 9, 4, 0, 4, 20)] : [createScriptedStep("R", 0, .11, -7, 14, -6, 4), createScriptedStep("L", .08, .54, 11, -8, 8, 17, 64), createScriptedStep("R", .57, .71, -9, 4, 0, 4, 20)],
     face: "smug",
-    suits: (first, second) => (.3 + 1.2 * second.quirk("sign")) * (.45 + .55 * finishesHelper74(first))
+    suits: (first, second) => (.3 + 1.2 * second.quirk("sign")) * (.45 + .55 * finishesHelper71(first))
   });
 };
-const finishesHelper77 = value => {
+const finishesHelper74 = value => {
   const value2 = value ? 1 : -1;
-  return finishesHelper73("nolook", value ? "nolook" : "nolook-", {
+  return finishesHelper70("nolook", value ? "nolook" : "nolook-", {
     hip: [[0, [0, -8, 0]], [.05, [-1.5 * value2, -10, 0], "out"], [.14, [2 * value2, -9, 1]], [.24, [4 * value2, -9, 1]], [.44, [3 * value2, -8, 0]], [.68, [0, -6, 0]]],
     pel: [[0, [11, -4 * value2, 0]], [.05, [10, -14 * value2, 0], "out"], [.15, [12, -8 * value2, 5 * value2]], [.44, [8, -10 * value2, 5 * value2]], [.68, [8, 0, 0]]],
     sp: [[0, [7, -6 * value2, 0]], [.055, [6, -14 * value2, 0], "out"], [.16, [6, -4 * value2, 6 * value2]], [.44, [2, -8 * value2, 6 * value2]], [.68, [6, 0, 0]]],
@@ -5060,9 +5065,9 @@ const finishesHelper77 = value => {
     face: "smug"
   });
 };
-const finishesHelper78 = value => {
+const finishesHelper75 = value => {
   const value2 = value ? 1 : -1;
-  return finishesHelper73("nolook", value ? "nolook:halo" : "nolook:halo-", {
+  return finishesHelper70("nolook", value ? "nolook:halo" : "nolook:halo-", {
     hip: [[0, [0, -8, 0]], [.055, [-2 * value2, -11, -1], "out"], [.15, [3 * value2, -5, 0]], [.26, [5 * value2, -4, 0]], [.44, [4 * value2, -5, 0]], [.68, [0, -6, 0]]],
     pel: [[0, [11, -4 * value2, 0]], [.055, [12, -10 * value2, -3 * value2], "out"], [.16, [2, -12 * value2, 6 * value2]], [.28, [0, -14 * value2, 8 * value2]], [.46, [2, -8 * value2, 5 * value2]], [.68, [8, 0, 0]]],
     sp: [[0, [7, 0, 0]], [.065, [2, 0, -6 * value2], "out"], [.17, [-6, -8 * value2, 9 * value2]], [.3, [-7, -10 * value2, 11 * value2]], [.48, [-2, -6 * value2, 6 * value2]], [.68, [6, 0, 0]]],
@@ -5092,9 +5097,9 @@ const finishesHelper78 = value => {
     suits: (first, second) => .5 + 1.1 * second.quirk("halo")
   });
 };
-const finishesHelper79 = (first, second) => {
+const finishesHelper76 = (first, second) => {
   const value = second ? -7 : 0;
-  return finishesHelper73("elbow", `elbow${second ? ":deep" : ""}${first ? "" : "-"}`, first ? {
+  return finishesHelper70("elbow", `elbow${second ? ":deep" : ""}${first ? "" : "-"}`, first ? {
     hip: [[0, [-2, -8 + value, 1]], [.09, [-1, -8 + value, 5]], [.19, [-5, -11 + value, 4]], [.26, [6, -10 + value, 3], "hit"], [.42, [7, -9 + value, 2]], [.62, [3, -8 + value * .5, 0]], [.82, [0, -6, 0]]],
     pel: [[0, [10 - value, 6, -5]], [.09, [4 - value, 2, -5]], [.19, [8 - value, -8, -10], "push"], [.26, [10 - value, 16, 14], "hit"], [.44, [10 - value, 18, 13]], [.64, [9, 8, 4]], [.82, [9, 0, 0]]],
     sp: [[0, [6, -4, -5]], [.09, [-2, -14, -4]], [.195, [2, -20, -10], "push"], [.265, [6, 20, 13], "hit"], [.46, [4, 22, 12]], [.66, [5, 8, 4]], [.82, [7, 0, 0]]],
@@ -5129,7 +5134,7 @@ const finishesHelper79 = (first, second) => {
     suits: (first2, second2) => second ? .4 + 1.1 * second2.quirk("deep") : 1
   });
 };
-const finishesResult53 = finishesHelper73("lob", "lob:serve", {
+const finishesResult53 = finishesHelper70("lob", "lob:serve", {
   hip: [[0, [0, -12, -1]], [.055, [0, -17, -1], "out"], [.17, [0, -1, 3]], [.26, [0, 0, 4]], [.44, [0, -1, 3]], [.6, [0, -7, 0]], [.74, [0, -6, 0]]],
   pel: [[0, [14, 4, 0]], [.06, [20, 4, 0], "out"], [.18, [-3, 0, 0]], [.3, [-7, 0, 0]], [.46, [-5, 0, 0]], [.74, [9, 0, 0]]],
   sp: [[0, [10, 0, 0]], [.065, [15, 0, 0], "out"], [.19, [-8, 4, 0]], [.32, [-11, 4, 0]], [.48, [-8, 2, 0]], [.74, [6, 0, 0]]],
@@ -5155,7 +5160,7 @@ const finishesResult53 = finishesHelper73("lob", "lob:serve", {
   steps: [createScriptedStep("L", 0, .14, 8, 20, 0, 4), createScriptedStep("R", .52, .66, -9, 8, 0, 4)],
   face: "grin"
 });
-const finishesResult54 = finishesHelper73("lob", "lob:arc", {
+const finishesResult54 = finishesHelper70("lob", "lob:arc", {
   hip: [[0, [-1, -11, 0]], [.06, [-5, -15, -1], "out"], [.17, [4, -4, 2]], [.27, [7, -2, 3]], [.46, [6, -3, 2]], [.62, [1, -7, 0]], [.74, [0, -6, 0]]],
   pel: [[0, [14, -10, -2]], [.065, [16, -24, -8], "out"], [.18, [3, 4, 8]], [.29, [-1, 14, 13]], [.48, [0, 12, 11]], [.74, [9, 0, 0]]],
   sp: [[0, [9, -6, 0]], [.07, [10, -14, -10], "out"], [.19, [-3, 4, 12]], [.31, [-6, 10, 18]], [.5, [-4, 8, 14]], [.74, [6, 0, 0]]],
@@ -5179,7 +5184,7 @@ const finishesResult54 = finishesHelper73("lob", "lob:arc", {
   face: "grin",
   suits: (first, second) => .6 + .8 * second.quirk("arc") + 1.2 * first.oppNear
 });
-const finishesResult55 = finishesHelper73("lob", "lob:bloom", {
+const finishesResult55 = finishesHelper70("lob", "lob:bloom", {
   hip: [[0, [0, -14, -1]], [.06, [0, -22, -3], "out"], [.17, [0, -4, 3]], [.27, [0, 0, 4]], [.46, [0, -1, 2]], [.62, [0, -6, 0]], [.74, [0, -6, 0]]],
   pel: [[0, [22, 2, 0]], [.06, [34, 2, 0], "out"], [.18, [4, 0, 0]], [.3, [-10, 0, 0]], [.48, [-8, 0, 0]], [.74, [8, 0, 0]]],
   sp: [[0, [14, 0, 0]], [.07, [24, 0, 0], "out"], [.19, [-2, 0, 0]], [.32, [-15, 0, 0]], [.5, [-11, 0, 0]], [.74, [6, 0, 0]]],
@@ -5204,27 +5209,27 @@ const finishesResult55 = finishesHelper73("lob", "lob:bloom", {
 })], {
   steps: [createScriptedStep("L", .02, .16, 11, 12, 6, 4), createScriptedStep("R", .52, .66, -10, 6, -4, 3)],
   face: "grin",
-  suits: (first, second) => (.5 + 1.1 * second.quirk("bloom")) * (.4 + .6 * finishesHelper74(first)) * (1 - .6 * first.oppNear)
+  suits: (first, second) => (.5 + 1.1 * second.quirk("bloom")) * (.4 + .6 * finishesHelper71(first)) * (1 - .6 * first.oppNear)
 });
-const finishesHelper80 = (...value) => [value, value];
-const finishesHelper81 = (first, ...items) => items.map(item => ({
+const finishesHelper77 = (...value) => [value, value];
+const finishesHelper78 = (first, ...items) => items.map(item => ({
   ...item,
   suits: (first2, second) => first * (item.suits ? item.suits(first2, second) : 1)
 }));
-const finishesHelper82 = value => ({
+const finishesHelper79 = value => ({
   ...value,
   suits: (first, second) => (value.suits?.(first, second) ?? 1) * (1 + first.fire + 3 * first.lights)
 });
-const finishesHelper83 = value => {
+const finishesHelper80 = value => {
   const flip = !value;
-  const value2 = finishesHelper75(value, false);
-  const value3 = finishesHelper75(value, true);
-  const value4 = finishesHelper76(value);
-  const value5 = finishesHelper77(value);
-  const value6 = finishesHelper78(value);
-  const value7 = finishesHelper79(value, false);
-  const value8 = finishesHelper79(value, true);
-  const apply = (x, y, z, w) => [finishesHelper64(x, y, z, w), finishesHelper64(x, y, z, {
+  const value2 = finishesHelper72(value, false);
+  const value3 = finishesHelper72(value, true);
+  const value4 = finishesHelper73(value);
+  const value5 = finishesHelper74(value);
+  const value6 = finishesHelper75(value);
+  const value7 = finishesHelper76(value, false);
+  const value8 = finishesHelper76(value, true);
+  const apply = (x, y, z, w) => [finishesHelper61(x, y, z, w), finishesHelper61(x, y, z, {
     ...w,
     run: true
   })];
@@ -5240,7 +5245,7 @@ const finishesHelper83 = value => {
       flip,
       often: 3,
       trunk: .6
-    }).map(finishesHelper82), ...apply(value2, "give_step", [4.62, 4.9, 5.75], {
+    }).map(finishesHelper79), ...apply(value2, "give_step", [4.62, 4.9, 5.75], {
       flip,
       often: 2.5,
       trunk: .5
@@ -5258,7 +5263,7 @@ const finishesHelper83 = value => {
       flip,
       often: 3,
       trunk: .6
-    }).map(finishesHelper82)],
+    }).map(finishesHelper79)],
     elbow: [...apply(value7, "h_draw", [14.1, 14.42, 15], {
       flip: !flip,
       often: 3,
@@ -5272,21 +5277,21 @@ const finishesHelper83 = value => {
     })]
   };
 };
-const finishesResult56 = finishesHelper83(true);
-const finishesResult57 = finishesHelper83(false);
-const finishesResult58 = finishesHelper72();
-const finishesSettings26 = {
-  chest: finishesHelper80(...finishesHelper81(.12, finishesResult34, finishesResult35, finishesResult36, finishesResult37, finishesResult38), ...finishesHelper81(.3, finishesResult39), ...finishesResult58.chest),
-  bounce: finishesHelper80(...finishesHelper81(.12, finishesResult40), ...finishesHelper81(.5, finishesResult41), ...finishesHelper81(.15, finishesResult42, finishesResult43, finishesResult44), ...finishesResult58.bounce),
-  over: finishesHelper80(...finishesHelper81(.15, finishesResult45, finishesResult46, finishesResult47), ...finishesResult58.over),
-  shovel: finishesHelper80(...finishesHelper81(.2, finishesResult48, finishesResult49, finishesResult50, finishesResult51, finishesResult52), ...finishesResult58.shovel),
-  lob: finishesHelper80(...finishesHelper81(.12, finishesResult53, finishesResult54), ...finishesHelper81(.4, finishesResult55), ...finishesResult58.lob),
-  back: [[...finishesHelper81(.4, finishesHelper75(true, false), finishesHelper75(true, true), finishesHelper76(true)), ...finishesResult56.back], [...finishesHelper81(.4, finishesHelper75(false, false), finishesHelper75(false, true), finishesHelper76(false)), ...finishesResult57.back]],
-  nolook: [[...finishesHelper81(.4, finishesHelper77(true), finishesHelper78(true)), ...finishesResult56.nolook], [...finishesHelper81(.4, finishesHelper77(false), finishesHelper78(false)), ...finishesResult57.nolook]],
-  elbow: [[...finishesHelper81(.4, finishesHelper79(true, false), finishesHelper79(true, true)), ...finishesResult56.elbow], [...finishesHelper81(.4, finishesHelper79(false, false), finishesHelper79(false, true)), ...finishesResult57.elbow]]
+const finishesResult56 = finishesHelper80(true);
+const finishesResult57 = finishesHelper80(false);
+const finishesResult58 = finishesHelper69();
+const finishesSettings24 = {
+  chest: finishesHelper77(...finishesHelper78(.12, finishesResult34, finishesResult35, finishesResult36, finishesResult37, finishesResult38), ...finishesHelper78(.3, finishesResult39), ...finishesResult58.chest),
+  bounce: finishesHelper77(...finishesHelper78(.12, finishesResult40), ...finishesHelper78(.5, finishesResult41), ...finishesHelper78(.15, finishesResult42, finishesResult43, finishesResult44), ...finishesResult58.bounce),
+  over: finishesHelper77(...finishesHelper78(.15, finishesResult45, finishesResult46, finishesResult47), ...finishesResult58.over),
+  shovel: finishesHelper77(...finishesHelper78(.2, finishesResult48, finishesResult49, finishesResult50, finishesResult51, finishesResult52), ...finishesResult58.shovel),
+  lob: finishesHelper77(...finishesHelper78(.12, finishesResult53, finishesResult54), ...finishesHelper78(.4, finishesResult55), ...finishesResult58.lob),
+  back: [[...finishesHelper78(.4, finishesHelper72(true, false), finishesHelper72(true, true), finishesHelper73(true)), ...finishesResult56.back], [...finishesHelper78(.4, finishesHelper72(false, false), finishesHelper72(false, true), finishesHelper73(false)), ...finishesResult57.back]],
+  nolook: [[...finishesHelper78(.4, finishesHelper74(true), finishesHelper75(true)), ...finishesResult56.nolook], [...finishesHelper78(.4, finishesHelper74(false), finishesHelper75(false)), ...finishesResult57.nolook]],
+  elbow: [[...finishesHelper78(.4, finishesHelper76(true, false), finishesHelper76(true, true)), ...finishesResult56.elbow], [...finishesHelper78(.4, finishesHelper76(false, false), finishesHelper76(false, true)), ...finishesResult57.elbow]]
 };
-const finishesHelper84 = value => passes.map(record => finishesSettings26[record.id]);
-const finishesSettings27 = {
+const finishesHelper81 = value => passes.map(record => finishesSettings24[record.id]);
+const finishesSettings25 = {
   pocket: {
     R: [-14, 15, -6, 112],
     rw: [40, -46, 0],
@@ -5324,7 +5329,7 @@ const finishesSettings27 = {
     lw: [9, -36, 0]
   }
 };
-const finishesSettings29 = {
+const finishesSettings27 = {
   straight: {
     R: [139, 40, -6, 18],
     rw: [76, -36, 0],
@@ -5357,7 +5362,7 @@ const finishesSettings29 = {
     m: [.86, -.1, -.42]
   }
 };
-const finishesSettings30 = {
+const finishesSettings28 = {
   R: [159, 24, -8, 5],
   rw: [86, 64, 0],
   rf: [30, 0],
@@ -5365,9 +5370,9 @@ const finishesSettings30 = {
   lw: [2, -6, 0],
   lf: [12, -18]
 };
-const finishesSettings31 = {
-  goose: [[.065, finishesSettings30], [.26, {
-    ...finishesSettings30,
+const finishesSettings29 = {
+  goose: [[.065, finishesSettings28], [.26, {
+    ...finishesSettings28,
     R: [155, 25, -8, 8],
     L: [80, 14, -28, 74]
   }], [.4, {
@@ -5503,7 +5508,7 @@ const finishesSettings31 = {
     lw: [20, 20, 0],
     lf: [70, 14]
   }]],
-  wave: [[.065, finishesSettings30], [.18, {
+  wave: [[.065, finishesSettings28], [.18, {
     R: [138, 30, -4, 34],
     rw: [84, 20, 0],
     rf: [10, -10],
@@ -5523,17 +5528,17 @@ const finishesSettings31 = {
     lw: [24, -18, 0]
   }]],
   string: [[.065, {
-    ...finishesSettings30,
+    ...finishesSettings28,
     L: [116, -8, -38, 58],
     lf: [60, 14]
   }], [.17, {
-    ...finishesSettings30,
+    ...finishesSettings28,
     R: [160, 26, -8, 4],
     L: [70, 12, -34, 122],
     lw: [10, 14, 0],
     lf: [74, 14]
   }], [.3, {
-    ...finishesSettings30,
+    ...finishesSettings28,
     R: [156, 28, -8, 6],
     L: [2, 16, -24, 122],
     lw: [16, 10, 0],
@@ -5590,8 +5595,8 @@ const finishesSettings31 = {
     L: [78, 38, 0, 24],
     lw: [86, 50, 0]
   }]],
-  fist: [[.065, finishesSettings30], [.19, {
-    ...finishesSettings30,
+  fist: [[.065, finishesSettings28], [.19, {
+    ...finishesSettings28,
     R: [150, 24, -8, 16],
     rw: [86, 40, 0],
     rf: [80, 18],
@@ -5686,7 +5691,7 @@ const finishesSettings31 = {
     lw: [16, 0, 0]
   }]]
 };
-const finishesHelper85 = value => ({
+const finishesHelper82 = value => ({
   ll: [13, 6, 8, 24],
   rl: [15, 5, 8, 26],
   la: [8, 0],
@@ -5698,8 +5703,8 @@ const finishesHelper85 = value => ({
   roll: 0,
   ...value
 });
-finishesHelper85({});
-finishesHelper85({
+finishesHelper82({});
+finishesHelper82({
   ll: [9, 6, 8, 14],
   rl: [10, 6, 8, 16],
   la: [2, 0],
@@ -5707,7 +5712,7 @@ finishesHelper85({
   low: 2,
   pitch: 5
 });
-finishesHelper85({
+finishesHelper82({
   ll: [22, 18, 18, 34],
   rl: [22, 18, 18, 36],
   la: [-4, 0],
@@ -5716,7 +5721,7 @@ finishesHelper85({
   pitch: 13,
   z: -1
 });
-finishesHelper85({
+finishesHelper82({
   ll: [6, 5, 7, 10],
   rl: [26, 6, 8, 54],
   la: [18, 0],
@@ -5727,7 +5732,7 @@ finishesHelper85({
   roll: 3,
   late: ["R", -9, 7, -8]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [2, 5, 7, 12],
   rl: [6, 5, 7, 16],
   la: [34, 0],
@@ -5737,7 +5742,7 @@ finishesHelper85({
   pitch: 7,
   late: ["L", 7, 12, 4]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [27, 6, 8, 20],
   rl: [20, 6, 8, 34],
   la: [-8, 0],
@@ -5747,7 +5752,7 @@ finishesHelper85({
   pitch: -3,
   late: ["R", -8, -14, -14]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [26, 6, 8, 22],
   rl: [30, 8, 8, 52],
   la: [-6, 0],
@@ -5757,7 +5762,7 @@ finishesHelper85({
   pitch: -5,
   late: ["R", -9, -20, -18]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [10, 8, 16, 18],
   rl: [20, 7, 4, 40],
   la: [12, 0],
@@ -5769,7 +5774,7 @@ finishesHelper85({
   roll: 4,
   late: ["R", -4, 9, 46]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [8, 9, 10, 14],
   rl: [16, 16, 10, 44],
   la: [12, 0],
@@ -5780,7 +5785,7 @@ finishesHelper85({
   roll: 5,
   late: ["R", -5, 2, 2]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [16, 16, 10, 42],
   rl: [8, 9, 10, 16],
   la: [12, 0],
@@ -5791,7 +5796,7 @@ finishesHelper85({
   roll: -5,
   late: ["L", 5, 0, 12]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [12, 5, 6, 16],
   rl: [-8, 6, 8, 47],
   la: [8, 0],
@@ -5804,7 +5809,7 @@ finishesHelper85({
   go: [1, 6],
   late: ["R", -7, 17, -6, .2]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [-8, 6, 8, 46],
   rl: [12, 5, 6, 18],
   la: [12, 0],
@@ -5817,7 +5822,7 @@ finishesHelper85({
   go: [-1, 6],
   late: ["L", 7, 15, 10, .2]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [31, 6, 18, 20],
   rl: [34, 8, 18, 28],
   la: [-7, 0],
@@ -5830,7 +5835,7 @@ finishesHelper85({
   go: [1, -3],
   late: ["L", 10, -15, 34, .17]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [31, 9, 10, 40],
   rl: [34, 9, 10, 45],
   la: [0, 0],
@@ -5839,7 +5844,7 @@ finishesHelper85({
   low: 9,
   pitch: 17
 });
-finishesHelper85({
+finishesHelper82({
   ll: [62, 2, 4, 78],
   rl: [22, 5, 8, 24],
   la: [10, 0],
@@ -5852,7 +5857,7 @@ finishesHelper85({
   go: [-1, -2],
   late: ["L", 8, -16, 22, .24]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [9, -5, 6, 16],
   rl: [24, 34, 12, 54],
   la: [6, 0],
@@ -5864,7 +5869,7 @@ finishesHelper85({
   go: [2, 0],
   late: ["R", -15, 4, -14, .24]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [24, 34, 12, 52],
   rl: [9, -5, 6, 18],
   la: [14, 0],
@@ -5876,7 +5881,7 @@ finishesHelper85({
   go: [-2, 0],
   late: ["L", 15, 2, 16, .24]
 });
-finishesHelper85({
+finishesHelper82({
   ll: [22, 8, 8, 40],
   rl: [24, 7, 8, 44],
   la: [0, 0],
@@ -5884,7 +5889,7 @@ finishesHelper85({
   low: 8,
   pitch: 22
 });
-finishesHelper85({
+finishesHelper82({
   ll: [36, 12, 12, 66],
   rl: [40, 12, 12, 72],
   la: [0, 0],
@@ -5893,7 +5898,7 @@ finishesHelper85({
   low: 15,
   pitch: 24
 });
-function finishesHelper86(value) {
+function finishesHelper83(value) {
   const {
     def,
     style
@@ -5927,10 +5932,10 @@ function finishesHelper86(value) {
     keep: motionLerp(9, 4, value2),
     loose: motionLerp(1.1, .4, value2),
     cheek: motionUnit(style.flair - .7),
-    ...finishesSettings33[def.id]
+    ...finishesSettings31[def.id]
   };
 }
-const finishesSettings35 = {
+const finishesSettings33 = {
   walkin: {
     id: "walkin",
     load: 5.8,
@@ -5977,13 +5982,13 @@ const finishesSettings35 = {
 const finishesObject3 = new Float64Array(recordedChannels);
 const finishesObject4 = new Float64Array(recordedChannels);
 const finishesLimit5 = 1.5;
-const finishesHelper87 = (x, y, z, w) => {
+const finishesHelper84 = (x, y, z, w) => {
   const minValue = Math.min(z + finishesLimit5, w * y / 2.1);
   const ratio = 2 * minValue / w;
   const value = motionClamp((x - y + ratio) / ratio, 0, 1);
   return finishesLimit5 - minValue * (1 - value * value);
 };
-function finishesHelper88(x, y, z, w = false) {
+function finishesHelper85(x, y, z, w = false) {
   const value = getMotion().acts.get(x);
   sampleMotionFrame(value, motionClamp((y - value.from) * captureHz, 0, value.n - 1), w, finishesObject3, finishesObject4);
   for (let index = 0; index < recordedPoseChannels.length; index++) {
@@ -5991,14 +5996,14 @@ function finishesHelper88(x, y, z, w = false) {
   }
   return value.unit;
 }
-function finishesHelper89(record, y, z) {
-  const value = finishesHelper88(record.id, y, z, record.mirror);
+function finishesHelper86(record, y, z) {
+  const value = finishesHelper85(record.id, y, z, record.mirror);
   if ("up" in record && !record.flat && y > record.up && y < record.down) {
     z[hipY] -= .5 * 9.81 * (y - record.up) * (record.down - y) / value;
   }
 }
 const finishesObject5 = new Set(["goose", "stream", "barrier", "aerial", "press", "lid", "petals", "branches", "tip"]);
-const finishesHelper90 = (x, y, z) => {
+const finishesHelper87 = (x, y, z) => {
   const ratio = (x - y) / z;
   if (ratio > 8) {
     return x;
@@ -6011,24 +6016,24 @@ const finishesHelper90 = (x, y, z) => {
 const finishesLimit6 = -13;
 const finishesLimit7 = 3;
 const finishesLimit8 = -3;
-const finishesHelper91 = (value, value2, value3, value4, value5, value6) => {
+const finishesHelper88 = (value, value2, value3, value4, value5, value6) => {
   const value7 = value[pelvisPitch] + value[spinePitch];
   const value8 = value2 < value4 ? motionLerp(value5, finishesLimit7, motionSmoothstep(value3 + .03, value4, value2)) : motionLerp(finishesLimit7, finishesLimit8, motionSmoothstep(value4 + .15, value4 + .6, value2));
-  const value9 = (finishesHelper90(value7, value8, 4) - value7) * value6;
+  const value9 = (finishesHelper87(value7, value8, 4) - value7) * value6;
   value[pelvisPitch] += .55 * value9;
   value[spinePitch] += .45 * value9;
 };
-function finishesHelper92(x, y, z, w) {
+function finishesHelper89(x, y, z, w) {
   const value = x[y + shoulderPitch];
   const value2 = x[y + shoulderSpread];
   const value3 = motionSmoothstep(80, 40, value);
-  x[y + shoulderPitch] += (finishesHelper90(value, -10, 7) - value) * z;
+  x[y + shoulderPitch] += (finishesHelper87(value, -10, 7) - value) * z;
   if (value2 > 0) {
     x[y + shoulderSpread] += (30 * Math.tanh(value2 / 30) - value2) * z * value3;
   }
   x[y + elbowBend] += z * 14 * motionSmoothstep(40, 10, x[y + elbowBend]) + w * 26 * motionSmoothstep(15, 60, value) * motionSmoothstep(70, 30, x[y + elbowBend]);
 }
-const finishesSettings37 = {
+const finishesSettings35 = {
   own: .45,
   drop: 1,
   wing: .7,
@@ -6036,243 +6041,244 @@ const finishesSettings37 = {
   long: .75,
   steer: 1
 };
-function finishesHelper93(value, value2, value3, value4, value5) {
-  const value6 = jumpShots.find(record => record.id === value);
-  const liftoff = value6.liftoff;
-  const release = value6.ideal;
-  const value7 = value6.dur - .07;
+// Align the takeoff, arm and landing recordings to the simulated shot timing in seconds, then layer the athlete’s follow-through and separate drop times for each arm.
+function buildJumpShotMotion(shotId, clipName, shotStyle, motion, overrides) {
+  const shotTiming = jumpShots.find(record => record.id === shotId);
+  const liftoffAt = shotTiming.liftoff;
+  const idealReleaseAt = shotTiming.ideal;
+  const landingAt = shotTiming.dur - .07;
   const {
-    up,
-    hands,
-    down
-  } = value4;
-  const value8 = value4.drop ?? down;
-  const value9 = finishesHelper97(value3, value6);
-  const value10 = finishesHelper98(value6);
-  const values = finishesHelper101(value3);
-  const value11 = values[values.length - 1][0];
-  const value12 = value3.hands === "drop" || value3.follow === "done" || value3.follow === "short";
-  const tail = Math.max(.5, down.out - down.down - .07);
-  const value13 = value6.dur + tail;
-  const value14 = motionClamp(liftoff - (up.up - up.low) / 1.55, .055, .115);
-  const value15 = finishesObject6.has(value3.follow);
-  const value16 = value12 ? .13 : value15 ? motionClamp(1.6 / value3.keep * (value4.hold ?? 1), .24, .44) : finishesObject5.has(value3.follow) ? motionClamp(1.8 / value3.keep * (value4.hold ?? 1), .24, .64) : Math.max(value11, motionClamp(1.55 / value3.keep * (value4.hold ?? 1), .28, .58));
-  const minValue = Math.min(release + value16, value13 - .42);
-  const value17 = value12 ? minValue : Math.min(minValue, release + motionClamp(value16 * (value15 ? .8 : finishesSettings37[value3.hands]), .17, .44));
-  const take = contactsHelper1(down.id, [[down.up - liftoff * 1.15, 0], [down.up, liftoff], [down.down, value7], [down.down + .07, value7 + .07], [down.down + .14, value7 + .14], [down.down + value13 - value7, value13]], down.mirror);
-  const take2 = contactsHelper1(up.id, [[up.low - value14 * 1.4, 0], [up.low, value14], [up.up, liftoff], [up.up + (up.down - up.up) * .5, motionLerp(liftoff, value7, .48)], [up.down, value7], [up.down + .4, value7 + .4]], up.mirror);
-  const value18 = contactsHelper1(hands.id, [[hands.load - value14 * 1.2, 0], [hands.load, value14 + .012], [hands.set, value9], [hands.go, release - .015], [hands.go + .05, release + .04], [hands.drop, Math.max(minValue + .05, release + hands.drop - hands.go)], [hands.drop + .4, Math.max(minValue + .05, release + hands.drop - hands.go) + .4]]);
-  const value19 = clipWithTail(`${value2} arms`, value6.dur, .6, () => finishesHelper102(value3, value6));
-  const float64Array = new Float64Array(poseSize);
-  const float64Array2 = new Float64Array(poseSize);
-  const float64Array3 = new Float64Array(poseSize);
-  const float64Array4 = new Float64Array(poseSize);
-  let result = null;
-  let result2 = null;
-  let result3 = null;
-  let result4 = null;
-  let result5 = 0;
-  let result6 = 0;
-  let result7 = 0;
-  const value20 = release + values[0][0] + .06;
-  const value21 = release + (finishesObject5.has(value3.follow) && value3.hands !== "steer" ? values.slice(0, 2) : values)[finishesObject5.has(value3.follow) && value3.hands !== "steer" ? Math.min(1, values.length - 1) : values.length - 1][0];
-  const apply = (first, second) => {
-    finishesHelper89(hands, value18.at(first), second);
+    up: takeoffRecording,
+    hands: armRecording,
+    down: landingRecording
+  } = motion;
+  const armDropRecording = motion.drop ?? landingRecording;
+  const setAt = finishesHelper92(shotStyle, shotTiming);
+  const extensionAt = finishesHelper93(shotTiming);
+  const followThroughKeys = finishesHelper96(shotStyle);
+  const lastFollowOffset = followThroughKeys[followThroughKeys.length - 1][0];
+  const quickDrop = shotStyle.hands === "drop" || shotStyle.follow === "done" || shotStyle.follow === "short";
+  const tailSeconds = Math.max(.5, landingRecording.out - landingRecording.down - .07);
+  const clipEnd = shotTiming.dur + tailSeconds;
+  const crouchAt = motionClamp(liftoffAt - (takeoffRecording.up - takeoffRecording.low) / 1.55, .055, .115);
+  const usesSharedFollowTiming = finishesObject6.has(shotStyle.follow);
+  const holdSeconds = quickDrop ? .13 : usesSharedFollowTiming ? motionClamp(1.6 / shotStyle.keep * (motion.hold ?? 1), .24, .44) : finishesObject5.has(shotStyle.follow) ? motionClamp(1.8 / shotStyle.keep * (motion.hold ?? 1), .24, .64) : Math.max(lastFollowOffset, motionClamp(1.55 / shotStyle.keep * (motion.hold ?? 1), .28, .58));
+  const rightDropAt = Math.min(idealReleaseAt + holdSeconds, clipEnd - .42);
+  const leftDropAt = quickDrop ? rightDropAt : Math.min(rightDropAt, idealReleaseAt + motionClamp(holdSeconds * (usesSharedFollowTiming ? .8 : finishesSettings35[shotStyle.hands]), .17, .44));
+  const landingTake = contactsHelper1(landingRecording.id, [[landingRecording.up - liftoffAt * 1.15, 0], [landingRecording.up, liftoffAt], [landingRecording.down, landingAt], [landingRecording.down + .07, landingAt + .07], [landingRecording.down + .14, landingAt + .14], [landingRecording.down + clipEnd - landingAt, clipEnd]], landingRecording.mirror);
+  const takeoffTake = contactsHelper1(takeoffRecording.id, [[takeoffRecording.low - crouchAt * 1.4, 0], [takeoffRecording.low, crouchAt], [takeoffRecording.up, liftoffAt], [takeoffRecording.up + (takeoffRecording.down - takeoffRecording.up) * .5, motionLerp(liftoffAt, landingAt, .48)], [takeoffRecording.down, landingAt], [takeoffRecording.down + .4, landingAt + .4]], takeoffRecording.mirror);
+  const armTake = contactsHelper1(armRecording.id, [[armRecording.load - crouchAt * 1.2, 0], [armRecording.load, crouchAt + .012], [armRecording.set, setAt], [armRecording.go, idealReleaseAt - .015], [armRecording.go + .05, idealReleaseAt + .04], [armRecording.drop, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go)], [armRecording.drop + .4, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go) + .4]]);
+  const authoredArmClip = clipWithTail(`${clipName} arms`, shotTiming.dur, .6, () => buildShotArmTracks(shotStyle, shotTiming));
+  const recordedPose = new Float64Array(poseSize);
+  const dropPose = new Float64Array(poseSize);
+  const layerPose = new Float64Array(poseSize);
+  const takeoffPose = new Float64Array(poseSize);
+  let armOffsetClip = null;
+  let legOffsetClip = null;
+  let takeoffAtRelease = null;
+  let postLandingPose = null;
+  let crouchDepth = 0;
+  let landingYaw = 0;
+  let landingFullTurnsDeg = 0;
+  const armBlendEnd = idealReleaseAt + followThroughKeys[0][0] + .06;
+  const followSampleLimit = idealReleaseAt + (finishesObject5.has(shotStyle.follow) && shotStyle.hands !== "steer" ? followThroughKeys.slice(0, 2) : followThroughKeys)[finishesObject5.has(shotStyle.follow) && shotStyle.hands !== "steer" ? Math.min(1, followThroughKeys.length - 1) : followThroughKeys.length - 1][0];
+  const sampleArmTake = (first, second) => {
+    finishesHelper86(armRecording, armTake.at(first), second);
   };
-  const apply2 = () => {
-    const items = [0, value14 + .012, motionLerp(value14, value9, .55), value9, ...(value3.way === "rest" ? [motionLerp(value9, value10, .36)] : value3.way === "hitch" ? [motionLerp(value9, value10, .26), motionLerp(value9, value10, .5)] : []), value10, release, release + values[0][0], release + values[0][0] + .06];
-    const apply3 = value26 => items.map(item => {
-      sampleKeyframes(value19, item, float64Array3);
-      apply(item, float64Array);
-      return [item, [0, 1, 2, 3].map(item2 => float64Array3[value26 + item2] - float64Array[value26 + item2])];
+  const prepareShotLayers = () => {
+    const items = [0, crouchAt + .012, motionLerp(crouchAt, setAt, .55), setAt, ...(shotStyle.way === "rest" ? [motionLerp(setAt, extensionAt, .36)] : shotStyle.way === "hitch" ? [motionLerp(setAt, extensionAt, .26), motionLerp(setAt, extensionAt, .5)] : []), extensionAt, idealReleaseAt, idealReleaseAt + followThroughKeys[0][0], idealReleaseAt + followThroughKeys[0][0] + .06];
+    const apply = value2 => items.map(item => {
+      sampleKeyframes(authoredArmClip, item, layerPose);
+      sampleArmTake(item, recordedPose);
+      return [item, [0, 1, 2, 3].map(item2 => layerPose[value2 + item2] - recordedPose[value2 + item2])];
     });
-    result = createChannelClip(`${value2} own`, value20, {
-      L: apply3(leftArm),
-      R: apply3(rightArm)
+    armOffsetClip = createChannelClip(`${clipName} own`, armBlendEnd, {
+      L: apply(leftArm),
+      R: apply(rightArm)
     }, {
       lag: 0
     });
-    const items2 = finishesSettings32[value3.legs];
-    const apply4 = value26 => motionLerp(liftoff, value7, value26);
-    const value25 = (value4.legs ?? .55) * value3.kick;
+    const items2 = finishesSettings30[shotStyle.legs];
+    const apply2 = value2 => motionLerp(liftoffAt, landingAt, value2);
+    const value = (motion.legs ?? .55) * shotStyle.kick;
     const items3 = [0, 0, 0, 0];
-    const apply5 = value26 => [[apply4(.04), items3], ...items2.map(item => [apply4(item[0]), item[value26].map((item2, index) => (item2 - finishesTable12[value26 - 1][index]) * value25)]), [apply4(.93), items3]];
-    const apply6 = value26 => [[apply4(.04), [0, 0]], ...items2.map(item => [apply4(item[0]), [(item[value26][0] - finishesTable12[value26 - 1][0]) * value25, item[value26][1] * value25]]), [apply4(.93), [0, 0]]];
-    result2 = createChannelClip(`${value2} legs`, value13, {
-      ll: apply5(1),
-      rl: apply5(2),
-      la: apply6(3),
-      ra: apply6(4)
+    const apply3 = value2 => [[apply2(.04), items3], ...items2.map(item => [apply2(item[0]), item[value2].map((item2, index) => (item2 - finishesTable12[value2 - 1][index]) * value)]), [apply2(.93), items3]];
+    const apply4 = value2 => [[apply2(.04), [0, 0]], ...items2.map(item => [apply2(item[0]), [(item[value2][0] - finishesTable12[value2 - 1][0]) * value, item[value2][1] * value]]), [apply2(.93), [0, 0]]];
+    legOffsetClip = createChannelClip(`${clipName} legs`, clipEnd, {
+      ll: apply3(1),
+      rl: apply3(2),
+      la: apply4(3),
+      ra: apply4(4)
     }, {
       lag: 0
     });
-    result3 = new Float64Array(poseSize);
-    finishesHelper89(up, take2.at(release), result3);
-    result4 = new Float64Array(poseSize);
-    finishesHelper89(down, down.down, result4);
-    result7 = 360 * Math.round(result4[pelvisYaw] / 360);
-    result6 = result4[pelvisYaw] - result7;
-    finishesHelper89(down, down.down + .2, result4);
-    finishesHelper89(up, up.low, float64Array);
-    result5 = motionLerp(-float64Array[hipY], motionClamp(value3.low + 2, .55 * Math.max(4, -float64Array[hipY]), 1.8 * Math.max(4, -float64Array[hipY])), value4.depth ?? .7);
+    takeoffAtRelease = new Float64Array(poseSize);
+    finishesHelper86(takeoffRecording, takeoffTake.at(idealReleaseAt), takeoffAtRelease);
+    postLandingPose = new Float64Array(poseSize);
+    finishesHelper86(landingRecording, landingRecording.down, postLandingPose);
+    landingFullTurnsDeg = 360 * Math.round(postLandingPose[pelvisYaw] / 360);
+    landingYaw = postLandingPose[pelvisYaw] - landingFullTurnsDeg;
+    finishesHelper86(landingRecording, landingRecording.down + .2, postLandingPose);
+    finishesHelper86(takeoffRecording, takeoffRecording.low, recordedPose);
+    crouchDepth = motionLerp(-recordedPose[hipY], motionClamp(shotStyle.low + 2, .55 * Math.max(4, -recordedPose[hipY]), 1.8 * Math.max(4, -recordedPose[hipY])), motion.depth ?? .7);
   };
-  const value22 = value4.trunk ?? .6;
-  const ratio = 4 * value6.hop / (value7 - liftoff) / .0193;
-  const value23 = contactsHelper2(value2, value13, take, {
-    flight: down.flat ? undefined : [liftoff, value7],
+  const trunkWeight = motion.trunk ?? .6;
+  const launchSpeedInPoseUnits = 4 * shotTiming.hop / (landingAt - liftoffAt) / .0193;
+  const blendedClip = contactsHelper2(clipName, clipEnd, landingTake, {
+    flight: landingRecording.flat ? undefined : [liftoffAt, landingAt],
     base: {
       rf: [24, 2],
       lf: [24, 0]
     },
     shape: (first, second) => {
-      if (!result) {
-        apply2();
+      if (!armOffsetClip) {
+        prepareShotLayers();
       }
-      const value25 = motionSmoothstep(release + .02, value7 - .05, second);
-      first[pelvisYaw] -= result7;
-      if (second < value7) {
-        first[pelvisYaw] = result6 + motionClamp(first[pelvisYaw] - result6, -38, 38) * motionSmoothstep(value7 - .3, value7, second);
+      const value = motionSmoothstep(idealReleaseAt + .02, landingAt - .05, second);
+      first[pelvisYaw] -= landingFullTurnsDeg;
+      if (second < landingAt) {
+        first[pelvisYaw] = landingYaw + motionClamp(first[pelvisYaw] - landingYaw, -38, 38) * motionSmoothstep(landingAt - .3, landingAt, second);
       }
-      finishesHelper89(up, take2.at(second), float64Array4);
+      finishesHelper86(takeoffRecording, takeoffTake.at(second), takeoffPose);
       const items = [];
       for (const item of [headPitch, headYaw, headRoll]) {
-        items.push(.35 * motionLerp(float64Array4[item] - result3[item], first[item] - result4[item], value25));
+        items.push(.35 * motionLerp(takeoffPose[item] - takeoffAtRelease[item], first[item] - postLandingPose[item], value));
       }
-      if (second < liftoff + .12) {
-        float64Array4[hipY] += (finishesHelper87(second, liftoff, result5, ratio) - float64Array4[hipY]) * (1 - motionSmoothstep(liftoff + .01, liftoff + .12, second));
+      if (second < liftoffAt + .12) {
+        takeoffPose[hipY] += (finishesHelper84(second, liftoffAt, crouchDepth, launchSpeedInPoseUnits) - takeoffPose[hipY]) * (1 - motionSmoothstep(liftoffAt + .01, liftoffAt + .12, second));
       }
-      if (second > value7 - .06) {
-        first[hipY] *= 1 - .45 * motionSmoothstep(value7 - .06, value7 + .04, second) * motionSmoothstep(value7 + .5, value7 + .24, second);
+      if (second > landingAt - .06) {
+        first[hipY] *= 1 - .45 * motionSmoothstep(landingAt - .06, landingAt + .04, second) * motionSmoothstep(landingAt + .5, landingAt + .24, second);
       }
       for (let index = 0; index < leftArm; index++) {
-        first[index] = float64Array4[index] + (first[index] - float64Array4[index]) * value25;
+        first[index] = takeoffPose[index] + (first[index] - takeoffPose[index]) * value;
       }
       for (let index2 = leftLeg; index2 < rightLeg + legChannels; index2++) {
-        first[index2] = float64Array4[index2] + (first[index2] - float64Array4[index2]) * value25;
+        first[index2] = takeoffPose[index2] + (first[index2] - takeoffPose[index2]) * value;
       }
-      sampleKeyframes(result2, second, float64Array3);
+      sampleKeyframes(legOffsetClip, second, layerPose);
       for (let index3 = leftLeg; index3 < rightLeg + legChannels; index3++) {
-        first[index3] += float64Array3[index3];
+        first[index3] += layerPose[index3];
       }
-      if (second < liftoff) {
-        const value26 = motionSmoothstep(0, value14, second);
-        const value27 = (1 - motionSmoothstep(value14, liftoff, second)) * (value4.from ?? .6);
-        const [from, from2, from3, from4, from5] = value3.from;
-        const [deep, deep2, deep3, deep4, deep5] = value3.deep;
-        first[hipX] += motionLerp(from, deep, value26) * value27;
-        first[hipZ] += motionLerp(from2, deep2, value26) * value27;
-        first[pelvisPitch] += motionLerp(from3, deep3, value26) * value27;
-        first[pelvisYaw] += motionLerp(from4, deep4, value26) * value27;
-        first[pelvisRoll] += motionLerp(from5, deep5, value26) * value27;
-        first[spineRoll] -= motionLerp(from5, deep5, value26) * value27 * .4;
+      if (second < liftoffAt) {
+        const value2 = motionSmoothstep(0, crouchAt, second);
+        const value3 = (1 - motionSmoothstep(crouchAt, liftoffAt, second)) * (motion.from ?? .6);
+        const [from, from2, from3, from4, from5] = shotStyle.from;
+        const [deep, deep2, deep3, deep4, deep5] = shotStyle.deep;
+        first[hipX] += motionLerp(from, deep, value2) * value3;
+        first[hipZ] += motionLerp(from2, deep2, value2) * value3;
+        first[pelvisPitch] += motionLerp(from3, deep3, value2) * value3;
+        first[pelvisYaw] += motionLerp(from4, deep4, value2) * value3;
+        first[pelvisRoll] += motionLerp(from5, deep5, value2) * value3;
+        first[spineRoll] -= motionLerp(from5, deep5, value2) * value3 * .4;
       }
-      if (value4.stay) {
-        const value28 = value4.stay * motionSmoothstep(.02, liftoff, second) * (1 - motionSmoothstep(liftoff + .02, value7 - .1, second));
-        const value29 = value4.stay * motionSmoothstep(liftoff - .03, liftoff + .03, second) * (1 - motionSmoothstep(liftoff + .06, value7 - .14, second));
-        first[hipZ] += value28;
-        first[hipY] -= .3 * value28;
-        first[leftLeg] += 1.9 * value29;
-        first[rightLeg] += 1.1 * value29;
+      if (motion.stay) {
+        const value4 = motion.stay * motionSmoothstep(.02, liftoffAt, second) * (1 - motionSmoothstep(liftoffAt + .02, landingAt - .1, second));
+        const value5 = motion.stay * motionSmoothstep(liftoffAt - .03, liftoffAt + .03, second) * (1 - motionSmoothstep(liftoffAt + .06, landingAt - .14, second));
+        first[hipZ] += value4;
+        first[hipY] -= .3 * value4;
+        first[leftLeg] += 1.9 * value5;
+        first[rightLeg] += 1.1 * value5;
       }
-      const value30 = motionSmoothstep(value14, value9, second) * (1 - motionSmoothstep(release + .1, value7 + .06, second)) * value22;
-      first[pelvisPitch] += value3.lean * .8 * value30;
-      first[spinePitch] += (value3.lean * .3 - value3.arch * .6) * value30;
-      first[pelvisRoll] += value3.roll * value30;
-      first[spineRoll] -= value3.roll * .35 * value30;
-      first[pelvisYaw] += (value3.turn - result3[pelvisYaw]) * motionSmoothstep(value14, value9, second) * (1 - motionSmoothstep(value7, value7 + .35, second)) * value22;
+      const value6 = motionSmoothstep(crouchAt, setAt, second) * (1 - motionSmoothstep(idealReleaseAt + .1, landingAt + .06, second)) * trunkWeight;
+      first[pelvisPitch] += shotStyle.lean * .8 * value6;
+      first[spinePitch] += (shotStyle.lean * .3 - shotStyle.arch * .6) * value6;
+      first[pelvisRoll] += shotStyle.roll * value6;
+      first[spineRoll] -= shotStyle.roll * .35 * value6;
+      first[pelvisYaw] += (shotStyle.turn - takeoffAtRelease[pelvisYaw]) * motionSmoothstep(crouchAt, setAt, second) * (1 - motionSmoothstep(landingAt, landingAt + .35, second)) * trunkWeight;
       [headPitch, headYaw, headRoll].forEach((item5, index8) => {
-        first[item5] = motionClamp(items[index8], -14, 14) + value3.head[index8] * value30 * 1.2;
+        first[item5] = motionClamp(items[index8], -14, 14) + shotStyle.head[index8] * value6 * 1.2;
       });
-      finishesHelper91(first, second, release, value7, finishesLimit6 + .85 * Math.min(0, value3.lean), motionSmoothstep(value14, liftoff, second));
-      if (value3.off) {
-        const value31 = motionSmoothstep(release + .14, release + .32, second) * (1 - motionSmoothstep(value13 - .35, value13, second));
-        first[lookWeight] *= 1 - .9 * value31;
-        first[headYaw] += value3.off * value31;
+      finishesHelper88(first, second, idealReleaseAt, landingAt, finishesLimit6 + .85 * Math.min(0, shotStyle.lean), motionSmoothstep(crouchAt, liftoffAt, second));
+      if (shotStyle.off) {
+        const value7 = motionSmoothstep(idealReleaseAt + .14, idealReleaseAt + .32, second) * (1 - motionSmoothstep(clipEnd - .35, clipEnd, second));
+        first[lookWeight] *= 1 - .9 * value7;
+        first[headYaw] += shotStyle.off * value7;
       }
-      if (value3.help) {
-        const value32 = value3.help * motionSmoothstep(release + .08, release + .32, second) * (1 - motionSmoothstep(value6.dur + .05, value6.dur + .45, second));
-        first[hipX] += 3 * value32;
-        first[pelvisRoll] += 9 * value32;
-        first[spineRoll] += 13 * value32;
-        first[headRoll] += 11 * value32;
+      if (shotStyle.help) {
+        const value8 = shotStyle.help * motionSmoothstep(idealReleaseAt + .08, idealReleaseAt + .32, second) * (1 - motionSmoothstep(shotTiming.dur + .05, shotTiming.dur + .45, second));
+        first[hipX] += 3 * value8;
+        first[pelvisRoll] += 9 * value8;
+        first[spineRoll] += 13 * value8;
+        first[headRoll] += 11 * value8;
       }
-      if (second < value20) {
-        apply(second, float64Array);
-        sampleKeyframes(result, second, float64Array3);
+      if (second < armBlendEnd) {
+        sampleArmTake(second, recordedPose);
+        sampleKeyframes(armOffsetClip, second, layerPose);
         for (const item2 of [leftArm, rightArm]) {
           for (let index4 = shoulderPitch; index4 <= elbowBend; index4++) {
-            float64Array[item2 + index4] += float64Array3[item2 + index4];
+            recordedPose[item2 + index4] += layerPose[item2 + index4];
           }
         }
       }
-      sampleKeyframes(value19, Math.min(second, value21), float64Array3);
+      sampleKeyframes(authoredArmClip, Math.min(second, followSampleLimit), layerPose);
       for (const item3 of [leftArm, rightArm]) {
-        const value33 = item3 === leftArm ? value17 : minValue;
-        const value34 = motionSmoothstep(release + values[0][0], value20, second);
-        const value35 = motionSmoothstep(value33 - .02, value33 + .38, second);
-        const value36 = motionSmoothstep(value33 - .1, value33 + .22, second);
-        if (value36 > 0) {
-          finishesHelper89(value8, value8.drop + .85 * Math.max(0, second - value33), float64Array2);
+        const value9 = item3 === leftArm ? leftDropAt : rightDropAt;
+        const value10 = motionSmoothstep(idealReleaseAt + followThroughKeys[0][0], armBlendEnd, second);
+        const value11 = motionSmoothstep(value9 - .02, value9 + .38, second);
+        const value12 = motionSmoothstep(value9 - .1, value9 + .22, second);
+        if (value12 > 0) {
+          finishesHelper86(armDropRecording, armDropRecording.drop + .85 * Math.max(0, second - value9), dropPose);
         }
         for (let index5 = shoulderPitch; index5 <= elbowBend; index5++) {
-          const value37 = value34 < 1 ? motionLerp(float64Array[item3 + index5], float64Array3[item3 + index5], value34) : float64Array3[item3 + index5];
-          first[item3 + index5] = value36 > 0 ? motionLerp(value37, float64Array2[item3 + index5], index5 === elbowBend ? value36 : value35) : value37;
+          const value13 = value10 < 1 ? motionLerp(recordedPose[item3 + index5], layerPose[item3 + index5], value10) : layerPose[item3 + index5];
+          first[item3 + index5] = value12 > 0 ? motionLerp(value13, dropPose[item3 + index5], index5 === elbowBend ? value12 : value11) : value13;
         }
       }
-      const value38 = motionSmoothstep(release + .12, Math.max(minValue, release + .4), second) * (1 - motionSmoothstep(minValue - .05, minValue + .2, second));
-      first[rightArm + shoulderPitch] -= 15 * value38;
-      first[rightArm + elbowBend] += 13 * value38;
+      const value14 = motionSmoothstep(idealReleaseAt + .12, Math.max(rightDropAt, idealReleaseAt + .4), second) * (1 - motionSmoothstep(rightDropAt - .05, rightDropAt + .2, second));
+      first[rightArm + shoulderPitch] -= 15 * value14;
+      first[rightArm + elbowBend] += 13 * value14;
       for (const item4 of [leftArm, rightArm]) {
-        const value39 = item4 === leftArm ? value17 : minValue;
-        const value40 = motionSmoothstep(value39, value39 + .2, second);
-        sampleKeyframes(value19, Math.min(second, value39 + .02), float64Array3);
-        if (value40 > 0) {
-          finishesHelper89(value8, value8.drop + .85 * (second - value39), float64Array2);
+        const value15 = item4 === leftArm ? leftDropAt : rightDropAt;
+        const value16 = motionSmoothstep(value15, value15 + .2, second);
+        sampleKeyframes(authoredArmClip, Math.min(second, value15 + .02), layerPose);
+        if (value16 > 0) {
+          finishesHelper86(armDropRecording, armDropRecording.drop + .85 * (second - value15), dropPose);
         }
         for (let index6 = wristPitch; index6 <= wristRoll; index6++) {
-          first[item4 + index6] = float64Array3[item4 + index6] + (value40 > 0 ? (float64Array2[item4 + index6] - float64Array3[item4 + index6]) * value40 : 0);
+          first[item4 + index6] = layerPose[item4 + index6] + (value16 > 0 ? (dropPose[item4 + index6] - layerPose[item4 + index6]) * value16 : 0);
         }
         for (let index7 = fingerCurl; index7 <= thumbCurl; index7++) {
-          first[item4 + index7] = float64Array3[item4 + index7] + (first[item4 + index7] - float64Array3[item4 + index7]) * value40;
+          first[item4 + index7] = layerPose[item4 + index7] + (first[item4 + index7] - layerPose[item4 + index7]) * value16;
         }
-        finishesHelper92(first, item4, value40, motionSmoothstep(value39 - .12, value39 + .06, second) * (1 - motionSmoothstep(value39 + .14, value39 + .36, second)));
-        const value41 = first[item4 + shoulderPitch];
-        const distance = Math.hypot(value41, first[item4 + shoulderSpread]);
+        finishesHelper89(first, item4, value16, motionSmoothstep(value15 - .12, value15 + .06, second) * (1 - motionSmoothstep(value15 + .14, value15 + .36, second)));
+        const value17 = first[item4 + shoulderPitch];
+        const distance = Math.hypot(value17, first[item4 + shoulderSpread]);
         first[item4 + elbowBend] = Math.max(3, first[item4 + elbowBend]);
-        first[item4 + clavicleRoll] = motionClamp(value41 * .05, -7, 8);
+        first[item4 + clavicleRoll] = motionClamp(value17 * .05, -7, 8);
         first[item4 + claviclePitch] = 1 + Math.max(0, distance - 40) * .09;
       }
-      value4.grand?.(first, second, liftoff, release, value7);
+      motion.grand?.(first, second, liftoffAt, idealReleaseAt, landingAt);
     }
   });
-  const maxValue = Math.max(minValue, release + (value4.trail ?? (value12 ? 0 : motionClamp(1.7 / value3.keep * (value4.hold ?? 1), .36, .72))));
-  const value24 = maxValue + .42;
+  const trailStart = Math.max(rightDropAt, idealReleaseAt + (motion.trail ?? (quickDrop ? 0 : motionClamp(1.7 / shotStyle.keep * (motion.hold ?? 1), .36, .72))));
+  const trailEnd = trailStart + .42;
   return {
-    clip: Object.assign(value23, {
-      dur: value6.dur
+    clip: Object.assign(blendedClip, {
+      dur: shotTiming.dur
     }),
-    take: take2,
+    take: takeoffTake,
     lands: {
-      at: motionLerp(release, value7, .4),
-      take
+      at: motionLerp(idealReleaseAt, landingAt, .4),
+      take: landingTake
     },
-    trail: maxValue > value6.dur - .05 ? finishesHelper94(value23, minValue, maxValue, value24) : undefined,
-    track: compileBallPath(finishesHelper95(value3, value6)),
-    release,
+    trail: trailStart > shotTiming.dur - .05 ? finishesHelper90(blendedClip, rightDropAt, trailStart, trailEnd) : undefined,
+    track: compileBallPath(buildShotGripKeys(shotStyle, shotTiming)),
+    release: idealReleaseAt,
     planted: true,
     rise: 7,
-    tail,
+    tail: tailSeconds,
     live: .3,
-    beats: [liftoff, value7],
+    beats: [liftoffAt, landingAt],
     vary: {
-      pose: .22 + .25 * value3.loose,
-      time: .3 + .4 * value3.loose
+      pose: .22 + .25 * shotStyle.loose,
+      time: .3 + .4 * shotStyle.loose
     },
     face: "focus",
-    ...value5
+    ...overrides
   };
 }
-function finishesHelper94(entry, y, out, w = out + .42) {
+function finishesHelper90(entry, y, out, w = out + .42) {
   return {
     clip: lazyClip(`${entry.name} trail`, w, {
       lag: 0,
@@ -6331,49 +6337,50 @@ function finishesHelper94(entry, y, out, w = out + .42) {
     face: "focus"
   };
 }
-const finishesHelper95 = (target, second) => {
-  const value = finishesSettings28[target.set].m ?? finishesTable11;
-  const value2 = finishesSettings29[target.let].m;
+// Keep two hands on the ball through the set and remove the guide hand 35 ms before ideal release only when the release pose has no second grip.
+const buildShotGripKeys = (shotStyle, shotTiming) => {
+  const setGuideNormal = finishesSettings26[shotStyle.set].m ?? finishesTable11;
+  const releaseGuideNormal = finishesSettings27[shotStyle.let].m;
   return [heldBallKey(0, "r2", {
     m: finishesTable11
-  }), heldBallKey(finishesHelper96(target, second), "r2", {
+  }), heldBallKey(finishesHelper91(shotStyle, shotTiming), "r2", {
     m: finishesTable11
-  }), heldBallKey(finishesHelper97(target, second), "r2", {
-    m: value
-  }), ...(value2 ? [] : [heldBallKey(second.ideal - .035, "r")]), heldBallKey(second.dur - .05, value2 ? "r2" : "r", {
-    m: value2 ?? finishesTable11
+  }), heldBallKey(finishesHelper92(shotStyle, shotTiming), "r2", {
+    m: setGuideNormal
+  }), ...(releaseGuideNormal ? [] : [heldBallKey(shotTiming.ideal - .035, "r")]), heldBallKey(shotTiming.dur - .05, releaseGuideNormal ? "r2" : "r", {
+    m: releaseGuideNormal ?? finishesTable11
   })];
 };
 const finishesTable11 = [.96, .02, .18];
 const finishesLimit9 = 2;
-const finishesHelper96 = (first, second) => first.dip ?? motionClamp(second.liftoff - (first.low + finishesLimit9) / 95, second.liftoff - .115, second.liftoff - .075);
-const finishesHelper97 = (first, second) => second.ideal - .2 + (first.top - .34) * .6;
-const finishesHelper98 = value => value.ideal - .05;
+const finishesHelper91 = (first, second) => first.dip ?? motionClamp(second.liftoff - (first.low + finishesLimit9) / 95, second.liftoff - .115, second.liftoff - .075);
+const finishesHelper92 = (first, second) => second.ideal - .2 + (first.top - .34) * .6;
+const finishesHelper93 = value => value.ideal - .05;
 const finishesLimit10 = .8;
 const finishesLimit11 = .88;
 const finishesTable12 = [[1, 2, 5, 11], [4, 2, 5, 15], [42, 0], [44, 0]];
-const finishesSettings38 = {
+const finishesSettings36 = {
   R: [44, 34, -6, 82],
   L: [30, 32, -8, 78]
 };
-const finishesSettings39 = {
+const finishesSettings37 = {
   R: [10, 13, 0, 34],
   rw: [36, 8, 0],
   L: [8, 13, 0, 32],
   lw: [34, 8, 0]
 };
-const finishesHelper99 = (first, second) => ({
+const finishesHelper94 = (first, second) => ({
   ...first,
-  R: lerpChannels(first.R, finishesSettings38.R, second * .7),
-  L: lerpChannels(first.L, finishesSettings38.L, second * .7)
+  R: lerpChannels(first.R, finishesSettings36.R, second * .7),
+  L: lerpChannels(first.L, finishesSettings36.L, second * .7)
 });
-const finishesHelper100 = value => {
+const finishesHelper95 = value => {
   const value2 = Math.max(0, 60 - value[0]) * .7;
   return offsetChannels(value, value2, 6 + value2 * .2, 8, value2 * .35);
 };
 const finishesObject6 = new Set(["splash", "stream", "barrier", "beat", "tip"]);
-function finishesHelper101(value) {
-  const values = finishesSettings31[value.follow];
+function finishesHelper96(value) {
+  const values = finishesSettings29[value.follow];
   const value2 = values.length - 1;
   const [, value3] = values[0];
   const value4 = value2 ? values[value2 - 1][1] : value3;
@@ -6427,44 +6434,45 @@ function finishesHelper101(value) {
       return values;
   }
 }
-function finishesHelper102(target, second) {
-  const value = finishesSettings27[target.load];
-  const value2 = finishesSettings28[target.set];
-  const value3 = finishesSettings29[target.let];
-  const values = finishesHelper101(target);
-  const ideal = second.ideal;
-  const value4 = finishesHelper97(target, second);
-  const value5 = finishesHelper98(second);
-  const value6 = finishesHelper96(target, second);
-  const value7 = motionLerp(value6, value4, .5);
-  const value8 = target.way === "flow" ? "flow" : "out";
-  const value9 = target.hands === "long" ? 0 : motionUnit((target.keep - 3.2) / 3);
-  const value10 = values[values.length - 1][1];
-  const items = [...values.map(([item, item2]) => [ideal + item, item2]), [second.dur, finishesHelper99(value10, value9)], [second.dur + .3, finishesHelper99(value10, value9 < .5 ? value9 + .25 : 1.4)], [second.dur + finishesLimit1, finishesSettings39]];
-  const apply = value11 => target.way === "rest" ? [[motionLerp(value4, value5, .36), offsetChannels(value11, 4, 0, 0, -3), "push"]] : target.way === "hitch" ? [[motionLerp(value4, value5, .26), offsetChannels(value11, -13, 2, 0, 8)], [motionLerp(value4, value5, .5), offsetChannels(value11, 6, 0, 0, -6)]] : [];
-  const apply2 = value11 => [[0, value11 === "L" ? finishesHelper100(value.L) : offsetChannels(value.R, 8)], [value6 + .012, offsetChannels(value[value11], -5, 1, 0, -5), "out"], [value7 + .01, lerpChannels(value[value11], value2[value11], .5)], [value4, value2[value11], value8], ...apply(value2[value11]), [value5, lerpChannels(value2[value11], value3[value11], value11 === "R" ? finishesLimit10 : .72)], [ideal, lerpChannels(value2[value11], value3[value11], value11 === "R" ? finishesLimit11 : 1), "push"], ...items.map(([item, item2], index) => [item, item2[value11], index ? "flow" : "out"])];
-  const maxValue = Math.max(-74, value2.rw[1] - 28);
-  const apply3 = value11 => value11.rf ?? [22, 2];
+// Time both arms, wrists, fingers and shoulders from the dip through the set and ideal release, inserting a pause or hitch before the follow-through when the style calls for it.
+function buildShotArmTracks(shotStyle, shotTiming) {
+  const loadPose = finishesSettings25[shotStyle.load];
+  const setPose = finishesSettings26[shotStyle.set];
+  const releasePose = finishesSettings27[shotStyle.let];
+  const followThroughKeys = finishesHelper96(shotStyle);
+  const idealReleaseAt = shotTiming.ideal;
+  const setAt = finishesHelper92(shotStyle, shotTiming);
+  const extensionAt = finishesHelper93(shotTiming);
+  const dipAt = finishesHelper91(shotStyle, shotTiming);
+  const midLiftAt = motionLerp(dipAt, setAt, .5);
+  const setEasing = shotStyle.way === "flow" ? "flow" : "out";
+  const recoveryWeight = shotStyle.hands === "long" ? 0 : motionUnit((shotStyle.keep - 3.2) / 3);
+  const lastFollowPose = followThroughKeys[followThroughKeys.length - 1][1];
+  const recoveryKeys = [...followThroughKeys.map(([item, item2]) => [idealReleaseAt + item, item2]), [shotTiming.dur, finishesHelper94(lastFollowPose, recoveryWeight)], [shotTiming.dur + .3, finishesHelper94(lastFollowPose, recoveryWeight < .5 ? recoveryWeight + .25 : 1.4)], [shotTiming.dur + finishesLimit1, finishesSettings37]];
+  const buildPauseOrHitchKeys = value => shotStyle.way === "rest" ? [[motionLerp(setAt, extensionAt, .36), offsetChannels(value, 4, 0, 0, -3), "push"]] : shotStyle.way === "hitch" ? [[motionLerp(setAt, extensionAt, .26), offsetChannels(value, -13, 2, 0, 8)], [motionLerp(setAt, extensionAt, .5), offsetChannels(value, 6, 0, 0, -6)]] : [];
+  const buildArmKeys = value => [[0, value === "L" ? finishesHelper95(loadPose.L) : offsetChannels(loadPose.R, 8)], [dipAt + .012, offsetChannels(loadPose[value], -5, 1, 0, -5), "out"], [midLiftAt + .01, lerpChannels(loadPose[value], setPose[value], .5)], [setAt, setPose[value], setEasing], ...buildPauseOrHitchKeys(setPose[value]), [extensionAt, lerpChannels(setPose[value], releasePose[value], value === "R" ? finishesLimit10 : .72)], [idealReleaseAt, lerpChannels(setPose[value], releasePose[value], value === "R" ? finishesLimit11 : 1), "push"], ...recoveryKeys.map(([item, item2], index) => [item, item2[value], index ? "flow" : "out"])];
+  const wristCockDeg = Math.max(-74, setPose.rw[1] - 28);
+  const rightFingerPose = value => value.rf ?? [22, 2];
   return {
-    R: apply2("R"),
-    L: apply2("L"),
-    rw: [[0, value.rw], [value6 + .03, offsetChannels(value.rw, 0, -6)], [value7 + .02, [motionLerp(value.rw[0], value2.rw[0], .6), Math.min(value.rw[1], value2.rw[1]) - 14, 0]], [value4 + .02, value2.rw], [value5 - .02, [value2.rw[0], maxValue, 0]], [ideal, lerpChannels([value2.rw[0], maxValue, 0], value3.rw, .4), "push"], ...items.map(([item, item2], index) => [item, item2.rw, index ? "flow" : "out"])],
-    lw: [[0, value.lw], [value7, lerpChannels(value.lw, value2.lw, .5)], [value4, value2.lw], [ideal, value3.lw], ...items.map(([item, item2]) => [item, item2.lw ?? [8, -4, 0]])],
-    rf: [[0, [16, -16]], [value4, [10, -22]], [ideal, [8, -16]], ...items.map(([item, item2]) => [item, apply3(item2)])],
-    lf: [[0, [14, -16]], [value4, [10, -20]], [ideal - .03, [4, -26]], ...items.map(([item, item2]) => [item, item2.lf ?? [16, -10]])],
-    rc: [[0, [0, 0]], [value6, [-1, 2]], [value4, [finishesHelper13(value2.R) + 1, 4]], [ideal, [finishesHelper13(value3.R) + 2, 5]], ...items.map(([item, item2]) => [item, [finishesHelper13(item2.R) + 1, 3]])],
-    lc: [[0, [0, 2]], [value6, [-1, 3]], [value4, [finishesHelper13(value2.L), 4]], [ideal, [finishesHelper13(value3.L), 1]], ...items.map(([item, item2]) => [item, [finishesHelper13(item2.L), 0]])]
+    R: buildArmKeys("R"),
+    L: buildArmKeys("L"),
+    rw: [[0, loadPose.rw], [dipAt + .03, offsetChannels(loadPose.rw, 0, -6)], [midLiftAt + .02, [motionLerp(loadPose.rw[0], setPose.rw[0], .6), Math.min(loadPose.rw[1], setPose.rw[1]) - 14, 0]], [setAt + .02, setPose.rw], [extensionAt - .02, [setPose.rw[0], wristCockDeg, 0]], [idealReleaseAt, lerpChannels([setPose.rw[0], wristCockDeg, 0], releasePose.rw, .4), "push"], ...recoveryKeys.map(([item, item2], index) => [item, item2.rw, index ? "flow" : "out"])],
+    lw: [[0, loadPose.lw], [midLiftAt, lerpChannels(loadPose.lw, setPose.lw, .5)], [setAt, setPose.lw], [idealReleaseAt, releasePose.lw], ...recoveryKeys.map(([item, item2]) => [item, item2.lw ?? [8, -4, 0]])],
+    rf: [[0, [16, -16]], [setAt, [10, -22]], [idealReleaseAt, [8, -16]], ...recoveryKeys.map(([item, item2]) => [item, rightFingerPose(item2)])],
+    lf: [[0, [14, -16]], [setAt, [10, -20]], [idealReleaseAt - .03, [4, -26]], ...recoveryKeys.map(([item, item2]) => [item, item2.lf ?? [16, -10]])],
+    rc: [[0, [0, 0]], [dipAt, [-1, 2]], [setAt, [finishesHelper13(setPose.R) + 1, 4]], [idealReleaseAt, [finishesHelper13(releasePose.R) + 2, 5]], ...recoveryKeys.map(([item, item2]) => [item, [finishesHelper13(item2.R) + 1, 3]])],
+    lc: [[0, [0, 2]], [dipAt, [-1, 3]], [setAt, [finishesHelper13(setPose.L), 4]], [idealReleaseAt, [finishesHelper13(releasePose.L), 1]], ...recoveryKeys.map(([item, item2]) => [item, [finishesHelper13(item2.L), 0]])]
   };
 }
-const finishesHelper103 = value => {
+const finishesHelper97 = value => {
   const magnitude = Math.sqrt(Math.max(0, 1 - value.hoopSide * value.hoopSide));
   return [value.fwd * magnitude + value.lat * value.hoopSide, value.lat * magnitude - value.fwd * value.hoopSide];
 };
-const finishesHelper104 = value => value.caught < .6 && value.held > .4;
+const finishesHelper98 = value => value.caught < .6 && value.held > .4;
 const finishesTable13 = [0, -1, 0, 0, 0];
-const finishesHelper105 = value => value.load === "knee" ? "belly" : value.load;
+const finishesHelper99 = value => value.load === "knee" ? "belly" : value.load;
 const finishesObject7 = new Set(["quiet", "dangle", "wide"]);
-const finishesHelper106 = value => value.feet === "hop" ? finishesHelper107(value) : value.feet === "still" ? {
+const finishesHelper100 = value => value.feet === "hop" ? finishesHelper101(value) : value.feet === "still" ? {
   ...value,
   hands: "own",
   from: finishesTable13,
@@ -6475,7 +6483,7 @@ const finishesHelper106 = value => value.feet === "hop" ? finishesHelper107(valu
   from: [2.5, -2, 2, -5, 2],
   deep: [-1, -3, 0, 0, -1.5]
 };
-const finishesHelper107 = value => ({
+const finishesHelper101 = value => ({
   ...value,
   hands: "long",
   load: value.load === "shoulder" ? "shoulder" : "chest",
@@ -6486,7 +6494,7 @@ const finishesHelper107 = value => ({
   from: [0, -8, 7, -6, 0],
   deep: [0, -3, 2, 0, 0]
 });
-const finishesHelper108 = value => ({
+const finishesHelper102 = value => ({
   ...value,
   hands: "drop",
   load: value.load === "shoulder" ? "shoulder" : "chest",
@@ -6502,10 +6510,10 @@ const finishesHelper108 = value => ({
   from: [0, 0, -3, 0, 0],
   deep: [0, -2, -2, 0, 0]
 });
-const finishesHelper109 = (first, second) => ({
+const finishesHelper103 = (first, second) => ({
   ...first,
   hands: second > 0 ? "wing" : "long",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   low: first.low + 1,
   lean: first.lean + 3,
   turn: first.turn + 0,
@@ -6515,10 +6523,10 @@ const finishesHelper109 = (first, second) => ({
   from: [3 * second, -10, 11, -32 * second, 6 * second],
   deep: [-1.5 * second, -3, 6, -4 * second, -3 * second]
 });
-const finishesHelper110 = value => ({
+const finishesHelper104 = value => ({
   ...value,
   hands: "own",
-  load: value.load === "pocket" || value.load === "hip" || value.load === "belly" ? "pocket" : finishesHelper105(value),
+  load: value.load === "pocket" || value.load === "hip" || value.load === "belly" ? "pocket" : finishesHelper99(value),
   lean: value.lean - 7,
   turn: Math.min(44, value.turn * .6 + 30),
   roll: value.roll * .5 + 4,
@@ -6528,7 +6536,7 @@ const finishesHelper110 = value => ({
   from: [-1, -5, 6, -18, 2],
   deep: [0, -4, 5, 16, 0]
 });
-const finishesHelper111 = value => ({
+const finishesHelper105 = value => ({
   ...value,
   hands: "long",
   low: value.low * 1.1 + 1.5,
@@ -6541,10 +6549,10 @@ const finishesHelper111 = value => ({
   from: [2, -3, 4, -6, 2],
   deep: [-1, -4, 2, 0, -1]
 });
-const finishesHelper112 = (first, second) => ({
+const finishesHelper106 = (first, second) => ({
   ...first,
   hands: second > 0 ? "wing" : "guard",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   roll: first.roll * .4 + 14 * second,
   turn: first.turn + (second > 0 ? -2 : 12),
   lean: first.lean - 3,
@@ -6554,8 +6562,8 @@ const finishesHelper112 = (first, second) => ({
   from: [-5 * second, -2, 3, 8 * second, -8 * second],
   deep: [4.5 * second, -3, 3, 3 * second, -4 * second]
 });
-const finishesHelper113 = (first, help) => ({
-  ...finishesHelper106({
+const finishesHelper107 = (first, help) => ({
+  ...finishesHelper100({
     ...first,
     feet: first.feet === "still" ? "still" : "two"
   }),
@@ -6566,10 +6574,10 @@ const finishesHelper113 = (first, help) => ({
   down: help > 0 ? "perchL" : "perchR",
   keep: Math.min(first.keep, 4)
 });
-const finishesHelper114 = (first, second) => ({
+const finishesHelper108 = (first, second) => ({
   ...first,
   hands: second > 0 ? "wing" : "guard",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   low: first.low + 3,
   lean: first.lean - 3,
   turn: first.turn + (second > 0 ? -3 : 15),
@@ -6580,10 +6588,10 @@ const finishesHelper114 = (first, second) => ({
   from: [-6 * second, -2, 5, 14 * second, -11 * second],
   deep: [4 * second, -3, 3, 5 * second, -7 * second]
 });
-const finishesHelper115 = (first, second) => ({
+const finishesHelper109 = (first, second) => ({
   ...first,
   hands: "own",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   low: Math.min(13.5, first.low + 2),
   dip: .112,
   lean: first.lean - 4,
@@ -6596,10 +6604,10 @@ const finishesHelper115 = (first, second) => ({
   from: [-7 * second, -5, 5, 16 * second, -12 * second],
   deep: [4 * second, -3, 3, 8 * second, -8 * second]
 });
-const finishesHelper116 = (first, second) => ({
+const finishesHelper110 = (first, second) => ({
   ...first,
   hands: second > 0 ? "own" : "long",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   low: first.low + 4,
   lean: first.lean + 2,
   arch: first.arch + 4,
@@ -6609,10 +6617,10 @@ const finishesHelper116 = (first, second) => ({
   from: [3 * second, -10, -9, -14 * second, 4 * second],
   deep: [-1 * second, -6, -2, 4 * second, -3 * second]
 });
-const finishesHelper117 = value => ({
+const finishesHelper111 = value => ({
   ...value,
   hands: "wing",
-  load: finishesHelper105(value),
+  load: finishesHelper99(value),
   low: Math.min(14, value.low + 4),
   dip: .115,
   lean: value.lean - 2,
@@ -6622,10 +6630,10 @@ const finishesHelper117 = value => ({
   from: [0, -13, -15, 8, 0],
   deep: [0, -7, -3, 4, 0]
 });
-const finishesHelper118 = value => ({
+const finishesHelper112 = value => ({
   ...value,
   hands: "own",
-  load: finishesHelper105(value),
+  load: finishesHelper99(value),
   low: value.low + 1,
   lean: value.lean - 11,
   arch: value.arch * .6,
@@ -6635,10 +6643,10 @@ const finishesHelper118 = value => ({
   from: [-1, 7, -9, 8, -3],
   deep: [0, 2, -5, 2, 0]
 });
-const finishesHelper119 = target => ({
+const finishesHelper113 = target => ({
   ...target,
   hands: "guard",
-  load: finishesHelper105(target),
+  load: finishesHelper99(target),
   low: target.low + 1,
   lean: target.lean - 10,
   roll: target.roll * .5 + 6,
@@ -6652,10 +6660,10 @@ const finishesHelper119 = target => ({
   from: [0, 1, -2, -8, 3],
   deep: [1.5, -4, -2, 6, 4]
 });
-const finishesHelper120 = value => ({
-  ...finishesHelper107(value),
+const finishesHelper114 = value => ({
+  ...finishesHelper101(value),
   low: Math.min(15, value.low * 1.25 + 3),
-  load: value.load === "chest" ? "pocket" : finishesHelper105(value),
+  load: value.load === "chest" ? "pocket" : finishesHelper99(value),
   lean: value.lean + 5,
   arch: value.arch + 7,
   legs: "kick",
@@ -6663,8 +6671,8 @@ const finishesHelper120 = value => ({
   down: "toes",
   keep: Math.min(value.keep, 4)
 });
-const finishesHelper121 = value => ({
-  ...finishesHelper106({
+const finishesHelper115 = value => ({
+  ...finishesHelper100({
     ...value,
     feet: "two"
   }),
@@ -6680,9 +6688,9 @@ const finishesHelper121 = value => ({
   head: [5, 0, 4],
   keep: 5
 });
-const finishesHelper122 = (first, second) => ({
-  ...finishesHelper107(first),
-  load: finishesHelper105(first),
+const finishesHelper116 = (first, second) => ({
+  ...finishesHelper101(first),
+  load: finishesHelper99(first),
   low: Math.min(14, first.low * 1.1 + 1),
   arch: first.arch + 6,
   lean: first.lean - 3,
@@ -6691,24 +6699,24 @@ const finishesHelper122 = (first, second) => ({
   down: second > 0 ? "turn" : "back",
   keep: Math.min(first.keep, 3)
 });
-const finishesHelper123 = (first, second = false) => second ? {
+const finishesHelper117 = (first, second = false) => second ? {
   ...first,
   mirror: true
 } : first;
-const finishesHelper124 = ([value, value2, value3, value4], {
+const finishesHelper118 = ([value, value2, value3, value4], {
   drop: value5 = value3 === "jumper" ? value2 === "rhythm" ? "square" : "rhythm" : undefined,
   ...value6
 }) => ({
-  up: finishesHelper123(finishesSettings34[value], value4),
-  hands: finishesSettings35[value2],
-  down: finishesHelper123(finishesSettings36[value3], value4),
+  up: finishesHelper117(finishesSettings32[value], value4),
+  hands: finishesSettings33[value2],
+  down: finishesHelper117(finishesSettings34[value3], value4),
   ...(value5 ? {
-    drop: finishesSettings36[value5]
+    drop: finishesSettings34[value5]
   } : {}),
   ...value6
 });
-const finishesHelper125 = value => Math.max(value.lights, motionSmoothstep(.5, .9, value.big), .25 * motionSmoothstep(.55, .85, value.fire));
-const finishesHelper126 = (value, value2, value3, value4, value5) => {
+const finishesHelper119 = value => Math.max(value.lights, motionSmoothstep(.5, .9, value.big), .25 * motionSmoothstep(.55, .85, value.fire));
+const finishesHelper120 = (value, value2, value3, value4, value5) => {
   const value6 = motionSmoothstep(value3 - .03, value4 - .11, value2) * (1 - motionSmoothstep(value4 - .1, value4 + .02, value2));
   const value7 = motionSmoothstep(value4 - .08, value4 + .08, value2) * (1 - motionSmoothstep(value4 + .13, value5 - .05, value2));
   value[hipZ] += 5 * value6 - 4 * value7;
@@ -6725,7 +6733,7 @@ const finishesHelper126 = (value, value2, value3, value4, value5) => {
     value[item6 + 3] += 14 * value6;
   }
 };
-const finishesHelper127 = (value, value2, value3, value4, value5) => {
+const finishesHelper121 = (value, value2, value3, value4, value5) => {
   const value6 = motionSmoothstep(value3, value4 - .09, value2) * (1 - motionSmoothstep(value4 + .11, value5 - .03, value2));
   value[pelvisPitch] -= 5 * value6;
   value[spinePitch] += 7 * value6;
@@ -6735,7 +6743,7 @@ const finishesHelper127 = (value, value2, value3, value4, value5) => {
     value[item + 3] += (item4 - value[item + 3]) * value6;
   }
 };
-const finishesHelper128 = (value, value2, value3, value4, value5) => {
+const finishesHelper122 = (value, value2, value3, value4, value5) => {
   const value6 = motionSmoothstep(value3 - .04, value4 - .08, value2) * (1 - motionSmoothstep(value4 + .16, value5 - .04, value2));
   value[pelvisPitch] -= 24 * value6;
   value[pelvisRoll] += 5 * value6;
@@ -6750,7 +6758,7 @@ const finishesHelper128 = (value, value2, value3, value4, value5) => {
   value[rightArm] -= 27 * value6;
   value[leftArm] -= 14 * value6;
 };
-const finishesHelper129 = (value, value2, value3, value4, value5) => {
+const finishesHelper123 = (value, value2, value3, value4, value5) => {
   const value6 = motionSmoothstep(value3, value4 - .06, value2) * (1 - motionSmoothstep(value5 - .2, value5 - .03, value2));
   const sine = Math.sin((value2 - value3) / (value5 - value3) * Math.PI * 2.3 - .5);
   value[pelvisPitch] -= 3 * value6;
@@ -6763,7 +6771,7 @@ const finishesHelper129 = (value, value2, value3, value4, value5) => {
     value[item + 3] += (56 + 40 * Math.max(0, value7) - 26 * Math.max(0, -value7) - value[item + 3]) * value6;
   }
 };
-const finishesHelper130 = (value, value2, value3, value4, value5) => {
+const finishesHelper124 = (value, value2, value3, value4, value5) => {
   const value6 = motionSmoothstep(value3 + .02, value4 + .02, value2) * (1 - motionSmoothstep(value5 - .24, value5 - .04, value2));
   value[pelvisPitch] += 5 * value6;
   value[spinePitch] += 9 * value6;
@@ -6773,14 +6781,14 @@ const finishesHelper130 = (value, value2, value3, value4, value5) => {
     value[item + 3] += (112 - value[item + 3]) * value6;
   }
 };
-function finishesHelper131(first, second) {
+function finishesHelper125(first, second) {
   const apply = (value2, value3, value4, value5, callback, value6, face = [[0, "focus"], [.8, "smug"]]) => {
     const value7 = value5 * motionLerp(.5, 1.5, first.quirk(`sky ${value2}`));
-    return finishesHelper93("sky", `sky ${value2}`, {
+    return buildJumpShotMotion("sky", `sky ${value2}`, {
       ...value3,
       legs: "quiet",
       kick: 0
-    }, finishesHelper124(value4, {
+    }, finishesHelper118(value4, {
       hold: 1.7,
       trail: 1.3,
       ...value6
@@ -6789,49 +6797,49 @@ function finishesHelper131(first, second) {
       face
     });
   };
-  const value = finishesHelper106({
+  const value = finishesHelper100({
     ...second,
     feet: "two"
   });
   const apply2 = value2 => motionSmoothstep(1.9, 1.1, value2.oppDist);
   return [apply("bow", {
-    ...finishesHelper120(second),
+    ...finishesHelper114(second),
     off: 58,
     hands: "own",
     arch: second.arch
   }, ["leap", "square", "whirl"], 2, value2 => .15 + motionSmoothstep(5.9, 6.6, value2.hoop), {
     depth: 1.1,
     drop: "walkin",
-    grand: finishesHelper126
-  }), apply("perch", finishesHelper119(second), ["spring", "rhythm", "set"], 2, value2 => .15 + apply2(value2), {
+    grand: finishesHelper120
+  }), apply("perch", finishesHelper113(second), ["spring", "rhythm", "set"], 2, value2 => .15 + apply2(value2), {
     depth: 1,
     drop: "square",
-    grand: finishesHelper127
+    grand: finishesHelper121
   }, [[0, "grit"], [.8, "grin"]]), apply("stairs", value, ["deep", "walkin", "rhythm"], 1.4 * (.6 + .4 * second.loose), () => 1, {
     drop: "walkin",
-    grand: finishesHelper129
+    grand: finishesHelper123
   }), apply("seated", value, ["leap", "rhythm", "square"], 1.2 * second.loose, value2 => .3 + .7 * (1 - apply2(value2)), {
     drop: "square",
-    grand: finishesHelper130
+    grand: finishesHelper124
   }, [[0, "focus"], [.75, "grin"]])];
 }
-function finishesHelper132(first, second) {
+function finishesHelper126(first, second) {
   const value = .5 + .5 * Math.min(1, second.loose);
   const value2 = second.feet === "still" ? .5 : 1;
   const apply = value4 => motionSmoothstep(2.4, 1.2, value4.speed);
   const apply2 = value4 => motionSmoothstep(2.2, 1.1, value4.oppDist);
   const apply3 = value4 => apply(value4) * motionSmoothstep(.9, 1.6, value4.oppDist);
-  const apply4 = value4 => motionSmoothstep(1.4, 2.6, finishesHelper103(value4)[0]) * motionSmoothstep(.6, 1.4, finishesHelper103(value4)[0] / (.3 + Math.abs(finishesHelper103(value4)[1])));
-  const apply5 = value4 => motionSmoothstep(.8, 1.8, finishesHelper103(value4)[1]);
-  const apply6 = value4 => motionSmoothstep(.8, 1.8, -finishesHelper103(value4)[1]);
+  const apply4 = value4 => motionSmoothstep(1.4, 2.6, finishesHelper97(value4)[0]) * motionSmoothstep(.6, 1.4, finishesHelper97(value4)[0] / (.3 + Math.abs(finishesHelper97(value4)[1])));
+  const apply5 = value4 => motionSmoothstep(.8, 1.8, finishesHelper97(value4)[1]);
+  const apply6 = value4 => motionSmoothstep(.8, 1.8, -finishesHelper97(value4)[1]);
   const apply7 = (value4, value5, value6, value7, callback, value8 = {}, face = "focus") => {
     const value9 = value7 * motionLerp(.6, 1.4, first.quirk(`jumper ${value4}`));
-    return finishesHelper93("jumper", `jumper ${value4}`, value5, finishesHelper124(value6, value8), {
+    return buildJumpShotMotion("jumper", `jumper ${value4}`, value5, finishesHelper118(value6, value8), {
       suits: value10 => value9 * callback(value10, first),
       face
     });
   };
-  const value3 = finishesHelper106({
+  const value3 = finishesHelper100({
     ...second,
     feet: second.feet === "still" ? "still" : "two"
   });
@@ -6856,94 +6864,94 @@ function finishesHelper132(first, second) {
     kick: .7
   }, ["jumper", "square", "rhythm"], .8 * value2, apply, {
     hold: .8
-  }), apply7("quick", finishesHelper108(second), ["walkin", "set", "pullup"], .8, value4 => apply(value4) * (finishesHelper104(value4) ? .6 + apply2(value4) : .25)), apply7("hop", finishesHelper107(second), ["leap", "walkin", "pullup"], .9 * value * value2, value4 => motionSmoothstep(2.6, 1.6, value4.speed) * (finishesHelper104(value4) ? 1.2 : .6), {
+  }), apply7("quick", finishesHelper102(second), ["walkin", "set", "pullup"], .8, value4 => apply(value4) * (finishesHelper98(value4) ? .6 + apply2(value4) : .25)), apply7("hop", finishesHelper101(second), ["leap", "walkin", "pullup"], .9 * value * value2, value4 => motionSmoothstep(2.6, 1.6, value4.speed) * (finishesHelper98(value4) ? 1.2 : .6), {
     hold: .9
   }), apply7("step", {
-    ...finishesHelper109(second, 1),
+    ...finishesHelper103(second, 1),
     legs: second.legs,
     kick: second.kick * .7
-  }, ["pullup", "walkin", "stepin"], .9, value4 => motionSmoothstep(-.5, .8, finishesHelper103(value4)[0]) * motionSmoothstep(3.4, 2.4, value4.speed), {
+  }, ["pullup", "walkin", "stepin"], .9, value4 => motionSmoothstep(-.5, .8, finishesHelper97(value4)[0]) * motionSmoothstep(3.4, 2.4, value4.speed), {
     hold: .9,
     from: .4
-  }), apply7("step through", finishesHelper109(second, 1), ["spring", "square", "walkin"], .7 * value * value2, value4 => motionSmoothstep(-.2, .9, finishesHelper103(value4)[0]) * motionSmoothstep(3.4, 2.4, value4.speed), {
+  }), apply7("step through", finishesHelper103(second, 1), ["spring", "square", "walkin"], .7 * value * value2, value4 => motionSmoothstep(-.2, .9, finishesHelper97(value4)[0]) * motionSmoothstep(3.4, 2.4, value4.speed), {
     legs: .7,
     from: .4
-  }), apply7("sway", finishesHelper110(second), ["jumper", "rhythm", "jumper"], .7 * value, value4 => motionSmoothstep(2.8, 1.6, value4.speed), {
+  }), apply7("sway", finishesHelper104(second), ["jumper", "rhythm", "jumper"], .7 * value, value4 => motionSmoothstep(2.8, 1.6, value4.speed), {
     legs: .7,
     trunk: .7
-  }), apply7("float", finishesHelper111(second), ["high", "walkin", "set"], .6 * value * value2, apply3, {
+  }), apply7("float", finishesHelper105(second), ["high", "walkin", "set"], .6 * value * value2, apply3, {
     legs: .7,
     hold: 1.2,
     trail: 1
-  }), apply7("slant left", finishesHelper112(second, 1), ["jumper", "square", "jumper"], value, value4 => apply(value4) * (.2 + 1.4 * apply2(value4) * motionSmoothstep(.25, -.5, value4.oppSide)), {
+  }), apply7("slant left", finishesHelper106(second, 1), ["jumper", "square", "jumper"], value, value4 => apply(value4) * (.2 + 1.4 * apply2(value4) * motionSmoothstep(.25, -.5, value4.oppSide)), {
     legs: .6,
     trunk: .8,
     hold: .7
-  }), apply7("slant right", finishesHelper112(second, -1), ["jumper", "rhythm", "rhythm", true], value, value4 => apply(value4) * (.2 + 1.4 * apply2(value4) * motionSmoothstep(-.25, .5, value4.oppSide)), {
+  }), apply7("slant right", finishesHelper106(second, -1), ["jumper", "rhythm", "rhythm", true], value, value4 => apply(value4) * (.2 + 1.4 * apply2(value4) * motionSmoothstep(-.25, .5, value4.oppSide)), {
     legs: .6,
     trunk: .8,
     hold: .7
-  }), apply7("pray left", finishesHelper113(second, 1), ["rhythm", "walkin", "jumper"], .4 * second.loose, value4 => apply(value4) * (.4 + .8 * motionSmoothstep(7.2, 8.6, value4.hoop)), {
+  }), apply7("pray left", finishesHelper107(second, 1), ["rhythm", "walkin", "jumper"], .4 * second.loose, value4 => apply(value4) * (.4 + .8 * motionSmoothstep(7.2, 8.6, value4.hoop)), {
     legs: .8
-  }, [[0, "focus"], [.6, "grit"]]), apply7("pray right", finishesHelper113(second, -1), ["square", "square", "jumper", true], .4 * second.loose, value4 => apply(value4) * (.4 + .8 * motionSmoothstep(7.2, 8.6, value4.hoop)), {
+  }, [[0, "focus"], [.6, "grit"]]), apply7("pray right", finishesHelper107(second, -1), ["square", "square", "jumper", true], .4 * second.loose, value4 => apply(value4) * (.4 + .8 * motionSmoothstep(7.2, 8.6, value4.hoop)), {
     legs: .8
-  }, [[0, "focus"], [.6, "grit"]]), apply7("over", finishesHelper119(second), ["spring", "jumper", "pullup"], 1.4, value4 => motionSmoothstep(2.6, 1.6, value4.speed) * motionSmoothstep(1.35, .8, value4.oppDist), {
+  }, [[0, "focus"], [.6, "grit"]]), apply7("over", finishesHelper113(second), ["spring", "jumper", "pullup"], 1.4, value4 => motionSmoothstep(2.6, 1.6, value4.speed) * motionSmoothstep(1.35, .8, value4.oppDist), {
     hold: .55,
     trail: 0
-  }, "grit"), apply7("far", finishesHelper120(second), ["leap", "rhythm", "stepin"], 2, value4 => motionSmoothstep(7.6, 9, value4.hoop) * apply(value4), {
+  }, "grit"), apply7("far", finishesHelper114(second), ["leap", "rhythm", "stepin"], 2, value4 => motionSmoothstep(7.6, 9, value4.hoop) * apply(value4), {
     hold: 1.2,
     legs: .7,
     trail: 1
-  }), apply7("spent", finishesHelper121(second), ["pullup", "set", "pullup"], 3, value4 => value4.tired * apply(value4), {
+  }), apply7("spent", finishesHelper115(second), ["pullup", "set", "pullup"], 3, value4 => value4.tired * apply(value4), {
     depth: .4,
     hold: .6,
     trail: 0
-  }, "grit"), apply7("blaze", finishesHelper122(second, 1), ["rhythm", "rhythm", "walkin"], 1.6 * value, value4 => motionSmoothstep(.5, .9, value4.fire) * apply(value4), {
+  }, "grit"), apply7("blaze", finishesHelper116(second, 1), ["rhythm", "rhythm", "walkin"], 1.6 * value, value4 => motionSmoothstep(.5, .9, value4.fire) * apply(value4), {
     trail: .95
-  }, [[0, "focus"], [.62, "smug"]]), apply7("blaze back", finishesHelper122(second, -1), ["square", "walkin", "rhythm", true], 1.4 * value, value4 => motionSmoothstep(.5, .9, value4.fire) * apply(value4), {
+  }, [[0, "focus"], [.62, "smug"]]), apply7("blaze back", finishesHelper116(second, -1), ["square", "walkin", "rhythm", true], 1.4 * value, value4 => motionSmoothstep(.5, .9, value4.fire) * apply(value4), {
     trail: .95
   }, [[0, "focus"], [.62, "grin"]]), apply7("bow", {
-    ...finishesHelper120(second),
+    ...finishesHelper114(second),
     off: 58,
     hands: "own",
     arch: second.arch,
     legs: "quiet",
     kick: 0
-  }, ["leap", "square", "whirl"], 14, value4 => finishesHelper125(value4) * motionSmoothstep(5.9, 6.6, value4.hoop) * motionSmoothstep(4, 2.6, value4.speed), {
+  }, ["leap", "square", "whirl"], 14, value4 => finishesHelper119(value4) * motionSmoothstep(5.9, 6.6, value4.hoop) * motionSmoothstep(4, 2.6, value4.speed), {
     depth: 1.1,
     hold: 1.5,
     trail: 1.4,
     drop: "walkin",
-    grand: finishesHelper126
+    grand: finishesHelper120
   }, [[0, "grit"], [.6, "smug"]]), apply7("perch", {
-    ...finishesHelper119(second),
+    ...finishesHelper113(second),
     legs: "quiet",
     kick: 0
-  }, ["spring", "rhythm", "set"], 12, value4 => finishesHelper125(value4) * motionSmoothstep(1.7, 1.1, value4.oppDist) * motionSmoothstep(4, 2.6, value4.speed), {
+  }, ["spring", "rhythm", "set"], 12, value4 => finishesHelper119(value4) * motionSmoothstep(1.7, 1.1, value4.oppDist) * motionSmoothstep(4, 2.6, value4.speed), {
     depth: 1,
     hold: 1.2,
     trail: 1.1,
     drop: "square",
-    grand: finishesHelper127
-  }, [[0, "grit"], [.7, "grin"]]), apply7("run", finishesHelper116(second, 1), ["pullup", "jumper", "pullup"], 1.5, apply4, {
+    grand: finishesHelper121
+  }, [[0, "grit"], [.7, "grin"]]), apply7("run", finishesHelper110(second, 1), ["pullup", "jumper", "pullup"], 1.5, apply4, {
     legs: .6,
     trail: .85
-  }), apply7("run on", finishesHelper116(second, -1), ["walkin", "walkin", "walkin"], 1.4, apply4, {
+  }), apply7("run on", finishesHelper110(second, -1), ["walkin", "walkin", "walkin"], 1.4, apply4, {
     legs: .7,
     hold: .7,
     trail: .7
-  }), apply7("run high", finishesHelper117(second), ["high", "square", "stepin"], 1.1 * value2, apply4, {
+  }), apply7("run high", finishesHelper111(second), ["high", "square", "stepin"], 1.1 * value2, apply4, {
     legs: .5,
     trail: .95
   }), apply7("run kick", {
-    ...finishesHelper116(second, 1),
+    ...finishesHelper110(second, 1),
     legs: "kick",
     kick: .8
   }, ["spring", "rhythm", "rhythm"], value2, apply4, {
     legs: .7,
     hold: .8
   }), apply7("run drift", {
-    ...finishesHelper116(second, 1),
+    ...finishesHelper110(second, 1),
     roll: second.roll * .4 + 7,
     legs: "scissor",
     kick: .9
@@ -6951,35 +6959,35 @@ function finishesHelper132(first, second) {
     legs: .7,
     hold: .6,
     trail: .6
-  }), apply7("left", finishesHelper114(second, 1), ["jumper", "jumper", "jumper"], 2.4, apply5, {
+  }), apply7("left", finishesHelper108(second, 1), ["jumper", "jumper", "jumper"], 2.4, apply5, {
     legs: .5
-  }), apply7("left off", finishesHelper114(second, 1), ["rhythm", "walkin", "rhythm"], 1.8, apply5, {
+  }), apply7("left off", finishesHelper108(second, 1), ["rhythm", "walkin", "rhythm"], 1.8, apply5, {
     legs: .6,
     hold: .6
-  }), apply7("left skid", finishesHelper115(second, 1), ["spring", "rhythm", "jumper"], 1.4 * value2, apply5, {
+  }), apply7("left skid", finishesHelper109(second, 1), ["spring", "rhythm", "jumper"], 1.4 * value2, apply5, {
     legs: .6
-  }), apply7("right", finishesHelper114(second, -1), ["jumper", "rhythm", "jumper", true], 2.4, apply6, {
+  }), apply7("right", finishesHelper108(second, -1), ["jumper", "rhythm", "jumper", true], 2.4, apply6, {
     legs: .5
-  }), apply7("right off", finishesHelper114(second, -1), ["square", "square", "rhythm", true], 1.8, apply6, {
+  }), apply7("right off", finishesHelper108(second, -1), ["square", "square", "rhythm", true], 1.8, apply6, {
     legs: .6,
     hold: .6
-  }), apply7("right skid", finishesHelper115(second, -1), ["spring", "walkin", "jumper", true], 1.4 * value2, apply6, {
+  }), apply7("right skid", finishesHelper109(second, -1), ["spring", "walkin", "jumper", true], 1.4 * value2, apply6, {
     legs: .6
-  }), apply7("back", finishesHelper118(second), ["snap", "square", "pullup"], 2.4, value4 => motionSmoothstep(-.5, -1.6, finishesHelper103(value4)[0]) + (value4.after.startsWith("stepback") ? .5 : 0), {
+  }), apply7("back", finishesHelper112(second), ["snap", "square", "pullup"], 2.4, value4 => motionSmoothstep(-.5, -1.6, finishesHelper97(value4)[0]) + (value4.after.startsWith("stepback") ? .5 : 0), {
     hold: .9
   }), apply7("back hang", {
-    ...finishesHelper118(second),
+    ...finishesHelper112(second),
     legs: "hang",
     kick: .8
-  }, ["deep", "walkin", "set"], 1.6, value4 => motionSmoothstep(-.5, -1.6, finishesHelper103(value4)[0]) + (value4.after.startsWith("stepback") ? .4 : 0), {
+  }, ["deep", "walkin", "set"], 1.6, value4 => motionSmoothstep(-.5, -1.6, finishesHelper97(value4)[0]) + (value4.after.startsWith("stepback") ? .4 : 0), {
     hold: 1.2,
     trail: 1
   })];
 }
-const finishesHelper133 = (first, second) => ({
+const finishesHelper127 = (first, second) => ({
   ...first,
   hands: "guard",
-  load: finishesHelper105(first),
+  load: finishesHelper99(first),
   low: first.low * .85 + 2,
   top: Math.max(first.top, .33),
   way: first.way === "hitch" ? "rest" : first.way,
@@ -6994,7 +7002,7 @@ const finishesHelper133 = (first, second) => ({
   kick: 1,
   ...second
 });
-const finishesHelper134 = value => finishesHelper133(value, {
+const finishesHelper128 = value => finishesHelper127(value, {
   hands: "drop",
   legs: "shield",
   lean: -22,
@@ -7006,7 +7014,7 @@ const finishesHelper134 = value => finishesHelper133(value, {
   load: "chest",
   off: value.off || 44
 });
-const finishesHelper135 = (first, second) => finishesHelper133(first, {
+const finishesHelper129 = (first, second) => finishesHelper127(first, {
   hands: second > 0 ? "wing" : "guard",
   legs: second > 0 ? "sweepR" : "sweepL",
   kick: 1.25,
@@ -7017,7 +7025,7 @@ const finishesHelper135 = (first, second) => finishesHelper133(first, {
   deep: [4 * second, -1, -3, 3 * second, -4 * second],
   down: second > 0 ? "left" : "right"
 });
-const finishesHelper136 = value => finishesHelper133(value, {
+const finishesHelper130 = value => finishesHelper127(value, {
   hands: "long",
   legs: "bow",
   kick: .95,
@@ -7027,7 +7035,7 @@ const finishesHelper136 = value => finishesHelper133(value, {
   deep: [0, 1, -6, 0, 0],
   down: "sink"
 });
-const finishesHelper137 = value => finishesHelper133(value, {
+const finishesHelper131 = value => finishesHelper127(value, {
   hands: "own",
   legs: "sway",
   kick: 1.2,
@@ -7038,13 +7046,13 @@ const finishesHelper137 = value => finishesHelper133(value, {
   deep: [0, -1, -3, 14, 0],
   down: "sway"
 });
-function finishesHelper138(first, second) {
+function finishesHelper132(first, second) {
   const apply = value2 => motionSmoothstep(.5, .9, Math.abs(value2.hoopSide));
-  const apply2 = (first2, second2) => motionSmoothstep(.7, 2, second2 * finishesHelper103(first2)[1]);
+  const apply2 = (first2, second2) => motionSmoothstep(.7, 2, second2 * finishesHelper97(first2)[1]);
   const value = second.feet === "still" ? .5 : 1;
   const apply3 = (value2, value3, value4, value5, callback, value6 = {}, face = "focus") => {
     const value7 = value5 * motionLerp(.6, 1.4, first.quirk(`fade ${value2}`));
-    return finishesHelper93("fade", value2 ? `fade ${value2}` : "fade", value3, finishesHelper124(value4, {
+    return buildJumpShotMotion("fade", value2 ? `fade ${value2}` : "fade", value3, finishesHelper118(value4, {
       stay: 8,
       ...value6
     }), {
@@ -7053,17 +7061,17 @@ function finishesHelper138(first, second) {
     });
   };
   const apply4 = value2 => 1 - .7 * apply(value2);
-  return [apply3("", finishesHelper133(second, {}), ["spring", "square", "fall"], 1.2, apply4, {
+  return [apply3("", finishesHelper127(second, {}), ["spring", "square", "fall"], 1.2, apply4, {
     drop: "square",
     trunk: .8
-  }), apply3("reel", finishesHelper133(second, {
+  }), apply3("reel", finishesHelper127(second, {
     hands: "long",
     legs: "scissor",
     lean: -28
   }), ["deep", "rhythm", "reel"], 1.2, apply4, {
     trunk: .85,
     hold: 1.2
-  }, [[0, "focus"], [.7, "grit"]]), apply3("kick", finishesHelper133(second, {
+  }, [[0, "focus"], [.7, "grit"]]), apply3("kick", finishesHelper127(second, {
     hands: "long",
     legs: "vee",
     lean: -29,
@@ -7072,14 +7080,14 @@ function finishesHelper138(first, second) {
     drop: "walkin",
     trunk: .85,
     legs: .6
-  }, "grit"), apply3("arc", finishesHelper136(second), ["high", "square", "pullup"], value, apply4, {
+  }, "grit"), apply3("arc", finishesHelper130(second), ["high", "square", "pullup"], value, apply4, {
     trunk: .8,
     legs: .7,
     hold: 1.1
-  }), apply3("swing", finishesHelper137(second), ["snap", "rhythm", "reel"], value, apply4, {
+  }), apply3("swing", finishesHelper131(second), ["snap", "rhythm", "reel"], value, apply4, {
     trunk: .75,
     legs: .7
-  }), apply3("soft", finishesHelper133(second, {
+  }), apply3("soft", finishesHelper127(second, {
     hands: "own",
     legs: "knee",
     kick: .8,
@@ -7087,38 +7095,38 @@ function finishesHelper138(first, second) {
   }), ["rhythm", "walkin", "jumper"], 1, apply4, {
     trunk: .8,
     legs: .6
-  }), apply3("heron", finishesHelper133(second, {
+  }), apply3("heron", finishesHelper127(second, {
     hands: "own",
     legs: "quiet",
     kick: 0,
     lean: -27
-  }), ["spring", "walkin", "reel"], 10, value2 => .01 + apply4(value2) * finishesHelper125(value2) * motionSmoothstep(1.8, 1.1, value2.oppDist), {
+  }), ["spring", "walkin", "reel"], 10, value2 => .01 + apply4(value2) * finishesHelper119(value2) * motionSmoothstep(1.8, 1.1, value2.oppDist), {
     trunk: .85,
     hold: 1.4,
     trail: 1.2,
-    grand: finishesHelper128
-  }, [[0, "grit"], [.7, "smug"]]), apply3("left", finishesHelper135(second, 1), ["jumper", "square", "aside"], 1, value2 => .3 + 2.2 * apply2(value2, 1), {
+    grand: finishesHelper122
+  }, [[0, "grit"], [.7, "smug"]]), apply3("left", finishesHelper129(second, 1), ["jumper", "square", "aside"], 1, value2 => .3 + 2.2 * apply2(value2, 1), {
     drop: "rhythm",
     trunk: .8,
     legs: .6
-  }), apply3("left on", finishesHelper135(second, 1), ["spring", "walkin", "jumper"], .9, value2 => .3 + 2.2 * apply2(value2, 1), {
+  }), apply3("left on", finishesHelper129(second, 1), ["spring", "walkin", "jumper"], .9, value2 => .3 + 2.2 * apply2(value2, 1), {
     trunk: .8,
     legs: .6
-  }), apply3("right", finishesHelper135(second, -1), ["jumper", "rhythm", "aside", true], 1, value2 => .3 + 2.2 * apply2(value2, -1), {
+  }), apply3("right", finishesHelper129(second, -1), ["jumper", "rhythm", "aside", true], 1, value2 => .3 + 2.2 * apply2(value2, -1), {
     drop: "square",
     trunk: .8,
     legs: .6
-  }), apply3("right on", finishesHelper135(second, -1), ["deep", "square", "reel", true], .9, value2 => .3 + 2.2 * apply2(value2, -1), {
+  }), apply3("right on", finishesHelper129(second, -1), ["deep", "square", "reel", true], .9, value2 => .3 + 2.2 * apply2(value2, -1), {
     drop: "walkin",
     trunk: .8,
     legs: .6
-  }), apply3("spun", finishesHelper134(second), ["snap", "walkin", "whirl"], 1.6, value2 => .12 + 1.6 * apply(value2) + (value2.after ? 0 : .5 * value2.oppBack), {
+  }), apply3("spun", finishesHelper128(second), ["snap", "walkin", "whirl"], 1.6, value2 => .12 + 1.6 * apply(value2) + (value2.after ? 0 : .5 * value2.oppBack), {
     from: 1,
     drop: "walkin",
     trunk: .8,
     legs: .6
   }, [[0, "focus"], [.6, "smug"]]), apply3("spun fall", {
-    ...finishesHelper134(second),
+    ...finishesHelper128(second),
     hands: "guard",
     off: 0
   }, ["square", "square", "fall"], 1.6, value2 => .1 + 1.6 * apply(value2) + (value2.after ? 0 : .5 * value2.oppBack), {
@@ -7129,10 +7137,10 @@ function finishesHelper138(first, second) {
   })];
 }
 const finishesLimit12 = .07;
-const finishesValue1 = finishesSettings40.layup;
-const finishesHelper139 = (x, y, z) => [[Math.min(x.off - .04, Math.max(x.from, x.off - y.liftoff * 1.15)), 0], [x.off, y.liftoff], [x.top, y.release], [x.land, y.dur - finishesLimit12], [x.to, z]];
+const finishesValue1 = finishesSettings38.layup;
+const finishesHelper133 = (x, y, z) => [[Math.min(x.off - .04, Math.max(x.from, x.off - y.liftoff * 1.15)), 0], [x.off, y.liftoff], [x.top, y.release], [x.land, y.dur - finishesLimit12], [x.to, z]];
 const finishesTable14 = [rightArm + wristYaw, rightArm + wristRoll, rightArm + wristPitch, leftArm + wristYaw, leftArm + wristRoll];
-const finishesHelper140 = (first, second) => [keyframe(0, {
+const finishesHelper134 = (first, second) => [keyframe(0, {
   rw: [34, -14, 0],
   lw: [20, -18, 0],
   rf: [16, -14],
@@ -7161,95 +7169,96 @@ const finishesHelper140 = (first, second) => [keyframe(0, {
   lf: [24, 4]
 })];
 const finishesObject8 = new Float64Array(poseSize);
-function finishesHelper141(x, record, entry) {
-  const value = x.dur + finishesLimit1;
-  const release = x.release;
-  const value2 = x.dur - finishesLimit12;
-  const take = contactsHelper1(record.id, finishesHelper139(record, x, value), record.mirror);
-  const hands = entry.hands;
-  const value3 = record === finishesValue1 && !hands;
-  const value4 = hands ? null : contactsHelper2(`${entry.name} hands`, value, contactsHelper1(finishesValue1.id, finishesHelper139(finishesValue1, x, value)), {
-    flight: [x.liftoff, value2],
+// Map the recording’s liftoff, apex and landing to action seconds, blend in the chosen hand motion and carry its ball track unless the variant supplies its own.
+function blendLayupAndRunningShotMotion(actionTiming, recording, variant) {
+  const clipEnd = actionTiming.dur + finishesLimit1;
+  const releaseAt = actionTiming.release;
+  const landingAt = actionTiming.dur - finishesLimit12;
+  const bodyTake = contactsHelper1(recording.id, finishesHelper133(recording, actionTiming, clipEnd), recording.mirror);
+  const handMotion = variant.hands;
+  const useBaseLayup = recording === finishesValue1 && !handMotion;
+  const defaultHandClip = handMotion ? null : contactsHelper2(`${variant.name} hands`, clipEnd, contactsHelper1(finishesValue1.id, finishesHelper133(finishesValue1, actionTiming, clipEnd)), {
+    flight: [actionTiming.liftoff, landingAt],
     own: finishesTable14,
-    keys: finishesHelper140(release, value)
+    keys: finishesHelper134(releaseAt, clipEnd)
   });
-  const value5 = hands ? hands.clip : value4;
-  const [value6, value7] = entry.arms ?? [1, 1];
-  const value8 = entry.trunk ?? (hands ? .6 : .85);
-  const value9 = entry.own ?? .1;
-  const value10 = entry.before ?? 0;
-  const shape = (first, second) => {
-    sampleKeyframes(value5, Math.min(second, value5.dur), finishesObject8, 0);
-    const value11 = 1 - motionSmoothstep(release + value9, value2 + .02, second);
-    const value12 = value3 ? 1 : value11;
+  const handClip = handMotion ? handMotion.clip : defaultHandClip;
+  const [leftArmWeight, rightArmWeight] = variant.arms ?? [1, 1];
+  const trunkWeight = variant.trunk ?? (handMotion ? .6 : .85);
+  const holdSecondsAfterRelease = variant.own ?? .1;
+  const gatherWeight = variant.before ?? 0;
+  const blendHandPose = (first, second) => {
+    sampleKeyframes(handClip, Math.min(second, handClip.dur), finishesObject8, 0);
+    const value = 1 - motionSmoothstep(releaseAt + holdSecondsAfterRelease, landingAt + .02, second);
+    const value2 = useBaseLayup ? 1 : value;
     for (let index = 0; index < 2; index++) {
       for (let index2 = index ? rightArm : leftArm, index3 = index2 + armChannels; index2 < index3; index2++) {
-        first[index2] += (finishesObject8[index2] - first[index2]) * (index ? value7 : value6) * value12;
+        first[index2] += (finishesObject8[index2] - first[index2]) * (index ? rightArmWeight : leftArmWeight) * value2;
       }
     }
-    if (value3) {
-      finishesHelper91(first, second, release, value2, finishesLimit6, motionSmoothstep(x.liftoff, release, second));
+    if (useBaseLayup) {
+      finishesHelper88(first, second, releaseAt, landingAt, finishesLimit6, motionSmoothstep(actionTiming.liftoff, releaseAt, second));
       return;
     }
-    const value13 = motionSmoothstep(.02, x.liftoff + .1, second);
-    const value14 = value8 * value13 * (1 - motionSmoothstep(release + value9 - .02, value2, second));
-    const value15 = value10 * (1 - motionSmoothstep(x.liftoff - .04, x.liftoff + .1, second));
-    const maxValue = Math.max(value14, value15);
+    const value3 = motionSmoothstep(.02, actionTiming.liftoff + .1, second);
+    const value4 = trunkWeight * value3 * (1 - motionSmoothstep(releaseAt + holdSecondsAfterRelease - .02, landingAt, second));
+    const value5 = gatherWeight * (1 - motionSmoothstep(actionTiming.liftoff - .04, actionTiming.liftoff + .1, second));
+    const maxValue = Math.max(value4, value5);
     for (let index4 = spinePitch; index4 < headPitch; index4++) {
       first[index4] += (finishesObject8[index4] - first[index4]) * maxValue;
     }
     for (let index5 = pelvisPitch; index5 < spinePitch; index5++) {
-      first[index5] += (finishesObject8[index5] - first[index5]) * (index5 === pelvisYaw ? maxValue : Math.max(.55 * value14, value15));
+      first[index5] += (finishesObject8[index5] - first[index5]) * (index5 === pelvisYaw ? maxValue : Math.max(.55 * value4, value5));
     }
-    if (value15 > 0) {
+    if (value5 > 0) {
       for (const item of [hipX, hipZ]) {
-        first[item] += (finishesObject8[item] - first[item]) * value15;
+        first[item] += (finishesObject8[item] - first[item]) * value5;
       }
     }
-    finishesHelper91(first, second, release, value2, finishesLimit6, motionSmoothstep(x.liftoff, release, second));
-    if (hands) {
+    finishesHelper88(first, second, releaseAt, landingAt, finishesLimit6, motionSmoothstep(actionTiming.liftoff, releaseAt, second));
+    if (handMotion) {
       for (let index6 = headPitch; index6 < leftArm; index6++) {
-        first[index6] += (finishesObject8[index6] - first[index6]) * value11;
+        first[index6] += (finishesObject8[index6] - first[index6]) * value;
       }
-      first[lookWeight] += (finishesObject8[lookWeight] - first[lookWeight]) * value11;
+      first[lookWeight] += (finishesObject8[lookWeight] - first[lookWeight]) * value;
     }
   };
   return {
-    clip: Object.assign(contactsHelper2(entry.name, value, take, {
-      flight: [x.liftoff, value2],
+    clip: Object.assign(contactsHelper2(variant.name, clipEnd, bodyTake, {
+      flight: [actionTiming.liftoff, landingAt],
       own: finishesTable14,
-      keys: finishesHelper140(release, value),
-      shape
+      keys: finishesHelper134(releaseAt, clipEnd),
+      shape: blendHandPose
     }), {
-      dur: x.dur
+      dur: actionTiming.dur
     }),
-    take,
-    track: entry.ball ? compileBallPath(entry.ball) : hands?.track ?? compileBallPath([heldBallKey(0, "r2", {
+    take: bodyTake,
+    track: variant.ball ? compileBallPath(variant.ball) : handMotion?.track ?? compileBallPath([heldBallKey(0, "r2", {
       m: finishesTable11
-    }), heldBallKey(x.liftoff + .15, "r"), heldBallKey(x.dur - .05, "r")]),
-    release,
+    }), heldBallKey(actionTiming.liftoff + .15, "r"), heldBallKey(actionTiming.dur - .05, "r")]),
+    release: releaseAt,
     tail: finishesLimit1,
     live: .25,
-    steps: entry.steps,
-    planted: entry.steps ? true : undefined,
-    beats: [x.liftoff, value2],
-    leaves: x.liftoff,
-    vary: entry.vary ?? {
+    steps: variant.steps,
+    planted: variant.steps ? true : undefined,
+    beats: [actionTiming.liftoff, landingAt],
+    leaves: actionTiming.liftoff,
+    vary: variant.vary ?? {
       pose: .35,
       time: .3
     },
-    face: entry.face ?? hands?.face ?? "focus",
-    suits: entry.suits,
-    reach: hands?.reach,
-    along: hands?.along
+    face: variant.face ?? handMotion?.face ?? "focus",
+    suits: variant.suits,
+    reach: handMotion?.reach,
+    along: handMotion?.along
   };
 }
 const finishesResult59 = Object.fromEntries(layups.map(record => [record.id, record]));
 const finishesValue2 = styleSettings9.R;
 const finishesValue3 = styleSettings9.L;
 const finishesTable15 = [1.4, 1.7];
-function finishesHelper142(x, y, z, w) {
-  const items = finishesSettings41[x];
+function finishesHelper135(x, y, z, w) {
+  const items = finishesSettings39[x];
   const apply = value => motionLerp(z.liftoff, z.dur - .07, value);
   const apply2 = value => [value[0] > 40 ? 40 + (value[0] - 40) * w : value[0], value[1], value[2], value[3]];
   const apply3 = value => [[0, [14, 5, 6, 32]], ...items.map(item => [apply(item[0]), apply2(item[value])])];
@@ -7269,10 +7278,10 @@ function finishesHelper142(x, y, z, w) {
     ra: apply4(4)
   };
 }
-const finishesHelper143 = (x, y = 3, z = 18) => x === "R" ? [createScriptedStep("L", 0, .09, y, 12, 0, 5), createScriptedStep("R", .02, .2, -y - 1, 21, 0, z, 42)] : [createScriptedStep("R", 0, .09, -y, 12, 0, 5), createScriptedStep("L", .02, .2, y + 1, 21, 0, z, 42)];
-const finishesHelper144 = (first, second = 10) => [createScriptedStep("L", 0, .08, first, second - 2, 10, 7, 20), createScriptedStep("R", .004, .088, -first, second + 2, -6, 7, 20)];
-const finishesHelper145 = value => [[0, [16, -14]], [value - .12, [14, -18]], [value, [20, -12]], [value + .08, [46, 4]]];
-const finishesHelper146 = (x, clock, z, {
+const finishesHelper136 = (x, y = 3, z = 18) => x === "R" ? [createScriptedStep("L", 0, .09, y, 12, 0, 5), createScriptedStep("R", .02, .2, -y - 1, 21, 0, z, 42)] : [createScriptedStep("R", 0, .09, -y, 12, 0, 5), createScriptedStep("L", .02, .2, y + 1, 21, 0, z, 42)];
+const finishesHelper137 = (first, second = 10) => [createScriptedStep("L", 0, .08, first, second - 2, 10, 7, 20), createScriptedStep("R", .004, .088, -first, second + 2, -6, 7, 20)];
+const finishesHelper138 = value => [[0, [16, -14]], [value - .12, [14, -18]], [value, [20, -12]], [value + .08, [46, 4]]];
+const finishesHelper139 = (x, clock, z, {
   legs: value,
   up: value2,
   ...value3
@@ -7284,23 +7293,24 @@ const finishesHelper146 = (x, clock, z, {
   ring: value3.along ? -1 : 1,
   score: {
     lf: [[0, [14, -16]], [.3, [12, -14]]],
-    rf: finishesHelper145(clock.release),
-    ...finishesHelper142(value, value2, clock, z),
+    rf: finishesHelper138(clock.release),
+    ...finishesHelper135(value, value2, clock, z),
     ...value3.score
   }
 });
-const finishesHelper147 = value => value.foot >= 0 && value.foot < .5 ? 1 : 0;
-const finishesHelper148 = value => value.oppNear * value.oppBack;
-const finishesHelper149 = value => value.oppNear * (1 - value.oppBack);
+const finishesHelper140 = value => value.foot >= 0 && value.foot < .5 ? 1 : 0;
+const finishesHelper141 = value => value.oppNear * value.oppBack;
+const finishesHelper142 = value => value.oppNear * (1 - value.oppBack);
 const finishesTable16 = [[0, [20, -10, 0]], [.34, [26, -14, 0]]];
-function finishesHelper150(first, second) {
-  const finger = finishesResult59.finger;
-  const release = finger.release;
+// Build seven finger-roll motions in variant order with individual gathering steps and grip changes tied to a common layup release time.
+function buildFingerRollMotions(persona, kneeLiftScale) {
+  const fingerRollTiming = finishesResult59.finger;
+  const releaseAt = fingerRollTiming.release;
   const {
-    heavy,
+    heavy: heaviness,
     flair
-  } = first.style;
-  return [finishesHelper146(first, finger, second, {
+  } = persona.style;
+  return [finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger",
     legs: "knee",
     up: "R",
@@ -7308,7 +7318,7 @@ function finishesHelper150(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.29, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R"),
+    steps: finishesHelper136("R"),
     face: "focus",
     suits: () => 1.2,
     reach: [{
@@ -7319,18 +7329,18 @@ function finishesHelper150(first, second) {
       w: .5
     }],
     score: {
-      hip: [[0, [0, -9, 1]], [.074, [1, -11, 0], "out"], [finger.liftoff, [0, -5.5, 1.5], finishesTable15], [.3, [0, 0, 3]], [.6, [0, 0, 2]]],
+      hip: [[0, [0, -9, 1]], [.074, [1, -11, 0], "out"], [fingerRollTiming.liftoff, [0, -5.5, 1.5], finishesTable15], [.3, [0, 0, 3]], [.6, [0, 0, 2]]],
       pel: [[0, [16, 6, 2]], [.08, [12, 0, 3]], [.17, [2, 4, 4]], [.32, [-3, 12, 5]], [.5, [-4, 25, 6]]],
       sp: [[0, [11, -6, 0]], [.09, [8, -15, 0]], [.19, [0, -15, 0]], [.34, [-6, -4, 4]], [.525, [-3, 21, 10]]],
       hd: [[0, [0, 0, 0]], [.3, [-8, 0, 0]], [.52, [-13, 0, 0]]],
-      R: [[0, finishesValue2], [.08, [24, 22, -10, 108]], [.18, [66, 18, -8, 108]], [.32, [112, 12, 2, 70]], [release, [152, 8, 6, 18], "whip"], [.595, [165, 6, 6, 7], "out"]],
-      rw: [[0, [34, -14, 0]], [.1, [20, -20, 0]], [.3, [-60, -34, 0]], [release, [-72, -30, 0], "whip"], [.6, [-72, 46, 0], "out"]],
+      R: [[0, finishesValue2], [.08, [24, 22, -10, 108]], [.18, [66, 18, -8, 108]], [.32, [112, 12, 2, 70]], [releaseAt, [152, 8, 6, 18], "whip"], [.595, [165, 6, 6, 7], "out"]],
+      rw: [[0, [34, -14, 0]], [.1, [20, -20, 0]], [.3, [-60, -34, 0]], [releaseAt, [-72, -30, 0], "whip"], [.6, [-72, 46, 0], "out"]],
       L: [[0, finishesValue3], [.1, [46, 18, -38, 98]], [.22, [74, 34, -28, 84]], [.34, [66, 50, -18, 66]], [.5, [34, 62, -4, 44]]],
       lw: finishesTable16,
-      rc: [[0, [2, 2]], [.3, [7, 4]], [release, [16, 6]]],
-      lc: [[0, [2, 4]], [.3, [4, 3]], [release, [-4, 0]]]
+      rc: [[0, [2, 2]], [.3, [7, 4]], [releaseAt, [16, 6]]],
+      lc: [[0, [2, 4]], [.3, [4, 3]], [releaseAt, [-4, 0]]]
     }
-  }), finishesHelper146(first, finger, second, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger hop",
     legs: "tuck",
     up: "R",
@@ -7338,29 +7348,29 @@ function finishesHelper150(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.4, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper144(10),
+    steps: finishesHelper137(10),
     face: "grit",
-    suits: value => .3 + (.5 + heavy) * (.4 + 1.2 * finishesHelper149(value)),
+    suits: value => .3 + (.5 + heaviness) * (.4 + 1.2 * finishesHelper142(value)),
     score: {
-      hip: [[0, [0, -8, -6]], [.035, [0, -4, -4]], [.09, [0, -13, -3], "out"], [finger.liftoff, [0, -6.5, -.5], finishesTable15], [.31, [0, 0, 2]], [.6, [0, 0, 2]]],
-      pel: [[0, [10, -4, 0]], [.1, [21, -8, 2]], [.18, [4, -4, 3]], [.34, [0, 6, 4]], [release, [-4, 22, 6]]],
+      hip: [[0, [0, -8, -6]], [.035, [0, -4, -4]], [.09, [0, -13, -3], "out"], [fingerRollTiming.liftoff, [0, -6.5, -.5], finishesTable15], [.31, [0, 0, 2]], [.6, [0, 0, 2]]],
+      pel: [[0, [10, -4, 0]], [.1, [21, -8, 2]], [.18, [4, -4, 3]], [.34, [0, 6, 4]], [releaseAt, [-4, 22, 6]]],
       sp: [[0, [8, -4, 0]], [.11, [16, -11, 0]], [.2, [2, -14, 0]], [.36, [-7, -10, 2]], [.525, [-4, 17, 9]]],
       hd: [[0, [0, 0, 0]], [.3, [-4, 0, 0]], [.54, [-12, 0, 0]]],
-      R: [[0, finishesValue2], [.075, [20, 17, -14, 98]], [.2, [70, 24, -10, 114]], [.34, [114, 26, -8, 100], "out"], [.41, [118, 24, -6, 92]], [release, [153, 16, 2, 20], "whip"], [.59, [164, 12, 4, 8], "out"]],
-      rw: [[0, [34, -14, 0]], [.12, [50, -34, 0]], [.36, [56, -30, 0]], [release, [-36, -34, 0], "whip"], [.6, [-44, 46, 0], "out"]],
+      R: [[0, finishesValue2], [.075, [20, 17, -14, 98]], [.2, [70, 24, -10, 114]], [.34, [114, 26, -8, 100], "out"], [.41, [118, 24, -6, 92]], [releaseAt, [153, 16, 2, 20], "whip"], [.59, [164, 12, 4, 8], "out"]],
+      rw: [[0, [34, -14, 0]], [.12, [50, -34, 0]], [.36, [56, -30, 0]], [releaseAt, [-36, -34, 0], "whip"], [.6, [-44, 46, 0], "out"]],
       L: [[0, finishesValue3], [.09, [34, 8, -34, 90]], [.2, [78, 4, -36, 98]], [.34, [112, -4, -34, 86]], [.44, [92, 44, -18, 62]], [.57, [56, 78, 0, 42]]],
       lw: [[0, [20, -10, 0]], [.34, [0, -20, 0]], [.57, [30, -20, 0]]],
-      rc: [[0, [0, 0]], [.33, [10, 3]], [release, [16, 6]]],
+      rc: [[0, [0, 0]], [.33, [10, 3]], [releaseAt, [16, 6]]],
       lc: [[0, [0, 2]], [.33, [10, 3]], [.56, [-2, -2]]]
     }
-  }), finishesHelper146(first, finger, second, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger rip",
     legs: "split",
     up: "R",
     exits: ["run"],
-    steps: finishesHelper143("R", 4, 20),
+    steps: finishesHelper136("R", 4, 20),
     face: "grit",
-    suits: value => .3 + .7 * flair + .5 * finishesHelper149(value) + .4 * value.fire,
+    suits: value => .3 + .7 * flair + .5 * finishesHelper142(value) + .4 * value.fire,
     ball: [ballKey(0, "RL", [10, 53, 20], {
       n: [-.8, .1, .4],
       m: [.8, .1, -.4]
@@ -7369,18 +7379,18 @@ function finishesHelper150(first, second) {
       m: [.8, 0, .5]
     }), heldBallKey(.165, "r"), heldBallKey(.9, "r")],
     score: {
-      hip: [[0, [3, -10, 0]], [.08, [0, -13, 0], "out"], [finger.liftoff, [-1, -6.5, 1.5], finishesTable15], [.31, [1, 0, 3]], [.6, [1, 0, 2]]],
+      hip: [[0, [3, -10, 0]], [.08, [0, -13, 0], "out"], [fingerRollTiming.liftoff, [-1, -6.5, 1.5], finishesTable15], [.31, [1, 0, 3]], [.6, [1, 0, 2]]],
       pel: [[0, [18, 16, 6]], [.08, [20, 6, 3]], [.17, [4, -8, 2]], [.32, [-3, 2, 9]], [.5, [-3, 26, 10]]],
       sp: [[0, [12, 14, 4]], [.07, [19, 4, 2]], [.14, [12, -16, 0]], [.22, [0, -22, 4]], [.36, [-6, -10, 11]], [.525, [-3, 19, 13]]],
       hd: [[0, [0, 0, 0]], [.36, [-8, 0, -4]], [.52, [-12, 0, 0]]],
-      R: [[0, [30, 6, -40, 96]], [.11, [18, 34, -4, 66]], [.19, [24, 62, 8, 48]], [.29, [68, 66, 12, 30]], [.4, [114, 46, 10, 20]], [release, [150, 16, 8, 14], "whip"], [.59, [163, 10, 8, 6], "out"]],
-      rw: [[0, [30, -10, 0]], [.18, [0, -30, 0]], [.3, [-62, -34, 0]], [release, [-74, -28, 0], "whip"], [.6, [-74, 48, 0], "out"]],
+      R: [[0, [30, 6, -40, 96]], [.11, [18, 34, -4, 66]], [.19, [24, 62, 8, 48]], [.29, [68, 66, 12, 30]], [.4, [114, 46, 10, 20]], [releaseAt, [150, 16, 8, 14], "whip"], [.59, [163, 10, 8, 6], "out"]],
+      rw: [[0, [30, -10, 0]], [.18, [0, -30, 0]], [.3, [-62, -34, 0]], [releaseAt, [-74, -28, 0], "whip"], [.6, [-74, 48, 0], "out"]],
       L: [[0, [40, 20, -36, 96]], [.12, [34, -4, -40, 74]], [.22, [34, 30, -24, 78]], [.34, [0, 62, 0, 60]], [.5, [-22, 78, 14, 44]]],
       lw: [[0, [20, -10, 0]], [.5, [10, -24, 0]]],
-      rc: [[0, [0, 2]], [.3, [6, 2]], [release, [16, 6]]],
-      lc: [[0, [0, 4]], [.3, [2, -2]], [release, [0, -6]]]
+      rc: [[0, [0, 2]], [.3, [6, 2]], [releaseAt, [16, 6]]],
+      lc: [[0, [0, 4]], [.3, [2, -2]], [releaseAt, [0, -6]]]
     }
-  }), finishesHelper146(first, finger, second * .9, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale * .9, {
     name: "finger push",
     legs: "knee",
     up: "R",
@@ -7388,23 +7398,23 @@ function finishesHelper150(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.44, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R", 4, 17),
+    steps: finishesHelper136("R", 4, 17),
     face: "focus",
-    suits: value => .4 + .6 * heavy + 1.2 * finishesHelper148(value),
+    suits: value => .4 + .6 * heaviness + 1.2 * finishesHelper141(value),
     score: {
-      rf: [[0, [16, -14]], [.4, [12, -20]], [release, [8, -18]], [.6, [26, 0]]],
-      hip: [[0, [0, -9, 1]], [.074, [1, -12, 0], "out"], [finger.liftoff, [0, -6, 1.5], finishesTable15], [.3, [0, 0, 1]], [.6, [0, 0, 1]]],
-      pel: [[0, [17, 4, 0]], [.08, [15, 4, 2]], [.17, [4, 8, 2]], [.34, [3, 12, 0]], [release, [2, 20, -2]]],
+      rf: [[0, [16, -14]], [.4, [12, -20]], [releaseAt, [8, -18]], [.6, [26, 0]]],
+      hip: [[0, [0, -9, 1]], [.074, [1, -12, 0], "out"], [fingerRollTiming.liftoff, [0, -6, 1.5], finishesTable15], [.3, [0, 0, 1]], [.6, [0, 0, 1]]],
+      pel: [[0, [17, 4, 0]], [.08, [15, 4, 2]], [.17, [4, 8, 2]], [.34, [3, 12, 0]], [releaseAt, [2, 20, -2]]],
       sp: [[0, [12, -4, 0]], [.09, [11, -8, 0]], [.2, [1, -8, 0]], [.36, [-5, -8, -3]], [.525, [0, 12, 2]]],
       hd: [[0, [0, 0, 0]], [.32, [-6, 0, 0]], [.52, [-11, 0, -4]]],
-      R: [[0, finishesValue2], [.1, [28, 16, -10, 118]], [.2, [66, 10, -10, 122]], [.33, [100, 8, -14, 112], "out"], [.42, [110, 6, -12, 102]], [release, [152, 14, -4, 18], "whip"], [.585, [164, 10, -4, 7], "out"]],
-      rw: [[0, [34, -14, 0]], [.12, [66, -34, 0]], [.34, [90, -30, 0]], [.44, [90, -56, 0]], [release, [86, -32, 0], "whip"], [.59, [84, 58, 0], "out"]],
+      R: [[0, finishesValue2], [.1, [28, 16, -10, 118]], [.2, [66, 10, -10, 122]], [.33, [100, 8, -14, 112], "out"], [.42, [110, 6, -12, 102]], [releaseAt, [152, 14, -4, 18], "whip"], [.585, [164, 10, -4, 7], "out"]],
+      rw: [[0, [34, -14, 0]], [.12, [66, -34, 0]], [.34, [90, -30, 0]], [.44, [90, -56, 0]], [releaseAt, [86, -32, 0], "whip"], [.59, [84, 58, 0], "out"]],
       L: [[0, finishesValue3], [.2, [70, 6, -38, 100]], [.34, [94, 2, -34, 92]], [.46, [82, 26, -34, 94]], [.6, [54, 44, -24, 88]]],
       lw: [[0, [20, -10, 0]], [.36, [0, -18, 0]], [.6, [40, 4, 0]]],
-      rc: [[0, [0, 0]], [.33, [8, 4]], [release, [15, 6]]],
+      rc: [[0, [0, 0]], [.33, [8, 4]], [releaseAt, [15, 6]]],
       lc: [[0, [0, 3]], [.36, [6, 5]]]
     }
-  }), finishesHelper146(first, finger, second, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger goofy",
     legs: "cycle",
     up: "L",
@@ -7412,22 +7422,22 @@ function finishesHelper150(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.24, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("L", 3, 17),
+    steps: finishesHelper136("L", 3, 17),
     face: "focus",
-    suits: value => .3 + 1.6 * finishesHelper147(value) * (1 - .4 * heavy),
+    suits: value => .3 + 1.6 * finishesHelper140(value) * (1 - .4 * heaviness),
     score: {
-      hip: [[0, [-2, -9, 1]], [.074, [-3, -11, 0], "out"], [finger.liftoff, [-1, -5.5, 1.5], finishesTable15], [.31, [-1, 0, 3]], [.6, [0, 0, 2]]],
-      pel: [[0, [16, 6, -4]], [.08, [13, 14, -6]], [.17, [3, 18, -7]], [.32, [-4, 12, -9]], [release, [-5, 0, -8]]],
+      hip: [[0, [-2, -9, 1]], [.074, [-3, -11, 0], "out"], [fingerRollTiming.liftoff, [-1, -5.5, 1.5], finishesTable15], [.31, [-1, 0, 3]], [.6, [0, 0, 2]]],
+      pel: [[0, [16, 6, -4]], [.08, [13, 14, -6]], [.17, [3, 18, -7]], [.32, [-4, 12, -9]], [releaseAt, [-5, 0, -8]]],
       sp: [[0, [11, -4, 0]], [.09, [9, -14, 3]], [.19, [1, -20, 6]], [.34, [-6, -8, 10]], [.525, [-5, 18, 15]]],
       hd: [[0, [0, 0, 0]], [.32, [-8, 0, 6]], [.54, [-13, 0, 8]]],
-      R: [[0, finishesValue2], [.08, [20, 26, -8, 100]], [.18, [54, 26, -4, 92]], [.31, [108, 22, 4, 52]], [release, [150, 14, 6, 16], "whip"], [.595, [163, 12, 6, 7], "out"]],
-      rw: [[0, [34, -14, 0]], [.12, [0, -24, 0]], [.28, [-66, -36, 0]], [release, [-74, -30, 0], "whip"], [.6, [-74, 48, 0], "out"]],
+      R: [[0, finishesValue2], [.08, [20, 26, -8, 100]], [.18, [54, 26, -4, 92]], [.31, [108, 22, 4, 52]], [releaseAt, [150, 14, 6, 16], "whip"], [.595, [163, 12, 6, 7], "out"]],
+      rw: [[0, [34, -14, 0]], [.12, [0, -24, 0]], [.28, [-66, -36, 0]], [releaseAt, [-74, -30, 0], "whip"], [.6, [-74, 48, 0], "out"]],
       L: [[0, finishesValue3], [.1, [52, 14, -38, 92]], [.22, [82, 28, -26, 66]], [.36, [80, 58, -12, 40]], [.52, [44, 86, 0, 30]]],
       lw: [[0, [20, -10, 0]], [.36, [10, -26, 0]]],
-      rc: [[0, [0, 2]], [.3, [7, 3]], [release, [16, 5]]],
-      lc: [[0, [0, 4]], [.3, [6, 4]], [release, [0, -5]]]
+      rc: [[0, [0, 2]], [.3, [7, 3]], [releaseAt, [16, 5]]],
+      lc: [[0, [0, 4]], [.3, [6, 4]], [releaseAt, [0, -5]]]
     }
-  }), finishesHelper146(first, finger, second, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger both",
     legs: "knee",
     up: "R",
@@ -7437,23 +7447,23 @@ function finishesHelper150(first, second) {
     }), heldBallKey(.9, "r2", {
       m: finishesTable11
     })],
-    steps: finishesHelper143("R", 5, 15),
+    steps: finishesHelper136("R", 5, 15),
     face: "grit",
-    suits: value => .2 + 1.3 * heavy + .9 * finishesHelper149(value) * (1 - .6 * flair),
+    suits: value => .2 + 1.3 * heaviness + .9 * finishesHelper142(value) * (1 - .6 * flair),
     score: {
-      lf: [[0, [14, -16]], [release, [12, -18]], [.6, [26, 0]]],
-      hip: [[0, [0, -9, 1]], [.076, [0, -12.5, 0], "out"], [finger.liftoff, [0, -6.5, 1], finishesTable15], [.31, [0, 0, 1]], [.6, [0, 0, 1]]],
-      pel: [[0, [18, 6, 2]], [.08, [19, -4, 0]], [.18, [5, -4, 0]], [.33, [-3, 0, 0]], [release, [-1, 6, 0]]],
+      lf: [[0, [14, -16]], [releaseAt, [12, -18]], [.6, [26, 0]]],
+      hip: [[0, [0, -9, 1]], [.076, [0, -12.5, 0], "out"], [fingerRollTiming.liftoff, [0, -6.5, 1], finishesTable15], [.31, [0, 0, 1]], [.6, [0, 0, 1]]],
+      pel: [[0, [18, 6, 2]], [.08, [19, -4, 0]], [.18, [5, -4, 0]], [.33, [-3, 0, 0]], [releaseAt, [-1, 6, 0]]],
       sp: [[0, [12, -4, 0]], [.1, [16, -4, 0]], [.2, [2, -5, 0]], [.36, [-13, -4, 0]], [.525, [-3, 4, 0]]],
       hd: [[0, [0, 0, 0]], [.32, [-10, 0, 0]], [.54, [-12, 0, 0]]],
-      R: [[0, finishesValue2], [.1, [28, 18, -16, 112]], [.2, [68, 14, -16, 116]], [.35, [116, 12, -12, 88]], [release, [150, 8, -4, 26], "whip"], [.595, [162, 14, 0, 12], "out"]],
-      rw: [[0, [34, -14, 0]], [.2, [40, -26, 0]], [.38, [56, -40, 0]], [release, [60, -26, 0], "whip"], [.6, [60, 44, 0], "out"]],
-      L: [[0, finishesValue3], [.1, [40, 6, -38, 106]], [.2, [74, 2, -38, 108]], [.35, [116, 0, -32, 84]], [release, [148, 2, -20, 28], "whip"], [.6, [158, 14, -8, 14], "out"]],
-      lw: [[0, [20, -10, 0]], [.3, [6, -20, 0]], [release, [10, -22, 0]], [.6, [30, 36, 0]]],
-      rc: [[0, [0, 0]], [.33, [8, 4]], [release, [15, 5]]],
-      lc: [[0, [0, 3]], [.33, [8, 4]], [release, [14, 3]]]
+      R: [[0, finishesValue2], [.1, [28, 18, -16, 112]], [.2, [68, 14, -16, 116]], [.35, [116, 12, -12, 88]], [releaseAt, [150, 8, -4, 26], "whip"], [.595, [162, 14, 0, 12], "out"]],
+      rw: [[0, [34, -14, 0]], [.2, [40, -26, 0]], [.38, [56, -40, 0]], [releaseAt, [60, -26, 0], "whip"], [.6, [60, 44, 0], "out"]],
+      L: [[0, finishesValue3], [.1, [40, 6, -38, 106]], [.2, [74, 2, -38, 108]], [.35, [116, 0, -32, 84]], [releaseAt, [148, 2, -20, 28], "whip"], [.6, [158, 14, -8, 14], "out"]],
+      lw: [[0, [20, -10, 0]], [.3, [6, -20, 0]], [releaseAt, [10, -22, 0]], [.6, [30, 36, 0]]],
+      rc: [[0, [0, 0]], [.33, [8, 4]], [releaseAt, [15, 5]]],
+      lc: [[0, [0, 3]], [.33, [8, 4]], [releaseAt, [14, 3]]]
     }
-  }), finishesHelper146(first, finger, second, {
+  }), finishesHelper139(persona, fingerRollTiming, kneeLiftScale, {
     name: "finger clock",
     legs: "hurdle",
     up: "R",
@@ -7461,9 +7471,9 @@ function finishesHelper150(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.13, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R", 5, 19),
+    steps: finishesHelper136("R", 5, 19),
     face: "grit",
-    suits: value => .4 + .7 * flair + .7 * finishesHelper149(value),
+    suits: value => .4 + .7 * flair + .7 * finishesHelper142(value),
     reach: [{
       k: 0,
       from: .18,
@@ -7472,27 +7482,27 @@ function finishesHelper150(first, second) {
       w: .5
     }],
     score: {
-      hip: [[0, [2, -10, 1]], [.078, [3, -12.5, 0], "out"], [finger.liftoff, [3, -6.5, 1.5], finishesTable15], [.31, [2, 0, 2]], [.6, [0, 0, 1]]],
-      pel: [[0, [16, -4, 4]], [.09, [12, -20, 4]], [.19, [0, -28, 0]], [.34, [-3, -24, 0]], [release, [-2, 8, 12]]],
+      hip: [[0, [2, -10, 1]], [.078, [3, -12.5, 0], "out"], [fingerRollTiming.liftoff, [3, -6.5, 1.5], finishesTable15], [.31, [2, 0, 2]], [.6, [0, 0, 1]]],
+      pel: [[0, [16, -4, 4]], [.09, [12, -20, 4]], [.19, [0, -28, 0]], [.34, [-3, -24, 0]], [releaseAt, [-2, 8, 12]]],
       sp: [[0, [11, -8, 2]], [.1, [8, -18, 2]], [.21, [-2, -20, -6]], [.36, [-6, -14, -8]], [.525, [0, 14, 17]]],
       hd: [[0, [0, 0, 0]], [.3, [-4, 0, 6]], [.53, [-8, 0, -6]]],
-      R: [[0, finishesValue2], [.09, [0, 40, 4, 66]], [.18, [2, 84, 32, 24]], [.31, [6, 120, 50, 10]], [.42, [10, 148, 52, 10]], [release, [12, 170, 50, 14], "whip"], [.595, [14, 184, 50, 9], "out"]],
-      rw: [[0, [34, -14, 0]], [.1, [-20, -20, 0]], [.2, [-76, -20, 0]], [.36, [-92, -32, 0]], [release, [-88, -24, 0], "whip"], [.6, [-86, 54, 0], "out"]],
+      R: [[0, finishesValue2], [.09, [0, 40, 4, 66]], [.18, [2, 84, 32, 24]], [.31, [6, 120, 50, 10]], [.42, [10, 148, 52, 10]], [releaseAt, [12, 170, 50, 14], "whip"], [.595, [14, 184, 50, 9], "out"]],
+      rw: [[0, [34, -14, 0]], [.1, [-20, -20, 0]], [.2, [-76, -20, 0]], [.36, [-92, -32, 0]], [releaseAt, [-88, -24, 0], "whip"], [.6, [-86, 54, 0], "out"]],
       L: [[0, finishesValue3], [.1, [56, 30, -30, 96]], [.2, [74, 60, -24, 92]], [.36, [76, 72, -20, 84]], [.5, [54, 76, -10, 62]]],
       lw: [[0, [20, -10, 0]], [.3, [40, 0, 0]], [.55, [26, -10, 0]]],
-      rc: [[0, [0, 2]], [.22, [4, -4]], [release, [15, 2]]],
-      lc: [[0, [2, 4]], [.22, [8, 5]], [release, [2, 0]]]
+      rc: [[0, [0, 2]], [.22, [4, -4]], [releaseAt, [15, 2]]],
+      lc: [[0, [2, 4]], [.22, [8, 5]], [releaseAt, [2, 0]]]
     }
   })].flat();
 }
-function finishesHelper151(first, second) {
+function finishesHelper143(first, second) {
   const scoop = finishesResult59.scoop;
   const release = scoop.release;
   const {
     heavy,
     flair
   } = first.style;
-  return [finishesHelper146(first, scoop, second * .9, {
+  return [finishesHelper139(first, scoop, second * .9, {
     name: "scoop",
     legs: "knee",
     up: "R",
@@ -7500,7 +7510,7 @@ function finishesHelper151(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.12, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R", 4),
+    steps: finishesHelper136("R", 4),
     face: "focus",
     suits: () => 1.2,
     reach: [{
@@ -7522,13 +7532,13 @@ function finishesHelper151(first, second) {
       rc: [[0, [0, 2]], [.2, [-4, 0]], [release, [14, 6]]],
       lc: [[0, [2, 4]], [.2, [7, 5]], [release, [0, 0]]]
     }
-  }), finishesHelper146(first, scoop, second, {
+  }), finishesHelper139(first, scoop, second, {
     name: "scoop wide",
     legs: "split",
     up: "R",
     exits: ["run"],
     ball: [heldBallKey(0, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R", 5, 20),
+    steps: finishesHelper136("R", 5, 20),
     face: "grit",
     suits: value => .2 + .8 * flair + .5 * value.fire + .5 * motionSmoothstep(3.5, 5, value.speed),
     score: {
@@ -7543,7 +7553,7 @@ function finishesHelper151(first, second) {
       rc: [[0, [0, 2]], [.24, [4, -4]], [release, [15, 5]]],
       lc: [[0, [2, 4]], [.3, [4, 0]], [release, [0, -5]]]
     }
-  }), finishesHelper146(first, scoop, second, {
+  }), finishesHelper139(first, scoop, second, {
     name: "scoop cradle",
     legs: "knee",
     up: "L",
@@ -7551,9 +7561,9 @@ function finishesHelper151(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.15, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("L", 4, 17),
+    steps: finishesHelper136("L", 4, 17),
     face: "focus",
-    suits: value => .2 + .4 * flair + 1.3 * finishesHelper147(value) * (1 - .3 * heavy),
+    suits: value => .2 + .4 * flair + 1.3 * finishesHelper140(value) * (1 - .3 * heavy),
     score: {
       hip: [[0, [2, -10, 1]], [.08, [-3, -12.5, 0], "out"], [scoop.liftoff, [-3, -6.5, 1.5], finishesTable15], [.31, [-2, 0, 3]], [.6, [-1, 0, 1]]],
       pel: [[0, [17, 14, 4]], [.09, [15, 18, -4]], [.19, [2, 4, -8]], [.34, [-6, -6, -9]], [release, [-8, 6, -4]]],
@@ -7566,7 +7576,7 @@ function finishesHelper151(first, second) {
       rc: [[0, [0, 6]], [.2, [-2, 0]], [release, [15, 5]]],
       lc: [[0, [2, 6]], [.3, [6, 3]], [release, [0, -3]]]
     }
-  }), finishesHelper146(first, scoop, second, {
+  }), finishesHelper139(first, scoop, second, {
     name: "scoop limbo",
     legs: "lie",
     up: "R",
@@ -7574,9 +7584,9 @@ function finishesHelper151(first, second) {
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.2, "r"), heldBallKey(.9, "r")],
-    steps: finishesHelper143("R", 4, 19),
+    steps: finishesHelper136("R", 4, 19),
     face: "grit",
-    suits: value => .3 + .4 * flair + 1.2 * finishesHelper149(value) * (1 - .4 * heavy),
+    suits: value => .3 + .4 * flair + 1.2 * finishesHelper142(value) * (1 - .4 * heavy),
     score: {
       hip: [[0, [0, -10, 2]], [.08, [0, -12.5, 3], "out"], [scoop.liftoff, [0, -6.5, 5], finishesTable15], [.31, [0, 0, 7]], [.6, [0, 0, 4]]],
       pel: [[0, [14, 6, 2]], [.09, [6, 2, 2]], [.19, [-12, 2, 2]], [.34, [-27, 6, 4]], [release, [-24, 18, 5]]],
@@ -7591,131 +7601,133 @@ function finishesHelper151(first, second) {
     }
   })].flat();
 }
-function finishesHelper152(first, second) {
-  const reverse = finishesResult59.reverse;
-  const release = reverse.release;
+// Switch from two hands to the right palm at 0.42, 0.50 or 0.33 seconds for standard, clutch and blind reverses, all sharing the same release time and course fade.
+function buildReverseLayupMotions(persona, kneeLiftScale) {
+  const reverseTiming = finishesResult59.reverse;
+  const releaseAt = reverseTiming.release;
   const {
-    heavy,
+    heavy: heaviness,
     flair
-  } = first.style;
-  const along = [.64, .98];
-  return [finishesHelper146(first, reverse, second, {
+  } = persona.style;
+  const courseFadeWindow = [.64, .98];
+  return [finishesHelper139(persona, reverseTiming, kneeLiftScale, {
     name: "reverse",
     legs: "knee",
     up: "R",
     exits: ["run"],
-    along,
+    along: courseFadeWindow,
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.42, "r"), heldBallKey(1, "r")],
-    steps: finishesHelper143("R"),
+    steps: finishesHelper136("R"),
     face: "focus",
     suits: () => 1.2,
     score: {
-      hip: [[0, [0, -9, 1]], [.09, [0, -12, 0], "out"], [reverse.liftoff, [0, -6, 1.5], finishesTable15], [.33, [0, 0, 1.5]], [release, [0, 0, 3]]],
-      pel: [[0, [16, 0, 2]], [.1, [13, 0, 2]], [.2, [4, 0, 3]], [.36, [9, 6, 6]], [.5, [-2, -4, 0]], [release, [-7, -12, -2]]],
+      hip: [[0, [0, -9, 1]], [.09, [0, -12, 0], "out"], [reverseTiming.liftoff, [0, -6, 1.5], finishesTable15], [.33, [0, 0, 1.5]], [releaseAt, [0, 0, 3]]],
+      pel: [[0, [16, 0, 2]], [.1, [13, 0, 2]], [.2, [4, 0, 3]], [.36, [9, 6, 6]], [.5, [-2, -4, 0]], [releaseAt, [-7, -12, -2]]],
       sp: [[0, [11, -4, 0]], [.11, [10, -6, 0]], [.22, [4, 6, 3]], [.37, [15, 16, 6]], [.5, [-3, -8, -3]], [.63, [-13, -23, -7]]],
       hd: [[0, [0, 0, 0]], [.36, [4, 0, 0]], [.6, [-14, 0, 0]]],
-      R: [[0, finishesValue2], [.1, [32, 18, -16, 112]], [.2, [42, 14, -30, 114]], [.35, [34, 4, -46, 118], "out"], [.43, [66, 24, -20, 104]], [release, [156, 22, 14, 16], "whip"], [.695, [168, 24, 14, 7], "out"]],
-      rw: [[0, [34, -14, 0]], [.36, [30, -10, 0]], [.5, [-56, -26, 0]], [release, [-72, -32, 0], "whip"], [.7, [-72, 50, 0], "out"]],
-      L: [[0, finishesValue3], [.2, [50, 14, -42, 106]], [.36, [40, 24, -42, 110]], [.5, [70, 56, -10, 56]], [release, [32, 80, 12, 34]]],
+      R: [[0, finishesValue2], [.1, [32, 18, -16, 112]], [.2, [42, 14, -30, 114]], [.35, [34, 4, -46, 118], "out"], [.43, [66, 24, -20, 104]], [releaseAt, [156, 22, 14, 16], "whip"], [.695, [168, 24, 14, 7], "out"]],
+      rw: [[0, [34, -14, 0]], [.36, [30, -10, 0]], [.5, [-56, -26, 0]], [releaseAt, [-72, -32, 0], "whip"], [.7, [-72, 50, 0], "out"]],
+      L: [[0, finishesValue3], [.2, [50, 14, -42, 106]], [.36, [40, 24, -42, 110]], [.5, [70, 56, -10, 56]], [releaseAt, [32, 80, 12, 34]]],
       lw: [[0, [20, -10, 0]], [.5, [20, -20, 0]]],
-      rc: [[0, [0, 3]], [.36, [0, 6]], [release, [16, -5]]],
-      lc: [[0, [2, 4]], [.36, [2, 6]], [release, [-2, -6]]]
+      rc: [[0, [0, 3]], [.36, [0, 6]], [releaseAt, [16, -5]]],
+      lc: [[0, [2, 4]], [.36, [2, 6]], [releaseAt, [-2, -6]]]
     }
-  }), finishesHelper146(first, reverse, second, {
+  }), finishesHelper139(persona, reverseTiming, kneeLiftScale, {
     name: "reverse clutch",
     legs: "hang",
     up: "R",
     exits: ["run"],
-    along,
+    along: courseFadeWindow,
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.5, "r"), heldBallKey(1, "r")],
-    steps: finishesHelper144(9),
+    steps: finishesHelper137(9),
     face: "grit",
-    suits: value => .2 + .5 * flair + .7 * finishesHelper149(value) + .4 * value.fire,
+    suits: value => .2 + .5 * flair + .7 * finishesHelper142(value) + .4 * value.fire,
     score: {
-      hip: [[0, [0, -8, -5]], [.035, [0, -5, -4]], [.092, [0, -13, -3], "out"], [reverse.liftoff, [0, -6.5, 0], finishesTable15], [.33, [0, 0, 0]], [release, [0, 0, 4]]],
-      pel: [[0, [8, 0, 0]], [.11, [18, -4, 0]], [.2, [2, -4, 0]], [.29, [0, 2, 2]], [.41, [15, 4, 2]], [release, [-10, -8, -2]]],
+      hip: [[0, [0, -8, -5]], [.035, [0, -5, -4]], [.092, [0, -13, -3], "out"], [reverseTiming.liftoff, [0, -6.5, 0], finishesTable15], [.33, [0, 0, 0]], [releaseAt, [0, 0, 4]]],
+      pel: [[0, [8, 0, 0]], [.11, [18, -4, 0]], [.2, [2, -4, 0]], [.29, [0, 2, 2]], [.41, [15, 4, 2]], [releaseAt, [-10, -8, -2]]],
       sp: [[0, [7, 0, 0]], [.12, [13, -6, 0]], [.22, [-2, -8, 0]], [.29, [-6, -2, 0]], [.42, [23, 6, 2]], [.53, [0, -6, -2]], [.63, [-17, -16, -5]]],
       hd: [[0, [0, 0, 0]], [.28, [-6, 0, 0]], [.42, [10, 0, 0]], [.62, [-15, 0, 0]]],
-      R: [[0, finishesValue2], [.07, [24, 15, -16, 102]], [.18, [66, 13, -14, 114]], [.29, [110, 12, -12, 92], "out"], [.41, [36, 8, -22, 92], "out"], [.5, [72, 22, -8, 96]], [release, [156, 26, 14, 18], "whip"], [.695, [168, 26, 14, 8], "out"]],
-      rw: [[0, [34, -14, 0]], [.12, [54, -36, 0]], [.28, [80, -30, 0]], [.42, [50, -30, 0]], [release, [-66, -34, 0], "whip"], [.7, [-70, 48, 0], "out"]],
+      R: [[0, finishesValue2], [.07, [24, 15, -16, 102]], [.18, [66, 13, -14, 114]], [.29, [110, 12, -12, 92], "out"], [.41, [36, 8, -22, 92], "out"], [.5, [72, 22, -8, 96]], [releaseAt, [156, 26, 14, 18], "whip"], [.695, [168, 26, 14, 8], "out"]],
+      rw: [[0, [34, -14, 0]], [.12, [54, -36, 0]], [.28, [80, -30, 0]], [.42, [50, -30, 0]], [releaseAt, [-66, -34, 0], "whip"], [.7, [-70, 48, 0], "out"]],
       L: [[0, finishesValue3], [.18, [68, 6, -37, 102]], [.29, [110, -2, -34, 80]], [.41, [42, 0, -38, 82]], [.53, [64, 40, -14, 66]], [.65, [50, 84, 6, 34]]],
       lw: [[0, [20, -10, 0]], [.3, [0, -20, 0]], [.64, [10, -26, 0]]],
-      rc: [[0, [0, 0]], [.27, [10, 4]], [.41, [-2, 4]], [release, [16, -4]]],
+      rc: [[0, [0, 0]], [.27, [10, 4]], [.41, [-2, 4]], [releaseAt, [16, -4]]],
       lc: [[0, [0, 2]], [.27, [10, 4]], [.41, [-2, 4]], [.64, [2, -6]]]
     }
-  }), finishesHelper146(first, reverse, second, {
+  }), finishesHelper139(persona, reverseTiming, kneeLiftScale, {
     name: "reverse blind",
     legs: "split",
     up: "R",
     exits: ["run"],
-    along,
+    along: courseFadeWindow,
     ball: [heldBallKey(0, "r2", {
       m: finishesTable11
     }), heldBallKey(.33, "r"), heldBallKey(1, "r")],
-    steps: finishesHelper143("R", 4, 20),
+    steps: finishesHelper136("R", 4, 20),
     face: [[0, "focus"], [.5, "smug"]],
-    suits: value => .1 + (.7 * flair + .5 * value.fire) * (1 - .3 * heavy),
+    suits: value => .1 + (.7 * flair + .5 * value.fire) * (1 - .3 * heaviness),
     score: {
       look: [[0, 1], [.34, 1], [.48, .05]],
-      hip: [[0, [0, -9, 1]], [.09, [1, -12, 0], "out"], [reverse.liftoff, [1, -6, 1.5], finishesTable15], [.33, [2, 0, 1.5]], [release, [3, 0, 1]]],
-      pel: [[0, [16, 0, 2]], [.1, [13, 4, 2]], [.2, [4, 8, 4]], [.36, [2, 12, 8]], [.5, [-2, 10, 12]], [release, [-3, 4, 14]]],
+      hip: [[0, [0, -9, 1]], [.09, [1, -12, 0], "out"], [reverseTiming.liftoff, [1, -6, 1.5], finishesTable15], [.33, [2, 0, 1.5]], [releaseAt, [3, 0, 1]]],
+      pel: [[0, [16, 0, 2]], [.1, [13, 4, 2]], [.2, [4, 8, 4]], [.36, [2, 12, 8]], [.5, [-2, 10, 12]], [releaseAt, [-3, 4, 14]]],
       sp: [[0, [11, -4, 0]], [.11, [10, -10, 0]], [.22, [2, 0, 4]], [.36, [4, 10, 8]], [.5, [-4, -4, 10]], [.63, [-9, -20, 13]]],
       hd: [[0, [0, 0, 0]], [.34, [0, 0, 0]], [.5, [-2, 46, 6]]],
-      R: [[0, finishesValue2], [.1, [30, 18, -14, 110]], [.22, [52, 14, -18, 104]], [.34, [58, 34, 0, 92]], [.48, [66, 104, 26, 46]], [release, [72, 146, 30, 14], "whip"], [.695, [76, 158, 30, 6], "out"]],
-      rw: [[0, [34, -14, 0]], [.34, [10, -26, 0]], [.48, [-40, -34, 0]], [release, [-60, -34, 0], "whip"], [.7, [26, 40, 0], "out"]],
-      L: [[0, finishesValue3], [.22, [58, 14, -38, 98]], [.36, [38, 36, -20, 84]], [.5, [6, 58, 4, 60]], [release, [-12, 66, 14, 44]]],
+      R: [[0, finishesValue2], [.1, [30, 18, -14, 110]], [.22, [52, 14, -18, 104]], [.34, [58, 34, 0, 92]], [.48, [66, 104, 26, 46]], [releaseAt, [72, 146, 30, 14], "whip"], [.695, [76, 158, 30, 6], "out"]],
+      rw: [[0, [34, -14, 0]], [.34, [10, -26, 0]], [.48, [-40, -34, 0]], [releaseAt, [-60, -34, 0], "whip"], [.7, [26, 40, 0], "out"]],
+      L: [[0, finishesValue3], [.22, [58, 14, -38, 98]], [.36, [38, 36, -20, 84]], [.5, [6, 58, 4, 60]], [releaseAt, [-12, 66, 14, 44]]],
       lw: [[0, [20, -10, 0]], [.6, [40, 10, 0]]],
-      rc: [[0, [0, 3]], [.36, [2, 2]], [release, [16, -8]]],
-      lc: [[0, [2, 4]], [.4, [0, 0]], [release, [-4, -5]]]
+      rc: [[0, [0, 3]], [.36, [2, 2]], [releaseAt, [16, -8]]],
+      lc: [[0, [2, 4]], [.4, [0, 0]], [releaseAt, [-4, -5]]]
     }
   })].flat();
 }
-function finishesHelper153(x, y, z) {
-  const euro = finishesResult59.euro;
-  const release = euro.release;
-  const value = z < 0 ? "-" : "";
+// Mirror the steps, torso angles and paired grip normals by approach side, with the high gather switching to the canonical right palm at 0.50 seconds for the positive side and 0.41 for the negative side.
+function buildEuroStepMotions(persona, kneeLiftScale, sideSign) {
+  const euroTiming = finishesResult59.euro;
+  const releaseAt = euroTiming.release;
+  const sideSuffix = sideSign < 0 ? "-" : "";
   const {
-    heavy,
+    heavy: heaviness,
     flair
-  } = x.style;
-  const up = z > 0 ? "R" : "L";
-  const apply = value6 => [value6[0], value6[1] * z, value6[2] * z];
-  const apply2 = value6 => [value6[0] * z, value6[1], value6[2]];
-  const apply3 = value6 => ({
-    hip: [[0, apply2([-4 * value6, -10, 2])], [.115, apply2([-9 * value6, -14 - value6, 2]), "out"], [.2, apply2([-3, -11, 3])], [.29, apply2([7 * value6, -13, 3])], [.335, apply2([6, -12.5, 1])], [euro.liftoff, apply2([3, -7, 1.5]), finishesTable15], [.54, [0, 0, 3]], [.84, [0, 0, 2]]],
-    pel: [[0, apply([18, -8 * value6, -10 * value6])], [.11, apply([20, -14 * value6, -17 * value6]), "out"], [.25, apply([16, 12 * value6, 14 * value6])], [.36, apply([14, 9, 9])], [.43, apply([3, 4, 4])], [.57, [-3, 10, 4 * z]], [.72, [-4, 23, 5]]],
-    sp: [[0, apply([12, -10 * value6, -8 * value6])], [.13, apply([14, -15 * value6, -12 * value6]), "out"], [.28, apply([11, 13 * value6, 11 * value6])], [.38, apply([10, 4, 5])], [.45, [0, -6, 2 * z]], [.58, [-6, -4, 4]], [.745, [-3, 19, 10]]],
-    hd: [[0, apply([0, -8, -4])], [.1, apply([0, -18, -8]), "out"], [.24, apply([0, 10, 6])], [.4, [-2, 0, 0]], [.58, [-10, 0, 0]], [.76, [-12, 0, 0]]]
+  } = persona.style;
+  const leadLeg = sideSign > 0 ? "R" : "L";
+  const orientAngles = value => [value[0], value[1] * sideSign, value[2] * sideSign];
+  const orientPosition = value => [value[0] * sideSign, value[1], value[2]];
+  const buildBodyTracks = value => ({
+    hip: [[0, orientPosition([-4 * value, -10, 2])], [.115, orientPosition([-9 * value, -14 - value, 2]), "out"], [.2, orientPosition([-3, -11, 3])], [.29, orientPosition([7 * value, -13, 3])], [.335, orientPosition([6, -12.5, 1])], [euroTiming.liftoff, orientPosition([3, -7, 1.5]), finishesTable15], [.54, [0, 0, 3]], [.84, [0, 0, 2]]],
+    pel: [[0, orientAngles([18, -8 * value, -10 * value])], [.11, orientAngles([20, -14 * value, -17 * value]), "out"], [.25, orientAngles([16, 12 * value, 14 * value])], [.36, orientAngles([14, 9, 9])], [.43, orientAngles([3, 4, 4])], [.57, [-3, 10, 4 * sideSign]], [.72, [-4, 23, 5]]],
+    sp: [[0, orientAngles([12, -10 * value, -8 * value])], [.13, orientAngles([14, -15 * value, -12 * value]), "out"], [.28, orientAngles([11, 13 * value, 11 * value])], [.38, orientAngles([10, 4, 5])], [.45, [0, -6, 2 * sideSign]], [.58, [-6, -4, 4]], [.745, [-3, 19, 10]]],
+    hd: [[0, orientAngles([0, -8, -4])], [.1, orientAngles([0, -18, -8]), "out"], [.24, orientAngles([0, 10, 6])], [.4, [-2, 0, 0]], [.58, [-10, 0, 0]], [.76, [-12, 0, 0]]]
   });
-  const steps = z > 0 ? [createScriptedStep("R", 0, .12, -17, 12, -10, 9), createScriptedStep("L", .13, .29, 20, 13, 6, 11), createScriptedStep("R", .31, .46, -4, 22, 0, 18, 40)] : [createScriptedStep("L", 0, .12, 17, 12, 10, 9), createScriptedStep("R", .13, .29, -20, 13, -6, 11), createScriptedStep("L", .31, .46, 4, 22, 0, 18, 40)];
-  const apply4 = value6 => [heldBallKey(.37, "r2", {
+  const plantSteps = sideSign > 0 ? [createScriptedStep("R", 0, .12, -17, 12, -10, 9), createScriptedStep("L", .13, .29, 20, 13, 6, 11), createScriptedStep("R", .31, .46, -4, 22, 0, 18, 40)] : [createScriptedStep("L", 0, .12, 17, 12, 10, 9), createScriptedStep("R", .13, .29, -20, 13, -6, 11), createScriptedStep("L", .31, .46, 4, 22, 0, 18, 40)];
+  const buildGripTransition = value => [heldBallKey(.37, "r2", {
     m: finishesTable11
-  }), heldBallKey(value6, "r"), heldBallKey(1.1, "r")];
-  const options2 = {
+  }), heldBallKey(value, "r"), heldBallKey(1.1, "r")];
+  const initialNormals = {
     n: [-.8, .1, -.5],
     m: [.8, .2, .4]
   };
-  const apply5 = (first, second) => z > 0 ? {
+  const orientGripNormals = (first, second) => sideSign > 0 ? {
     n: first,
     m: second
   } : {
     n: [-second[0], second[1], second[2]],
     m: [-first[0], first[1], first[2]]
   };
-  const value2 = apply5([...options2.n], [...options2.m]);
-  const value3 = apply5([-.8, -.2, -.4], [.8, -.2, .2]);
-  const value4 = apply5([-.76, .1, .35], [.78, 0, -.35]);
-  const apply6 = (first, second) => ballKey(0, "RL", z > 0 ? [-13, first, second] : [-3, first, second + 2], value2);
-  const value5 = z > 0 ? [[.36, [48, -4, -38, 104]], [.45, [86, 8, -20, 94]], [.57, [120, 12, 2, 52]]] : [[.36, [30, 34, -4, 92]], [.45, [16, 54, 8, 58]], [.57, [62, 46, 14, 18]]];
-  return [finishesHelper146(x, euro, y, {
-    name: `euro${value}`,
+  const startGrip = orientGripNormals([...initialNormals.n], [...initialNormals.m]);
+  const centerGrip = orientGripNormals([-.8, -.2, -.4], [.8, -.2, .2]);
+  const exitGrip = orientGripNormals([-.76, .1, .35], [.78, 0, -.35]);
+  const startBallKey = (first, second) => ballKey(0, "RL", sideSign > 0 ? [-13, first, second] : [-3, first, second + 2], startGrip);
+  const highGatherArmKeys = sideSign > 0 ? [[.36, [48, -4, -38, 104]], [.45, [86, 8, -20, 94]], [.57, [120, 12, 2, 52]]] : [[.36, [30, 34, -4, 92]], [.45, [16, 54, 8, 58]], [.57, [62, 46, 14, 18]]];
+  return [finishesHelper139(persona, euroTiming, kneeLiftScale, {
+    name: `euro${sideSuffix}`,
     legs: "knee",
-    up,
-    steps,
+    up: leadLeg,
+    steps: plantSteps,
     exits: ["run"],
     face: [[0, "focus"], [.12, "grit"]],
     suits: () => 1.1,
@@ -7726,139 +7738,140 @@ function finishesHelper153(x, y, z) {
       at: "chest",
       w: .5
     }],
-    ball: [apply6(54, 20), ballKey(.11, "RL", apply2([-25, 50, 24])), ballKey(.2, "RL", apply2([-3, 38, 32]), value3), ballKey(.3, "RL", apply2([20, 57, 23]), value4), ...apply4(.52)],
+    ball: [startBallKey(54, 20), ballKey(.11, "RL", orientPosition([-25, 50, 24])), ballKey(.2, "RL", orientPosition([-3, 38, 32]), centerGrip), ballKey(.3, "RL", orientPosition([20, 57, 23]), exitGrip), ...buildGripTransition(.52)],
     score: {
-      ...apply3(1),
-      R: [[0, finishesValue2], [.36, [38, 20, -14, 108]], [.43, [78, 14, -8, 102]], [.56, [120, 10, 2, 58]], [release, [152, 8, 6, 18], "whip"], [.815, [165, 6, 6, 7], "out"]],
-      rw: [[0, [34, -14, 0]], [.36, [20, -20, 0]], [.55, [-64, -34, 0]], [release, [-72, -30, 0], "whip"], [.82, [-72, 48, 0], "out"]],
+      ...buildBodyTracks(1),
+      R: [[0, finishesValue2], [.36, [38, 20, -14, 108]], [.43, [78, 14, -8, 102]], [.56, [120, 10, 2, 58]], [releaseAt, [152, 8, 6, 18], "whip"], [.815, [165, 6, 6, 7], "out"]],
+      rw: [[0, [34, -14, 0]], [.36, [20, -20, 0]], [.55, [-64, -34, 0]], [releaseAt, [-72, -30, 0], "whip"], [.82, [-72, 48, 0], "out"]],
       L: [[0, finishesValue3], [.36, [46, 18, -40, 102]], [.46, [76, 36, -28, 82]], [.58, [68, 52, -16, 62]], [.72, [34, 66, -2, 42]]],
       lw: [[0, [20, -10, 0]], [.6, [26, -18, 0]]],
-      rc: [[0, [2, 2]], [.54, [7, 4]], [release, [16, 6]]],
-      lc: [[0, [2, 4]], [.54, [4, 3]], [release, [-3, -2]]]
+      rc: [[0, [2, 2]], [.54, [7, 4]], [releaseAt, [16, 6]]],
+      lc: [[0, [2, 4]], [.54, [4, 3]], [releaseAt, [-3, -2]]]
     }
-  }), finishesHelper146(x, euro, y, {
-    name: `euro${value} high`,
+  }), finishesHelper139(persona, euroTiming, kneeLiftScale, {
+    name: `euro${sideSuffix} high`,
     legs: "split",
-    up,
-    steps,
+    up: leadLeg,
+    steps: plantSteps,
     exits: ["run"],
     face: [[0, "focus"], [.12, "grit"]],
-    suits: value6 => .1 + .5 * flair + .5 * finishesHelper149(value6) + .5 * motionSmoothstep(1.8, 2.05, x.def.body.height),
-    ball: [apply6(58, 20), ballKey(.1, "RL", apply2([-17, 65, 32])), ballKey(.2, "RL", apply2([-1, 90, 31]), value3), ballKey(.31, "RL", apply2([14, 71, 28]), value4), ...apply4(z > 0 ? .5 : .41)],
+    suits: value => .1 + .5 * flair + .5 * finishesHelper142(value) + .5 * motionSmoothstep(1.8, 2.05, persona.def.body.height),
+    ball: [startBallKey(58, 20), ballKey(.1, "RL", orientPosition([-17, 65, 32])), ballKey(.2, "RL", orientPosition([-1, 90, 31]), centerGrip), ballKey(.31, "RL", orientPosition([14, 71, 28]), exitGrip), ...buildGripTransition(sideSign > 0 ? .5 : .41)],
     score: {
-      ...apply3(1.15),
-      R: [[0, finishesValue2], ...value5, [release, [146, 16, 8, 14], "whip"], [.815, [162, 12, 8, 6], "out"]],
-      rw: [[0, [34, -14, 0]], [.36, [z > 0 ? 10 : -14, -20, 0]], [.52, [z > 0 ? -10 : -56, -26, 0]], [release, [-78, -28, 0], "whip"], [.82, [-78, 50, 0], "out"]],
+      ...buildBodyTracks(1.15),
+      R: [[0, finishesValue2], ...highGatherArmKeys, [releaseAt, [146, 16, 8, 14], "whip"], [.815, [162, 12, 8, 6], "out"]],
+      rw: [[0, [34, -14, 0]], [.36, [sideSign > 0 ? 10 : -14, -20, 0]], [.52, [sideSign > 0 ? -10 : -56, -26, 0]], [releaseAt, [-78, -28, 0], "whip"], [.82, [-78, 50, 0], "out"]],
       L: [[0, finishesValue3], [.36, [50, 20, -38, 98]], [.46, [88, 40, -22, 66]], [.6, [82, 68, -8, 40]], [.76, [44, 84, 2, 30]]],
       lw: [[0, [20, -10, 0]], [.6, [16, -26, 0]]],
-      rc: [[0, [2, 2]], [.46, [-2, 0]], [release, [15, 6]]],
-      lc: [[0, [2, 4]], [.5, [6, 4]], [release, [0, -5]]]
+      rc: [[0, [2, 2]], [.46, [-2, 0]], [releaseAt, [15, 6]]],
+      lc: [[0, [2, 4]], [.5, [6, 4]], [releaseAt, [0, -5]]]
     }
-  }), finishesHelper146(x, euro, y, {
-    name: `euro${value} hug`,
+  }), finishesHelper139(persona, euroTiming, kneeLiftScale, {
+    name: `euro${sideSuffix} hug`,
     legs: "cycle",
-    up,
-    steps,
+    up: leadLeg,
+    steps: plantSteps,
     exits: ["run"],
     face: "grit",
-    suits: value6 => .3 + .8 * heavy + .7 * finishesHelper149(value6),
-    ball: [apply6(58, 20), ballKey(.11, "RL", apply2([-22, 56, 23])), ballKey(.21, "RL", apply2([-2, 57, 27]), {
-      ...value3,
+    suits: value => .3 + .8 * heaviness + .7 * finishesHelper142(value),
+    ball: [startBallKey(58, 20), ballKey(.11, "RL", orientPosition([-22, 56, 23])), ballKey(.21, "RL", orientPosition([-2, 57, 27]), {
+      ...centerGrip,
       f: [0, 0, 0],
       g: [0, 0, 0]
-    }), ballKey(.3, "RL", apply2([15, 59, 22]), value4), ...apply4(.6)],
+    }), ballKey(.3, "RL", orientPosition([15, 59, 22]), exitGrip), ...buildGripTransition(.6)],
     score: {
-      ...apply3(.85),
-      R: [[0, finishesValue2], [.36, [40, 18, -18, 112]], [.46, [80, 14, -14, 114]], [.57, [106, 10, -12, 104], "out"], [.63, [112, 8, -10, 96]], [release, [150, 14, -2, 22], "whip"], [.81, [163, 10, -2, 8], "out"]],
-      rw: [[0, [34, -14, 0]], [.4, [40, -28, 0]], [.58, [84, -40, 0]], [.66, [86, -56, 0]], [release, [84, -32, 0], "whip"], [.815, [82, 56, 0], "out"]],
+      ...buildBodyTracks(.85),
+      R: [[0, finishesValue2], [.36, [40, 18, -18, 112]], [.46, [80, 14, -14, 114]], [.57, [106, 10, -12, 104], "out"], [.63, [112, 8, -10, 96]], [releaseAt, [150, 14, -2, 22], "whip"], [.81, [163, 10, -2, 8], "out"]],
+      rw: [[0, [34, -14, 0]], [.4, [40, -28, 0]], [.58, [84, -40, 0]], [.66, [86, -56, 0]], [releaseAt, [84, -32, 0], "whip"], [.815, [82, 56, 0], "out"]],
       L: [[0, finishesValue3], [.36, [48, 14, -42, 108]], [.46, [84, 4, -38, 100]], [.58, [100, 2, -34, 88]], [.68, [88, 34, -24, 76]]],
       lw: [[0, [20, -10, 0]], [.58, [0, -18, 0]], [.8, [30, -8, 0]]],
-      rc: [[0, [2, 4]], [.57, [9, 4]], [release, [15, 6]]],
+      rc: [[0, [2, 4]], [.57, [9, 4]], [releaseAt, [15, 6]]],
       lc: [[0, [2, 6]], [.57, [8, 4]]]
     }
   })].flat();
 }
-function finishesHelper154(value) {
-  const value2 = motionLerp(1.12, .82, value.style.heavy);
+// Pair captured footwork with authored hand tracks, sharing the variant list across directions except for the distinct positive and negative Euro steps.
+function buildLayupVariantPairs(persona) {
+  const kneeLiftScale = motionLerp(1.12, .82, persona.style.heavy);
   const {
-    heavy,
+    heavy: heaviness,
     flair
-  } = value.style;
+  } = persona.style;
   const {
-    finger,
-    scoop,
-    reverse,
-    euro
+    finger: fingerRollTiming,
+    scoop: scoopTiming,
+    reverse: reverseTiming,
+    euro: euroTiming
   } = finishesResult59;
-  const [hands, hands2, hands3, hands4, hands5, hands6, hands7] = finishesHelper150(value, value2);
-  const [hands8, hands9, hands10, hands11] = finishesHelper151(value, value2);
-  const [hands12, hands13, hands14] = finishesHelper152(value, value2);
-  const apply = (value3, value4, name, suits, value5 = {}) => finishesHelper141(value3, finishesSettings40[value4], {
+  const [fingerRoll2, hopRoll, ripRoll, pushRoll, goofyRoll, twoHandRoll, clockRoll] = buildFingerRollMotions(persona, kneeLiftScale);
+  const [scoop, wideScoop, cradleScoop, limboScoop] = finishesHelper143(persona, kneeLiftScale);
+  const [reverse, clutchReverse, blindReverse] = buildReverseLayupMotions(persona, kneeLiftScale);
+  const buildVariant = (value, value2, name, suits, value3 = {}) => blendLayupAndRunningShotMotion(value, finishesSettings38[value2], {
     name,
     suits,
-    ...value5
+    ...value3
   });
-  const apply2 = value3 => value3.foot < 0 ? .4 : value3.foot < .5 ? 1.5 : .15;
-  const items = [apply(finger, "layup", "real finger", () => 1.2), apply(finger, "split", "real finger split", value3 => .8 + .5 * motionSmoothstep(4, 6, value3.speed)), apply(finger, "tuck", "real finger tuck", () => 1), apply(finger, "tall2", "real finger tall", () => 1), apply(finger, "tuck2", "real push", value3 => .6 + .6 * heavy + .8 * finishesHelper148(value3), {
-    hands: hands4
-  }), apply(finger, "split2", "real rip", value3 => .3 + .6 * flair + .4 * value3.fire + .4 * finishesHelper149(value3), {
-    hands: hands3
-  }), apply(finger, "power", "real power", value3 => .4 + .6 * heavy + .8 * finishesHelper149(value3), {
-    hands: hands6
-  }), apply(finger, "step", "real hop", value3 => .3 + .5 * heavy + .7 * finishesHelper149(value3), {
-    hands: hands2
-  }), apply(finger, "tall", "real clock", value3 => .3 + .5 * flair + .5 * finishesHelper149(value3), {
-    hands: hands7
-  }), apply(finger, "goofy", "real goofy", apply2, {
-    hands: hands5
-  }), apply(finger, "goofySplit", "real goofy split", value3 => .7 * apply2(value3)), apply(finger, "split", "real long finger", value3 => .4 + .5 * motionSmoothstep(4, 6, value3.speed), {
-    hands
+  const goofyFootWeight = value => value.foot < 0 ? .4 : value.foot < .5 ? 1.5 : .15;
+  const fingerVariants = [buildVariant(fingerRollTiming, "layup", "real finger", () => 1.2), buildVariant(fingerRollTiming, "split", "real finger split", value => .8 + .5 * motionSmoothstep(4, 6, value.speed)), buildVariant(fingerRollTiming, "tuck", "real finger tuck", () => 1), buildVariant(fingerRollTiming, "tall2", "real finger tall", () => 1), buildVariant(fingerRollTiming, "tuck2", "real push", value => .6 + .6 * heaviness + .8 * finishesHelper141(value), {
+    hands: pushRoll
+  }), buildVariant(fingerRollTiming, "split2", "real rip", value => .3 + .6 * flair + .4 * value.fire + .4 * finishesHelper142(value), {
+    hands: ripRoll
+  }), buildVariant(fingerRollTiming, "power", "real power", value => .4 + .6 * heaviness + .8 * finishesHelper142(value), {
+    hands: twoHandRoll
+  }), buildVariant(fingerRollTiming, "step", "real hop", value => .3 + .5 * heaviness + .7 * finishesHelper142(value), {
+    hands: hopRoll
+  }), buildVariant(fingerRollTiming, "tall", "real clock", value => .3 + .5 * flair + .5 * finishesHelper142(value), {
+    hands: clockRoll
+  }), buildVariant(fingerRollTiming, "goofy", "real goofy", goofyFootWeight, {
+    hands: goofyRoll
+  }), buildVariant(fingerRollTiming, "goofySplit", "real goofy split", value => .7 * goofyFootWeight(value)), buildVariant(fingerRollTiming, "split", "real long finger", value => .4 + .5 * motionSmoothstep(4, 6, value.speed), {
+    hands: fingerRoll2
   })];
-  const items2 = [apply(scoop, "tuck", "real scoop", () => 1.2, {
-    hands: hands8
-  }), apply(scoop, "split2", "real scoop wide", value3 => .4 + .6 * flair + .4 * value3.fire, {
-    hands: hands9
-  }), apply(scoop, "goofyTall", "real scoop cradle", apply2, {
-    hands: hands10
-  }), apply(scoop, "tuck2", "real scoop limbo", value3 => .4 + .3 * flair + .8 * finishesHelper149(value3), {
-    hands: hands11
-  }), apply(scoop, "tall2", "real scoop tall", () => 1, {
-    hands: hands8
-  }), apply(scoop, "split", "real scoop split", value3 => .5 + .4 * motionSmoothstep(4, 6, value3.speed), {
-    hands: hands11
+  const scoopVariants = [buildVariant(scoopTiming, "tuck", "real scoop", () => 1.2, {
+    hands: scoop
+  }), buildVariant(scoopTiming, "split2", "real scoop wide", value => .4 + .6 * flair + .4 * value.fire, {
+    hands: wideScoop
+  }), buildVariant(scoopTiming, "goofyTall", "real scoop cradle", goofyFootWeight, {
+    hands: cradleScoop
+  }), buildVariant(scoopTiming, "tuck2", "real scoop limbo", value => .4 + .3 * flair + .8 * finishesHelper142(value), {
+    hands: limboScoop
+  }), buildVariant(scoopTiming, "tall2", "real scoop tall", () => 1, {
+    hands: scoop
+  }), buildVariant(scoopTiming, "split", "real scoop split", value => .5 + .4 * motionSmoothstep(4, 6, value.speed), {
+    hands: limboScoop
   })];
-  const items3 = [apply(reverse, "tall", "real reverse", () => 1.2, {
-    hands: hands12
-  }), apply(reverse, "power", "real reverse clutch", value3 => .4 + .4 * flair + .6 * finishesHelper149(value3), {
-    hands: hands13
-  }), apply(reverse, "split2", "real reverse blind", value3 => .3 + .7 * flair + .4 * value3.fire, {
-    hands: hands14
-  }), apply(reverse, "tuck2", "real reverse tuck", () => 1, {
-    hands: hands12
-  }), apply(reverse, "split", "real reverse split", () => .6, {
-    hands: hands12
+  const reverseVariants = [buildVariant(reverseTiming, "tall", "real reverse", () => 1.2, {
+    hands: reverse
+  }), buildVariant(reverseTiming, "power", "real reverse clutch", value => .4 + .4 * flair + .6 * finishesHelper142(value), {
+    hands: clutchReverse
+  }), buildVariant(reverseTiming, "split2", "real reverse blind", value => .3 + .7 * flair + .4 * value.fire, {
+    hands: blindReverse
+  }), buildVariant(reverseTiming, "tuck2", "real reverse tuck", () => 1, {
+    hands: reverse
+  }), buildVariant(reverseTiming, "split", "real reverse split", () => .6, {
+    hands: reverse
   })];
-  const apply3 = value3 => {
-    const [value4, value5, value6] = finishesHelper153(value, value2, value3);
-    const value7 = value3 < 0 ? "-" : "";
-    const value8 = value3 > 0 ? ["tuck", "split", "tall2", "power"] : ["goofy", "goofySplit", "goofyTall", "goofyTuck"];
-    const apply4 = (x, y, hands15, w) => apply(euro, value8[x], `real euro${value7} ${y}`, w, {
-      hands: hands15,
-      steps: hands15.steps,
+  const buildEuroSide = value => {
+    const [euroStepMotions, euroStepMotions2, euroStepMotions3] = buildEuroStepMotions(persona, kneeLiftScale, value);
+    const value2 = value < 0 ? "-" : "";
+    const value3 = value > 0 ? ["tuck", "split", "tall2", "power"] : ["goofy", "goofySplit", "goofyTall", "goofyTuck"];
+    const apply = (x, y, hands, w) => buildVariant(euroTiming, value3[x], `real euro${value2} ${y}`, w, {
+      hands,
+      steps: hands.steps,
       before: .9
     });
-    return [apply4(0, "low", value4, () => 1.1), apply4(1, "long", value4, () => .9), apply4(2, "high", value5, value9 => .2 + .5 * flair + .5 * finishesHelper149(value9)), apply4(3, "hug", value6, value9 => .3 + .7 * heavy + .6 * finishesHelper149(value9))];
+    return [apply(0, "low", euroStepMotions, () => 1.1), apply(1, "long", euroStepMotions, () => .9), apply(2, "high", euroStepMotions2, value4 => .2 + .5 * flair + .5 * finishesHelper142(value4)), apply(3, "hug", euroStepMotions3, value4 => .3 + .7 * heaviness + .6 * finishesHelper142(value4))];
   };
   return {
-    finger: [items, items],
-    scoop: [items2, items2],
-    reverse: [items3, items3],
-    euro: [apply3(1), apply3(-1)]
+    finger: [fingerVariants, fingerVariants],
+    scoop: [scoopVariants, scoopVariants],
+    reverse: [reverseVariants, reverseVariants],
+    euro: [buildEuroSide(1), buildEuroSide(-1)]
   };
 }
 const finishesValue4 = pumpFake.dur;
 const finishesLimit13 = .2;
-const finishesSettings42 = {
+const finishesSettings40 = {
   fake: {
     id: "fake",
     from: 1.64,
@@ -7880,7 +7893,7 @@ const finishesSettings42 = {
     to: 13
   }
 };
-const finishesSettings43 = {
+const finishesSettings41 = {
   fake: {
     id: "fake",
     from: 2.62,
@@ -7892,7 +7905,7 @@ const finishesSettings43 = {
     to: 2.42
   }
 };
-const finishesHelper155 = (value, record, record2, value2, value3) => {
+const finishesHelper144 = (value, record, record2, value2, value3) => {
   const value4 = contactsHelper1(record.id, [[record.from - .06, 0], [record.from, .04], [record.to, finishesLimit13], [record.to + .06, finishesValue4]], record.mirror);
   const value5 = contactsHelper1(record2.id, [[record2.from - .08, 0], [record2.from, finishesLimit13], [record2.to, finishesValue4 - .04], [record2.to + .04, finishesValue4]], record2.mirror);
   const float64Array = new Float64Array(poseSize);
@@ -7906,7 +7919,7 @@ const finishesHelper155 = (value, record, record2, value2, value3) => {
       },
       shape: (first, second) => {
         const value6 = motionSmoothstep(finishesLimit13 - .03, finishesLimit13 + .09, second);
-        finishesHelper88(record2.id, value5.at(second), float64Array, record2.mirror);
+        finishesHelper85(record2.id, value5.at(second), float64Array, record2.mirror);
         sampleKeyframes(value.clip, second, float64Array2);
         for (let index = 0; index < headPitch; index++) {
           first[index] += (float64Array[index] - first[index]) * value6;
@@ -7928,16 +7941,16 @@ const finishesHelper155 = (value, record, record2, value2, value3) => {
     })
   };
 };
-const finishesHelper156 = value => /^(jumper|fade|hook|floater|sky|real|lay)/.test(value.after);
-const finishesHelper157 = (first, second = 0) => [createScriptedStep("L", 0, .08, first.wide + 1.5, -1, 7, 2, 12), createScriptedStep("R", .01, .1, -first.wide - 1.5, 3 + second, 2, 2, 12)];
-function finishesHelper158(first, target) {
-  const value = finishesSettings27[target.load === "shoulder" ? "chest" : target.load];
-  const value2 = finishesSettings28[target.set === "heave" ? "crown" : target.set];
+const finishesHelper145 = value => /^(jumper|fade|hook|floater|sky|real|lay)/.test(value.after);
+const finishesHelper146 = (first, second = 0) => [createScriptedStep("L", 0, .08, first.wide + 1.5, -1, 7, 2, 12), createScriptedStep("R", .01, .1, -first.wide - 1.5, 3 + second, 2, 2, 12)];
+function finishesHelper147(first, target) {
+  const value = finishesSettings25[target.load === "shoulder" ? "chest" : target.load];
+  const value2 = finishesSettings26[target.set === "heave" ? "crown" : target.set];
   const {
     belly,
     chest
-  } = finishesSettings27;
-  const value3 = first.style.heavy > .45 ? belly : finishesSettings27.hip;
+  } = finishesSettings25;
+  const value3 = first.style.heavy > .45 ? belly : finishesSettings25.hip;
   const track = compileBallPath([heldBallKey(0, "r2", {
     m: finishesTable11
   }), heldBallKey(.065, "r2", {
@@ -7952,7 +7965,7 @@ function finishesHelper158(first, target) {
       sp: [[0, [9, -3, 0]], [.06, [12, -5, 0]], [.165, [-10, -2, 0]], [.215, [-11, -1, 0], "push"], [.32, [15, -9, -4], "hit"], [finishesValue4, [12, -9, -3]]],
       hd: [[0, [0, 0, 0]], [.07, [7, 0, 0]], [.17, [-15, 0, 0]], [.225, [-15, 0, 0], "push"], [.33, [5, 0, 0]], [finishesValue4, [0, 0, 0]]],
       R: [[0, value.R], [.055, offsetChannels(value.R, -7, 2, 0, -4)], [.16, lerpChannels(value.R, value2.R, .68), "out"], [.205, lerpChannels(value.R, value2.R, .72), "push"], [.335, value3.R], [finishesValue4, offsetChannels(value3.R, 4)]],
-      L: [[0, value.L], [.03, finishesHelper100(value.L)], [.065, offsetChannels(value.L, 4)], [.16, lerpChannels(value.L, value2.L, .68), "out"], [.205, lerpChannels(value.L, value2.L, .72), "push"], [.335, value3.L], [finishesValue4, offsetChannels(value3.L, 4)]],
+      L: [[0, value.L], [.03, finishesHelper95(value.L)], [.065, offsetChannels(value.L, 4)], [.16, lerpChannels(value.L, value2.L, .68), "out"], [.205, lerpChannels(value.L, value2.L, .72), "push"], [.335, value3.L], [finishesValue4, offsetChannels(value3.L, 4)]],
       rw: [[0, value.rw], [.17, offsetChannels(value2.rw, 0, -14)], [.22, offsetChannels(value2.rw, 0, -14)], [.33, value3.rw]],
       lw: [[0, value.lw], [.17, value2.lw], [.22, value2.lw], [.33, value3.lw]],
       rf: [[0, [16, -16]]],
@@ -7973,7 +7986,7 @@ function finishesHelper158(first, target) {
       feet: .6
     },
     out: .34,
-    steps: finishesHelper157(target),
+    steps: finishesHelper146(target),
     face: [[0, "focus"], [.24, "smug"]],
     suits: () => 1.2
   };
@@ -7999,7 +8012,7 @@ function finishesHelper158(first, target) {
       feet: .6
     },
     out: .32,
-    steps: finishesHelper157(target, 3),
+    steps: finishesHelper146(target, 3),
     face: [[0, "focus"], [.2, "smug"]],
     suits: value5 => .7 + .8 * motionSmoothstep(1.3, .8, value5.oppDist)
   };
@@ -8010,7 +8023,7 @@ function finishesHelper158(first, target) {
       sp: [[0, [9, -3, 0]], [.065, [12, -6, 0]], [.18, [-9, -4, 0]], [.23, [-11, -3, 0], "push"], [.34, [15, 0, 0], "hit"], [finishesValue4, [12, 0, 0]]],
       hd: [[0, [0, 0, 0]], [.07, [4, 0, 0]], [.18, [-9, 0, 0]], [.24, [-9, 0, 0]], [.35, [4, 0, 0]]],
       R: [[0, value.R], [.06, offsetChannels(value.R, -8)], [.175, value2.R], [.225, offsetChannels(value2.R, 9, 0, 0, -12), "push"], [.335, chest.R], [finishesValue4, offsetChannels(chest.R, -8)]],
-      L: [[0, value.L], [.03, finishesHelper100(value.L)], [.07, offsetChannels(value.L)], [.175, value2.L], [.225, offsetChannels(value2.L, 9, 0, 0, -10), "push"], [.335, chest.L], [finishesValue4, offsetChannels(chest.L, -8)]],
+      L: [[0, value.L], [.03, finishesHelper95(value.L)], [.07, offsetChannels(value.L)], [.175, value2.L], [.225, offsetChannels(value2.L, 9, 0, 0, -10), "push"], [.335, chest.L], [finishesValue4, offsetChannels(chest.L, -8)]],
       rw: [[0, value.rw], [.185, offsetChannels(value2.rw, 0, -10)], [.235, offsetChannels(value2.rw, 0, -30)], [.345, chest.rw]],
       lw: [[0, value.lw], [.185, value2.lw], [.235, value2.lw], [.345, chest.lw]],
       rf: [[0, [16, -16]]],
@@ -8025,7 +8038,7 @@ function finishesHelper158(first, target) {
       feet: .6
     },
     out: .35,
-    steps: finishesHelper157(target),
+    steps: finishesHelper146(target),
     face: [[0, "focus"], [.26, "grin"]],
     suits: value5 => (1.3 - .8 * first.style.heavy) * (.6 + .8 * value5.oppNear)
   };
@@ -8055,9 +8068,9 @@ function finishesHelper158(first, target) {
       feet: .6
     },
     out: .36,
-    steps: finishesHelper157(target),
+    steps: finishesHelper146(target),
     face: [[0, "neutral"], [.12, "smug"]],
-    suits: value5 => 1.1 * target.cheek * (1 - .5 * value5.tired) * (finishesHelper156(value5) ? .03 : 1)
+    suits: value5 => 1.1 * target.cheek * (1 - .5 * value5.tired) * (finishesHelper145(value5) ? .03 : 1)
   };
   const options6 = {
     clip: createChannelClip("pump show", finishesValue4, {
@@ -8089,12 +8102,12 @@ function finishesHelper158(first, target) {
       feet: .6
     },
     out: .35,
-    steps: finishesHelper157(target, -2),
+    steps: finishesHelper146(target, -2),
     face: [[0, "focus"], [.12, "grin"]],
-    suits: value5 => (.9 * first.style.flair * motionSmoothstep(.7, 1.3, value5.oppDist) + .3) * (finishesHelper156(value5) ? .2 : 1)
+    suits: value5 => (.9 * first.style.flair * motionSmoothstep(.7, 1.3, value5.oppDist) + .3) * (finishesHelper145(value5) ? .2 : 1)
   };
   const value4 = motionClamp(2.5 + target.low * .22, 3.5, 6);
-  return [finishesHelper155(options2, finishesSettings42.fake2, finishesSettings43.fake, value4, 2.5), finishesHelper155(options3, finishesSettings42.fake, finishesSettings43.fake2, value4, 1.5), finishesHelper155(options4, finishesSettings42.rhythm, finishesSettings43.fake2, value4 + 1, 5), finishesHelper155(options5, finishesSettings42.fake2, finishesSettings43.fake2, value4 - 1, 1.5), finishesHelper155(options6, finishesSettings42.square, finishesSettings43.fake, value4, 3)];
+  return [finishesHelper144(options2, finishesSettings40.fake2, finishesSettings41.fake, value4, 2.5), finishesHelper144(options3, finishesSettings40.fake, finishesSettings41.fake2, value4, 1.5), finishesHelper144(options4, finishesSettings40.rhythm, finishesSettings41.fake2, value4 + 1, 5), finishesHelper144(options5, finishesSettings40.fake2, finishesSettings41.fake2, value4 - 1, 1.5), finishesHelper144(options6, finishesSettings40.square, finishesSettings41.fake, value4, 3)];
 }
 const finishesResult60 = jumpShots.find(record => record.id === "floater");
 const finishesResult61 = jumpShots.find(record => record.id === "hook");
@@ -8102,12 +8115,12 @@ const {
   belly: finishesValue5,
   chest: finishesValue6,
   hip: finishesValue7
-} = finishesSettings27;
+} = finishesSettings25;
 const {
   high: finishesValue8,
   temple: finishesValue9
-} = finishesSettings28;
-const finishesSettings44 = {
+} = finishesSettings26;
+const finishesSettings42 = {
   id: "hook",
   from: 2.6,
   off: 3.08,
@@ -8117,28 +8130,29 @@ const finishesSettings44 = {
 };
 const finishesTable17 = [1.4, 0];
 const finishesLimit14 = .035;
-const finishesHelper159 = (x, clock, z) => {
-  const items = z.score.R.map(([item, ...item2]) => [item > .2 && item <= clock.ideal ? .2 + (item - .2) * (clock.ideal - finishesLimit14 - .2) / (clock.ideal - .2) : item, ...item2]);
-  return finishesHelper19(x, {
-    ...z,
+// Retime right-arm keys between 0.2 seconds and the ideal release so the arm reaches its release pose 35 ms early while the hook or floater retains its ideal release time.
+const buildRunningShotHandMotion = (persona, shotTiming, recipe) => {
+  const advancedRightArmKeys = recipe.score.R.map(([item, ...item2]) => [item > .2 && item <= shotTiming.ideal ? .2 + (item - .2) * (shotTiming.ideal - finishesLimit14 - .2) / (shotTiming.ideal - .2) : item, ...item2]);
+  return finishesHelper19(persona, {
+    ...recipe,
     score: {
-      ...z.score,
-      R: items
+      ...recipe.score,
+      R: advancedRightArmKeys
     },
     exits: ["hand"],
     suits: () => 1,
-    clock,
-    off: clock.ideal,
-    ring: clock === finishesResult61 ? 1 : 0
+    clock: shotTiming,
+    off: shotTiming.ideal,
+    ring: shotTiming === finishesResult61 ? 1 : 0
   })[0];
 };
-const finishesHelper160 = (x, y, items) => items.map(([name, item, hands, callback, {
+const finishesHelper148 = (x, y, items) => items.map(([name, item, hands, callback, {
   up: item2 = .55,
   ...item3
 } = {}]) => {
   const value = motionLerp(.6, 1.4, x.quirk(name));
   const own = item3.own ?? .22;
-  const value2 = finishesHelper141({
+  const value2 = blendLayupAndRunningShotMotion({
     ...layups[0],
     liftoff: y.liftoff,
     release: Math.max(.425, y.ideal),
@@ -8156,14 +8170,14 @@ const finishesHelper160 = (x, y, items) => items.map(([name, item, hands, callba
   return {
     ...value2,
     release: y.ideal,
-    trail: finishesHelper94(value2.clip, y.ideal + own, y.ideal + item2)
+    trail: finishesHelper90(value2.clip, y.ideal + own, y.ideal + item2)
   };
 });
-function finishesHelper161(first, second) {
+function finishesHelper149(first, second) {
   const value = second.roll * .4;
   const value2 = 1 - .35 * first.style.heavy;
   const ideal = finishesResult60.ideal;
-  const value3 = finishesHelper159(first, finishesResult60, {
+  const runningShotHandMotion = buildRunningShotHandMotion(first, finishesResult60, {
     name: "floater",
     on: "R",
     ball: [heldBallKey(0, "r2", {
@@ -8178,7 +8192,7 @@ function finishesHelper161(first, second) {
       hd: [[0, [0, 0, 0]], [.28, [-7, 0, 5]], [.46, [-10, 0, 6]]],
       R: [[0, offsetChannels(finishesValue5.R, 4, 12, 0, -16)], [.06, offsetChannels(finishesValue5.R, 26, 14, 0, -8)], [.115, offsetChannels(finishesValue6.R, 8, 8)], [.18, [44, 26, 6, 126]], [.28, offsetChannels(finishesValue9.R, 14, -16, -14, -8), "out"], [.34, [92, 22, 6, 116]], [ideal, [150, 26, -2, 24], "whip"], [.49, [164, 20, -4, 10], "out"]],
       rw: [[0, finishesValue5.rw], [.12, finishesValue6.rw], [.27, [80, -40, 0]], [.38, [86, -62, 0]], [ideal, [86, -40, 0], "whip"], [.5, [84, 6 + 18 * (1 - value2), 0], "out"]],
-      L: [[0, finishesValue5.L], [.04, finishesHelper100(finishesValue5.L)], [.09, offsetChannels(finishesValue6.L, 0, 6)], [.18, [66, 30, -30, 88]], [.28, [74, 46, -26, 74]], [ideal, [52, 66, -10, 54]]],
+      L: [[0, finishesValue5.L], [.04, finishesHelper95(finishesValue5.L)], [.09, offsetChannels(finishesValue6.L, 0, 6)], [.18, [66, 30, -30, 88]], [.28, [74, 46, -26, 74]], [ideal, [52, 66, -10, 54]]],
       lw: [[0, finishesValue5.lw], [.2, [20, -20, 0]], [ideal, [30, -14, 0]]],
       rf: [[0, [16, -16]], [.4, [8, -20]], [.5, [6, -24]]],
       lf: [[0, [14, -16]], [.24, [10, -22]]],
@@ -8190,7 +8204,7 @@ function finishesHelper161(first, second) {
       ra: [[0, [0, 0]], [finishesResult60.liftoff, [16, 0]], [.45, [26, 0]]]
     }
   });
-  const value4 = finishesHelper159(first, finishesResult60, {
+  const runningShotHandMotion2 = buildRunningShotHandMotion(first, finishesResult60, {
     name: "floater stop",
     on: "R",
     ball: [heldBallKey(0, "r2", {
@@ -8205,7 +8219,7 @@ function finishesHelper161(first, second) {
       hd: [[0, [0, 0, 0]], [.3, [-6, 0, -5]], [.46, [-9, 0, -6]]],
       R: [[0, finishesValue6.R], [.1, offsetChannels(finishesValue6.R, -8)], [.2, [54, 14, -8, 122]], [.31, [94, 10, -10, 108], "out"], [.36, [102, 10, -9, 102]], [ideal, [152, 20, -6, 20], "whip"], [.49, [165, 14, -8, 8], "out"]],
       rw: [[0, finishesValue6.rw], [.2, [80, -56, 0]], [.36, [90, -64, 0]], [ideal, [88, -38, 0], "whip"], [.5, [86, 34, 0], "out"]],
-      L: [[0, finishesValue6.L], [.04, finishesHelper100(finishesValue6.L)], [.2, [70, 0, -34, 96]], [.31, [88, 2, -34, 86]], [ideal, [84, 30, -26, 74]]],
+      L: [[0, finishesValue6.L], [.04, finishesHelper95(finishesValue6.L)], [.2, [70, 0, -34, 96]], [.31, [88, 2, -34, 86]], [ideal, [84, 30, -26, 74]]],
       lw: [[0, finishesValue6.lw], [.31, [4, -20, 4]], [.5, [20, -10, 0]]],
       rf: [[0, [16, -16]], [.4, [8, -20]], [.5, [18, -8]]],
       lf: [[0, [14, -16]], [.36, [4, -26]]],
@@ -8217,7 +8231,7 @@ function finishesHelper161(first, second) {
       ra: [[0, [0, 0]], [finishesResult60.liftoff, [32, 0]], [.45, [26, 0]]]
     }
   });
-  const value5 = finishesHelper159(first, finishesResult60, {
+  const runningShotHandMotion3 = buildRunningShotHandMotion(first, finishesResult60, {
     name: "floater drop",
     on: "R",
     ball: [heldBallKey(0, "r2", {
@@ -8232,7 +8246,7 @@ function finishesHelper161(first, second) {
       hd: [[0, [0, 0, 0]], [.26, [-6, 0, 0]], [.46, [-15, 0, 6]]],
       R: [[0, offsetChannels(finishesValue7.R, 34, 14)], [.1, [-6, 50, 8, 66]], [.2, [28, 44, 4, 70]], [.31, [86, 26, 4, 58]], [ideal, [150, 12, 4, 22], "whip"], [.5, [170, 8, 6, 8], "out"]],
       rw: [[0, finishesValue7.rw], [.12, [-20, -30, 0]], [.24, [-64, -34, 0]], [ideal, [-74, -30, 0], "whip"], [.5, [-74, 34, 0], "out"]],
-      L: [[0, finishesValue7.L], [.04, finishesHelper100(finishesValue7.L)], [.1, [26, 6, -34, 72]], [.2, [62, 26, -30, 72]], [.32, [80, 50, -20, 56]], [.44, [58, 78, -4, 38]]],
+      L: [[0, finishesValue7.L], [.04, finishesHelper95(finishesValue7.L)], [.1, [26, 6, -34, 72]], [.2, [62, 26, -30, 72]], [.32, [80, 50, -20, 56]], [.44, [58, 78, -4, 38]]],
       lw: [[0, finishesValue7.lw], [.22, [24, -16, 0]], [.45, [10, -24, 0]]],
       rf: [[0, [16, -16]], [.4, [14, -18]], [.5, [34, -2]]],
       lf: [[0, [14, -16]], [.24, [6, -26]]],
@@ -8244,7 +8258,7 @@ function finishesHelper161(first, second) {
       ra: [[0, [0, 0]], [finishesResult60.liftoff, [12, 0]], [.45, [30, 0]]]
     }
   });
-  const value6 = finishesHelper159(first, finishesResult60, {
+  const runningShotHandMotion4 = buildRunningShotHandMotion(first, finishesResult60, {
     name: "floater early",
     on: "L",
     ball: [heldBallKey(0, "r2", {
@@ -8259,7 +8273,7 @@ function finishesHelper161(first, second) {
       hd: [[0, [0, 0, 0]], [.28, [-6, 0, 10]], [.46, [-9, 0, 11]]],
       R: [[0, offsetChannels(finishesValue5.R, 10)], [.08, offsetChannels(finishesValue6.R, 6)], [.18, offsetChannels(finishesValue8.R, -42, 8, 0, 34)], [.27, finishesValue8.R, "out"], [.35, offsetChannels(finishesValue8.R, 6, 0, 0, -4)], [ideal, [142, 42, -2, 20], "whip"], [.49, [154, 40, -2, 8], "out"]],
       rw: [[0, finishesValue5.rw], [.2, [84, -46, 0]], [.36, [88, -58, 0]], [ideal, [80, -36, 0], "whip"], [.5, [80, 44, 0], "out"]],
-      L: [[0, finishesValue5.L], [.04, finishesHelper100(finishesValue5.L)], [.09, finishesValue6.L], [.2, [88, 8, -34, 84]], [.3, [100, 8, -34, 72]], [ideal, [74, 40, -20, 74]]],
+      L: [[0, finishesValue5.L], [.04, finishesHelper95(finishesValue5.L)], [.09, finishesValue6.L], [.2, [88, 8, -34, 84]], [.3, [100, 8, -34, 72]], [ideal, [74, 40, -20, 74]]],
       lw: [[0, finishesValue5.lw], [.3, [0, -22, 2]], [.5, [20, -10, 0]]],
       rf: [[0, [16, -16]], [.4, [8, -20]], [.5, [22, -4]]],
       lf: [[0, [14, -16]], [.34, [4, -26]]],
@@ -8271,15 +8285,16 @@ function finishesHelper161(first, second) {
       la: [[0, [0, 0]], [finishesResult60.liftoff, [16, 0]], [.45, [26, 0]]]
     }
   });
-  const apply = value7 => motionSmoothstep(3, 4.2, value7.speed);
-  const apply2 = value7 => (value7.foot >= 0 && value7.foot < .5 ? 1.7 : .5) * value2;
-  const apply3 = value7 => motionSmoothstep(1.6, .9, value7.oppDist) * (1 - value7.oppBack);
-  return finishesHelper160(first, finishesResult60, [["floater", finishesSettings40.tall, value3, () => 1.2], ["floater tuck", finishesSettings40.tuck, value3, () => 1], ["floater on", finishesSettings40.split, value3, value7 => .1 + 1.4 * apply(value7)], ["floater lamp", finishesSettings40.tall2, value5, value7 => .4 + .8 * first.style.flair + .8 * value7.oppBack], ["floater lamp on", finishesSettings40.split2, value5, value7 => .1 + (.6 + .8 * first.style.flair) * apply(value7)], ["floater stop", finishesSettings40.power, value4, value7 => .7 + 1.2 * apply3(value7)], ["floater step", finishesSettings40.step, value4, value7 => .4 + .8 * apply3(value7)], ["floater early", finishesSettings40.goofyTall, value6, apply2], ["floater early on", finishesSettings40.goofySplit, value6, value7 => apply2(value7) * (.1 + 1.2 * apply(value7))]]);
+  const apply = value3 => motionSmoothstep(3, 4.2, value3.speed);
+  const apply2 = value3 => (value3.foot >= 0 && value3.foot < .5 ? 1.7 : .5) * value2;
+  const apply3 = value3 => motionSmoothstep(1.6, .9, value3.oppDist) * (1 - value3.oppBack);
+  return finishesHelper148(first, finishesResult60, [["floater", finishesSettings38.tall, runningShotHandMotion, () => 1.2], ["floater tuck", finishesSettings38.tuck, runningShotHandMotion, () => 1], ["floater on", finishesSettings38.split, runningShotHandMotion, value3 => .1 + 1.4 * apply(value3)], ["floater lamp", finishesSettings38.tall2, runningShotHandMotion3, value3 => .4 + .8 * first.style.flair + .8 * value3.oppBack], ["floater lamp on", finishesSettings38.split2, runningShotHandMotion3, value3 => .1 + (.6 + .8 * first.style.flair) * apply(value3)], ["floater stop", finishesSettings38.power, runningShotHandMotion2, value3 => .7 + 1.2 * apply3(value3)], ["floater step", finishesSettings38.step, runningShotHandMotion2, value3 => .4 + .8 * apply3(value3)], ["floater early", finishesSettings38.goofyTall, runningShotHandMotion4, apply2], ["floater early on", finishesSettings38.goofySplit, runningShotHandMotion4, value3 => apply2(value3) * (.1 + 1.2 * apply(value3))]]);
 }
-function finishesHelper162(value) {
-  const value2 = value.def.id === "tumbleweed" ? 1.25 : 1;
-  const ideal = finishesResult61.ideal;
-  const value3 = finishesHelper159(value, finishesResult61, {
+// Pair three authored arm and grip sequences with seven takeoffs, weighting the hop and cross-body variants by speed and defender distance.
+function buildHookShotVariants(persona) {
+  const tumbleweedMultiplier = persona.def.id === "tumbleweed" ? 1.25 : 1;
+  const idealReleaseAt = finishesResult61.ideal;
+  const standardHookHands = buildRunningShotHandMotion(persona, finishesResult61, {
     name: "hook",
     on: "R",
     ball: [heldBallKey(0, "r2", {
@@ -8289,16 +8304,16 @@ function finishesHelper162(value) {
     face: "grit",
     score: {
       hip: [[0, [3, -10, -2]], [.088, [4, -13, 0], "out"], [finishesResult61.liftoff, [2, 2, 1], finishesTable17], [.34, [2, 0, 1]], [.5, [-1, 0, 1]]],
-      pel: [[0, [14, 10, 3]], [.1, [14, 12, 2]], [.21, [3, 8, -6]], [.34, [-2, 4, -10 * value2]], [ideal, [-3, 10, 4]]],
-      sp: [[0, [11, 8, 3]], [.11, [12, 8, 4]], [.22, [1, -4, -8]], [.345, [-4, -10, -14 * value2]], [.485, [0, 6, 8]]],
+      pel: [[0, [14, 10, 3]], [.1, [14, 12, 2]], [.21, [3, 8, -6]], [.34, [-2, 4, -10 * tumbleweedMultiplier]], [idealReleaseAt, [-3, 10, 4]]],
+      sp: [[0, [11, 8, 3]], [.11, [12, 8, 4]], [.22, [1, -4, -8]], [.345, [-4, -10, -14 * tumbleweedMultiplier]], [.485, [0, 6, 8]]],
       hd: [[0, [0, 0, 0]], [.32, [-4, 0, 6]], [.5, [-6, 0, 0]]],
-      R: [[0, offsetChannels(finishesValue7.R, 18, 0, 0, -8)], [.09, [4, 26, 6, 82]], [.17, [6, 46, 26, 40]], [.24, [10, 78, 48, 18]], [.35, [14, 126, 60, 12]], [ideal, [20, 168, 62, 14], "whip"], [.545, [24, 188, 62, 14], "out"]],
-      rw: [[0, finishesValue7.rw], [.09, [10, -20, 0]], [.19, [-70, -18, 0]], [.33, [-100, -36, 0]], [ideal, [-96, -22, 0], "whip"], [.55, [-94, 62, 0], "out"]],
-      L: [[0, finishesValue7.L], [.04, finishesHelper100(finishesValue7.L)], [.1, [48, 44, -28, 92]], [.2, [64, 68, -24, 100]], [.35, [66, 74, -22, 98]], [.5, [48, 70, -16, 84]]],
+      R: [[0, offsetChannels(finishesValue7.R, 18, 0, 0, -8)], [.09, [4, 26, 6, 82]], [.17, [6, 46, 26, 40]], [.24, [10, 78, 48, 18]], [.35, [14, 126, 60, 12]], [idealReleaseAt, [20, 168, 62, 14], "whip"], [.545, [24, 188, 62, 14], "out"]],
+      rw: [[0, finishesValue7.rw], [.09, [10, -20, 0]], [.19, [-70, -18, 0]], [.33, [-100, -36, 0]], [idealReleaseAt, [-96, -22, 0], "whip"], [.55, [-94, 62, 0], "out"]],
+      L: [[0, finishesValue7.L], [.04, finishesHelper95(finishesValue7.L)], [.1, [48, 44, -28, 92]], [.2, [64, 68, -24, 100]], [.35, [66, 74, -22, 98]], [.5, [48, 70, -16, 84]]],
       lw: [[0, finishesValue7.lw], [.2, [40, 4, 0]], [.5, [34, 4, 0]]],
       rf: [[0, [16, -16]], [.4, [10, -20]], [.55, [32, 4]]],
       lf: [[0, [14, -16]], [.2, [54, 10]], [.55, [40, 6]]],
-      rc: [[0, [-2, 0]], [.24, [2, -2]], [ideal, [13, 0]]],
+      rc: [[0, [-2, 0]], [.24, [2, -2]], [idealReleaseAt, [13, 0]]],
       lc: [[0, [0, 2]], [.2, [8, 5]], [.45, [6, 4]]],
       ll: [[0, [12, 5, 6, 32]], [finishesResult61.liftoff, [-6, 4, 4, 7]], [.34, [-10, 5, 4, 14]], [.52, [-12, 6, 4, 30]]],
       la: [[0, [0, 0]], [finishesResult61.liftoff, [36, 0]], [.5, [44, 0]]],
@@ -8306,7 +8321,7 @@ function finishesHelper162(value) {
       ra: [[0, [0, 0]], [finishesResult61.liftoff, [14, 0]], [.5, [24, 0]]]
     }
   });
-  const value4 = finishesHelper159(value, finishesResult61, {
+  const hopHookHands = buildRunningShotHandMotion(persona, finishesResult61, {
     name: "hook hop",
     on: "R",
     ball: [heldBallKey(0, "r2", {
@@ -8319,13 +8334,13 @@ function finishesHelper162(value) {
       pel: [[0, [14, 4, 2]], [.11, [17, 6, 4]], [.21, [2, 4, 1]], [.34, [-3, 2, -3]], [.5, [-2, 10, 5]]],
       sp: [[0, [10, 4, 0]], [.12, [13, 6, 3]], [.22, [0, 0, -3]], [.35, [-6, -6, -7]], [.49, [-1, 10, 8]]],
       hd: [[0, [0, 0, 0]], [.34, [-5, 0, 4]], [.5, [-3, 0, -6]]],
-      R: [[0, finishesValue6.R], [.11, offsetChannels(finishesValue6.R, -8, 4)], [.21, [40, 60, 40, 124]], [.33, [52, 104, 52, 96], "out"], [.39, [48, 114, 54, 88]], [ideal, [28, 160, 60, 26], "whip"], [.545, [26, 172, 60, 14], "out"]],
-      rw: [[0, finishesValue6.rw], [.2, [20, -46, 0]], [.36, [-70, -52, 0]], [ideal, [-92, -30, 0], "whip"], [.55, [-92, 66, 0], "out"]],
-      L: [[0, finishesValue6.L], [.04, finishesHelper100(finishesValue6.L)], [.21, [70, 20, -40, 108]], [.33, [78, 44, -34, 104]], [.48, [62, 60, -24, 96]]],
+      R: [[0, finishesValue6.R], [.11, offsetChannels(finishesValue6.R, -8, 4)], [.21, [40, 60, 40, 124]], [.33, [52, 104, 52, 96], "out"], [.39, [48, 114, 54, 88]], [idealReleaseAt, [28, 160, 60, 26], "whip"], [.545, [26, 172, 60, 14], "out"]],
+      rw: [[0, finishesValue6.rw], [.2, [20, -46, 0]], [.36, [-70, -52, 0]], [idealReleaseAt, [-92, -30, 0], "whip"], [.55, [-92, 66, 0], "out"]],
+      L: [[0, finishesValue6.L], [.04, finishesHelper95(finishesValue6.L)], [.21, [70, 20, -40, 108]], [.33, [78, 44, -34, 104]], [.48, [62, 60, -24, 96]]],
       lw: [[0, finishesValue6.lw], [.33, [24, 0, 0]], [.55, [34, 4, 0]]],
       rf: [[0, [16, -16]], [.42, [10, -20]], [.55, [30, 2]]],
       lf: [[0, [14, -16]], [.36, [40, 6]]],
-      rc: [[0, [0, 0]], [.33, [9, 2]], [ideal, [14, 2]]],
+      rc: [[0, [0, 0]], [.33, [9, 2]], [idealReleaseAt, [14, 2]]],
       lc: [[0, [0, 3]], [.3, [7, 5]]],
       ll: [[0, [14, 7, 8, 34]], [finishesResult61.liftoff, [2, 7, 8, 9]], [.36, [-2, 9, 9, 38]], [.56, [4, 11, 10, 60]]],
       la: [[0, [0, 0]], [finishesResult61.liftoff, [30, 0]], [.5, [34, 0]]],
@@ -8333,7 +8348,7 @@ function finishesHelper162(value) {
       ra: [[0, [0, 0]], [finishesResult61.liftoff, [30, 0]], [.5, [30, 0]]]
     }
   });
-  const value5 = finishesHelper159(value, finishesResult61, {
+  const crossBodyHookHands = buildRunningShotHandMotion(persona, finishesResult61, {
     name: "hook across",
     on: "L",
     ball: [heldBallKey(0, "r2", {
@@ -8346,13 +8361,13 @@ function finishesHelper162(value) {
       pel: [[0, [16, 14, -8]], [.1, [14, 14, 2]], [.21, [4, 8, 10]], [.36, [0, 6, 17]], [.5, [0, 12, 21]]],
       sp: [[0, [12, 6, -4]], [.11, [11, 2, -4]], [.22, [2, -10, -6]], [.36, [-3, -12, -4]], [.49, [2, 6, 10]]],
       hd: [[0, [0, 0, 0]], [.3, [-3, 0, -6]], [.5, [-5, 0, -14]]],
-      R: [[0, offsetChannels(finishesValue5.R, 0, 6)], [.1, [16, 34, 14, 84]], [.2, [20, 70, 40, 46]], [.34, [30, 108, 56, 30]], [ideal, [44, 146, 58, 18], "whip"], [.545, [52, 162, 54, 14], "out"]],
-      rw: [[0, finishesValue5.rw], [.1, [-10, -20, 0]], [.22, [-80, -24, 0]], [.36, [-94, -38, 0]], [ideal, [-86, -24, 0], "whip"], [.55, [-84, 60, 0], "out"]],
-      L: [[0, finishesValue5.L], [.04, finishesHelper100(finishesValue5.L)], [.1, [54, 30, -30, 96]], [.22, [70, 58, -26, 84]], [.38, [62, 78, -14, 62]], [.54, [46, 88, -4, 42]]],
+      R: [[0, offsetChannels(finishesValue5.R, 0, 6)], [.1, [16, 34, 14, 84]], [.2, [20, 70, 40, 46]], [.34, [30, 108, 56, 30]], [idealReleaseAt, [44, 146, 58, 18], "whip"], [.545, [52, 162, 54, 14], "out"]],
+      rw: [[0, finishesValue5.rw], [.1, [-10, -20, 0]], [.22, [-80, -24, 0]], [.36, [-94, -38, 0]], [idealReleaseAt, [-86, -24, 0], "whip"], [.55, [-84, 60, 0], "out"]],
+      L: [[0, finishesValue5.L], [.04, finishesHelper95(finishesValue5.L)], [.1, [54, 30, -30, 96]], [.22, [70, 58, -26, 84]], [.38, [62, 78, -14, 62]], [.54, [46, 88, -4, 42]]],
       lw: [[0, finishesValue5.lw], [.24, [36, 0, 0]], [.55, [16, -16, 0]]],
       rf: [[0, [16, -16]], [.4, [10, -20]], [.55, [30, 2]]],
       lf: [[0, [14, -16]], [.24, [30, 0]], [.5, [12, -14]]],
-      rc: [[0, [0, 0]], [.24, [3, -1]], [ideal, [13, 3]]],
+      rc: [[0, [0, 0]], [.24, [3, -1]], [idealReleaseAt, [13, 3]]],
       lc: [[0, [0, 3]], [.24, [6, 3]]],
       ll: [[0, [16, 5, 6, 36]], [finishesResult61.liftoff, [-4, 2, 4, 8]], [.36, [-6, -4, 4, 12]], [.56, [-2, -6, 4, 22]]],
       la: [[0, [0, 0]], [finishesResult61.liftoff, [36, 0]], [.5, [42, 0]]],
@@ -8360,38 +8375,38 @@ function finishesHelper162(value) {
       ra: [[0, [0, 0]], [finishesResult61.liftoff, [26, 0]], [.5, [40, 0]]]
     }
   });
-  const apply = value6 => motionSmoothstep(2.5, 1, value6.speed);
-  const apply2 = value6 => motionSmoothstep(1.2, .7, value6.oppDist);
-  return finishesHelper160(value, finishesResult61, [["hook", finishesSettings44, value3, value6 => value2 * (1.2 + .4 * value6.fire), {
+  const slowApproachWeight = value => motionSmoothstep(2.5, 1, value.speed);
+  const closeDefenderWeight = value => motionSmoothstep(1.2, .7, value.oppDist);
+  return finishesHelper148(persona, finishesResult61, [["hook", finishesSettings42, standardHookHands, value => tumbleweedMultiplier * (1.2 + .4 * value.fire), {
     trunk: .4
-  }], ["hook knee", finishesSettings40.tall, value3, () => value2], ["hook knee high", finishesSettings40.tuck2, value3, value6 => value2 * (.5 + .8 * value6.fire)], ["hook hop", finishesSettings40.power, value4, value6 => .3 + apply(value6) * (.8 + apply2(value6)), {
+  }], ["hook knee", finishesSettings38.tall, standardHookHands, () => tumbleweedMultiplier], ["hook knee high", finishesSettings38.tuck2, standardHookHands, value => tumbleweedMultiplier * (.5 + .8 * value.fire)], ["hook hop", finishesSettings38.power, hopHookHands, value => .3 + slowApproachWeight(value) * (.8 + closeDefenderWeight(value)), {
     own: .16
   }], ["hook short", {
-    ...finishesSettings44,
+    ...finishesSettings42,
     from: 2.95
-  }, value4, value6 => .3 + apply(value6) * (.5 + apply2(value6)), {
+  }, hopHookHands, value => .3 + slowApproachWeight(value) * (.5 + closeDefenderWeight(value)), {
     trunk: .5,
     own: .16
-  }], ["hook across", finishesSettings40.tuck, value5, value6 => .4 + 1.6 * (1 - apply(value6))], ["hook across on", finishesSettings40.tall2, value5, value6 => .3 + 1.2 * (1 - apply(value6))]]);
+  }], ["hook across", finishesSettings38.tuck, crossBodyHookHands, value => .4 + 1.6 * (1 - slowApproachWeight(value))], ["hook across on", finishesSettings38.tall2, crossBodyHookHands, value => .3 + 1.2 * (1 - slowApproachWeight(value))]]);
 }
-const finishesSettings45 = {
-  jumper: finishesHelper132,
-  fade: finishesHelper138,
-  floater: finishesHelper161,
-  hook: finishesHelper162,
-  sky: finishesHelper131
+const finishesSettings43 = {
+  jumper: finishesHelper126,
+  fade: finishesHelper132,
+  floater: finishesHelper149,
+  hook: buildHookShotVariants,
+  sky: finishesHelper125
 };
-const finishesHelper163 = value => {
-  const value2 = finishesHelper86(value);
-  return jumpShots.map(record => finishesSettings45[record.id](value, value2));
+const finishesHelper150 = value => {
+  const value2 = finishesHelper83(value);
+  return jumpShots.map(record => finishesSettings43[record.id](value, value2));
 };
-const finishesHelper164 = value => finishesHelper158(value, finishesHelper86(value));
-const finishesHelper165 = value => {
-  const value2 = finishesHelper154(value);
-  return layups.map(record => value2[record.id]);
+const finishesHelper151 = value => finishesHelper147(value, finishesHelper83(value));
+const finishesHelper152 = value => {
+  const layupVariantPairs = buildLayupVariantPairs(value);
+  return layups.map(record => layupVariantPairs[record.id]);
 };
 const finishesResult62 = Object.fromEntries(tricks.map(record => [record.id, record]));
-const finishesSettings46 = {
+const finishesSettings44 = {
   cross: [.42, .096, .16],
   legs: [.46, .114, .19],
   back: [.48, .126, .21],
@@ -8410,17 +8425,17 @@ const finishesSettings46 = {
   pendulum: [.92, .33, .53],
   shoulders: [.86, .36, .6]
 };
-const finishesHelper166 = value => {
+const finishesHelper153 = value => {
   const value2 = finishesResult62[value];
   const value3 = value2.swap ? value2.swapAt * .6 : (value2.evade[0] + value2.breakAt) * .5 + .04;
   return [value3, value2.swap ? value2.swapAt : value3 + .2];
 };
 const finishesObject9 = new Map();
-function finishesHelper167(value) {
+function finishesHelper154(value) {
   let result = finishesObject9.get(value);
   if (!result) {
-    const [value2, value3, value4] = finishesSettings46[value];
-    const [value5, value6] = finishesHelper166(value);
+    const [value2, value3, value4] = finishesSettings44[value];
+    const [value5, value6] = finishesHelper153(value);
     const dur = finishesResult62[value].dur;
     const apply = value7 => value7 <= value3 ? value7 * value5 / value3 : value7 <= value4 ? value5 + (value7 - value3) * (value6 - value5) / (value4 - value3) : Math.abs(value7 - value2) < 1e-6 ? dur : value6 + value7 - value4;
     const was = value7 => value7 <= value5 ? value7 * value3 / value5 : value7 <= value6 ? value3 + (value7 - value5) * (value4 - value3) / (value6 - value5) : value4 + (value7 - value6) * (value2 - value4) / (dur - value6);
@@ -8430,17 +8445,17 @@ function finishesHelper167(value) {
   }
   return result;
 }
-const finishesHelper168 = (first, items) => {
-  const callback = finishesHelper167(first);
-  const value = finishesSettings46[first][0];
-  const [, value2] = finishesHelper166(first);
-  const value3 = finishesSettings46[first][2];
+const finishesHelper155 = (first, items) => {
+  const callback = finishesHelper154(first);
+  const value = finishesSettings44[first][0];
+  const [, value2] = finishesHelper153(first);
+  const value3 = finishesSettings44[first][2];
   return items.map(item => ({
     ...item,
     t: Math.abs(item.t - value) < 1e-6 ? value2 + item.t - value3 : callback(item.t)
   }));
 };
-const finishesSettings47 = {
+const finishesSettings45 = {
   hip: [0, -11, -2],
   pel: [20, 0, 0],
   sp: [13, 0, 0],
@@ -8454,15 +8469,15 @@ const finishesSettings47 = {
   lc: [0, 2],
   rc: [0, 0]
 };
-const finishesSettings48 = {
+const finishesSettings46 = {
   R: [60, 16, -44, 82],
   rw: [30, -10, 0],
   rf: [30, -4],
   rc: [0, 10]
 };
-const finishesHelper169 = (value, value2, value3, value4, value5, value6 = 0, value7 = 5) => createScriptedStep(value > 0 ? "L" : "R", value2, value3, value4 * value, value5, value6 * value, value7);
-const finishesHelper170 = (value, value2, value3, value4, value5, value6 = 0, value7 = 5) => createScriptedStep(value > 0 ? "R" : "L", value2, value3, value4 * value, value5, value6 * value, value7);
-function finishesHelper171(first, second) {
+const finishesHelper156 = (value, value2, value3, value4, value5, value6 = 0, value7 = 5) => createScriptedStep(value > 0 ? "L" : "R", value2, value3, value4 * value, value5, value6 * value, value7);
+const finishesHelper157 = (value, value2, value3, value4, value5, value6 = 0, value7 = 5) => createScriptedStep(value > 0 ? "R" : "L", value2, value3, value4 * value, value5, value6 * value, value7);
+function finishesHelper158(first, second) {
   const ratio = first * Math.PI / 180;
   const cosine = Math.cos(ratio);
   const sine = Math.sin(ratio);
@@ -8474,7 +8489,7 @@ function finishesHelper171(first, second) {
     m: apply(second.m)
   };
 }
-function finishesHelper172(value, value2, value3, value4, value5, value6 = [.6, .8, -.1]) {
+function finishesHelper159(value, value2, value3, value4, value5, value6 = [.6, .8, -.1]) {
   const value7 = value === "L" ? 1 : -1;
   const apply = value8 => [value8[0] * value7, value8[1], value8[2]];
   const apply2 = value8 => value === "L" ? {
@@ -8484,16 +8499,16 @@ function finishesHelper172(value, value2, value3, value4, value5, value6 = [.6, 
   };
   return [ballKey(value2 + .058, value, apply(value3), apply2(value6)), ballKey(value2 + .108, value, apply(value4), apply2([.3, 1, -.2])), ballArcKey(value2 + .122, apply([value4[0] - .4, value4[1] - 4, value4[2] + 1.2])), ballBounceKey(value2 + .217, value5[0] * value7, value5[1]), ballKey(value2 + .34, value, apply([value5[0], 36, value5[1] - 1]), apply2([.2, 1, -.1]))];
 }
-function finishesHelper173(value, value2, items, value3, value4 = {}, value5 = .15) {
+function finishesHelper160(value, value2, items, value3, value4 = {}, value5 = .15) {
   const [value6, value7] = value.split(":");
   const value8 = finishesResult62[value6];
-  const callback = finishesHelper167(value6);
+  const callback = finishesHelper154(value6);
   return {
-    clip: styleHelper42(`${value6}${value2 < 0 ? "-" : ""}${value7 ? `:${value7}` : ""}`, value8.dur, [keyframe(0, finishesSettings47), ...items.map(item => ({
+    clip: styleHelper42(`${value6}${value2 < 0 ? "-" : ""}${value7 ? `:${value7}` : ""}`, value8.dur, [keyframe(0, finishesSettings45), ...items.map(item => ({
       ...item,
       t: callback(item.t)
     }))]),
-    track: compileBallPath(finishesHelper168(value6, value3), value5),
+    track: compileBallPath(finishesHelper155(value6, value3), value5),
     out: value8.chainAt,
     onTheRun: .6,
     ...value4,
@@ -8513,4 +8528,4 @@ function finishesHelper173(value, value2, items, value3, value4 = {}, value5 = .
   };
 }
 
-export { finishesHelper163, finishesHelper164, finishesHelper165, finishesHelper166, finishesHelper167, finishesHelper168, finishesHelper169, finishesHelper170, finishesHelper171, finishesHelper172, finishesHelper173, finishesHelper53, finishesHelper54, finishesHelper55, finishesHelper56, finishesHelper62, finishesHelper84, finishesSettings48 }
+export { finishesHelper150, finishesHelper151, finishesHelper152, finishesHelper153, finishesHelper154, finishesHelper155, finishesHelper156, finishesHelper157, finishesHelper158, finishesHelper159, finishesHelper160, finishesHelper50, finishesHelper51, finishesHelper52, finishesHelper53, finishesHelper59, finishesHelper81, finishesSettings46 }

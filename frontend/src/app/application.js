@@ -24,7 +24,7 @@ import { rumbleOnContact, rumbleOnEvent } from './feedback.js'
 import { advanceMatch, anySeatPressed, pollReplaySkip, showReplayLabel } from './match-frame.js'
 import { recordResult } from './settlement.js'
 
-// Assign athlete indices in human order starting at 0 for home and 3 for away, set lock on teams with multiple humans and use a null device when only one human plays.
+// Preload the countdown court, compare session references to avoid reopening the same match and close live online play when the session clears.
 class GameApplication {
   roster = roster;
   crews = crews;
@@ -296,8 +296,8 @@ class GameApplication {
       paused: match.paused
     };
   }
-  configFor(setup) {
-    return configureLineup(this, setup);
+  configFor(config) {
+    return configureLineup(this, config);
   }
   startLocal(setup) {
     return startLocalMatch(this, setup);
@@ -321,20 +321,20 @@ class GameApplication {
     return leaveMatch(this);
   }
   followRoom() {
-    const onlineSession = this.net.session;
-    const raising = this.net.lobby?.phase === "starting" ? this.net.lobby.nextCourt : null;
-    if (raising && !this.live && raising !== this.raising) {
-      this.raising = raising;
-      this.audio.prepare?.(raising);
-      this.world.load(raising).catch(() => {});
+    const session = this.net.session;
+    const nextCourtId = this.net.lobby?.phase === "starting" ? this.net.lobby.nextCourt : null;
+    if (nextCourtId && !this.live && nextCourtId !== this.raising) {
+      this.raising = nextCourtId;
+      this.audio.prepare?.(nextCourtId);
+      this.world.load(nextCourtId).catch(() => {});
     }
-    if (!raising) {
+    if (!nextCourtId) {
       this.raising = null;
     }
-    if (onlineSession !== this.onlineSession) {
-      if (this.onlineSession = onlineSession, onlineSession) {
-        const items = onlineSession.localSlots.map((item29, index16) => onlineSession.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
-        this.open("online", null, items, () => onlineSession, onlineSession.cfg);
+    if (session !== this.onlineSession) {
+      if (this.onlineSession = session, session) {
+        const items = session.localSlots.map((item29, index16) => session.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
+        this.open("online", null, items, () => session, session.cfg);
       } else {
         if (this.live?.mode === "online") {
           this.token++;

@@ -86,6 +86,7 @@ const plantedForShot = (player, athlete) => athlete.vx * athlete.vx + athlete.vz
 const shotAssessment = {
   on: false
 };
+// Combine six fixed timing samples with perceived pressure, record whether a fade beats the jumper, and credit a miss with 22% of the inside scoring value.
 function evaluateJumper(context, athlete, delay = 0, passer = assistSource(context, athlete)) {
   const player = context.men[athlete.id];
   const distance = distanceToHoop(player, athlete);
@@ -95,19 +96,19 @@ function evaluateJumper(context, athlete, delay = 0, passer = assistSource(conte
   const skill = shotSkill(context, athlete.id, distance, true);
   const passBonus = passAccuracy(context, passer);
   const timingBonus = expectedTimingBonus(context, player, timingError(difficulty.timing * closeoutWeight, effectiveRating(context, athlete.id, deep ? "deep" : "shoot")), skill + passBonus, distance) + passBonus;
-  const value = skill + timingBonus;
-  const value2 = contestWeight(context, athlete.id, deep);
-  const value3 = speedToHoop(player, athlete) > tuningShoot.floaterMoving && distance > tuningShoot.floaterFrom && distance < tuningShoot.floaterTo ? aiFloater : (player.def.pos === "BIG" || player.fx.hookAcc > 0) && distance < tuningShoot.hookTo && distance > tuningLayup.close ? aiHook : aiJumper;
-  let result = expectedShotAccuracy(value3, value + (value3 === aiHook ? player.fx.hookAcc : 0), pressure, value2);
+  const adjustedAccuracy = skill + timingBonus;
+  const contestSensitivity = contestWeight(context, athlete.id, deep);
+  const shotVariant = speedToHoop(player, athlete) > tuningShoot.floaterMoving && distance > tuningShoot.floaterFrom && distance < tuningShoot.floaterTo ? aiFloater : (player.def.pos === "BIG" || player.fx.hookAcc > 0) && distance < tuningShoot.hookTo && distance > tuningLayup.close ? aiHook : aiJumper;
+  let makeProbability = expectedShotAccuracy(shotVariant, adjustedAccuracy + (shotVariant === aiHook ? player.fx.hookAcc : 0), pressure, contestSensitivity);
   shotAssessment.on = false;
-  if (value3 === aiJumper && distance < courtDimensions.arcR && player.stats.shoot > 58) {
-    const value4 = expectedShotAccuracy(aiFade, shotSkill(context, athlete.id, distance, false) + timingBonus, pressure, value2);
-    if (value4 > result) {
-      result = value4;
+  if (shotVariant === aiJumper && distance < courtDimensions.arcR && player.stats.shoot > 58) {
+    const value = expectedShotAccuracy(aiFade, shotSkill(context, athlete.id, distance, false) + timingBonus, pressure, contestSensitivity);
+    if (value > makeProbability) {
+      makeProbability = value;
       shotAssessment.on = true;
     }
   }
-  return result * basketValue(context, player.team, deep) + (1 - result) * contestLead * basketValue(context, player.team, false);
+  return makeProbability * basketValue(context, player.team, deep) + (1 - makeProbability) * contestLead * basketValue(context, player.team, false);
 }
 function laneOpenness(context, athlete, player) {
   const value = attackHoopX(player) - athlete.x;

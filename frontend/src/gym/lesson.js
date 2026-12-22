@@ -1,7 +1,8 @@
 // Lesson objectives, progression and timings. See issues 106.
 
 import { matchPhases, teamOf } from '../catalog/rules.js'
-import { optionsHelper7, optionsSettings1 } from '../profile/options.js'
+import { launchSetup } from '../modes/pickup/setup.js'
+import { streetRules } from '../modes/pickup/rules.js'
 import { hideLessonPrompt, showLessonPrompt } from '../ui/hud/lesson.js'
 import { lengthXZ } from '../match/math.js'
 
@@ -107,13 +108,13 @@ const lessonTable3 = ["express", "ledge", "trovao"];
 const lessonTable4 = ["funnelcake", "whistle", "antenna"];
 const lessonTable5 = [...lessonTable3, ...lessonTable4];
 function lessonHelper2(app, y, z = 0) {
-  optionsHelper7(app, y, {
+  launchSetup(app, y, {
     mode: "tutorial",
     court: "underline",
     home: lessonTable3,
     away: z ? ["whistle", "antenna", "satellite"] : lessonTable4,
     rules: {
-      ...optionsSettings1,
+      ...streetRules,
       target: 21,
       houseRule: false,
       difficulty: 0,

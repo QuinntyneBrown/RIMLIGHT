@@ -4557,6 +4557,8 @@
     "DC": "shotAssessment",
     "cb": {
       "name": "evaluateJumper",
+      "purpose": "Combine six fixed timing samples with perceived pressure, record whether a fade beats the jumper, and credit a miss with 22% of the inside scoring value.",
+      "issue": 37,
       "locals": {
         "e": "context",
         "t": "athlete",
@@ -4569,7 +4571,12 @@
         "l": "pressure",
         "h": "skill",
         "c": "passBonus",
-        "d": "timingBonus"
+        "d": "timingBonus",
+        "u": "adjustedAccuracy",
+        "f": "contestSensitivity",
+        "p": "shotVariant",
+        "g": "makeProbability",
+        "w": "fadeProbability"
       }
     },
     "$d": {
@@ -4978,8 +4985,29 @@
     },
     "vD": {
       "name": "considerTrick",
+      "purpose": "Score ordinary moves before eligible powered moves, drawing once per candidate that survives the repeat, turbo and fumble checks and saving the best positive move and direction.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "defender",
+        "s": "trickGoal",
+        "n": "match",
+        "i": "state",
+        "o": "handler",
+        "a": "profile",
+        "r": "memory",
+        "l": "difficulty",
+        "h": "tendencies",
+        "c": "rimDirection",
+        "d": "ignoreTurboCost",
+        "u": "predictedLateralOffset",
+        "f": "moveSide",
+        "p": "defenderForwardOffset",
+        "g": "defenderVelocityTowardMoveSide",
+        "w": "preferKeyhole",
+        "b": "lateralTrickId",
+        "x": "bestValue",
+        "y": "considerTrick"
       }
     },
     "kD": {
@@ -4993,20 +5021,52 @@
     "cr": "attackChoice",
     "Fpt": {
       "name": "planWithBall",
+      "purpose": "Advance face-up timers, honor ongoing actions before calls and buffered shots, then try a finish or steer the current plan until another decision is due.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "memory",
+        "a": "difficulty",
+        "r": "stepSeconds",
+        "l": "rimDistance",
+        "c": "defenderId"
       }
     },
     "Bpt": {
       "name": "followAction",
+      "purpose": "On a new action sequence use six draws for shot timing, a hold roll and conditional extra roll before two dunk direction draws, or one trick delay draw, then reuse that memory on later ticks.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "memory",
+        "a": "command",
+        "r": "difficulty",
+        "l": "isNewAction",
+        "c": "dunkInputX",
+        "d": "dunkInputZ",
+        "u": "directionDivisor"
       }
     },
     "Upt": {
       "name": "respondToCall",
+      "purpose": "Check assigned callers in team order, accepting a pass at lane risk up to 0.55 or a lob when the caller is the selected target or has at most 0.6 seconds left on the call.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "teammateId",
+        "a": "caller"
       }
     },
     "Yy": {
@@ -5019,8 +5079,19 @@
     },
     "FB": {
       "name": "considerFinish",
+      "purpose": "Check dunk and layup eligibility, allowing a pass instead when contest exceeds 0.5, the handler is over 1.2 units out, the timer permits it and the pass beats the finish by more than 0.08.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "rimDistance",
+        "s": "match",
+        "n": "handler",
+        "i": "profile",
+        "o": "memory",
+        "a": "command",
+        "r": "hasLightsOrBigAir",
+        "l": "attemptDunk",
+        "h": "contest"
       }
     },
     "Qb": {
@@ -5040,8 +5111,20 @@
     "Sa": "bestPass",
     "eR": {
       "name": "evaluateTeammates",
+      "purpose": "Keep the best positive risk-adjusted pass value, subtracting 0.10 for a return pass within three seconds and adding 0.08 for a live human receiver.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "receiverId",
+        "a": "receiver",
+        "r": "turnoverRisk",
+        "l": "immediateAttackValue",
+        "h": "possessionValue",
+        "c": "passValue"
       }
     },
     "T6": "bestAttack",
@@ -5054,10 +5137,20 @@
     },
     "oQ": {
       "name": "chooseAttack",
+      "purpose": "Roll the pause first, then rank keep, shot, drive, pass, lob, post and trick in order, saving the fade preference before receiver estimates can overwrite it and favoring earlier choices on ties.",
+      "issue": 37,
       "locals": {
         "e": "decision",
         "t": "distance",
         "s": "urgency",
+        "n": "match",
+        "i": "state",
+        "o": "handler",
+        "a": "profile",
+        "r": "memory",
+        "l": "command",
+        "h": "difficulty",
+        "c": "tendencies",
         "d": "plan",
         "u": "driving",
         "f": "remaining",
@@ -5070,7 +5163,8 @@
         "v": "range",
         "k": "jumper",
         "S": "available",
-        "R": "drive"
+        "R": "drive",
+        "A": "valueWithoutAnkleBreak"
       }
     },
     "aQ": {
@@ -5110,8 +5204,21 @@
     },
     "Hpt": {
       "name": "startDrive",
+      "purpose": "Start a drive with a 0.3-second decision delay, roll for dunk intent using the dunk rating and choose a side from the defender's projected position 0.2 seconds ahead or a nearby screen.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "defender",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "memory",
+        "a": "command",
+        "r": "toRimX",
+        "l": "toRimZ",
+        "h": "sideBias",
+        "c": "teammateId",
+        "d": "teammate"
       }
     },
     "Gpt": {
@@ -5137,9 +5244,26 @@
     },
     "Wpt": {
       "name": "attackDefender",
+      "purpose": "Check passes on the decision timer and choose a size-up trick or lateral step on the beat timer until an opening, an expired face-up or a low shot clock prompts another attack decision.",
+      "issue": 37,
       "locals": {
         "e": "decision",
-        "t": "distance"
+        "t": "distance",
+        "s": "match",
+        "n": "state",
+        "i": "handler",
+        "o": "profile",
+        "a": "memory",
+        "r": "command",
+        "l": "difficulty",
+        "h": "tendencies",
+        "c": "defenderId",
+        "d": "defender",
+        "u": "hasOpening",
+        "w": "outOfTime",
+        "f": "signedStep",
+        "p": "toRimX",
+        "g": "directionDivisor"
       }
     },
     "qpt": {
@@ -5150,14 +5274,45 @@
     },
     "OC": {
       "name": "startProbe",
+      "purpose": "Roll the trick budget, draw a side only if unset, then test for a face-up and sample its duration only on success before choosing a probe target.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "state",
+        "n": "handler",
+        "i": "profile",
+        "o": "memory",
+        "a": "difficulty",
+        "r": "tendencies",
+        "l": "rimDistance",
+        "h": "faceUpProbability"
       }
     },
     "uQ": {
       "name": "probeTarget",
+      "purpose": "Sample four probe spots with angle, radius and score draws in that order for each, favoring the handler's preferred range and space away from teammates and opponents.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "rimDistance",
+        "s": "match",
+        "n": "state",
+        "i": "handler",
+        "o": "profile",
+        "a": "memory",
+        "r": "preferredRange",
+        "l": "currentAngle",
+        "h": "bestScore",
+        "c": "sampleIndex",
+        "d": "angle",
+        "u": "radius",
+        "f": "targetX",
+        "p": "targetZ",
+        "g": "score",
+        "w": "otherId",
+        "b": "isTeammate",
+        "x": "otherPosition"
       }
     },
     "Xpt": {
@@ -5286,9 +5441,29 @@
     },
     "Cp": {
       "name": "chooseSpot",
+      "purpose": "Draw the decision and stay timers before checking for a fast break, then rank off-ball spots by scoring potential, spacing, drive interference and pass risk if the break did not set a target.",
+      "issue": 37,
       "locals": {
         "e": "decision",
-        "t": "handler"
+        "t": "handler",
+        "s": "preferRelocation",
+        "n": "match",
+        "i": "state",
+        "o": "supportingAthlete",
+        "a": "profile",
+        "r": "memory",
+        "l": "difficulty",
+        "h": "previousTargetX",
+        "c": "previousTargetZ",
+        "d": "handlerDriving",
+        "u": "depthFromRim",
+        "f": "includeCurrentSpot",
+        "p": "bestScore",
+        "b": "targetZ",
+        "x": "targetX",
+        "y": "score",
+        "v": "cappedDefenderDistance",
+        "k": "driveLaneDistance"
       }
     },
     "n4t": {
@@ -5324,12 +5499,21 @@
     },
     "r4t": {
       "name": "shouldActivateSpecial",
+      "purpose": "Only Earthquake requires an idle handler less than 7.5 units from the rim and at least two standing opponents inside its radius.",
+      "issue": 37,
       "locals": {
-        "e": "decision"
+        "e": "decision",
+        "t": "match",
+        "s": "profile",
+        "n": "handler",
+        "i": "opponentsInRange",
+        "o": "opponentId"
       }
     },
     "l4t": {
       "name": "decideCpuCommand",
+      "purpose": "Tick the decision delay, reset plans and draw mood on a new play, then dispatch by phase and role, letting only an all-CPU side request a full-meter special before handler input.",
+      "issue": 37,
       "locals": {
         "e": "state",
         "t": "config",
@@ -12752,52 +12936,48 @@
     "HH": "ConnectionController1",
     "qbt": {
       "name": "RoomClient",
-      "purpose": "Use the visit ID to ignore stale entry attempts, reuse a saved place only for a matching join and retry a quick request as public creation when the room is full or missing.",
-      "issue": 112,
+      "purpose": "Apply room updates before notifying listeners and map drivers to their original slot indices before filtering by peer and sorting by local player number, yielding an empty list for spectators.",
+      "issue": 115,
       "methods": {
-        "create": {
-          "t": "options"
+        "onChange": {
+          "t": "listener"
         },
-        "quick": {
-          "t": "playerName"
+        "send": {
+          "t": "action"
         },
-        "join": {
-          "t": "rawCode",
-          "s": "playerName",
-          "n": "code"
+        "hear": {
+          "t": "payload",
+          "s": "message"
         },
-        "enter": {
-          "t": "entryRequest",
-          "s": "playerName",
-          "n": "savedPlace",
-          "i": "visitId"
+        "welcomed": {
+          "t": "welcome",
+          "s": "pendingHandshake",
+          "n": "canResumeSession",
+          "i": "place"
         },
-        "freshPlace": {
-          "t": "seedHex"
+        "open": {
+          "t": "startRecord",
+          "s": "matchConfig",
+          "n": "localSlots"
         },
-        "dial": {
-          "t": "entryRequest",
-          "s": "timeoutMs",
-          "n": "dialEra",
-          "i": "isCurrentDial",
-          "o": "place",
-          "r": "linePromise",
-          "l": "throwNoAnswer"
-        },
-        "leave": {
-          "t": "shouldNotify"
-        },
-        "fail": {
-          "t": "message",
-          "s": "keepSavedPlace"
+        "follow": {
+          "t": "roomPhase"
         }
       }
     },
-    "oet": "transportHelper1",
+    "oet": {
+      "name": "applyLobbyUpdate",
+      "purpose": "Return a new lobby by merging the patch, appending a chat entry in arrival order with a 40-entry limit or updating only seats whose peers have ping samples.",
+      "issue": 115,
+      "locals": {
+        "e": "lobby",
+        "t": "message"
+      }
+    },
     "PT": "transportLimit1",
     "Xbt": "transportLimit2",
     "Vbt": "transportObject1",
-    "Ybt": "transportHelper2",
+    "Ybt": "transportHelper1",
     "aet": {
       "name": "swapPageQuotesAndTildes",
       "purpose": "Exchange double quotes and tildes to reduce JSON escaping on send and apply the same swap after assembly to restore both characters.",
@@ -12869,13 +13049,13 @@
         }
       }
     },
-    "cet": "transportHelper3",
-    "oO": "transportHelper4",
+    "cet": "transportHelper2",
+    "oO": "transportHelper3",
     "det": "transportLimit3",
     "jbt": "transportLimit4",
     "hI": "transportLimit5",
     "uet": "transportLimit6",
-    "Zbt": "transportHelper5",
+    "Zbt": "transportHelper4",
     "zM": {
       "name": "readPageHostAnnouncement",
       "purpose": "Read the epoch and player from the host header and the stream ID from a valid chunk batch, using zero for a missing or invalid final sequence.",
@@ -12886,7 +13066,7 @@
         "s": "chunkBatch"
       }
     },
-    "cI": "transportHelper6",
+    "cI": "transportHelper5",
     "Jbt": {
       "name": "readPageGuestAck",
       "purpose": "Read the guest's two acknowledgement fields as a nonzero host stream ID and the last host sequence consumed, with zero meaning no chunks yet.",
@@ -12925,8 +13105,8 @@
         "s": "recipientText"
       }
     },
-    "fet": "transportHelper7",
-    "dI": "transportHelper8",
+    "fet": "transportHelper6",
+    "dI": "transportHelper7",
     "syt": {
       "name": "PageGuestConnection",
       "purpose": "Ignore broadcasts until addressed on this guest stream, then deliver complete messages before reporting a sequence gap but disconnect before reading a different host stream.",
@@ -18037,54 +18217,150 @@
     "F0t": "finishesObject2",
     "uq": "finishesHelper23",
     "dEt": "finishesHelper24",
-    "uEt": "finishesHelper25",
-    "fEt": "finishesHelper26",
-    "pEt": "finishesHelper27",
-    "mEt": "finishesHelper28",
-    "gEt": "finishesHelper29",
-    "wEt": "finishesHelper30",
-    "bEt": "finishesHelper31",
-    "yEt": "finishesHelper32",
-    "xEt": "finishesHelper33",
-    "Z_": "finishesHelper34",
-    "vEt": "finishesHelper35",
-    "kEt": "finishesHelper36",
-    "MEt": "finishesHelper37",
-    "SEt": "finishesHelper38",
-    "REt": "finishesHelper39",
-    "AEt": "finishesHelper40",
-    "fq": "finishesHelper41",
-    "TEt": "finishesHelper42",
-    "_Et": "finishesHelper43",
-    "LEt": "finishesHelper44",
-    "pq": "finishesHelper45",
+    "uEt": {
+      "name": "blendRimFinishRecordings",
+      "purpose": "Blend the captured takeoff into the authored finish, restarting interpolation 20 ms after rim contact and easing the legs, trunk and arms into the landing unless it is fully authored.",
+      "issue": 68,
+      "locals": {
+        "e": "clipName",
+        "t": "authoredClip",
+        "s": "motion",
+        "n": "liftoffAt",
+        "i": "gatherAt",
+        "o": "contactAt",
+        "a": "rimOffAt",
+        "r": "landingAt",
+        "l": "actionDuration",
+        "h": "hasAuthoredLanding",
+        "c": "clipEnd",
+        "d": "defaultLanding",
+        "u": "stanceWidth",
+        "f": "landingRecording",
+        "p": "takeoffRecording",
+        "g": "recordedFlightSeconds",
+        "w": "landingLead",
+        "b": "takeoffTake",
+        "x": "landingTake",
+        "y": "meanFootForwardAt",
+        "v": "settledFootForward",
+        "k": "liftoffHipHeight",
+        "S": "finishPose",
+        "R": "takeoffPose",
+        "M": "liftoffPose",
+        "A": "blendedClip"
+      }
+    },
+    "fEt": "finishesHelper25",
+    "pEt": "finishesHelper26",
+    "mEt": "finishesHelper27",
+    "gEt": "finishesHelper28",
+    "wEt": "finishesHelper29",
+    "bEt": "finishesHelper30",
+    "yEt": "finishesHelper31",
+    "xEt": "finishesHelper32",
+    "Z_": "finishesHelper33",
+    "vEt": "finishesHelper34",
+    "kEt": "finishesHelper35",
+    "MEt": "finishesHelper36",
+    "SEt": "finishesHelper37",
+    "REt": "finishesHelper38",
+    "AEt": "finishesHelper39",
+    "fq": "finishesHelper40",
+    "TEt": "finishesHelper41",
+    "_Et": "finishesHelper42",
+    "LEt": "finishesHelper43",
+    "pq": "finishesHelper44",
     "EEt": "finishesTable5",
-    "B0t": "finishesHelper46",
-    "CEt": "finishesHelper47",
-    "IEt": "finishesHelper48",
-    "PEt": "finishesHelper49",
-    "U0t": "finishesSettings11",
-    "H0t": "finishesSettings12",
-    "zEt": "finishesHelper50",
-    "G0t": "finishesHelper51",
-    "$0t": "finishesHelper52",
-    "DEt": "finishesHelper53",
-    "OEt": "finishesHelper54",
-    "NEt": "finishesHelper55",
-    "FEt": "finishesHelper56",
+    "B0t": "finishesHelper45",
+    "CEt": "finishesHelper46",
+    "IEt": "finishesHelper47",
+    "PEt": {
+      "name": "buildRimFinishMotion",
+      "purpose": "Assemble the dunk or alley-oop from gather through landing, converting fractional hang keys to seconds after contact and resolving each hand’s grip and release independently.",
+      "issue": 68,
+      "locals": {
+        "e": "finishTiming",
+        "t": "recipe",
+        "s": "variantIndex",
+        "n": "persona",
+        "i": "liftoffAt",
+        "o": "isTierThreePlusOrOop",
+        "a": "windupDelay",
+        "r": "apexAt",
+        "l": "timing",
+        "h": "hangTimeAt",
+        "c": "turnDeg",
+        "d": "landingYawDeg",
+        "u": "flipDeg",
+        "f": "twoHanded",
+        "p": "orientPelvisKeys",
+        "g": "unwrapWindupKeys",
+        "w": "timeGripInterval",
+        "b": "leftGrip",
+        "x": "rightGrip",
+        "y": "bothGripToEnd",
+        "v": "buildHangingArmKey",
+        "k": "rimLeadAndClearance",
+        "S": "rimSettings",
+        "R": "rimMotion",
+        "M": "landingTailKeys",
+        "A": "baseBallKeys",
+        "_": "gatherBallKeys",
+        "T": "freeArmTiming",
+        "E": "hangBodyKeys",
+        "L": "hangStartByChannel",
+        "C": "trimOverlapWithHang",
+        "I": "descentKeys",
+        "P": "skippedRightArmKey",
+        "z": "landing",
+        "D": "authoredClip"
+      }
+    },
+    "U0t": {
+      "name": "dunkRecipesById",
+      "purpose": "Look up the pose factory for each of the 18 simulation dunk IDs so a quick slam and an extended finish retain their own gather and flight variants.",
+      "issue": 68
+    },
+    "H0t": {
+      "name": "alleyOopRecipesById",
+      "purpose": "Dispatch each lob finish to the factory that uses the receiver’s catch time to align the reach with the incoming ball.",
+      "issue": 68
+    },
+    "zEt": {
+      "name": "createDunkStyleSelector",
+      "purpose": "Cycle through compatible hangs and descents by athlete style, preserving explicit landings and adding special landings on tier five and the athlete’s chosen subset of tier four.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "styleGroup",
+        "s": "nextFrontHang",
+        "n": "nextSideHang",
+        "i": "nextBackHang",
+        "o": "nextDescent",
+        "a": "nextLandingRecording",
+        "r": "nextSpecialLanding",
+        "l": "specialLandingIndexMod3"
+      }
+    },
+    "G0t": "finishesHelper48",
+    "$0t": "finishesHelper49",
+    "DEt": "finishesHelper50",
+    "OEt": "finishesHelper51",
+    "NEt": "finishesHelper52",
+    "FEt": "finishesHelper53",
     "YM": "finishesResult1",
     "ir": "finishesLimit2",
-    "W0t": "finishesSettings13",
-    "io": "finishesHelper57",
+    "W0t": "finishesSettings11",
+    "io": "finishesHelper54",
     "ax": "finishesTable6",
     "rx": "finishesTable7",
-    "EO": "finishesHelper58",
-    "BEt": "finishesSettings14",
-    "UEt": "finishesSettings15",
-    "q0t": "finishesSettings16",
-    "HEt": "finishesSettings17",
-    "GEt": "finishesSettings18",
-    "$Et": "finishesSettings19",
+    "EO": "finishesHelper55",
+    "BEt": "finishesSettings12",
+    "UEt": "finishesSettings13",
+    "q0t": "finishesSettings14",
+    "HEt": "finishesSettings15",
+    "GEt": "finishesSettings16",
+    "$Et": "finishesSettings17",
     "WEt": "finishesResult2",
     "qEt": "finishesResult3",
     "XEt": "finishesResult4",
@@ -18095,8 +18371,8 @@
     "ZEt": "finishesResult9",
     "JEt": "finishesResult10",
     "QEt": "finishesResult11",
-    "ak": "finishesHelper59",
-    "ym": "finishesHelper60",
+    "ak": "finishesHelper56",
+    "ym": "finishesHelper57",
     "X0t": "finishesResult12",
     "tCt": "finishesResult13",
     "eCt": "finishesResult14",
@@ -18106,7 +18382,7 @@
     "oCt": "finishesResult18",
     "aCt": "finishesResult19",
     "rCt": "finishesResult20",
-    "Zm": "finishesHelper61",
+    "Zm": "finishesHelper58",
     "lCt": "finishesResult21",
     "hCt": "finishesResult22",
     "cCt": "finishesResult23",
@@ -18118,32 +18394,32 @@
     "gCt": "finishesResult29",
     "wCt": "finishesResult30",
     "bCt": "finishesResult31",
-    "yCt": "finishesSettings20",
-    "V0t": "finishesHelper62",
+    "yCt": "finishesSettings18",
+    "V0t": "finishesHelper59",
     "Jm": "finishesResult32",
-    "Y0t": "finishesSettings21",
-    "my": "finishesSettings22",
+    "Y0t": "finishesSettings19",
+    "my": "finishesSettings20",
     "CO": "finishesTable8",
-    "Xh": "finishesHelper63",
-    "mq": "finishesHelper64",
-    "Qf": "finishesHelper65",
-    "xCt": "finishesHelper66",
-    "gq": "finishesHelper67",
-    "wq": "finishesHelper68",
-    "vCt": "finishesHelper69",
+    "Xh": "finishesHelper60",
+    "mq": "finishesHelper61",
+    "Qf": "finishesHelper62",
+    "xCt": "finishesHelper63",
+    "gq": "finishesHelper64",
+    "wq": "finishesHelper65",
+    "vCt": "finishesHelper66",
     "bq": "finishesTable9",
     "tp": "finishesTable10",
     "xm": "finishesLimit3",
-    "kCt": "finishesHelper70",
-    "MCt": "finishesHelper71",
-    "SCt": "finishesHelper72",
+    "kCt": "finishesHelper67",
+    "MCt": "finishesHelper68",
+    "SCt": "finishesHelper69",
     "RCt": "finishesResult33",
-    "ACt": "finishesSettings23",
+    "ACt": "finishesSettings21",
     "TCt": "finishesLimit4",
-    "_Ct": "finishesSettings24",
-    "bo": "finishesHelper73",
-    "If": "finishesHelper74",
-    "K0t": "finishesSettings25",
+    "_Ct": "finishesSettings22",
+    "bo": "finishesHelper70",
+    "If": "finishesHelper71",
+    "K0t": "finishesSettings23",
     "LCt": "finishesResult34",
     "ECt": "finishesResult35",
     "CCt": "finishesResult36",
@@ -18163,140 +18439,339 @@
     "qCt": "finishesResult50",
     "XCt": "finishesResult51",
     "VCt": "finishesResult52",
-    "d6": "finishesHelper75",
-    "OI": "finishesHelper76",
-    "NI": "finishesHelper77",
-    "FI": "finishesHelper78",
-    "u6": "finishesHelper79",
+    "d6": "finishesHelper72",
+    "OI": "finishesHelper73",
+    "NI": "finishesHelper74",
+    "FI": "finishesHelper75",
+    "u6": "finishesHelper76",
     "YCt": "finishesResult53",
     "KCt": "finishesResult54",
     "jCt": "finishesResult55",
-    "t8": "finishesHelper80",
-    "wh": "finishesHelper81",
-    "yq": "finishesHelper82",
-    "j0t": "finishesHelper83",
+    "t8": "finishesHelper77",
+    "wh": "finishesHelper78",
+    "yq": "finishesHelper79",
+    "j0t": "finishesHelper80",
     "J_": "finishesResult56",
     "Q_": "finishesResult57",
     "e8": "finishesResult58",
-    "ZCt": "finishesSettings26",
-    "JCt": "finishesHelper84",
-    "xb": "finishesSettings27",
-    "SR": "finishesSettings28",
-    "Z0t": "finishesSettings29",
-    "ep": "finishesSettings30",
-    "QCt": "finishesSettings31",
-    "tIt": "finishesSettings32",
-    "rr": "finishesHelper85",
-    "eIt": "finishesSettings33",
-    "J0t": "finishesHelper86",
-    "sIt": "finishesSettings34",
-    "nIt": "finishesSettings35",
-    "xq": "finishesSettings36",
+    "ZCt": "finishesSettings24",
+    "JCt": "finishesHelper81",
+    "xb": "finishesSettings25",
+    "SR": "finishesSettings26",
+    "Z0t": "finishesSettings27",
+    "ep": "finishesSettings28",
+    "QCt": "finishesSettings29",
+    "tIt": "finishesSettings30",
+    "rr": "finishesHelper82",
+    "eIt": "finishesSettings31",
+    "J0t": "finishesHelper83",
+    "sIt": "finishesSettings32",
+    "nIt": "finishesSettings33",
+    "xq": "finishesSettings34",
     "vq": "finishesObject3",
     "iIt": "finishesObject4",
     "kq": "finishesLimit5",
-    "oIt": "finishesHelper87",
-    "Q0t": "finishesHelper88",
-    "sp": "finishesHelper89",
+    "oIt": "finishesHelper84",
+    "Q0t": "finishesHelper85",
+    "sp": "finishesHelper86",
     "tL": "finishesObject5",
-    "tst": "finishesHelper90",
+    "tst": "finishesHelper87",
     "BI": "finishesLimit6",
     "Mq": "finishesLimit7",
     "aIt": "finishesLimit8",
-    "UI": "finishesHelper91",
-    "rIt": "finishesHelper92",
-    "lIt": "finishesSettings37",
-    "IO": "finishesHelper93",
-    "est": "finishesHelper94",
-    "hIt": "finishesHelper95",
+    "UI": "finishesHelper88",
+    "rIt": "finishesHelper89",
+    "lIt": "finishesSettings35",
+    "IO": {
+      "name": "buildJumpShotMotion",
+      "purpose": "Align the takeoff, arm and landing recordings to the simulated shot timing in seconds, then layer the athlete’s follow-through and separate drop times for each arm.",
+      "issue": 68,
+      "locals": {
+        "e": "shotId",
+        "t": "clipName",
+        "s": "shotStyle",
+        "n": "motion",
+        "i": "overrides",
+        "o": "shotTiming",
+        "a": "liftoffAt",
+        "r": "idealReleaseAt",
+        "l": "landingAt",
+        "h": "takeoffRecording",
+        "c": "armRecording",
+        "d": "landingRecording",
+        "u": "armDropRecording",
+        "f": "setAt",
+        "p": "extensionAt",
+        "g": "followThroughKeys",
+        "w": "lastFollowOffset",
+        "b": "quickDrop",
+        "x": "tailSeconds",
+        "y": "clipEnd",
+        "v": "crouchAt",
+        "k": "usesSharedFollowTiming",
+        "S": "holdSeconds",
+        "R": "rightDropAt",
+        "M": "leftDropAt",
+        "A": "landingTake",
+        "_": "takeoffTake",
+        "T": "armTake",
+        "E": "authoredArmClip",
+        "L": "recordedPose",
+        "C": "dropPose",
+        "I": "layerPose",
+        "P": "takeoffPose",
+        "z": "armOffsetClip",
+        "D": "legOffsetClip",
+        "B": "takeoffAtRelease",
+        "N": "postLandingPose",
+        "F": "crouchDepth",
+        "H": "landingYaw",
+        "G": "landingFullTurnsDeg",
+        "U": "armBlendEnd",
+        "K": "followSampleLimit",
+        "J": "sampleArmTake",
+        "V": "prepareShotLayers",
+        "Y": "trunkWeight",
+        "tt": "launchSpeedInPoseUnits",
+        "at": "blendedClip",
+        "it": "trailStart",
+        "lt": "trailEnd"
+      }
+    },
+    "est": "finishesHelper90",
+    "hIt": {
+      "name": "buildShotGripKeys",
+      "purpose": "Keep two hands on the ball through the set and remove the guide hand 35 ms before ideal release only when the release pose has no second grip.",
+      "issue": 68,
+      "locals": {
+        "e": "shotStyle",
+        "t": "shotTiming",
+        "s": "setGuideNormal",
+        "n": "releaseGuideNormal"
+      }
+    },
     "Yn": "finishesTable11",
     "cIt": "finishesLimit9",
-    "sst": "finishesHelper96",
-    "PO": "finishesHelper97",
-    "nst": "finishesHelper98",
+    "sst": "finishesHelper91",
+    "PO": "finishesHelper92",
+    "nst": "finishesHelper93",
     "dIt": "finishesLimit10",
     "uIt": "finishesLimit11",
     "Sq": "finishesTable12",
-    "Rq": "finishesSettings38",
-    "fIt": "finishesSettings39",
-    "Aq": "finishesHelper99",
-    "Ed": "finishesHelper100",
+    "Rq": "finishesSettings36",
+    "fIt": "finishesSettings37",
+    "Aq": "finishesHelper94",
+    "Ed": "finishesHelper95",
     "HI": "finishesObject6",
-    "ist": "finishesHelper101",
-    "pIt": "finishesHelper102",
-    "J2": "finishesHelper103",
-    "Tq": "finishesHelper104",
+    "ist": "finishesHelper96",
+    "pIt": {
+      "name": "buildShotArmTracks",
+      "purpose": "Time both arms, wrists, fingers and shoulders from the dip through the set and ideal release, inserting a pause or hitch before the follow-through when the style calls for it.",
+      "issue": 68,
+      "locals": {
+        "e": "shotStyle",
+        "t": "shotTiming",
+        "s": "loadPose",
+        "n": "setPose",
+        "i": "releasePose",
+        "o": "followThroughKeys",
+        "a": "idealReleaseAt",
+        "r": "setAt",
+        "l": "extensionAt",
+        "h": "dipAt",
+        "c": "midLiftAt",
+        "d": "setEasing",
+        "u": "recoveryWeight",
+        "f": "lastFollowPose",
+        "p": "recoveryKeys",
+        "g": "buildPauseOrHitchKeys",
+        "w": "buildArmKeys",
+        "b": "wristCockDeg",
+        "x": "rightFingerPose"
+      }
+    },
+    "J2": "finishesHelper97",
+    "Tq": "finishesHelper98",
     "mIt": "finishesTable13",
-    "Gc": "finishesHelper105",
+    "Gc": "finishesHelper99",
     "Q5": "finishesObject7",
-    "RR": "finishesHelper106",
-    "AR": "finishesHelper107",
-    "gIt": "finishesHelper108",
-    "_q": "finishesHelper109",
-    "wIt": "finishesHelper110",
-    "bIt": "finishesHelper111",
-    "Lq": "finishesHelper112",
-    "Eq": "finishesHelper113",
-    "rk": "finishesHelper114",
-    "Cq": "finishesHelper115",
-    "lk": "finishesHelper116",
-    "yIt": "finishesHelper117",
-    "Iq": "finishesHelper118",
-    "GI": "finishesHelper119",
-    "$I": "finishesHelper120",
-    "xIt": "finishesHelper121",
-    "Pq": "finishesHelper122",
-    "zq": "finishesHelper123",
-    "zO": "finishesHelper124",
-    "WI": "finishesHelper125",
-    "ost": "finishesHelper126",
-    "ast": "finishesHelper127",
-    "vIt": "finishesHelper128",
-    "kIt": "finishesHelper129",
-    "MIt": "finishesHelper130",
-    "SIt": "finishesHelper131",
-    "RIt": "finishesHelper132",
-    "Hu": "finishesHelper133",
-    "Dq": "finishesHelper134",
-    "hk": "finishesHelper135",
-    "AIt": "finishesHelper136",
-    "TIt": "finishesHelper137",
-    "_It": "finishesHelper138",
+    "RR": "finishesHelper100",
+    "AR": "finishesHelper101",
+    "gIt": "finishesHelper102",
+    "_q": "finishesHelper103",
+    "wIt": "finishesHelper104",
+    "bIt": "finishesHelper105",
+    "Lq": "finishesHelper106",
+    "Eq": "finishesHelper107",
+    "rk": "finishesHelper108",
+    "Cq": "finishesHelper109",
+    "lk": "finishesHelper110",
+    "yIt": "finishesHelper111",
+    "Iq": "finishesHelper112",
+    "GI": "finishesHelper113",
+    "$I": "finishesHelper114",
+    "xIt": "finishesHelper115",
+    "Pq": "finishesHelper116",
+    "zq": "finishesHelper117",
+    "zO": "finishesHelper118",
+    "WI": "finishesHelper119",
+    "ost": "finishesHelper120",
+    "ast": "finishesHelper121",
+    "vIt": "finishesHelper122",
+    "kIt": "finishesHelper123",
+    "MIt": "finishesHelper124",
+    "SIt": "finishesHelper125",
+    "RIt": "finishesHelper126",
+    "Hu": "finishesHelper127",
+    "Dq": "finishesHelper128",
+    "hk": "finishesHelper129",
+    "AIt": "finishesHelper130",
+    "TIt": "finishesHelper131",
+    "_It": "finishesHelper132",
     "rst": "finishesLimit12",
-    "Zl": "finishesSettings40",
+    "Zl": "finishesSettings38",
     "eL": "finishesValue1",
-    "Oq": "finishesHelper139",
+    "Oq": "finishesHelper133",
     "Nq": "finishesTable14",
-    "Fq": "finishesHelper140",
+    "Fq": "finishesHelper134",
     "$4": "finishesObject8",
-    "lst": "finishesHelper141",
+    "lst": {
+      "name": "blendLayupAndRunningShotMotion",
+      "purpose": "Map the recording’s liftoff, apex and landing to action seconds, blend in the chosen hand motion and carry its ball track unless the variant supplies its own.",
+      "issue": 68,
+      "locals": {
+        "e": "actionTiming",
+        "t": "recording",
+        "s": "variant",
+        "n": "clipEnd",
+        "i": "releaseAt",
+        "o": "landingAt",
+        "a": "bodyTake",
+        "r": "handMotion",
+        "l": "useBaseLayup",
+        "h": "defaultHandClip",
+        "c": "handClip",
+        "d": "leftArmWeight",
+        "u": "rightArmWeight",
+        "f": "trunkWeight",
+        "p": "holdSecondsAfterRelease",
+        "g": "gatherWeight",
+        "w": "blendHandPose"
+      }
+    },
     "lx": "finishesResult59",
     "Lh": "finishesValue2",
     "ih": "finishesValue3",
     "Th": "finishesTable15",
-    "LIt": "finishesSettings41",
-    "EIt": "finishesHelper142",
-    "kc": "finishesHelper143",
-    "hst": "finishesHelper144",
-    "CIt": "finishesHelper145",
-    "kl": "finishesHelper146",
-    "cst": "finishesHelper147",
-    "dst": "finishesHelper148",
-    "Ql": "finishesHelper149",
+    "LIt": "finishesSettings39",
+    "EIt": "finishesHelper135",
+    "kc": "finishesHelper136",
+    "hst": "finishesHelper137",
+    "CIt": "finishesHelper138",
+    "kl": "finishesHelper139",
+    "cst": "finishesHelper140",
+    "dst": "finishesHelper141",
+    "Ql": "finishesHelper142",
     "IIt": "finishesTable16",
-    "PIt": "finishesHelper150",
-    "zIt": "finishesHelper151",
-    "DIt": "finishesHelper152",
-    "OIt": "finishesHelper153",
-    "NIt": "finishesHelper154",
+    "PIt": {
+      "name": "buildFingerRollMotions",
+      "purpose": "Build seven finger-roll motions in variant order with individual gathering steps and grip changes tied to a common layup release time.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "kneeLiftScale",
+        "s": "fingerRollTiming",
+        "n": "releaseAt",
+        "i": "heaviness",
+        "o": "flair"
+      }
+    },
+    "zIt": "finishesHelper143",
+    "DIt": {
+      "name": "buildReverseLayupMotions",
+      "purpose": "Switch from two hands to the right palm at 0.42, 0.50 or 0.33 seconds for standard, clutch and blind reverses, all sharing the same release time and course fade.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "kneeLiftScale",
+        "s": "reverseTiming",
+        "n": "releaseAt",
+        "i": "heaviness",
+        "o": "flair",
+        "a": "courseFadeWindow"
+      }
+    },
+    "OIt": {
+      "name": "buildEuroStepMotions",
+      "purpose": "Mirror the steps, torso angles and paired grip normals by approach side, with the high gather switching to the canonical right palm at 0.50 seconds for the positive side and 0.41 for the negative side.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "kneeLiftScale",
+        "s": "sideSign",
+        "n": "euroTiming",
+        "i": "releaseAt",
+        "o": "sideSuffix",
+        "a": "heaviness",
+        "r": "flair",
+        "l": "leadLeg",
+        "h": "orientAngles",
+        "c": "orientPosition",
+        "d": "buildBodyTracks",
+        "u": "plantSteps",
+        "f": "buildGripTransition",
+        "p": "initialNormals",
+        "g": "orientGripNormals",
+        "w": "startGrip",
+        "b": "centerGrip",
+        "x": "exitGrip",
+        "y": "startBallKey",
+        "v": "highGatherArmKeys"
+      }
+    },
+    "NIt": {
+      "name": "buildLayupVariantPairs",
+      "purpose": "Pair captured footwork with authored hand tracks, sharing the variant list across directions except for the distinct positive and negative Euro steps.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "kneeLiftScale",
+        "s": "heaviness",
+        "n": "flair",
+        "i": "fingerRollTiming",
+        "o": "scoopTiming",
+        "a": "reverseTiming",
+        "r": "euroTiming",
+        "l": "fingerRoll",
+        "h": "hopRoll",
+        "c": "ripRoll",
+        "d": "pushRoll",
+        "u": "goofyRoll",
+        "f": "twoHandRoll",
+        "p": "clockRoll",
+        "g": "scoop",
+        "w": "wideScoop",
+        "b": "cradleScoop",
+        "x": "limboScoop",
+        "y": "reverse",
+        "v": "clutchReverse",
+        "k": "blindReverse",
+        "S": "buildVariant",
+        "R": "goofyFootWeight",
+        "M": "fingerVariants",
+        "A": "scoopVariants",
+        "_": "reverseVariants",
+        "T": "buildEuroSide"
+      }
+    },
     "On": "finishesValue4",
     "vm": "finishesLimit13",
-    "s8": "finishesSettings42",
-    "n8": "finishesSettings43",
-    "i8": "finishesHelper155",
-    "Bq": "finishesHelper156",
-    "o8": "finishesHelper157",
-    "FIt": "finishesHelper158",
+    "s8": "finishesSettings40",
+    "n8": "finishesSettings41",
+    "i8": "finishesHelper144",
+    "Bq": "finishesHelper145",
+    "o8": "finishesHelper146",
+    "FIt": "finishesHelper147",
     "Li": "finishesResult60",
     "qo": "finishesResult61",
     "jl": "finishesValue5",
@@ -18304,30 +18779,54 @@
     "vd": "finishesValue7",
     "sL": "finishesValue8",
     "BIt": "finishesValue9",
-    "Uq": "finishesSettings44",
+    "Uq": "finishesSettings42",
     "B6": "finishesTable17",
     "UIt": "finishesLimit14",
-    "R5": "finishesHelper159",
-    "ust": "finishesHelper160",
-    "HIt": "finishesHelper161",
-    "GIt": "finishesHelper162",
-    "$It": "finishesSettings45",
-    "WIt": "finishesHelper163",
-    "qIt": "finishesHelper164",
-    "XIt": "finishesHelper165",
+    "R5": {
+      "name": "buildRunningShotHandMotion",
+      "purpose": "Retime right-arm keys between 0.2 seconds and the ideal release so the arm reaches its release pose 35 ms early while the hook or floater retains its ideal release time.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "shotTiming",
+        "s": "recipe",
+        "n": "advancedRightArmKeys"
+      }
+    },
+    "ust": "finishesHelper148",
+    "HIt": "finishesHelper149",
+    "GIt": {
+      "name": "buildHookShotVariants",
+      "purpose": "Pair three authored arm and grip sequences with seven takeoffs, weighting the hop and cross-body variants by speed and defender distance.",
+      "issue": 68,
+      "locals": {
+        "e": "persona",
+        "t": "tumbleweedMultiplier",
+        "s": "idealReleaseAt",
+        "n": "standardHookHands",
+        "i": "hopHookHands",
+        "o": "crossBodyHookHands",
+        "a": "slowApproachWeight",
+        "r": "closeDefenderWeight"
+      }
+    },
+    "$It": "finishesSettings43",
+    "WIt": "finishesHelper150",
+    "qIt": "finishesHelper151",
+    "XIt": "finishesHelper152",
     "DO": "finishesResult62",
-    "qI": "finishesSettings46",
-    "OO": "finishesHelper166",
+    "qI": "finishesSettings44",
+    "OO": "finishesHelper153",
     "Hq": "finishesObject9",
-    "S3": "finishesHelper167",
-    "NO": "finishesHelper168",
-    "VIt": "finishesSettings47",
-    "R3": "finishesSettings48",
-    "ol": "finishesHelper169",
-    "al": "finishesHelper170",
-    "W0": "finishesHelper171",
-    "bi": "finishesHelper172",
-    "H0": "finishesHelper173",
+    "S3": "finishesHelper154",
+    "NO": "finishesHelper155",
+    "VIt": "finishesSettings45",
+    "R3": "finishesSettings46",
+    "ol": "finishesHelper156",
+    "al": "finishesHelper157",
+    "W0": "finishesHelper158",
+    "bi": "finishesHelper159",
+    "H0": "finishesHelper160",
     "un": "dribbleHelper1",
     "Gn": "dribbleHelper2",
     "Vg": "dribbleHelper3",
@@ -24342,9 +24841,9 @@
       "issue": 8
     },
     "Nc": {
-      "name": "useRerenderOnChange",
-      "purpose": "Subscribe once in a layout effect, request a rerender immediately to catch missed changes and return the unsubscribe callback to Preact for cleanup.",
-      "issue": 8,
+      "name": "useChangeSubscription",
+      "purpose": "Subscribe once at mount, request an immediate refresh after registering the listener and return the unsubscribe function for cleanup on unmount.",
+      "issue": 115,
       "locals": {
         "e": "subscribe",
         "t": "setRevision",
@@ -24360,7 +24859,14 @@
       }
     },
     "_3": "focusHelper10",
-    "fN": "focusHelper11",
+    "fN": {
+      "name": "useRoomClient",
+      "purpose": "Subscribe the screen to changes on the menu application's room client and return that same client.",
+      "issue": 115,
+      "locals": {
+        "e": "app"
+      }
+    },
     "LGt": {
       "name": "getMenuScale",
       "purpose": "Fit the 1840 × 760 layout below 560 CSS pixels in height and otherwise fit the 1560 × 1080 layout with a maximum scale of 2.4.",
@@ -24377,11 +24883,11 @@
       }
     },
     "S8": "focusTable1",
-    "or": "focusHelper12",
+    "or": "focusHelper11",
     "b6": "focusTable2",
     "_P": "focusObject2",
     "sY": "focusSettings1",
-    "ZL": "focusHelper13",
+    "ZL": "focusHelper12",
     "EGt": "focusLimit1",
     "_n": {
       "name": "MenuFocusLayer",
@@ -24396,16 +24902,34 @@
         "o": "dataAttributes"
       }
     },
-    "Tit": "focusSettings2",
-    "CGt": "focusLimit2",
-    "IGt": "focusLimit3",
-    "LP": "optionsLimit1",
-    "pN": "optionsValue1",
-    "PGt": "optionsHelper1",
-    "nY": "optionsHelper2",
-    "zGt": "optionsHelper3",
-    "i3": "optionsSettings1",
-    "iY": "optionsText1",
+    "Tit": "initialDifficulty",
+    "CGt": "difficultyGain",
+    "IGt": "blowoutMargin",
+    "LP": "narrowStreak",
+    "pN": "maxDifficulty",
+    "PGt": {
+      "name": "adjustDifficulty",
+      "locals": {
+        "e": "previous",
+        "t": "margin"
+      }
+    },
+    "nY": {
+      "name": "readDifficulty",
+      "locals": {
+        "e": "saved",
+        "t": "wins"
+      }
+    },
+    "zGt": {
+      "name": "difficultyNews",
+      "locals": {
+        "e": "previous",
+        "t": "next"
+      }
+    },
+    "i3": "streetRules",
+    "iY": "uiStorageKey",
     "DGt": {
       "name": "createMenuFlow",
       "purpose": "Start each visit with no human assignments, teams or draft, restoring only saved setup choices and accepting the last two lineups only if each contains three distinct known athlete IDs.",
@@ -24417,14 +24941,64 @@
         "n": "menuFlow"
       }
     },
-    "EP": "optionsHelper4",
-    "OGt": "optionsHelper5",
-    "NGt": "optionsHelper6",
-    "zR": "optionsHelper7",
-    "_it": "optionsHelper8",
-    "Lit": "optionsHelper9",
-    "FGt": "optionsHelper10",
-    "BGt": "optionsHelper11",
+    "EP": {
+      "name": "activeRules",
+      "locals": {
+        "e": "flow"
+      }
+    },
+    "OGt": {
+      "name": "applyAdaptiveResult",
+      "locals": {
+        "e": "app",
+        "t": "flow",
+        "s": "score"
+      }
+    },
+    "NGt": {
+      "name": "restoreStreetRules",
+      "locals": {
+        "e": "saved"
+      }
+    },
+    "zR": {
+      "name": "launchSetup",
+      "locals": {
+        "e": "app",
+        "t": "flow",
+        "s": "setup"
+      }
+    },
+    "_it": {
+      "name": "practiceTeams",
+      "locals": {
+        "e": "app",
+        "t": "athleteId",
+        "s": "courtId"
+      }
+    },
+    "Lit": {
+      "name": "launchPractice",
+      "locals": {
+        "e": "app",
+        "t": "flow",
+        "s": "athleteId",
+        "n": "court"
+      }
+    },
+    "FGt": {
+      "name": "resolveCourtChoice",
+      "locals": {
+        "e": "app",
+        "t": "selectedCourt"
+      }
+    },
+    "BGt": {
+      "name": "opponentSide",
+      "locals": {
+        "e": "team"
+      }
+    },
     "UGt": {
       "name": "MenuRouteStack",
       "purpose": "Start at title and let go() push, back() pop only above the root, replace() swap the top and to() return to the last matching name or reset to title then menu.",
@@ -25333,11 +25907,26 @@
         }
       }
     },
-    "ts": "pauseHelper1",
-    "Sn": "pauseHelper2",
-    "y1": "pauseHelper3",
-    "jit": "pauseHelper4",
-    "V0": "pauseHelper5",
+    "ts": "classNames",
+    "Sn": {
+      "name": "cssVariables",
+      "locals": {
+        "e": "properties"
+      }
+    },
+    "y1": {
+      "name": "InputGlyph",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "jit": "ActionHints",
+    "V0": {
+      "name": "MenuButton",
+      "locals": {
+        "e": "props"
+      }
+    },
     "Rn": {
       "name": "OptionRow",
       "purpose": "Advance one choice per click or direction, clamp at the ends when wrapping is disabled and emit the stored value only when the index changes.",
@@ -25349,7 +25938,7 @@
         "n": "stepSelection"
       }
     },
-    "eh": "pauseTable1",
+    "eh": "toggleOptions",
     "Cc": {
       "name": "SliderRow",
       "purpose": "Snap pointer and navigation input to steps from the minimum, double the step on repeat and apply any cap before comparing the value rounded to four decimal places.",
@@ -25364,12 +25953,41 @@
         "a": "positionFraction"
       }
     },
-    "Zit": "pauseHelper6",
-    "Sg": "pauseHelper7",
-    "RN": "pauseSettings1",
-    "kf": "pauseHelper8",
-    "w4": "pauseHelper9",
-    "Jit": "pauseHelper10",
+    "Zit": {
+      "name": "TabStrip",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Sg": {
+      "name": "cycleSelection",
+      "locals": {
+        "e": "options",
+        "t": "current",
+        "s": "direction"
+      }
+    },
+    "RN": "ratingNames",
+    "kf": {
+      "name": "crewForAthlete",
+      "locals": {
+        "e": "crews",
+        "t": "athlete"
+      }
+    },
+    "w4": {
+      "name": "athleteAccent",
+      "locals": {
+        "e": "crews",
+        "t": "athlete"
+      }
+    },
+    "Jit": {
+      "name": "formatHeight",
+      "locals": {
+        "e": "metres"
+      }
+    },
     "Mf": {
       "name": "AthletePortrait",
       "purpose": "Show a silhouette with up to two initials when the portrait is absent or failed, remembering the failed source so a replacement can load.",
@@ -25382,10 +26000,31 @@
         "o": "showImage"
       }
     },
-    "OWt": "pauseHelper11",
-    "AN": "pauseHelper12",
-    "UR": "pauseHelper13",
-    "UY": "pauseHelper14",
+    "OWt": {
+      "name": "RatingBars",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "AN": {
+      "name": "AnimatedCount",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "UR": {
+      "name": "ConfirmDialog",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "UY": {
+      "name": "menuWordScale",
+      "locals": {
+        "e": "offset",
+        "t": "minimum"
+      }
+    },
     "r3": {
       "name": "WordMenu",
       "purpose": "Render each choice as a button keyed by its focus ID and retain the last selected position for the lamp when no item matches.",
@@ -25408,21 +26047,52 @@
       }
     },
     "BWt": "ChooseMusic",
-    "UWt": "pauseHelper15",
-    "HWt": "pauseSettings2",
-    "HY": "pauseHelper16",
+    "UWt": {
+      "name": "creditDomain",
+      "locals": {
+        "e": "url"
+      }
+    },
+    "HWt": "licenseLinks",
+    "HY": {
+      "name": "CreditLink",
+      "locals": {
+        "e": "props"
+      }
+    },
     "GWt": {
       "name": "MusicCredits",
       "purpose": "Show each track title, preferred credit or fallback artist, licence and source link in catalogue order, then link the CC BY 4.0 and CC0 1.0 terms.",
       "issue": 19
     },
     "$P": "pauseActions",
-    "GY": "pauseHelper17",
-    "pE": "pauseHelper18",
-    "Xk": "pauseHelper19",
-    "$Wt": "pauseTable2",
-    "WWt": "pauseTable3",
-    "qWt": "pauseHelper20",
+    "GY": {
+      "name": "matchingTrickNames",
+      "locals": {
+        "e": "direction",
+        "t": "turbo"
+      }
+    },
+    "pE": {
+      "name": "MoveKeys",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Xk": {
+      "name": "TrickDirection",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "$Wt": "attackControls",
+    "WWt": "defenseControls",
+    "qWt": {
+      "name": "MoveList",
+      "locals": {
+        "e": "props"
+      }
+    },
     "tot": {
       "name": "MatchOverlayProvider",
       "purpose": "Provide the app to the pause and results subtrees mounted in their own Preact hosts without carrying over menu navigation or flow state.",
@@ -25431,55 +26101,252 @@
         "e": "props"
       }
     },
-    "eot": "pauseHelper21",
-    "$Y": "pauseHelper22",
-    "WP": "pauseText1",
-    "XWt": "pauseHelper23",
-    "Vk": "pauseHelper24",
-    "VWt": "pauseTable4",
-    "YWt": "pauseHelper25",
-    "KWt": "pauseHelper26",
-    "jWt": "PauseController1",
-    "mE": "resultsLimit1",
-    "gE": "resultsLimit2",
-    "WY": "resultsLimit3",
-    "zp": "resultsSettings1",
-    "sot": "resultsHelper1",
-    "ZWt": "resultsResult1",
-    "qY": "resultsResult2",
-    "fS": "resultsSettings2",
-    "JWt": "resultsHelper2",
-    "QWt": "ResultsController1",
-    "tqt": "resultsHelper3",
-    "Yk": "resultsSettings3",
-    "eqt": "resultsSettings4",
-    "sqt": "resultsSettings5",
-    "XY": "resultsSettings6",
-    "not": "resultsText1",
-    "iot": "resultsHelper4",
-    "oot": "resultsHelper5",
-    "_N": "resultsHelper6",
-    "j2": "resultsHelper7",
-    "nqt": "resultsSettings7",
-    "iqt": "resultsHelper8",
-    "oqt": "resultsHelper9",
-    "VY": "resultsHelper10",
-    "YY": "resultsHelper11",
-    "LN": "resultsHelper12",
-    "KY": "resultsHelper13",
-    "aqt": "resultsHelper14",
-    "rqt": "resultsTable1",
-    "lqt": "resultsTable2",
-    "hqt": "resultsHelper15",
-    "jY": "resultsHelper16",
-    "cqt": "resultsLimit4",
-    "dqt": "resultsHelper17",
-    "uqt": "resultsHelper18",
-    "fqt": "resultsHelper19",
-    "pqt": "resultsHelper20",
-    "pS": "resultsText2",
-    "mqt": "resultsHelper21",
-    "gqt": "ResultsController2",
+    "eot": {
+      "name": "OverlayScope",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "$Y": {
+      "name": "isPausePage",
+      "locals": {
+        "e": "section"
+      }
+    },
+    "WP": "pauseBlurReason",
+    "XWt": {
+      "name": "describePause",
+      "locals": {
+        "e": "app"
+      }
+    },
+    "Vk": {
+      "name": "percentLabel",
+      "locals": {
+        "e": "fraction"
+      }
+    },
+    "VWt": "speechOptions",
+    "YWt": {
+      "name": "PauseSettings",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "KWt": "PauseMenu",
+    "jWt": {
+      "name": "PauseController",
+      "methods": {
+        "show": {
+          "t": "view",
+          "s": "colors"
+        },
+        "update": {
+          "t": "dt"
+        }
+      }
+    },
+    "mE": "commentaryRailInset",
+    "gE": "maxCalloutLines",
+    "WY": "microphoneWidth",
+    "zp": "microphoneIcon",
+    "sot": {
+      "name": "stepKeyframes",
+      "locals": {
+        "e": "stops"
+      }
+    },
+    "ZWt": "microphonePop",
+    "qY": "microphoneBlink",
+    "fS": "perforatedRule",
+    "JWt": {
+      "name": "spokenLineSeconds",
+      "locals": {
+        "e": "line"
+      }
+    },
+    "QWt": {
+      "name": "CommentaryBanner",
+      "methods": {
+        "constructor": {
+          "t": "host",
+          "s": "env",
+          "n": "field"
+        }
+      }
+    },
+    "tqt": {
+      "name": "shouldHoldCommentary",
+      "locals": {
+        "e": "scene"
+      }
+    },
+    "Yk": "masthead",
+    "eqt": "headlinePatterns",
+    "sqt": "postgameLines",
+    "XY": "awardLabels",
+    "not": "alternateAwardLabel",
+    "iot": {
+      "name": "awardLabel",
+      "locals": {
+        "e": "stat",
+        "t": "hasProsthesis"
+      }
+    },
+    "oot": {
+      "name": "fillHeadline",
+      "locals": {
+        "e": "pattern",
+        "t": "replacements"
+      }
+    },
+    "_N": {
+      "name": "filterHeadlines",
+      "locals": {
+        "e": "lines",
+        "t": "hasProsthesis"
+      }
+    },
+    "j2": {
+      "name": "scoreAward",
+      "locals": {
+        "e": "value",
+        "t": "threshold",
+        "s": "scale"
+      }
+    },
+    "nqt": "awardCategories",
+    "iqt": {
+      "name": "occurrences",
+      "locals": {
+        "e": "count"
+      }
+    },
+    "oqt": {
+      "name": "capitalizeStory",
+      "locals": {
+        "e": "text"
+      }
+    },
+    "VY": {
+      "name": "giveAwards",
+      "locals": {
+        "e": "stats",
+        "t": "nights",
+        "s": "winner",
+        "n": "star",
+        "i": "seed",
+        "o": "hasProsthesis"
+      }
+    },
+    "YY": {
+      "name": "nightFromStats",
+      "locals": {
+        "e": "stats"
+      }
+    },
+    "LN": {
+      "name": "chooseLine",
+      "locals": {
+        "e": "lines",
+        "t": "stream"
+      }
+    },
+    "KY": {
+      "name": "writeHeadline",
+      "locals": {
+        "e": "score",
+        "t": "winner",
+        "s": "comeback",
+        "n": "teams",
+        "i": "court",
+        "o": "seed",
+        "a": "hasProsthesis"
+      }
+    },
+    "aqt": {
+      "name": "closingLine",
+      "locals": {
+        "e": "outcome",
+        "t": "seed",
+        "s": "hasProsthesis"
+      }
+    },
+    "rqt": "charges",
+    "lqt": "voiceCharges",
+    "hqt": {
+      "name": "calculateBill",
+      "locals": {
+        "e": "totals",
+        "t": "words",
+        "s": "seed",
+        "n": "hasProsthesis"
+      }
+    },
+    "jY": {
+      "name": "formatBill",
+      "locals": {
+        "e": "cents"
+      }
+    },
+    "cqt": "resultLockMs",
+    "dqt": {
+      "name": "fitWinnerName",
+      "locals": {
+        "e": "caption"
+      }
+    },
+    "uqt": {
+      "name": "resultChoices",
+      "locals": {
+        "e": "mode",
+        "t": "won",
+        "s": "canRematch"
+      }
+    },
+    "fqt": {
+      "name": "AnnouncerBill",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "pqt": {
+      "name": "FrontPage",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "pS": "lastResultPage",
+    "mqt": {
+      "name": "ResultsScreen",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "gqt": {
+      "name": "ResultsController",
+      "methods": {
+        "constructor": {
+          "t": "host",
+          "s": "env",
+          "n": "log"
+        },
+        "show": {
+          "t": "finalState",
+          "s": "cfg",
+          "n": "mode",
+          "i": "colors",
+          "o": "localSlots",
+          "a": "talked",
+          "r": "news"
+        },
+        "rehearse": {
+          "t": "scene",
+          "s": "colors",
+          "n": "winner"
+        }
+      }
+    },
     "mS": "tutorialApp",
     "gS": "tutorialRoot",
     "Jh": "tutorialCard",
@@ -26092,28 +26959,109 @@
         "e": "props"
       }
     },
-    "EXt": "matchupLimit1",
-    "CXt": "matchupLimit2",
-    "IXt": "matchupLimit3",
-    "PXt": "matchupHelper1",
-    "zXt": "matchupHelper2",
-    "DXt": "matchupHelper3",
-    "IN": "draftHelper1",
-    "wc": "draftHelper2",
-    "bot": "draftHelper3",
-    "Jk": "draftHelper4",
-    "pu": "draftHelper5",
-    "pK": "draftHelper6",
-    "OXt": "draftHelper7",
-    "yot": "draftHelper8",
-    "mK": "draftHelper9",
-    "Qk": "draftTable1",
-    "gK": "draftLimit1",
-    "xot": "draftLimit2",
-    "NXt": "draftHelper10",
-    "FXt": "draftHelper11",
-    "BXt": "draftHelper12",
-    "UXt": "draftLimit3",
+    "EXt": "maxPregameDuels",
+    "CXt": "openingDuelDelayMs",
+    "IXt": "duelIntervalMs",
+    "PXt": {
+      "name": "choosePregameDuels",
+      "locals": {
+        "e": "home",
+        "t": "away",
+        "s": "hasProsthesis"
+      }
+    },
+    "zXt": {
+      "name": "PregameBubble",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "DXt": {
+      "name": "PregameRivalries",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "IN": {
+      "name": "draftOrder",
+      "locals": {
+        "e": "firstTeam"
+      }
+    },
+    "wc": {
+      "name": "picksForTeam",
+      "locals": {
+        "e": "draft",
+        "t": "team"
+      }
+    },
+    "bot": {
+      "name": "nextDraftTeam",
+      "locals": {
+        "e": "draft"
+      }
+    },
+    "Jk": {
+      "name": "nextDrafter",
+      "locals": {
+        "e": "draft",
+        "t": "humans"
+      }
+    },
+    "pu": {
+      "name": "pickedBy",
+      "locals": {
+        "e": "draft",
+        "t": "athleteId"
+      }
+    },
+    "pK": {
+      "name": "lineupForTeam",
+      "locals": {
+        "e": "draft",
+        "t": "team",
+        "s": "humans"
+      }
+    },
+    "OXt": {
+      "name": "draftRating",
+      "locals": {
+        "e": "athlete"
+      }
+    },
+    "yot": {
+      "name": "pickComputerAthlete",
+      "locals": {
+        "e": "pool",
+        "t": "teammates",
+        "s": "rng"
+      }
+    },
+    "mK": {
+      "name": "fillComputerTeam",
+      "locals": {
+        "e": "pool",
+        "t": "partial"
+      }
+    },
+    "Qk": "positionChoices",
+    "gK": "pickRevealMs",
+    "xot": "featuredRosterIndex",
+    "NXt": "DraftScreen",
+    "FXt": {
+      "name": "pickAtTurn",
+      "locals": {
+        "e": "draft",
+        "t": "turn"
+      }
+    },
+    "BXt": {
+      "name": "TeamComparison",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "UXt": "seatsPerSide",
     "wK": {
       "name": "preloadedCourtImages",
       "purpose": "Retain the court images requested on the first side selection mount so later visits skip that preload.",
@@ -26205,13 +27153,46 @@
         "a": "getMenuHint"
       }
     },
-    "KP": "rulesSettings1",
-    "WXt": "rulesTable1",
-    "kot": "rulesHelper1",
-    "Mot": "rulesHelper2",
-    "qXt": "rulesHelper3",
-    "Sot": "rulesHelper4",
-    "Rot": "rulesHelper5",
+    "KP": "adaptiveChoice",
+    "WXt": "difficultyHints",
+    "kot": {
+      "name": "describeRules",
+      "locals": {
+        "e": "rules",
+        "t": "adaptive"
+      }
+    },
+    "Mot": {
+      "name": "RulesPanel",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "qXt": "CourtSelection",
+    "Sot": {
+      "name": "CourtStrip",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "Rot": {
+      "name": "AthletePicker",
+      "purpose": "Treat both team indices, including zero, as taken so direct selection plays an error sound and random selection skips claimed athletes.",
+      "issue": 115,
+      "locals": {
+        "e": "props",
+        "t": "app",
+        "s": "athletes",
+        "n": "initialAthlete",
+        "i": "focusedAthleteId",
+        "o": "setFocusedAthleteId",
+        "a": "menuHandleRef",
+        "r": "previewAthlete",
+        "l": "tryPickAthlete",
+        "h": "moveBetweenCrews",
+        "c": "pickRandomAvailableAthlete"
+      }
+    },
     "Aot": "appearanceLimit1",
     "jP": "appearanceTable1",
     "k6": "appearanceTable2",
@@ -26343,12 +27324,95 @@
         "e": "props"
       }
     },
-    "xVt": "onlineTable1",
-    "tM": "onlineTable2",
-    "vVt": "onlineTable3",
-    "kVt": "onlineHelper1",
-    "MVt": "onlineHelper2",
-    "SVt": "onlineHelper3",
+    "xVt": {
+      "name": "lobbyChatPresets",
+      "purpose": "Supply ten quick chat lines in menu order before the option to type a message.",
+      "issue": 115
+    },
+    "tM": {
+      "name": "lobbyHostFocusOrder",
+      "purpose": "Provide the up and down neighbors of the host's visibility, court and rules buttons between the invitation and chat controls.",
+      "issue": 115
+    },
+    "vVt": {
+      "name": "lobbyTeamZeroLabelWidths",
+      "purpose": "Fit team zero's seat labels to 318, 280 and 236 design pixels by seat index modulo three while team one uses 292 throughout.",
+      "issue": 115
+    },
+    "kVt": {
+      "name": "LobbyScreen",
+      "purpose": "Use seat ownership and host status to select controls, show the six newest chat entries in order and send queued actions oldest first on reconnection.",
+      "issue": 115,
+      "locals": {
+        "e": "navigation",
+        "t": "menuFlow",
+        "s": "app",
+        "n": "roomClient",
+        "i": "lobby",
+        "o": "focusedId",
+        "a": "setFocusedId",
+        "r": "dialog",
+        "l": "setDialog",
+        "h": "inviteCopied",
+        "c": "setInviteCopied",
+        "d": "copyResetTimerRef",
+        "u": "retryingJoin",
+        "f": "setRetryingJoin",
+        "p": "startWarningActive",
+        "g": "setStartWarningActive",
+        "w": "lastRoomCodeRef",
+        "b": "displayedCourt",
+        "x": "pendingActionsRef",
+        "y": "isConnecting",
+        "v": "sendOrQueueAction",
+        "k": "countdownSeconds",
+        "S": "isHost",
+        "R": "findLobbyAthlete",
+        "M": "localSeats",
+        "A": "isSeated",
+        "_": "allLocalSeatsReady",
+        "T": "unreadyRemoteSeats",
+        "E": "focusedSeat",
+        "L": "ownsFocusedSeat",
+        "C": "canPickForFocusedSeat",
+        "I": "leaveRoom",
+        "P": "requestSeat",
+        "z": "isOpenTeammateSeat",
+        "D": "selectSeat",
+        "B": "handlePrimaryAction",
+        "N": "shareInvitation",
+        "F": "tryAddLocalDevice",
+        "H": "standFromFocusedSeat",
+        "G": "toggleFocusedCpu",
+        "U": "lobbyActions",
+        "K": "renderSeat",
+        "J": "renderHostControl",
+        "V": "showHostStartWarning",
+        "Y": "primaryLabel",
+        "tt": "availableExtraDevice",
+        "at": "renderLobbyNote",
+        "it": "teamLabels",
+        "lt": "closeDialog"
+      }
+    },
+    "MVt": {
+      "name": "formatSpectatorSummary",
+      "purpose": "For a nonempty watcher list, name up to three spectators in order with singular or plural wording and switch to a count at four.",
+      "issue": 115,
+      "locals": {
+        "e": "spectatorNames"
+      }
+    },
+    "SVt": {
+      "name": "LobbyCourtPicker",
+      "purpose": "Strip the focus prefix to preview a court locally and forward the chosen court ID only when the host confirms a selection.",
+      "issue": 115,
+      "locals": {
+        "e": "props",
+        "t": "focusedCourtId",
+        "s": "setFocusedCourtId"
+      }
+    },
     "RVt": "gymSettings1",
     "AVt": "gymSettings2",
     "RK": "gymHelper1",
@@ -26639,15 +27703,12 @@
     "_Yt": "resultSkipSeconds",
     "LYt": {
       "name": "GameApplication",
-      "purpose": "Assign athlete indices in human order starting at 0 for home and 3 for away, set lock on teams with multiple humans and use a null device when only one human plays.",
-      "issue": 98,
+      "purpose": "Preload the countdown court, compare session references to avoid reopening the same match and close live online play when the session clears.",
+      "issue": 115,
       "methods": {
-        "configFor": {
-          "t": "setup",
-          "s": "athletes",
-          "n": "humanCountByTeam",
-          "i": "nextAthleteOffsetByTeam",
-          "o": "humanSlots"
+        "followRoom": {
+          "t": "session",
+          "s": "nextCourtId"
         },
         "constructor": {
           "t": "canvas",
@@ -35452,7 +36513,11 @@
     "k0": "railTeal",
     "v": "railRust",
     "L0": "railMint",
-    "eo": "underlineLook",
+    "eo": {
+      "name": "underlineLook",
+      "purpose": "Balance amber fill and rim light against blue skylight, fade the street into fog from 20 to 90 metres and grade shadows teal and highlights warm.",
+      "issue": 51
+    },
     "Q": "gantryColumns",
     "F": "frontGantryZ",
     "u": "platformZ",
@@ -35489,8 +36554,15 @@
     },
     "ro": {
       "name": "paintSubwayMap",
+      "purpose": "Draw three parallel routes across the centre U, label five stops and surround the court with four rows of dots in a gold border.",
+      "issue": 51,
       "locals": {
-        "o": "ctx"
+        "o": "ctx",
+        "t": "routePoints",
+        "e": "drawStation",
+        "a": "courtHalfLengthCm",
+        "s": "courtHalfWidthCm",
+        "i": "addBorderDot"
       }
     },
     "O": "playerStencil",
@@ -35508,6 +36580,8 @@
     },
     "io": {
       "name": "paintTrainAds",
+      "purpose": "Subtract each panel's distance along the fence in centimetres so the stripes, five captions and U badges line up across posts.",
+      "issue": 51,
       "locals": {
         "o": "ctx",
         "t": "width",
@@ -35526,6 +36600,8 @@
     },
     "fo": {
       "name": "paintDestination",
+      "purpose": "Paint the Third Rail stripe on each wooden backboard with DOWNTOWN on side 0 and UPTOWN on side 1.",
+      "issue": 51,
       "locals": {
         "o": "ctx",
         "t": "uptown"
@@ -35540,6 +36616,8 @@
     "po": "firstTrain",
     "mo": {
       "name": "buildTrain",
+      "purpose": "Space five cars 15.4 metres apart, alternate seeded passenger windows and attach white headlights and red tail lights so the whole train moves as one part.",
+      "issue": 51,
       "locals": {
         "o": "court",
         "t": "interior"
@@ -35547,24 +36625,32 @@
     },
     "uo": {
       "name": "trainHeadlights",
+      "purpose": "Project two bands of window light per car through a 256 by 2 texture, tint the spotlight during lights out and clear the texture once as the train fades.",
+      "issue": 51,
       "locals": {
         "o": "court",
         "a": "pixels",
         "s": "map",
         "i": "lampTint",
-        "c": "light"
+        "c": "light",
+        "l": "sampleWindowBand",
+        "n": "wasProjecting"
       }
     },
     "R0": "trainLightColor",
     "v0": "trainDarkness",
     "yo": {
       "name": "buildGantry",
+      "purpose": "Pair each of the five steel columns with its seeded mural, traced neon and amber pendant, leaving only the second pendant on a flicker cycle.",
+      "issue": 51,
       "locals": {
         "o": "court"
       }
     },
     "Mo": {
       "name": "addFootlight",
+      "purpose": "Place a glowing ground fixture and aim two amber lamps along the column at heights of 0.35 and 3.4 metres above its base, boosting the upper lamp by half.",
+      "issue": 51,
       "locals": {
         "o": "court",
         "t": "at",
@@ -35577,38 +36663,58 @@
     },
     "So": {
       "name": "buildPlatform",
+      "purpose": "Build the track behind the court with its girders, sleepers and rails, then add the covered platform, illuminated Gantry Street sign and cage lamps below the deck.",
+      "issue": 51,
       "locals": {
         "o": "court",
         "t": "metal",
-        "e": "concrete"
+        "e": "concrete",
+        "a": "girderCenterY",
+        "s": "platformStartX",
+        "i": "platformEndX"
       }
     },
     "wo": {
       "name": "buildStationStreet",
+      "purpose": "Use the shared city builders for six facades, eight storefronts and the skyline, and animate three of the nine laundromat drums at different speeds.",
+      "issue": 51,
       "locals": {
-        "o": "court"
+        "o": "court",
+        "t": "facadeZ",
+        "e": "windowColors",
+        "a": "storefrontPosition",
+        "s": "makeShutterTag",
+        "i": "satin"
       }
     },
     "ko": {
       "name": "buildTracks",
+      "purpose": "Span the court with five girders, two overhead tracks, far supports and six hanging lights in a part that casts no shadows.",
+      "issue": 51,
       "locals": {
         "o": "court"
       }
     },
     "Lo": {
       "name": "buildStationSteps",
+      "purpose": "Connect the right side to the platform with 23 steps, the lit Gantry Street entrance sign and three lamps aimed at the LOOK UP mural.",
+      "issue": 51,
       "locals": {
         "o": "court"
       }
     },
     "xo": {
       "name": "buildSoundSystem",
+      "purpose": "Place the OHM BOY van, speaker stacks, radio table and burning barrel beside the Third Rail mural using the shared vehicle and street props.",
+      "issue": 51,
       "locals": {
         "o": "court"
       }
     },
     "Ro": {
       "name": "buildRoadBarriers",
+      "purpose": "Leave the centre barrier bay open for the courtside table and frame the street beyond with fencing, shops, parked cars and lamps.",
+      "issue": 51,
       "locals": {
         "o": "court",
         "t": "concrete",
@@ -35617,8 +36723,28 @@
     },
     "No": {
       "name": "buildUnderline",
+      "purpose": "Build the night court with seed 110, alternate train directions on a 35-second timer and raise lamp flicker to at least 0.4 on a block.",
+      "issue": 51,
       "locals": {
         "o": "context"
+      },
+      "methods": {
+        "build": {
+          "t": "court",
+          "e": "chainLinkStyle",
+          "s": "leftShoeWire",
+          "i": "rightShoeWire",
+          "c": "pigeons",
+          "l": "dustBurst",
+          "n": "train",
+          "r": "updateTrainProjection",
+          "f": "trainStartTime",
+          "p": "trainDirection",
+          "h": "nextTrainTime",
+          "R": "wasLightsOut",
+          "L": "impactFlicker",
+          "$": "scheduleTrain"
+        }
       }
     }
   },

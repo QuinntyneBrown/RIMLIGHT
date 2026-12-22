@@ -3,11 +3,12 @@
 import { athleteActions, courtDimensions, matchPhases } from '../../catalog/rules.js'
 import { SpeechBubbles } from './speech.js'
 import { iconsHelper5 } from '../icons.js'
-import { ResultsController1, resultsHelper3 } from '../results.js'
+import { CommentaryBanner } from './commentary-banner.js'
 import { premeasureText, scriptFace } from './typography.js'
 import { CommentaryDirector, speechLevel } from './commentary.js'
 import { athleteCaption, teamCaption } from './teams.js'
 import { readRecentLines, rememberLines } from './history.js'
+import { shouldHoldCommentary } from './high-stakes.js'
 
 const nearTheRim = scene => scene.view.phase === matchPhases.Live && Math.hypot(courtDimensions.hoopX - Math.abs(scene.ballPos.x), scene.ballPos.z) < holdFrames;
 const attentionEvents = new Set(["dunk", "oop", "poster", "block", "steal", "intercept", "ankles", "lightsOut", "win"]);
@@ -27,7 +28,7 @@ class CommentaryOverlay {
     this.tags = tags;
     this.calls = calls;
     this.stickers = new SpeechBubbles(iconsHelper5("tt-lane", value4), env, value6, tags, calls, value7 => this.nicks[value7], value7 => this.brain?.swap(value7));
-    this.bill = new ResultsController1(iconsHelper5("mb-lane", value5), env, value6);
+    this.bill = new CommentaryBanner(iconsHelper5("mb-lane", value5), env, value6);
     document.fonts.load(scriptFace).catch(() => {});
   }
   stickers;
@@ -239,7 +240,7 @@ class CommentaryOverlay {
         this.rest = .25;
         return;
       }
-      if (!(!value7 || stickers.talking || calls.news || !value5 && (resultsHelper3(scene) || nearTheRim(scene)))) {
+      if (!(!value7 || stickers.talking || calls.news || !value5 && (shouldHoldCommentary(scene) || nearTheRim(scene)))) {
         if (value6) {
           if (this.waits < namingDelay || this.waits < 5 && !bill.room(scene)) {
             return;

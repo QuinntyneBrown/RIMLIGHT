@@ -3,27 +3,30 @@
 import { jsx } from 'preact/jsx-runtime'
 import { TitleScreen } from './title.js'
 import { MainMenuScreen } from './menu.js'
-import { TeamSelection } from './pickup/sides.js'
-import { draftHelper10 } from './pickup/draft.js'
-import { rulesHelper3 } from './pickup/rules.js'
+import { TeamSelection } from '../modes/pickup/seats.js'
+import { DraftScreen } from '../modes/pickup/draft/screen.js'
+import { CourtSelection } from '../modes/pickup/courts.js'
 import { afterhoursHelper10, afterhoursHelper5, afterhoursHelper7, afterhoursHelper8, afterhoursHelper9 } from './afterhours.js'
 import { gymHelper6 } from './gym.js'
-import { OnlineDirectoryScreen, onlineHelper1 } from './online.js'
+import { LobbyScreen, OnlineDirectoryScreen } from './online.js'
 import { rosterHelper2 } from './locker/roster.js'
 import { editorHelper2 } from './locker/editor.js'
 import { SettingsDoors, SettingsOverlay, SettingsScreen } from './settings.js'
-import { GameUiContext, menuFocus, useGameApp, useGameUiContext, useRerenderOnChange } from './navigation/focus.js'
+import { GameUiContext, menuFocus, useChangeSubscription, useGameApp, useGameUiContext } from './navigation/focus.js'
 import { useEffect } from 'preact/hooks'
 import { Fragment, options, render } from 'preact'
-import { NowPlaying, pauseActions, pauseHelper4 } from './pause.js'
+import { ActionHints } from './shared/controls.js'
+import { NowPlaying } from './music/playback.js'
 import { iconsHelper1, iconsHelper4 } from './icons.js'
 import { MenuRouteStack } from './navigation/stack.js'
-import { createMenuFlow, optionsHelper5 } from '../profile/options.js'
+import { createMenuFlow } from '../profile/options.js'
 import { normalizeRoomCode } from '../online/protocol.js'
 import { LoadingOverlay, LoadingStore } from './loading.js'
+import { pauseActions } from './match/pause/actions.js'
 import { createMatchHud } from './hud/overlay.js'
 import { LessonController1 } from '../gym/lesson.js'
 import { seasonHelper12, seasonHelper14, seasonHelper2, seasonSettings1 } from '../campaign/season.js'
+import { applyAdaptiveResult } from '../modes/pickup/difficulty.js'
 import {beginMount} from './navigation/lifetime.js'
 
 // Select the screen by route name and forward the court to block and recruit or the player ID to creator, leaving unknown routes undefined.
@@ -36,9 +39,9 @@ function renderMenuScreen(route) {
     case "sides":
       return jsx(TeamSelection, {});
     case "draft":
-      return jsx(draftHelper10, {});
+      return jsx(DraftScreen, {});
     case "courts":
-      return jsx(rulesHelper3, {});
+      return jsx(CourtSelection, {});
     case "circuit":
       return jsx(afterhoursHelper5, {});
     case "circuitStart":
@@ -58,7 +61,7 @@ function renderMenuScreen(route) {
     case "online":
       return jsx(OnlineDirectoryScreen, {});
     case "lobby":
-      return jsx(onlineHelper1, {});
+      return jsx(LobbyScreen, {});
     case "locker":
       return jsx(rosterHelper2, {});
     case "creator":
@@ -77,7 +80,7 @@ function MenuRouter() {
     nav
   } = useGameUiContext();
   const app = useGameApp();
-  useRerenderOnChange(value => nav.on(value));
+  useChangeSubscription(value => nav.on(value));
   const route = nav.route;
   const musicTrack = app.match || !nav.n ? "" : selectMenuMusic(route);
   useEffect(() => {
@@ -97,7 +100,7 @@ function MenuRouter() {
     }, nav.n), nav.n > 0 && jsx("div", {
       class: `m-wipe ${nav.dir > 0 ? "fwd" : "back"}`,
       children: jsx("i", {})
-    }, `w${nav.n}`), route.name !== "title" && jsx(pauseHelper4, {}), jsx(NowPlaying, {
+    }, `w${nav.n}`), route.name !== "title" && jsx(ActionHints, {}), jsx(NowPlaying, {
       show: "new",
       at: route.name
     })]
@@ -345,7 +348,7 @@ function mountGameUi(uiRoot, app) {
       if (mode === "circuit" && finalState.winner === 1) {
         flow.say = seasonSettings1[matchConfig.court].gloat;
       }
-      matchHud.results(finalState, matchConfig, mode, optionsHelper5(app, flow, finalState.score)).then(value => handleResultsChoice(value, mode, matchConfig, isNewlyLitCourt));
+      matchHud.results(finalState, matchConfig, mode, applyAdaptiveResult(app, flow, finalState.score)).then(value => handleResultsChoice(value, mode, matchConfig, isNewlyLitCourt));
     },
     dispose: mount.dispose
   };

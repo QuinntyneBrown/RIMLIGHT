@@ -1,74 +1,94 @@
 {
   "walkin": {
     "id": "walkin",
-    "low": 6.02,
     "up": 6.21,
-    "down": 6.53
+    "down": 6.53,
+    "drop": 6.55,
+    "out": 7.12
   },
   "square": {
     "id": "square",
-    "low": 9.59,
     "up": 9.79,
-    "down": 10.09
+    "down": 10.09,
+    "drop": 10.12,
+    "out": 10.98
   },
   "rhythm": {
     "id": "rhythm",
-    "low": 12.84,
     "up": 13.055,
-    "down": 13.38
+    "down": 13.38,
+    "drop": 13.4,
+    "out": 14.05
   },
   "jumper": {
     "id": "jumper",
-    "low": 3.03,
     "up": 3.177,
-    "down": 3.7
-  },
-  "pullup": {
-    "id": "pullup",
-    "low": 2.52,
-    "up": 2.75,
-    "down": 3.08
+    "down": 3.7,
+    "drop": 3.68,
+    "out": 4.6
   },
   "set": {
     "id": "set",
-    "low": 3.85,
     "up": 4.1,
-    "down": 4.19
+    "down": 4.19,
+    "drop": 5.06,
+    "out": 5.75
   },
-  "high": {
-    "id": "high",
-    "low": 42.73,
-    "up": 42.86,
-    "down": 43.38
+  "free": {
+    "id": "free",
+    "up": 4.42,
+    "down": 4.495,
+    "drop": 4.84,
+    "out": 5.8
   },
-  "leap": {
-    "id": "bound",
-    "low": 1.27,
-    "up": 1.5,
-    "down": 2.11
+  "pullup": {
+    "id": "pullup",
+    "up": 2.75,
+    "down": 3.08,
+    "drop": 3.12,
+    "out": 3.86
   },
-  "spring": {
-    "id": "spring",
-    "low": 1.13,
-    "up": 1.33,
-    "down": 1.93
+  "stepin": {
+    "id": "stepin",
+    "up": 2.33,
+    "down": 2.58,
+    "drop": 2.76,
+    "out": 3.5,
+    "flat": true
   },
-  "deep": {
-    "id": "deep",
-    "low": 1.15,
-    "up": 1.465,
-    "down": 2.085
+  "fall": {
+    "id": "fall",
+    "up": 3.08,
+    "down": 3.79,
+    "drop": 3.6,
+    "out": 4.95
   },
-  "snap": {
-    "id": "snap",
-    "low": 1,
-    "up": 1.235,
-    "down": 1.775
+  "reel": {
+    "id": "reel",
+    "up": 8.06,
+    "down": 8.63,
+    "drop": 9.36,
+    "out": 9.95
+  },
+  "aside": {
+    "id": "aside",
+    "up": 7.345,
+    "down": 7.7,
+    "drop": 7.75,
+    "out": 8.75
+  },
+  "whirl": {
+    "id": "away",
+    "up": 3.1,
+    "down": 3.6,
+    "drop": 3.62,
+    "out": 4.95
   },
   "hook": {
     "id": "hook",
-    "low": 2.93,
     "up": 3.08,
-    "down": 3.79
+    "down": 3.79,
+    "drop": 3.6,
+    "out": 4.95
   }
 }

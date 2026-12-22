@@ -1,7 +1,7 @@
 // Invite links and sharing controls. See issues 112.
 
 import { createElement } from 'preact'
-import { pauseHelper1 } from '../ui/pause.js'
+import { classNames } from '../ui/shared/styles.js'
 import { jsx } from 'preact/jsx-runtime'
 import { iconsHelper1 } from '../ui/icons.js'
 
@@ -20,7 +20,7 @@ const shareLink = (transport, code) => {
 // Wrap a labeled plus button with tabIndex −1 in a hidden claude-share element for the host page to expose.
 const ShareButton = props => createElement("claude-share", {
   hidden: true,
-  class: pauseHelper1("m-share", props.class)
+  class: classNames("m-share", props.class)
 }, jsx("button", {
   type: "button",
   tabIndex: -1,

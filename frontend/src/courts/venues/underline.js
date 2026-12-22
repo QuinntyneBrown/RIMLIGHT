@@ -23,6 +23,7 @@ const railOchre = "#c98a2c";
 const railTeal = "#1f7480";
 const railRust = "#a8412c";
 const railMint = "#b8f2de";
+// Balance amber fill and rim light against blue skylight, fade the street into fog from 20 to 90 metres and grade shadows teal and highlights warm.
 const underlineLook = {
   key: {
     color: "#fff0e0",
@@ -100,12 +101,13 @@ function offsetRoute(points, distance) {
     return [item[0] + (value[1] + value2[1]) * ratio, item[1] - (value[0] + value2[0]) * ratio];
   });
 }
+// Draw three parallel routes across the centre U, label five stops and surround the court with four rows of dots in a gold border.
 function paintSubwayMap(ctx) {
-  const items = [[-1380, -338], [-655, -338], [-210, 107], [210, 107], [565, 462], [1380, 462]];
-  const apply = (value4, value5, value6, value7, value8, value9, value10) => {
+  const routePoints = [[-1380, -338], [-655, -338], [-210, 107], [210, 107], [565, 462], [1380, 462]];
+  const drawStation = (value2, value3, value4, value5, value6, value7, value8) => {
     ctx.save();
-    ctx.translate(value4, value5);
-    ctx.rotate(value6);
+    ctx.translate(value2, value3);
+    ctx.rotate(value4);
     ctx.beginPath();
     ctx.roundRect(-17, -52, 34, 104, 17);
     ctx.fillStyle = railCream;
@@ -114,7 +116,7 @@ function paintSubwayMap(ctx) {
     ctx.strokeStyle = railInk;
     ctx.stroke();
     ctx.restore();
-    environmentPaintText(ctx, value7, value4 + value8, value5 + value9, value10, 25, {
+    environmentPaintText(ctx, value5, value2 + value6, value3 + value7, value8, 25, {
       color: "#c9bfa8",
       width: "expanded"
     });
@@ -128,7 +130,7 @@ function paintSubwayMap(ctx) {
   paintHalftone(ctx, -170, -170, 340, 340, "#1f3a38", 15, .7, 0);
   ctx.restore();
   [["#8f3524", -29], ["#a87425", 0], ["#2a7d72", 29]].forEach(([strokeStyle, item3]) => {
-    const values = offsetRoute(items, item3);
+    const values = offsetRoute(routePoints, item3);
     ctx.beginPath();
     ctx.moveTo(values[0][0], values[0][1]);
     for (let index4 = 1; index4 < values.length - 1; index4++) {
@@ -146,11 +148,11 @@ function paintSubwayMap(ctx) {
     color: railCream,
     width: "expanded"
   });
-  apply(-940, -338, 0, "FOUNDRY ROW", 0, -78, 250);
-  apply(-432, -115, -Math.PI / 4, "NINTH & NOWHERE", 176, -40, 250);
-  apply(388, 285, -Math.PI / 4, "GANTRY ST", 160, -44, 200);
-  apply(760, 462, 0, "MERCY YARD", 0, 78, 220);
-  apply(1090, 462, 0, "SALT GATE", 0, 78, 190);
+  drawStation(-940, -338, 0, "FOUNDRY ROW", 0, -78, 250);
+  drawStation(-432, -115, -Math.PI / 4, "NINTH & NOWHERE", 176, -40, 250);
+  drawStation(388, 285, -Math.PI / 4, "GANTRY ST", 160, -44, 200);
+  drawStation(760, 462, 0, "MERCY YARD", 0, 78, 220);
+  drawStation(1090, 462, 0, "SALT GATE", 0, 78, 190);
   environmentPaintText(ctx, "THE UNDERLINE", -365, 560, 620, 70, {
     color: "#a89f8c",
     width: "expanded"
@@ -158,28 +160,28 @@ function paintSubwayMap(ctx) {
   ctx.fillStyle = "#a87425";
   ctx.fillRect(-675, 612, 620, 15);
   ctx.fillStyle = "#a5742a";
-  const value = 1240;
-  const value2 = 700;
+  const courtHalfLengthCm = 1240;
+  const courtHalfWidthCm = 700;
   ctx.beginPath();
-  ctx.rect(-value - 84, -value2 - 84, 2 * value + 168, 2 * value2 + 168);
-  ctx.rect(-value - 24, -value2 - 24, 2 * value + 48, 2 * value2 + 48);
+  ctx.rect(-courtHalfLengthCm - 84, -courtHalfWidthCm - 84, 2 * courtHalfLengthCm + 168, 2 * courtHalfWidthCm + 168);
+  ctx.rect(-courtHalfLengthCm - 24, -courtHalfWidthCm - 24, 2 * courtHalfLengthCm + 48, 2 * courtHalfWidthCm + 48);
   ctx.fill("evenodd");
   ctx.fillStyle = "#6e4a1c";
   ctx.beginPath();
-  const apply2 = (first, second) => {
+  const addBorderDot = (first, second) => {
     ctx.moveTo(first + 3.6, second);
     ctx.arc(first, second, 3.6, 0, 7);
   };
   for (let index = 0; index < 4; index++) {
-    const value3 = 33 + index * 14;
-    for (let index2 = -value - 76; index2 <= value + 76; index2 += 14) {
+    const value = 33 + index * 14;
+    for (let index2 = -courtHalfLengthCm - 76; index2 <= courtHalfLengthCm + 76; index2 += 14) {
       for (const item of [-1, 1]) {
-        apply2(index2, item * (value2 + value3));
+        addBorderDot(index2, item * (courtHalfWidthCm + value));
       }
     }
-    for (let index3 = -value2 - 20; index3 <= value2 + 20; index3 += 14) {
+    for (let index3 = -courtHalfWidthCm - 20; index3 <= courtHalfWidthCm + 20; index3 += 14) {
       for (const item2 of [-1, 1]) {
-        apply2(item2 * (value + value3), index3);
+        addBorderDot(item2 * (courtHalfLengthCm + value), index3);
       }
     }
   }
@@ -365,6 +367,7 @@ function paintLookupMural(ctx, width, height) {
   });
   distressPaint(ctx, width, height, .1, random);
 }
+// Subtract each panel's distance along the fence in centimetres so the stripes, five captions and U badges line up across posts.
 function paintTrainAds(ctx, width, height, offset) {
   ctx.fillStyle = "#182126";
   ctx.fillRect(0, 0, width, height);
@@ -425,6 +428,7 @@ function paintRailTags(ctx, width, height) {
   });
   paintTag(ctx, "junie rode free", width * .86, height * .2, width * .2, height * .14, railCream, random);
 }
+// Paint the Third Rail stripe on each wooden backboard with DOWNTOWN on side 0 and UPTOWN on side 1.
 function paintDestination(ctx, uptown) {
   ctx.fillStyle = railTeal;
   ctx.fillRect(-92, 38, 184, 17);
@@ -575,6 +579,7 @@ const trainLength = carLength * trainCars;
 const trainSpeed = 17;
 const trainInterval = 35;
 const firstTrain = 9;
+// Space five cars 15.4 metres apart, alternate seeded passenger windows and attach white headlights and red tail lights so the whole train moves as one part.
 function buildTrain(court) {
   const interior = "#ffe2b0";
   return court.part({
@@ -743,6 +748,7 @@ function buildTrain(court) {
     }
   });
 }
+// Project two bands of window light per car through a 256 by 2 texture, tint the spotlight during lights out and clear the texture once as the train fades.
 function trainHeadlights(court) {
   const pixels = new Uint8Array(2048);
   const map = court.own(new DataTexture(pixels, 256, 2, RGBAFormat));
@@ -755,27 +761,27 @@ function trainHeadlights(court) {
   light.map = map;
   court.root.add(light.target);
   light.target.updateMatrixWorld();
-  const apply = value => {
+  const sampleWindowBand = value => {
     const value2 = Math.max(0, Math.min(1, (value - .16) / .07)) - Math.max(0, Math.min(1, (value - .7) / .07));
     return value2 * value2 * (3 - 2 * value2);
   };
-  let enabled = false;
+  let wasProjecting = false;
   return (x, y, z) => {
     court.dim(light, z);
     if (z <= 0) {
-      if (enabled) {
+      if (wasProjecting) {
         pixels.fill(0);
         map.needsUpdate = true;
-        enabled = false;
+        wasProjecting = false;
       }
       return;
     }
-    enabled = true;
+    wasProjecting = true;
     light.color.copy(lampTint).lerp(trainLightColor, trainDarkness.value);
     for (let index = 0; index < 256; index++) {
       const value = (.5 - index / 255) * 46;
       const value2 = (x - value) * y;
-      const value3 = value2 > 0 && value2 < trainLength ? Math.round(apply(value2 / carLength * 2 % 1) * 255) : 0;
+      const value3 = value2 > 0 && value2 < trainLength ? Math.round(sampleWindowBand(value2 / carLength * 2 % 1) * 255) : 0;
       pixels[index * 4] = pixels[index * 4 + 1] = pixels[index * 4 + 2] = pixels[(index + 256) * 4] = pixels[(index + 256) * 4 + 1] = pixels[(index + 256) * 4 + 2] = value3;
     }
     map.needsUpdate = true;
@@ -785,6 +791,7 @@ const trainLightColor = new Color();
 const trainDarkness = {
   value: 0
 };
+// Pair each of the five steel columns with its seeded mural, traced neon and amber pendant, leaving only the second pendant on a flicker cycle.
 function buildGantry(court) {
   gantryColumns.forEach((item, index) => {
     addSteelColumn(court, {
@@ -847,6 +854,7 @@ function buildGantry(court) {
     });
   });
 }
+// Place a glowing ground fixture and aim two amber lamps along the column at heights of 0.35 and 3.4 metres above its base, boosting the upper lamp by half.
 function addFootlight(court, at, direction, power) {
   const [x, y, z] = at;
   court.std("satin").box(.26, .16, .2, {
@@ -872,11 +880,12 @@ function addFootlight(court, at, direction, power) {
     });
   }
 }
+// Build the track behind the court with its girders, sleepers and rails, then add the covered platform, illuminated Gantry Street sign and cage lamps below the deck.
 function buildPlatform(court) {
   const metal = court.std("metal");
   const concrete = court.std("matte");
-  const value = deckHeight + .5;
-  addGirder(court, [-22, value, platformZ], [24, value, platformZ], {
+  const girderCenterY = deckHeight + .5;
+  addGirder(court, [-22, girderCenterY, platformZ], [24, girderCenterY, platformZ], {
     h: 1,
     w: .5,
     color: gantrySteel,
@@ -884,7 +893,7 @@ function buildPlatform(court) {
     rivet: "front",
     rivetR: .034
   });
-  addGirder(court, [-46, value, platformZ], [-22, value, platformZ], {
+  addGirder(court, [-46, girderCenterY, platformZ], [-22, girderCenterY, platformZ], {
     h: 1,
     w: .5,
     color: gantrySteel,
@@ -892,7 +901,7 @@ function buildPlatform(court) {
     rivet: false,
     seg: 3
   });
-  addGirder(court, [24, value, platformZ], [48, value, platformZ], {
+  addGirder(court, [24, girderCenterY, platformZ], [48, girderCenterY, platformZ], {
     h: 1,
     w: .5,
     color: gantrySteel,
@@ -900,7 +909,7 @@ function buildPlatform(court) {
     rivet: false,
     seg: 3
   });
-  addGirder(court, [-46, value, -16.5], [48, value, -16.5], {
+  addGirder(court, [-46, girderCenterY, -16.5], [48, girderCenterY, -16.5], {
     h: 1,
     w: .4,
     color: darkGantrySteel,
@@ -949,20 +958,20 @@ function buildPlatform(court) {
       });
     }
   }
-  const value2 = 3.3;
-  const value3 = 27;
-  concrete.box(value3 - value2, .16, 1.5, {
-    at: [(value2 + value3) / 2, platformHeight - .08, platformZ - .8],
+  const platformStartX = 3.3;
+  const platformEndX = 27;
+  concrete.box(platformEndX - platformStartX, .16, 1.5, {
+    at: [(platformStartX + platformEndX) / 2, platformHeight - .08, platformZ - .8],
     color: "#6d6a66",
     seg: 1.2
   });
-  concrete.box(value3 - value2, .02, .28, {
-    at: [(value2 + value3) / 2, platformHeight + .01, platformZ - 1.38],
+  concrete.box(platformEndX - platformStartX, .02, .28, {
+    at: [(platformStartX + platformEndX) / 2, platformHeight + .01, platformZ - 1.38],
     color: railOchre,
     seg: 2
   });
   addRailing(court, {
-    path: [[value2, platformHeight, platformZ - .05], [22.1, platformHeight, platformZ - .05]],
+    path: [[platformStartX, platformHeight, platformZ - .05], [22.1, platformHeight, platformZ - .05]],
     h: 1.02,
     style: "bars",
     color: "#223b37",
@@ -970,7 +979,7 @@ function buildPlatform(court) {
     r: .036
   });
   addRailing(court, {
-    path: [[value2, platformHeight, platformZ - .05], [value2, platformHeight, platformZ - 1.4]],
+    path: [[platformStartX, platformHeight, platformZ - .05], [platformStartX, platformHeight, platformZ - 1.4]],
     h: 1.02,
     style: "bars",
     color: "#223b37",
@@ -978,12 +987,12 @@ function buildPlatform(court) {
   });
   patternLayer(court, {
     kind: "corrugated"
-  }).box(value3 - value2 + 1, .06, 2.1, {
-    at: [(value2 + value3) / 2, platformHeight + 3, platformZ - .75],
+  }).box(platformEndX - platformStartX + 1, .06, 2.1, {
+    at: [(platformStartX + platformEndX) / 2, platformHeight + 3, platformZ - .75],
     color: "#4a5a58",
     seg: 1.4
   });
-  for (let index3 = 5.2; index3 < value3; index3 += 4.4) {
+  for (let index3 = 5.2; index3 < platformEndX; index3 += 4.4) {
     metal.pipe([index3, platformHeight, platformZ - 1], [index3, platformHeight + 3, platformZ - 1], .055, {
       color: gantrySteel,
       sides: 8
@@ -1029,9 +1038,9 @@ function buildPlatform(court) {
         color: "#12302d"
       });
     }
-  }))([4.3, value, platformZ + .3], 4.1);
+  }))([4.3, girderCenterY, platformZ + .3], 4.1);
   court.lamps.push({
-    at: [4.3, value, platformZ + 1.3],
+    at: [4.3, girderCenterY, platformZ + 1.3],
     color: "#ffe0a8",
     power: 1.6,
     range: 4,
@@ -1059,21 +1068,22 @@ function buildPlatform(court) {
     team: 1
   });
 }
+// Use the shared city builders for six facades, eight storefronts and the skyline, and animate three of the nine laundromat drums at different speeds.
 function buildStationStreet(court) {
-  const value = shopLineZ - .5;
-  const lights = ["#ffb765", "#ffd19a", "#ff9a4a", "#cfe8e0"];
+  const facadeZ = shopLineZ - .5;
+  const windowColors = ["#ffb765", "#ffd19a", "#ff9a4a", "#cfe8e0"];
   addBuilding(court, {
-    at: [-25, 0, value],
+    at: [-25, 0, facadeZ],
     w: 12,
     h: 13,
     color: "#5a3226",
     frame: "#6a5f55",
     ground: 3.6,
     lit: .3,
-    lights
+    lights: windowColors
   });
   addBuilding(court, {
-    at: [-13.4, 0, value],
+    at: [-13.4, 0, facadeZ],
     w: 11,
     h: 11,
     color: "#4a4c49",
@@ -1086,10 +1096,10 @@ function buildStationStreet(court) {
     window: [1.5, 1.4],
     bay: 2.4,
     lit: .45,
-    lights
+    lights: windowColors
   });
   addBuilding(court, {
-    at: [-2, 0, value],
+    at: [-2, 0, facadeZ],
     w: 11.6,
     h: 14,
     color: "#6b3b2a",
@@ -1100,10 +1110,10 @@ function buildStationStreet(court) {
       color: "#1d2423"
     },
     lit: .4,
-    lights
+    lights: windowColors
   });
   addBuilding(court, {
-    at: [9.3, 0, value],
+    at: [9.3, 0, facadeZ],
     w: 10.8,
     h: 12,
     color: "#4c5a52",
@@ -1114,32 +1124,32 @@ function buildStationStreet(court) {
     },
     ground: 3.6,
     lit: .5,
-    lights
+    lights: windowColors
   });
   addBuilding(court, {
-    at: [20.6, 0, value],
+    at: [20.6, 0, facadeZ],
     w: 11.6,
     h: 14,
     color: "#54302a",
     frame: "#645a50",
     ground: 3.6,
     lit: .35,
-    lights
+    lights: windowColors
   });
   addBuilding(court, {
-    at: [32.4, 0, value],
+    at: [32.4, 0, facadeZ],
     w: 11.6,
     h: 10,
     color: "#46483f",
     frame: "#5b6462",
     ground: 3.6,
     lit: .4,
-    lights
+    lights: windowColors
   });
-  const apply = value4 => [value4, 0, shopLineZ];
-  const apply2 = (first, second) => (x, y, z) => paintTag(x, first, y / 2, z / 2, y * .84, z * .4, second, new SeededRandom(first), railInk);
+  const storefrontPosition = value2 => [value2, 0, shopLineZ];
+  const makeShutterTag = (first, second) => (x, y, z) => paintTag(x, first, y / 2, z / 2, y * .84, z * .4, second, new SeededRandom(first), railInk);
   addShopfront(court, {
-    at: apply(-24),
+    at: storefrontPosition(-24),
     w: 6,
     state: "shutter",
     color: "#3a2a24",
@@ -1148,10 +1158,10 @@ function buildStationStreet(court) {
       bg: "#232624",
       fg: "#a89a80"
     },
-    tag: apply2("no signal", "#c98a2c")
+    tag: makeShutterTag("no signal", "#c98a2c")
   });
   addShopfront(court, {
-    at: apply(-16),
+    at: storefrontPosition(-16),
     w: 5.2,
     color: "#5a2a20",
     light: "#ffad58",
@@ -1171,7 +1181,7 @@ function buildStationStreet(court) {
     }
   });
   addShopfront(court, {
-    at: apply(-10.4),
+    at: storefrontPosition(-10.4),
     w: 5,
     state: "shutter",
     color: "#2c3a38",
@@ -1180,10 +1190,10 @@ function buildStationStreet(court) {
       bg: "#1f3a38",
       fg: railOchre
     },
-    tag: apply2("coo", "#50a79a")
+    tag: makeShutterTag("coo", "#50a79a")
   });
   addShopfront(court, {
-    at: apply(-4.8),
+    at: storefrontPosition(-4.8),
     w: 5,
     color: "#33302c",
     light: "#ff8a4a",
@@ -1202,7 +1212,7 @@ function buildStationStreet(court) {
     }
   });
   addShopfront(court, {
-    at: apply(.7),
+    at: storefrontPosition(.7),
     w: 5,
     state: "shutter",
     color: "#4a3a2a",
@@ -1211,10 +1221,10 @@ function buildStationStreet(court) {
       bg: "#3a2a1f",
       fg: "#c9b48a"
     },
-    tag: apply2("lost my jumper", railCream)
+    tag: makeShutterTag("lost my jumper", railCream)
   });
   addShopfront(court, {
-    at: apply(9.2),
+    at: storefrontPosition(9.2),
     w: 10.2,
     color: "#27504a",
     light: railMint,
@@ -1235,7 +1245,7 @@ function buildStationStreet(court) {
     }
   });
   addShopfront(court, {
-    at: apply(18),
+    at: storefrontPosition(18),
     w: 5.4,
     color: "#4a2c22",
     light: "#ffc070",
@@ -1248,7 +1258,7 @@ function buildStationStreet(court) {
     }
   });
   addShopfront(court, {
-    at: apply(24),
+    at: storefrontPosition(24),
     w: 5.4,
     state: "shutter",
     color: "#2a2d2c",
@@ -1257,19 +1267,19 @@ function buildStationStreet(court) {
       bg: "#26302e",
       fg: "#b8a37a"
     },
-    tag: apply2("wake me up", "#c8502f")
+    tag: makeShutterTag("wake me up", "#c8502f")
   });
-  const value2 = court.std("satin");
+  const satin = court.std("satin");
   for (let index = 0; index < 9; index++) {
-    const value3 = 5 + index * 1.05;
-    value2.box(.95, 1.1, .4, {
-      at: [value3, .97, shopLineZ - .24],
+    const value = 5 + index * 1.05;
+    satin.box(.95, 1.1, .4, {
+      at: [value, .97, shopLineZ - .24],
       color: "#c9d8d2",
       bevel: .03,
       seg: 9
     });
-    value2.torus(.3, .045, {
-      at: [value3, .95, shopLineZ - .03],
+    satin.torus(.3, .045, {
+      at: [value, .95, shopLineZ - .03],
       rot: [Math.PI / 2, 0, 0],
       color: "#6f7f7b",
       sides: 20,
@@ -1277,20 +1287,20 @@ function buildStationStreet(court) {
     });
   }
   [1, 4, 7].forEach((item, index2) => {
-    const value4 = court.part({
+    const value2 = court.part({
       at: [5 + item * 1.05, .95, shopLineZ - .02],
       reflect: false,
       cast: false
     }, () => {
-      const value5 = court.std("glow");
-      value5.disc(.27, {
+      const value3 = court.std("glow");
+      value3.disc(.27, {
         rot: [Math.PI / 2, 0, 0],
         color: "#5fa898",
         sides: 18,
         survives: .03
       });
       for (let index3 = 0; index3 < 4; index3++) {
-        value5.sphere(.1, {
+        value3.sphere(.1, {
           at: [Math.cos(index3 * 1.7) * .14, Math.sin(index3 * 1.7) * .14, .01],
           scale: [1, .7, .2],
           color: ["#e8613a", "#f2e6cc", "#2c4a6a", "#d8a83a"][index3],
@@ -1299,8 +1309,8 @@ function buildStationStreet(court) {
         });
       }
     });
-    court.onFrame(value5 => {
-      value4.rotation.z = -value5.time * (5 + index2) - Math.sin(value5.time * .6 + index2) * 2;
+    court.onFrame(value3 => {
+      value2.rotation.z = -value3.time * (5 + index2) - Math.sin(value3.time * .6 + index2) * 2;
     });
   });
   addSkyline(court, {
@@ -1319,6 +1329,7 @@ function buildStationStreet(court) {
     beacons: true
   });
 }
+// Span the court with five girders, two overhead tracks, far supports and six hanging lights in a part that casts no shadows.
 function buildTracks(court) {
   court.part({
     at: [0, 0, 0],
@@ -1395,6 +1406,7 @@ function buildTracks(court) {
     }
   });
 }
+// Connect the right side to the platform with 23 steps, the lit Gantry Street entrance sign and three lamps aimed at the LOOK UP mural.
 function buildStationSteps(court) {
   addStairs(court, {
     at: [15.3, 0, -7],
@@ -1509,6 +1521,7 @@ function buildStationSteps(court) {
     color: railRust
   });
 }
+// Place the OHM BOY van, speaker stacks, radio table and burning barrel beside the Third Rail mural using the shared vehicle and street props.
 function buildSoundSystem(court) {
   addWall(court, {
     from: [-23.4, -10],
@@ -1614,6 +1627,7 @@ function buildSoundSystem(court) {
     ry: .5
   });
 }
+// Leave the centre barrier bay open for the courtside table and frame the street beyond with fencing, shops, parked cars and lamps.
 function buildRoadBarriers(court) {
   const concrete = court.std("matte");
   const profile = [[-.3, 0], [.3, 0], [.3, .12], [.13, .34], [.08, .82], [-.08, .82], [-.13, .34], [-.3, .12]];
@@ -1759,6 +1773,7 @@ function buildRoadBarriers(court) {
     });
   }
 }
+// Build the night court with seed 110, alternate train directions on a 35-second timer and raise lamp flicker to at least 0.4 on a block.
 const buildUnderline = context => buildCourtFromSpec(context, {
   id: "underline",
   look: underlineLook,
@@ -1853,16 +1868,16 @@ const buildUnderline = context => buildCourtFromSpec(context, {
       amount: .16
     }
   },
-  build(value) {
-    buildGantry(value);
-    buildPlatform(value);
-    buildStationStreet(value);
-    buildTracks(value);
-    buildStationSteps(value);
-    buildSoundSystem(value);
-    buildRoadBarriers(value);
+  build(court) {
+    buildGantry(court);
+    buildPlatform(court);
+    buildStationStreet(court);
+    buildTracks(court);
+    buildStationSteps(court);
+    buildSoundSystem(court);
+    buildRoadBarriers(court);
     for (const item of [-1, 1]) {
-      addSteelColumn(value, {
+      addSteelColumn(court, {
         at: [item * 14.95, 0, 0],
         ry: Math.PI / 2,
         h: gantryHeight,
@@ -1875,17 +1890,17 @@ const buildUnderline = context => buildCourtFromSpec(context, {
         }
       });
       for (const item2 of [-1.75, 1.75]) {
-        addFootlight(value, [item * 15, 0, item2], [0, 1, -item2 * .22], 9);
+        addFootlight(court, [item * 15, 0, item2], [0, 1, -item2 * .22], 9);
       }
     }
-    const options = {
+    const chainLinkStyle = {
       color: darkGantrySteel,
       wire: "#6f7c7c",
       post: .045,
       mesh: .1,
       gauge: .009
     };
-    addFence(value, {
+    addFence(court, {
       path: [[-13.95, -8.55], [-12.75, -8.55], [12.75, -8.55], [13.95, -8.55]],
       h: 4.2,
       spacing: 2.84,
@@ -1894,48 +1909,48 @@ const buildUnderline = context => buildCourtFromSpec(context, {
         color: "#182126",
         art: paintTrainAds
       },
-      ...options
+      ...chainLinkStyle
     });
     for (const item3 of [-1, 1]) {
-      addFence(value, {
+      addFence(court, {
         path: [[item3 * 13.95, -8.55], [item3 * 13.95, 8.6]],
         h: 3.05,
         spacing: 2.86,
-        ...options
+        ...chainLinkStyle
       });
     }
-    value.std("metal").box(27.6, .1, .09, {
+    court.std("metal").box(27.6, .1, .09, {
       at: [0, .24, -8.32],
       color: "#6d5a4a",
       bevel: .015,
       seg: 1.2
     });
     for (let index = -13.5; index <= 13.5; index += 1.5) {
-      value.std("satin").lathe([[.075, 0], [.075, .05], [.045, .07], [.06, .11], [.04, .14], [.05, .19]], {
+      court.std("satin").lathe([[.075, 0], [.075, .05], [.045, .07], [.06, .11], [.04, .14], [.05, .19]], {
         at: [index, 0, -8.32],
         color: "#b9b2a2",
         sides: 9
       });
     }
-    addLightStrip(value, [[-13.8, .3, -8.32], [13.8, .3, -8.32]], {
+    addLightStrip(court, [[-13.8, .3, -8.32], [13.8, .3, -8.32]], {
       color: "#c87a3a",
       r: .02,
       intensity: .3,
       survives: 14,
       team: 1
     });
-    value.std("metal").box(1.9, .03, .7, {
+    court.std("metal").box(1.9, .03, .7, {
       at: [-4.4, .015, -9.35],
       color: "#2a2c2d"
     });
     for (let index2 = 0; index2 < 11; index2++) {
-      value.std("metal").box(.05, .03, .6, {
+      court.std("metal").box(.05, .03, .6, {
         at: [-5.2 + index2 * .16, .035, -9.35],
         color: "#4a4d4e",
         seg: 9
       });
     }
-    addSteam(value, {
+    addSteam(court, {
       at: [-4.4, .05, -9.4],
       count: 26,
       color: "#d8a878",
@@ -1944,111 +1959,111 @@ const buildUnderline = context => buildCourtFromSpec(context, {
       life: 4.6,
       alpha: .17
     });
-    addSteam(value, {
+    addSteam(court, {
       at: [12.2, 0, -12.6],
       count: 12,
       color: "#b88a60",
       alpha: .13
     });
-    value.lamps.push({
+    court.lamps.push({
       at: [-4.4, .5, -9.6],
       color: sodiumOrange,
       power: 3,
       range: 4
     });
-    const value2 = addClothesline(value, [-8.5, 5.5, frontGantryZ + .5], [0, 5.7, frontGantryZ + .5], {
+    const leftShoeWire = addClothesline(court, [-8.5, 5.5, frontGantryZ + .5], [0, 5.7, frontGantryZ + .5], {
       sag: .55
     });
-    hangSneakers(value, value2, [.3, .42], [railCream, railRust]);
-    const value3 = addClothesline(value, [0, 5.6, frontGantryZ + .5], [8.5, 5.5, frontGantryZ + .5], {
+    hangSneakers(court, leftShoeWire, [.3, .42], [railCream, railRust]);
+    const rightShoeWire = addClothesline(court, [0, 5.6, frontGantryZ + .5], [8.5, 5.5, frontGantryZ + .5], {
       sag: .4
     });
-    hangSneakers(value, value3, [.72], ["#e0a03a"]);
+    hangSneakers(court, rightShoeWire, [.72], ["#e0a03a"]);
     for (const [item4, item5, item6, item7, item8, alpha] of [[-12, 2.2, -12.8, 20, 5, .16], [6, 2, -12.9, 24, 4.4, .12], [-20, 3, -4, 14, 7, .18], [20.5, 3, 2, 12, 7, .15]]) {
-      addHaze(value, {
+      addHaze(court, {
         at: [item4, item5, item6],
         size: [item7, item8],
         color: "#a8602c",
         alpha
       });
     }
-    addHaze(value, {
+    addHaze(court, {
       at: [0, 6.2, -17.6],
       size: [64, 9],
       color: "#22343f",
       alpha: .42
     });
-    addHaze(value, {
+    addHaze(court, {
       at: [0, 8, -8],
       size: [40, 6],
       color: "#3a4a50",
       alpha: .12
     });
-    addParticles(value, {
+    addParticles(court, {
       kind: "dust",
       count: 260,
       color: "#ffb870",
       color2: "#ffe0b8"
     });
-    const value4 = addPigeons(value, {
+    const pigeons = addPigeons(court, {
       zones: [[-6.5, 0, 15.2, 2.5, 1], [8.5, 0, 15.4, 2.5, 1], [-3, platformHeight, platformZ - .4, 2.5, .1], [0, gantryHeight + 1.7, -8, 8, .3]],
       count: 26,
       color: "#76808c"
     });
-    const value5 = addBurst(value, {
+    const dustBurst = addBurst(court, {
       kind: "dust",
       from: gantryColumns.map(item9 => [item9 + 4, gantryHeight + .2, -4, 4, 7]),
       count: 130
     });
-    const mesh = buildTrain(value);
-    const callback = trainHeadlights(value);
-    let result = -1;
-    let result2 = 1;
-    let result3 = -1;
-    let enabled = false;
-    let result4 = 0;
-    const apply = value6 => {
-      result = value6;
-      result2 = -result2;
-      result3 = value6 + trainInterval;
+    const train = buildTrain(court);
+    const updateTrainProjection = trainHeadlights(court);
+    let trainStartTime = -1;
+    let trainDirection = 1;
+    let nextTrainTime = -1;
+    let wasLightsOut = false;
+    let impactFlicker = 0;
+    const scheduleTrain = value => {
+      trainStartTime = value;
+      trainDirection = -trainDirection;
+      nextTrainTime = value + trainInterval;
     };
-    value.onFrame(value6 => {
-      trainLightColor.copy(value6.lightsColor);
-      trainDarkness.value = value6.lightsOut;
-      const matches = value6.lightsOut > .5;
-      if (matches && !enabled && result < 0) {
-        apply(value6.time + .9);
+    court.onFrame(value => {
+      trainLightColor.copy(value.lightsColor);
+      trainDarkness.value = value.lightsOut;
+      const matches = value.lightsOut > .5;
+      if (matches && !wasLightsOut && trainStartTime < 0) {
+        scheduleTrain(value.time + .9);
       }
-      enabled = matches;
-      if (result3 < 0) {
-        result3 = value6.time + firstTrain;
+      wasLightsOut = matches;
+      if (nextTrainTime < 0) {
+        nextTrainTime = value.time + firstTrain;
       }
-      if (result < 0 && value6.time >= result3) {
-        apply(value6.time);
+      if (trainStartTime < 0 && value.time >= nextTrainTime) {
+        scheduleTrain(value.time);
       }
-      const value7 = value6.time - result;
-      const value8 = 58;
-      const value9 = result >= 0 && value7 >= 0;
-      const value10 = result2 * (-value8 + value7 * trainSpeed);
-      if (value9 && value7 * trainSpeed > trainLength + value8 * 2) {
-        result = -1;
+      const value2 = value.time - trainStartTime;
+      const value3 = 58;
+      const value4 = trainStartTime >= 0 && value2 >= 0;
+      const value5 = trainDirection * (-value3 + value2 * trainSpeed);
+      if (value4 && value2 * trainSpeed > trainLength + value3 * 2) {
+        trainStartTime = -1;
       }
-      mesh.visible = value9;
-      mesh.position.x = value9 ? value10 : -260;
-      mesh.rotation.y = result2 > 0 ? 0 : Math.PI;
-      const value11 = value9 ? Math.max(0, Math.min(1, (value8 - Math.abs(value10 - result2 * trainLength / 2) + trainLength / 2) / 20)) : 0;
-      callback(value10, result2, value11);
-      result4 = Math.max(0, result4 - value6.dt * 1.1);
-      const value12 = value11 * .12 * (.5 + .5 * Math.sin(value6.time * 31));
-      bakedLightScale.value = (1 - value12) * (result4 > 0 ? 1 - result4 * (.25 + .6 * (Math.sin(value6.time * 47) > .1 ? 1 : 0)) : 1);
+      train.visible = value4;
+      train.position.x = value4 ? value5 : -260;
+      train.rotation.y = trainDirection > 0 ? 0 : Math.PI;
+      const value6 = value4 ? Math.max(0, Math.min(1, (value3 - Math.abs(value5 - trainDirection * trainLength / 2) + trainLength / 2) / 20)) : 0;
+      updateTrainProjection(value5, trainDirection, value6);
+      impactFlicker = Math.max(0, impactFlicker - value.dt * 1.1);
+      const value7 = value6 * .12 * (.5 + .5 * Math.sin(value.time * 31));
+      bakedLightScale.value = (1 - value7) * (impactFlicker > 0 ? 1 - impactFlicker * (.25 + .6 * (Math.sin(value.time * 47) > .1 ? 1 : 0)) : 1);
     });
-    value.on(["dunk", "oop", "poster"], () => {
-      value4.burst();
-      value5.fire();
-      result4 = 1;
+    court.on(["dunk", "oop", "poster"], () => {
+      pigeons.burst();
+      dustBurst.fire();
+      impactFlicker = 1;
     });
-    value.on("block", () => {
-      result4 = Math.max(result4, .4);
+    court.on("block", () => {
+      impactFlicker = Math.max(impactFlicker, .4);
     });
   }
 });

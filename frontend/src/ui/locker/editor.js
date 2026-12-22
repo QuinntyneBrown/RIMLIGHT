@@ -2,19 +2,25 @@
 
 import { appearanceHelper1, appearanceHelper10, appearanceHelper11, appearanceHelper15, appearanceHelper16, appearanceHelper2, appearanceHelper3, appearanceHelper5, appearanceHelper7, appearanceHelper9, appearanceResult1, appearanceTable5, appearanceTable7, appearanceTable8, appearanceTable9 } from '../../locker/appearance.js'
 import { beltItems, bodyBounds, featureBounds, maxAccessories, pins, positions, proportionBounds, ratingBounds, ratingBudget, secondaryAccessories, signatureTricks, textLimits, validateAthlete } from '../../catalog/validation.js'
-import { MenuFocusLayer, focusHelper12, useGameApp, useGameUiContext } from '../navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../navigation/focus.js'
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { rosterHelper1 } from './roster.js'
-import { OptionRow, SliderRow, pauseHelper1, pauseHelper10, pauseHelper12, pauseHelper13, pauseHelper2, pauseHelper5, pauseHelper7, pauseHelper9, pauseSettings1 } from '../pause.js'
+import { cycleSelection } from '../shared/tabs.js'
 import { jsx } from 'preact/jsx-runtime'
 import { controlsHelper1, controlsHelper11, controlsHelper2, controlsHelper4, controlsHelper6, controlsHelper7 } from './controls.js'
+import { OptionRow, SliderRow } from '../shared/options.js'
+import { athleteAccent, formatHeight, ratingNames } from '../shared/ratings.js'
 import { Fragment } from 'preact'
+import { classNames, cssVariables } from '../shared/styles.js'
 import { ratingKeys } from '../../catalog/rules.js'
+import { AnimatedCount } from '../shared/counter.js'
 import { dunks, emotes, tricks } from '../../catalog/moves.js'
+import { MenuButton } from '../shared/controls.js'
 import { perkIds, perks } from '../../catalog/roster.js'
 import { MenuSlab, TextEntryDialog } from '../shared.js'
 import { FittedMenuText } from '../loading.js'
 import { iconsHelper1 } from '../icons.js'
+import { ConfirmDialog } from '../shared/confirmation.js'
 
 const editorTable1 = [{
   v: "body",
@@ -160,7 +166,7 @@ function editorHelper2(record) {
     }
   } : value2, [value2, style]);
   const at = editorHelper1(sec, value3);
-  focusHelper12("select", {
+  focusHelper11("select", {
     focus,
     at,
     clip: at === "face" ? "idle_ready" : "idle_cool",
@@ -243,7 +249,7 @@ function editorHelper2(record) {
   useLayoutEffect(() => {
     ref3.current?.focus(sec === "hair" ? `hair:${ref.current.look.hair.style}` : editorSettings1[sec]);
   }, [sec]);
-  const apply7 = value9 => pauseHelper7(editorTable1.map(item => item.v), sec, value9);
+  const apply7 = value9 => cycleSelection(editorTable1.map(item => item.v), sec, value9);
   const label = editorTable1.find(item => item.v === sec).label;
   const look = value2.look;
   const apply8 = (id, label2) => jsx(controlsHelper7, {
@@ -267,7 +273,7 @@ function editorHelper2(record) {
             min,
             max,
             step: id === "height" ? .01 : (max - min) / 20,
-            show: value12 => id === "height" ? pauseHelper10(value12) : `${Math.round((value12 - min) / (max - min) * 100)}`,
+            show: value12 => id === "height" ? formatHeight(value12) : `${Math.round((value12 - min) / (max - min) * 100)}`,
             onChange: value12 => apply(`body.${id}`, value13 => {
               value13.body[id] = value12;
             })
@@ -318,7 +324,7 @@ function editorHelper2(record) {
               }
             }, record2.id);
           }), jsx("div", {
-            class: pauseHelper1("hung", !look.carry && "bare"),
+            class: classNames("hung", !look.carry && "bare"),
             children: jsx(controlsHelper4, {
               id: "hip",
               label: "At the hip",
@@ -327,7 +333,7 @@ function editorHelper2(record) {
               onChange: value12 => apply("hip", value13 => appearanceHelper3(value13.look, "carry", value12))
             })
           }), jsx("div", {
-            class: pauseHelper1("hung", !look.pinned && "bare"),
+            class: classNames("hung", !look.pinned && "bare"),
             children: jsx(controlsHelper4, {
               id: "pinned",
               label: "On the chest",
@@ -343,9 +349,9 @@ function editorHelper2(record) {
           const value10 = appearanceTable8.findIndex(item => ratingKeys.every(item2 => item.stats[item2] === value2.stats[item2]));
           return jsx(Fragment, {
             children: [jsx("p", {
-              class: pauseHelper1("purse", value9 === 0 && "dry"),
+              class: classNames("purse", value9 === 0 && "dry"),
               children: [jsx("b", {
-                children: jsx(pauseHelper12, {
+                children: jsx(AnimatedCount, {
                   v: value9,
                   ms: 120
                 })
@@ -383,7 +389,7 @@ function editorHelper2(record) {
               })
             }), ratingKeys.map(id => jsx(SliderRow, {
               id,
-              label: pauseSettings1[id],
+              label: ratingNames[id],
               value: value2.stats[id],
               min: ratingBounds[0],
               max: ratingBounds[1],
@@ -400,7 +406,7 @@ function editorHelper2(record) {
           const value11 = dunks.find(record2 => record2.id === value2.sigDunk);
           const matches = value11.need > value2.stats.dunk;
           return jsx(Fragment, {
-            children: [jsx(pauseHelper5, {
+            children: [jsx(MenuButton, {
               id: "perk",
               class: "m-row m-line",
               onClick: () => setValue6(true),
@@ -505,7 +511,7 @@ function editorHelper2(record) {
   const onChange = (first, callback) => apply(`acc ${value5} ${first}`, value9 => callback(value9.look.acc.find(event => event.type === of.type)));
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
-      class: pauseHelper1("creator", (value5 || value6) && "under"),
+      class: classNames("creator", (value5 || value6) && "under"),
       data: {
         sec
       },
@@ -513,8 +519,8 @@ function editorHelper2(record) {
       handle: current => {
         ref3.current = current;
       },
-      style: pauseHelper2({
-        "--c": pauseHelper9(app.crews, value2)
+      style: cssVariables({
+        "--c": athleteAccent(app.crews, value2)
       }),
       onBack: apply4,
       onFocus: values => {
@@ -568,12 +574,12 @@ function editorHelper2(record) {
         children: editorTable1.map(item => jsx("button", {
           type: "button",
           tabIndex: -1,
-          class: pauseHelper1(item.v === sec && "on"),
+          class: classNames(item.v === sec && "on"),
           onClick: () => apply6(item.v),
           children: item.label
         }, item.v))
       }), jsx("div", {
-        class: pauseHelper1("m-rows creator-rows", `rows-${sec}`),
+        class: classNames("m-rows creator-rows", `rows-${sec}`),
         "data-scroll": true,
         "data-wrap": "y",
         "data-keep": "",
@@ -581,7 +587,7 @@ function editorHelper2(record) {
         children: apply9()
       }, sec), jsx("div", {
         class: "creator-go",
-        children: [jsx(pauseHelper5, {
+        children: [jsx(MenuButton, {
           id: "save",
           class: "m-cta",
           snd: "none",
@@ -636,7 +642,7 @@ function editorHelper2(record) {
           }
         }
       }
-    }, value4), value7 && jsx(pauseHelper13, {
+    }, value4), value7 && jsx(ConfirmDialog, {
       title: "Not finished?",
       text: record.id ? "Everything you changed since you came in is gone if you leave now." : `${value2.nick} never makes it out of this room if you leave now.`,
       yes: "Leave",
@@ -650,7 +656,7 @@ function editorHelper3(record) {
   const values = [null, ...record.items];
   const value = values.indexOf(record.has?.type ?? null);
   const apply = value2 => record.onChange(values[(value + value2 + values.length) % values.length]);
-  return jsx(pauseHelper5, {
+  return jsx(MenuButton, {
     id: record.id,
     class: "m-row m-opt",
     snd: record.has ? "confirm" : "none",
@@ -673,7 +679,7 @@ function editorHelper3(record) {
         })]
       })
     }), jsx("span", {
-      class: pauseHelper1("m-opt-v", !record.has && "none"),
+      class: classNames("m-opt-v", !record.has && "none"),
       children: [jsx("i", {
         class: "m-arrow l",
         onClick: value2 => {
@@ -743,7 +749,7 @@ function editorHelper4(value) {
         })
       }), jsx("div", {
         class: "m-rows-end",
-        children: jsx(pauseHelper5, {
+        children: jsx(MenuButton, {
           id: "done",
           onClick: value.onClose,
           children: [jsx(iconsHelper1, {

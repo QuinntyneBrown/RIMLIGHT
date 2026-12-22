@@ -1,16 +1,22 @@
 // Locker tabs, close-up, copy and delete. See issues 102, 104.
 
 import { controlsSettings1, controlsTable1 } from './controls.js'
-import { MenuFocusLayer, focusHelper12, useGameApp, useGameUiContext } from '../navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../navigation/focus.js'
 import { useRef, useState } from 'preact/hooks'
-import { WordMenu, pauseHelper1, pauseHelper12, pauseHelper13, pauseHelper2, pauseHelper5, pauseHelper6, pauseHelper7, pauseHelper9 } from '../pause.js'
+import { TabStrip, cycleSelection } from '../shared/tabs.js'
 import { jsx } from 'preact/jsx-runtime'
 import { appearanceHelper6, appearanceLimit1 } from '../../locker/appearance.js'
 import { Fragment } from 'preact'
 import { MenuSlab, sharedHelper1, sharedHelper2, sharedHelper3, sharedHelper6, sharedHelper7 } from '../shared.js'
+import { MenuButton } from '../shared/controls.js'
 import { iconsHelper1 } from '../icons.js'
+import { classNames, cssVariables } from '../shared/styles.js'
+import { athleteAccent } from '../shared/ratings.js'
 import { CourtPreviewImage, FittedMenuText } from '../loading.js'
-import { optionsHelper9 } from '../../profile/options.js'
+import { launchPractice } from '../../modes/gym/practice.js'
+import { ConfirmDialog } from '../shared/confirmation.js'
+import { WordMenu } from '../shared/words.js'
+import { AnimatedCount } from '../shared/counter.js'
 
 const rosterHelper1 = who => {
   controlsSettings1.tab = "people";
@@ -30,14 +36,14 @@ function rosterHelper2() {
     a: item,
     label: "",
     quiet: true,
-    run: () => onChange(pauseHelper7(controlsTable1.map(item3 => item3.v), value, item2))
+    run: () => onChange(cycleSelection(controlsTable1.map(item3 => item3.v), value, item2))
   }));
   const head = jsx("div", {
     class: "locker-head",
     children: [jsx("h1", {
       class: "m-title",
       children: "Locker"
-    }), jsx(pauseHelper6, {
+    }), jsx(TabStrip, {
       items: controlsTable1,
       value,
       onChange
@@ -79,7 +85,7 @@ function rosterHelper3(value) {
   const [value4, setValue3] = useState(false);
   const focus = values.find(record => record.id === value2) ?? values[0];
   const ref = useRef(null);
-  focusHelper12("select", {
+  focusHelper11("select", {
     focus,
     padL: 934,
     padR: 546,
@@ -128,7 +134,7 @@ function rosterHelper3(value) {
           apply(record.id);
           setValue2(true);
         },
-        extra: jsx(pauseHelper5, {
+        extra: jsx(MenuButton, {
           id: "make",
           class: "wall-new",
           off,
@@ -147,8 +153,8 @@ function rosterHelper3(value) {
         class: "side-sheet hot"
       }), jsx("div", {
         class: "foot-nick",
-        style: pauseHelper2({
-          "--c": pauseHelper9(app.crews, focus)
+        style: cssVariables({
+          "--c": athleteAccent(app.crews, focus)
         }),
         children: jsx(sharedHelper7, {
           c: focus
@@ -201,7 +207,7 @@ function rosterHelper4(value) {
   const value2 = record.id.startsWith("custom-");
   const [value3, setValue] = useState(false);
   const [value4, setValue2] = useState(0);
-  focusHelper12("locker", {
+  focusHelper11("locker", {
     focus: record,
     clip: "idle_cool",
     padL: 820,
@@ -244,8 +250,8 @@ function rosterHelper4(value) {
       class: "close over",
       initial: value2 ? "edit" : "gym",
       onBack: value.onBack,
-      style: pauseHelper2({
-        "--c": pauseHelper9(app.crews, record)
+      style: cssVariables({
+        "--c": athleteAccent(app.crews, record)
       }),
       acts: [{
         a: "back",
@@ -306,30 +312,30 @@ function rosterHelper4(value) {
         })]
       }, record.id), jsx("div", {
         class: "close-go",
-        children: [value2 && jsx(pauseHelper5, {
+        children: [value2 && jsx(MenuButton, {
           id: "edit",
           onClick: () => nav.go({
             name: "creator",
             id: record.id
           }),
           children: "Change"
-        }), value2 && jsx(pauseHelper5, {
+        }), value2 && jsx(MenuButton, {
           id: "copy",
           off: customs.length >= appearanceLimit1,
           onClick,
           children: "Make a twin"
-        }), jsx(pauseHelper5, {
+        }), jsx(MenuButton, {
           id: "gym",
           snd: "start",
-          onClick: () => optionsHelper9(app, flow, record.id, app.courts[0].id),
+          onClick: () => launchPractice(app, flow, record.id, app.courts[0].id),
           children: [jsx(iconsHelper1, {
             n: "ball"
           }), "Shoot around"]
-        }), !value2 && jsx(pauseHelper5, {
+        }), !value2 && jsx(MenuButton, {
           id: "crew",
           onClick: () => value.onCrew(record.crew),
           children: "The other two"
-        }), value2 && jsx(pauseHelper5, {
+        }), value2 && jsx(MenuButton, {
           id: "drop",
           class: "m-btn bad",
           onClick: () => setValue(true),
@@ -339,7 +345,7 @@ function rosterHelper4(value) {
         c: record,
         class: "side-sheet hot"
       })]
-    }), value3 && jsx(pauseHelper13, {
+    }), value3 && jsx(ConfirmDialog, {
       title: `Goodbye, ${record.nick}?`,
       text: enabled ? "Playing for you in Afterhours. That run ends too." : "Nobody else has a picture of this face.",
       yes: "Let go",
@@ -358,8 +364,8 @@ function rosterHelper5(value) {
   const value3 = app.crews.find(record => record.id === value2);
   const entry = app.courts.find(record => record.id === value3.court);
   const items = value3.members.map(item => app.character(item));
-  const soon = [1, -1].flatMap(value4 => pauseHelper7(app.crews, value3, value4).members).map(item => app.character(item));
-  focusHelper12("podium", {
+  const soon = [1, -1].flatMap(value4 => cycleSelection(app.crews, value3, value4).members).map(item => app.character(item));
+  focusHelper11("podium", {
     winners: [items[1], items[0], items[2]],
     clip: "idle_cool",
     soon,
@@ -370,7 +376,7 @@ function rosterHelper5(value) {
     class: "crews",
     initial: value2,
     onBack: () => nav.back(),
-    style: pauseHelper2({
+    style: cssVariables({
       "--edge": value3.colors.primary
     }),
     onFocus: crew => {
@@ -409,7 +415,7 @@ function rosterHelper5(value) {
       })]
     }, value2), jsx("div", {
       class: "crews-foot",
-      style: pauseHelper2({
+      style: cssVariables({
         "--c": value3.colors.primary
       }),
       children: [jsx("q", {
@@ -454,7 +460,7 @@ function rosterHelper6(value) {
     n: value2,
     text: "of ten blocks lit in Afterhours."
   }];
-  focusHelper12("title", {
+  focusHelper11("title", {
     lit: true,
     padL: 1050
   });
@@ -470,10 +476,10 @@ function rosterHelper6(value) {
       side: "l",
       w: 1180
     }), value.head, jsx("ul", {
-      class: pauseHelper1("numbers-list", !records.games && "none"),
+      class: classNames("numbers-list", !records.games && "none"),
       children: items.map(item => jsx("li", {
         children: [jsx("b", {
-          children: jsx(pauseHelper12, {
+          children: jsx(AnimatedCount, {
             v: item.n,
             ms: 620
           })

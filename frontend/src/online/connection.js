@@ -2,7 +2,7 @@
 
 import { ProtocolController1, buildRoomMatchConfig, normalizeRoomCode, parseRoomHostMessage, protocolHelper1, protocolLimit1, roomGameDataHash, roomLimits } from './protocol.js'
 import { packetsHelper3, packetsLimit1 } from './packets.js'
-import { transportHelper1 } from './transport.js'
+import { applyLobbyUpdate } from './transport.js'
 import { PredictionController4 } from './prediction.js'
 
 const connectionLimit1 = 12e3;
@@ -20,7 +20,7 @@ class ConnectionController1 extends Error {
     super("The line dropped. Try again.");
   }
 }
-// Use the visit ID to ignore stale entry attempts, reuse a saved place only for a matching join and retry a quick request as public creation when the room is full or missing.
+// Apply room updates before notifying listeners and map drivers to their original slot indices before filtering by peer and sorting by local player number, yielding an empty list for spectators.
 class RoomClient {
   backend = "none";
   status = "offline";
@@ -53,9 +53,9 @@ class RoomClient {
     }
     return this.rtt;
   }
-  onChange(value4) {
-    this.listeners.add(value4);
-    return () => this.listeners.delete(value4);
+  onChange(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
   emit() {
     for (const item29 of [...this.listeners]) {
@@ -92,24 +92,24 @@ class RoomClient {
     }
     return [];
   }
-  create(options2) {
+  create(entry) {
     return this.enter({
       kind: "create",
-      isPublic: options2.isPublic
-    }, options2.name);
+      isPublic: entry.isPublic
+    }, entry.name);
   }
-  quick(playerName) {
+  quick(value4) {
     return this.enter({
       kind: "quick"
-    }, playerName);
+    }, value4);
   }
-  join(rawCode, playerName) {
-    const code = normalizeRoomCode(rawCode);
+  join(first, second) {
+    const code = normalizeRoomCode(first);
     if (code) {
       return this.enter({
         kind: "join",
         code
-      }, playerName);
+      }, second);
     }
     this.fail(connectionText4);
     return Promise.reject(new Error(connectionText4));
@@ -120,40 +120,40 @@ class RoomClient {
     }
     return this.recall()?.code ?? null;
   }
-  async enter(entryRequest, playerName) {
-    const savedPlace = this.recall();
+  async enter(first, name) {
+    const value4 = this.recall();
     this.leave();
-    const visitId = this.visit;
-    this.name = playerName;
+    const visit = this.visit;
+    this.name = name;
     this.status = "connecting";
     this.error = null;
     this.emit();
     try {
       await this.probe();
-      if (visitId !== this.visit) {
+      if (visit !== this.visit) {
         throw new Error(connectionText5);
       }
       if (!this.carrier) {
         throw new Error(connectionText2);
       }
-      this.place = entryRequest.kind === "join" && savedPlace?.code === entryRequest.code ? savedPlace : this.freshPlace();
+      this.place = first.kind === "join" && value4?.code === first.code ? value4 : this.freshPlace();
       this.remember();
-      const value4 = this.env.now() + connectionLimit1;
+      const value5 = this.env.now() + connectionLimit1;
       for (let index16 = 0;; index16++) {
         try {
-          await this.dial(entryRequest, connectionLimit1);
+          await this.dial(first, connectionLimit1);
           break;
         } catch (error) {
-          if (visitId !== this.visit) {
+          if (visit !== this.visit) {
             throw error;
           }
-          if (entryRequest.kind === "quick" && error instanceof ProtocolController1 && (error.why === "full" || error.why === "missing")) {
-            entryRequest = {
+          if (first.kind === "quick" && error instanceof ProtocolController1 && (error.why === "full" || error.why === "missing")) {
+            first = {
               kind: "create",
               isPublic: true
             };
           } else {
-            if (!(error instanceof ConnectionController1) || this.env.now() > value4) {
+            if (!(error instanceof ConnectionController1) || this.env.now() > value5) {
               throw error;
             }
             await new Promise(resolve => {
@@ -161,61 +161,61 @@ class RoomClient {
             });
           }
         }
-        if (visitId !== this.visit) {
+        if (visit !== this.visit) {
           throw new Error(connectionText5);
         }
       }
-      if (visitId !== this.visit) {
+      if (visit !== this.visit) {
         throw new Error(connectionText5);
       }
     } catch (error2) {
-      if (visitId === this.visit) {
+      if (visit === this.visit) {
         this.fail(error2.message, !(error2 instanceof ProtocolController1));
       }
       throw error2;
     }
   }
   freshPlace() {
-    let seedHex = "";
+    let seed = "";
     for (let index16 = 0; index16 < 4; index16++) {
-      seedHex += (this.env.random() >>> 0).toString(16).padStart(8, "0");
+      seed += (this.env.random() >>> 0).toString(16).padStart(8, "0");
     }
     return {
       code: "",
       id: "",
-      seed: seedHex,
+      seed,
       pass: packetsLimit1 - 1,
       at: 0
     };
   }
-  async dial(entryRequest, timeoutMs) {
-    const dialEra = ++this.era;
-    const isCurrentDial = () => dialEra === this.era;
-    const place = this.place;
-    const linePromise = this.carrier.open(entryRequest, {
-      text: value4 => {
-        if (isCurrentDial()) {
-          this.hear(value4);
+  async dial(want, second) {
+    const value4 = ++this.era;
+    const apply3 = () => value4 === this.era;
+    const record = this.place;
+    const value5 = this.carrier.open(want, {
+      text: value6 => {
+        if (apply3()) {
+          this.hear(value6);
         }
       },
-      frame: value4 => {
-        if (isCurrentDial()) {
+      frame: value6 => {
+        if (apply3()) {
           this.heardAt = this.env.now();
-          this.session?.frame(value4);
+          this.session?.frame(value6);
         }
       },
       lost: () => {
-        if (isCurrentDial()) {
+        if (apply3()) {
           this.dropped();
         }
       }
     });
-    const throwNoAnswer = () => {
+    const apply4 = () => {
       throw new Error(connectionText3);
     };
     try {
-      const line = await protocolHelper1(linePromise, timeoutMs, this.env.after, throwNoAnswer);
-      if (!isCurrentDial()) {
+      const line = await protocolHelper1(value5, second, this.env.after, apply4);
+      if (!apply3()) {
         line.close();
         return;
       }
@@ -226,11 +226,11 @@ class RoomClient {
         v: protocolLimit1,
         data: roomGameDataHash,
         name: this.name,
-        key: packetsHelper3(place.seed, Math.max(0, place.pass--)),
-        want: entryRequest
+        key: packetsHelper3(record.seed, Math.max(0, record.pass--)),
+        want
       };
-      if (place.id && place.pass >= 0) {
-        message.resume = place.id;
+      if (record.id && record.pass >= 0) {
+        message.resume = record.id;
       }
       this.remember();
       const promise = new Promise((ok, fail) => {
@@ -240,14 +240,14 @@ class RoomClient {
         };
       });
       line.send(JSON.stringify(message));
-      await protocolHelper1(promise, timeoutMs, this.env.after, throwNoAnswer);
+      await protocolHelper1(promise, second, this.env.after, apply4);
     } catch (error) {
-      if (isCurrentDial()) {
+      if (apply3()) {
         this.hangUp();
       }
-      linePromise.then(value4 => {
-        if (!isCurrentDial()) {
-          value4.close();
+      value5.then(value6 => {
+        if (!apply3()) {
+          value6.close();
         }
       }, () => {});
       throw error;
@@ -258,19 +258,19 @@ class RoomClient {
       this.line.send('{"t":"bye"}');
     }
     this.forget();
-    const shouldNotify = this.status !== "offline" || this.lobby;
+    const value4 = this.status !== "offline" || this.lobby;
     this.clear();
     this.status = "offline";
     this.error = null;
-    if (shouldNotify) {
+    if (value4) {
       this.emit();
     }
   }
-  send(value4) {
+  send(action) {
     if (this.line && this.lobby && this.status === "online") {
       this.line.send(JSON.stringify({
         t: "act",
-        a: value4
+        a: action
       }));
     }
   }
@@ -296,13 +296,13 @@ class RoomClient {
     this.rtt = 0;
     this.lostAt = -1;
   }
-  fail(message, keepSavedPlace = false) {
-    if (!keepSavedPlace) {
+  fail(error, second = false) {
+    if (!second) {
       this.forget();
     }
     this.clear();
     this.status = "error";
-    this.error = message;
+    this.error = error;
     this.emit();
   }
   dropped() {
@@ -361,33 +361,33 @@ class RoomClient {
       this.check();
     });
   }
-  hear(value4) {
-    const roomHostMessage = parseRoomHostMessage(value4);
-    if (roomHostMessage) {
-      switch (this.heardAt = this.env.now(), roomHostMessage.t) {
+  hear(payload) {
+    const message = parseRoomHostMessage(payload);
+    if (message) {
+      switch (this.heardAt = this.env.now(), message.t) {
         case "welcome":
-          this.welcomed(roomHostMessage);
+          this.welcomed(message);
           break;
         case "gone":
           {
             const knock = this.knock;
             this.knock = null;
             if (knock && !this.lobby) {
-              knock.fail(new ProtocolController1(roomHostMessage.why, roomHostMessage.text || connectionText3));
+              knock.fail(new ProtocolController1(message.why, message.text || connectionText3));
             } else {
-              this.fail(roomHostMessage.text || connectionText1);
-              knock?.fail(new Error(roomHostMessage.text || connectionText1));
+              this.fail(message.text || connectionText1);
+              knock?.fail(new Error(message.text || connectionText1));
             }
             break;
           }
         case "ping":
-          this.line?.send(`{"t":"pong","n":${roomHostMessage.n}}`);
+          this.line?.send(`{"t":"pong","n":${message.n}}`);
           break;
         case "start":
           if (!this.lobby) {
             break;
           }
-          this.open(roomHostMessage.start);
+          this.open(message.start);
           this.emit();
           break;
         case "lobby":
@@ -397,9 +397,9 @@ class RoomClient {
             if (!this.lobby) {
               break;
             }
-            this.lobby = transportHelper1(this.lobby, roomHostMessage);
-            if (roomHostMessage.t === "pings") {
-              this.rtt = roomHostMessage.p[this.you] ?? this.rtt;
+            this.lobby = applyLobbyUpdate(this.lobby, message);
+            if (message.t === "pings") {
+              this.rtt = message.p[this.you] ?? this.rtt;
             }
             this.follow();
             this.emit();
@@ -408,47 +408,47 @@ class RoomClient {
       }
     }
   }
-  welcomed(value4) {
-    const knock = this.knock;
+  welcomed(welcome) {
+    const pendingHandshake = this.knock;
     this.knock = null;
-    const value5 = this.session && value4.start && this.you === value4.you && this.session.start.no === value4.start.no && this.session.start.seed === value4.start.seed;
-    this.you = value4.you;
-    this.index = value4.index;
-    this.lobby = value4.lobby;
+    const canResumeSession = this.session && welcome.start && this.you === welcome.you && this.session.start.no === welcome.start.no && this.session.start.seed === welcome.start.seed;
+    this.you = welcome.you;
+    this.index = welcome.index;
+    this.lobby = welcome.lobby;
     this.status = "online";
     this.error = null;
     this.lostAt = -1;
-    const record = this.place;
-    record.code = value4.lobby.code;
-    record.id = value4.you;
+    const place = this.place;
+    place.code = welcome.lobby.code;
+    place.id = welcome.you;
     this.remember();
     if (!this.cancelCheck) {
       this.check();
     }
-    if (value5) {
-      this.session.reconnect(value4.index);
+    if (canResumeSession) {
+      this.session.reconnect(welcome.index);
     } else {
-      if (value4.start && value4.lobby.phase === "match") {
-        this.open(value4.start);
+      if (welcome.start && welcome.lobby.phase === "match") {
+        this.open(welcome.start);
       }
     }
     this.follow();
     this.emit();
-    knock?.ok();
+    pendingHandshake?.ok();
   }
-  open(start) {
+  open(startRecord) {
     this.endSession();
-    const cfg = buildRoomMatchConfig(start, this.lobby?.customs ?? {});
-    if (!cfg) {
+    const matchConfig = buildRoomMatchConfig(startRecord, this.lobby?.customs ?? {});
+    if (!matchConfig) {
       return;
     }
-    const localSlots = start.drivers.map((item29, slot) => ({
+    const localSlots = startRecord.drivers.map((item29, slot) => ({
       ...item29,
       slot
     })).filter(item29 => item29.peer === this.you).sort((left, right) => left.player - right.player).map(item29 => item29.slot);
     this.session = new PredictionController4({
-      start,
-      cfg,
+      start: startRecord,
+      cfg: matchConfig,
       localSlots,
       index: this.index,
       rtt: this.rtt || 80,
@@ -457,11 +457,11 @@ class RoomClient {
     });
   }
   follow() {
-    const phase = this.lobby?.phase;
-    if (phase === "results" && this.session) {
+    const roomPhase = this.lobby?.phase;
+    if (roomPhase === "results" && this.session) {
       this.session.finished = true;
     } else {
-      if (phase === "lobby" || phase === "starting") {
+      if (roomPhase === "lobby" || roomPhase === "starting") {
         this.endSession();
       }
     }

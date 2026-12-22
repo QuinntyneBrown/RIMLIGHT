@@ -3,18 +3,24 @@
 import { tuningDunk } from '../match/attributes.js'
 import { teamSpecials } from '../catalog/lookups.js'
 import { alleyOops, dunks, jumpShots, layups, passes, tricks } from '../catalog/moves.js'
-import { MenuFocusLayer, focusHelper10, focusHelper12, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper10, focusHelper11, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
 import { moveGlyph } from './hud/glyphs.js'
-import { AthletePortrait, OptionRow, WordMenu, pauseHelper1, pauseHelper2, pauseHelper3, pauseHelper5, pauseHelper7, pauseHelper9 } from './pause.js'
+import { InputGlyph, MenuButton } from './shared/controls.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { cycleSelection } from './shared/tabs.js'
 import { MenuSlab } from './shared.js'
+import { classNames, cssVariables } from './shared/styles.js'
 import { FittedMenuText, loadingHelper1 } from './loading.js'
 import { Fragment } from 'preact'
-import { optionsHelper8, optionsHelper9 } from '../profile/options.js'
+import { launchPractice, practiceTeams } from '../modes/gym/practice.js'
 import { lessonHelper2, lessonTable5 } from '../gym/lesson.js'
-import { SideSelection } from './pickup/sides.js'
-import { rulesHelper5 } from './pickup/rules.js'
+import { SideSelection } from '../modes/pickup/seats.js'
+import { WordMenu } from './shared/words.js'
+import { athleteAccent } from './shared/ratings.js'
+import { AthletePortrait } from './shared/athletes.js'
+import { OptionRow } from './shared/options.js'
+import { AthletePicker } from './shared/picker.js'
 
 const gymSettings1 = {
   toward: "At the rim",
@@ -536,7 +542,7 @@ function gymHelper4(value) {
     dangerouslySetInnerHTML: {
       __html: moveGlyph(value2)
     }
-  }, value3) : jsx(pauseHelper3, {
+  }, value3) : jsx(InputGlyph, {
     a: value3
   }, value3);
   return jsx("span", {
@@ -570,7 +576,7 @@ function gymHelper5(value) {
       setValue(value7);
     }
   };
-  const apply2 = value7 => apply(pauseHelper7(gymTable2.map(record => record.id), value3, value7));
+  const apply2 = value7 => apply(cycleSelection(gymTable2.map(record => record.id), value3, value7));
   useLayoutEffect(() => {
     ref.current?.focus(value4.moves[0].id);
   }, [value3]);
@@ -613,7 +619,7 @@ function gymHelper5(value) {
       children: gymTable2.map(record => jsx("button", {
         type: "button",
         tabIndex: -1,
-        class: pauseHelper1(record.id === value3 && "on"),
+        class: classNames(record.id === value3 && "on"),
         onClick: () => apply(record.id),
         children: record.title
       }, record.id))
@@ -623,7 +629,7 @@ function gymHelper5(value) {
       "data-scroll": true,
       children: [jsx("p", {
         children: value4.when
-      }), value4.moves.map(record => jsx(pauseHelper5, {
+      }), value4.moves.map(record => jsx(MenuButton, {
         id: record.id,
         class: "m-row",
         snd: "none",
@@ -698,8 +704,8 @@ function gymHelper6() {
   });
   const [value5, onChange] = useState("underline");
   const value6 = app.character(start);
-  const cast = (value4 === "court" ? optionsHelper8(app, start, value5).flat() : value3 === "lesson" ? lessonTable5 : []).map(item => app.character(item));
-  focusHelper12(value4 === "court" ? "court" : "title", value4 === "court" ? {
+  const cast = (value4 === "court" ? practiceTeams(app, start, value5).flat() : value3 === "lesson" ? lessonTable5 : []).map(item => app.character(item));
+  focusHelper11(value4 === "court" ? "court" : "title", value4 === "court" ? {
     court: value5,
     cast
   } : {
@@ -729,7 +735,7 @@ function gymHelper6() {
     try {
       localStorage.setItem(gymText1, start);
     } catch {}
-    optionsHelper9(app, flow, start, value5);
+    launchPractice(app, flow, start, value5);
   };
   const apply = () => setValue("none");
   return jsx(Fragment, {
@@ -767,7 +773,7 @@ function gymHelper6() {
         class: "gym-say",
         children: value2 ? "You can run, jump and turn the lights off. Now go lose to somebody real." : enabled ? "Eleven things to learn. Four minutes. Five if you argue." : "The janitor left at nine. The door never closed right, so here we are."
       }), jsx(WordMenu, {
-        class: pauseHelper1("gym-list", value4 === "court" && "idle"),
+        class: classNames("gym-list", value4 === "court" && "idle"),
         size: 140,
         at: value3,
         onPick,
@@ -818,11 +824,11 @@ function gymHelper6() {
         children: [jsx("h2", {
           class: "m-title",
           children: "Shoot around"
-        }), jsx(pauseHelper5, {
+        }), jsx(MenuButton, {
           id: "who",
           class: "gym-who",
-          style: pauseHelper2({
-            "--c": pauseHelper9(app.crews, value6)
+          style: cssVariables({
+            "--c": athleteAccent(app.crews, value6)
           }),
           onClick: () => setValue("who"),
           children: [jsx(AthletePortrait, {
@@ -844,7 +850,7 @@ function gymHelper6() {
             })),
             onChange
           })
-        }), jsx(pauseHelper5, {
+        }), jsx(MenuButton, {
           id: "go",
           class: "m-cta",
           snd: "none",
@@ -852,7 +858,7 @@ function gymHelper6() {
           children: "Get the ball"
         })]
       })]
-    }), value4 === "who" && jsx(rulesHelper5, {
+    }), value4 === "who" && jsx(AthletePicker, {
       title: "Who are you",
       start,
       onBack: () => setValue("court"),

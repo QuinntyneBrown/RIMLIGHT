@@ -1,17 +1,23 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
 import { hashText } from '../match/math.js'
-import { MenuFocusLayer, focusHelper12, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useMenuViewport } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
-import { AthletePortrait, OptionRow, WordMenu, pauseHelper1, pauseHelper13, pauseHelper2, pauseHelper5, pauseHelper8, pauseHelper9 } from './pause.js'
+import { classNames, cssVariables } from './shared/styles.js'
 import { seasonHelper1, seasonHelper10, seasonHelper11, seasonHelper12, seasonHelper13, seasonHelper15, seasonHelper2, seasonHelper4, seasonHelper5, seasonHelper6, seasonHelper8, seasonHelper9, seasonSettings1, seasonTable1, seasonTable4, seasonTable5 } from '../campaign/season.js'
+import { athleteAccent, crewForAthlete } from './shared/ratings.js'
 import { Fragment } from 'preact'
 import { MenuSlab, sharedHelper1, sharedHelper2, sharedHelper3, sharedHelper6, sharedHelper7, sharedHelper8 } from './shared.js'
 import { FittedMenuText } from './loading.js'
+import { AthletePortrait } from './shared/athletes.js'
 import { difficultyNames } from '../catalog/rules.js'
+import { ConfirmDialog } from './shared/confirmation.js'
+import { MenuButton } from './shared/controls.js'
 import { iconsHelper1 } from './icons.js'
-import { optionsHelper7 } from '../profile/options.js'
+import { OptionRow } from './shared/options.js'
+import { launchSetup } from '../modes/pickup/setup.js'
+import { WordMenu } from './shared/words.js'
 
 const afterhoursLimit1 = 33;
 const afterhoursLimit2 = 16.5;
@@ -703,7 +709,7 @@ function afterhoursHelper4(value) {
   }, [value2.w, value2.h, maxValue, maxValue2]);
   return jsx("div", {
     class: "city",
-    style: pauseHelper2({
+    style: cssVariables({
       "--k": `${maxValue}px`,
       "--left": `${maxValue2 * maxValue}px`
     }),
@@ -728,7 +734,7 @@ function afterhoursHelper5() {
   const [court, setValue] = useState(flow.circuitCourt ?? (circuit ? seasonHelper5(circuit) : "deepend"));
   const [value, setValue2] = useState(false);
   const [value2, setValue3] = useState(flow.say);
-  focusHelper12("none");
+  focusHelper11("none");
   useEffect(() => {
     flow.lit = null;
     flow.say = null;
@@ -745,7 +751,7 @@ function afterhoursHelper5() {
     });
   }
   const entry = app.courts.find(record => record.id === court);
-  const entry2 = pauseHelper8(app.crews, {
+  const entry2 = crewForAthlete(app.crews, {
     crew: entry.crew
   });
   const value3 = seasonHelper4(circuit, court);
@@ -823,9 +829,9 @@ function afterhoursHelper5() {
             tabIndex: -1,
             "data-f": `b:${record.id}`,
             "data-snd": "none",
-            class: pauseHelper1("pin", seasonHelper2(circuit, record.id) && "lit", !seasonHelper4(circuit, record.id) && "shut"),
+            class: classNames("pin", seasonHelper2(circuit, record.id) && "lit", !seasonHelper4(circuit, record.id) && "shut"),
             "aria-disabled": seasonHelper4(circuit, record.id) ? undefined : "true",
-            style: pauseHelper2({
+            style: cssVariables({
               "--x": afterhoursSettings1[record.id].x,
               "--y": afterhoursSettings1[record.id].y,
               "--lift": afterhoursHelper1(record.id)
@@ -843,7 +849,7 @@ function afterhoursHelper5() {
         w: afterhoursLimit3,
         children: [jsx("div", {
           class: "block",
-          style: pauseHelper2({
+          style: cssVariables({
             "--c": entry2.colors.primary
           }),
           children: [jsx("p", {
@@ -887,7 +893,7 @@ function afterhoursHelper5() {
           })]
         })]
       })]
-    }), value && jsx(pauseHelper13, {
+    }), value && jsx(ConfirmDialog, {
       title: "Everything off?",
       text: "Ten blocks go dark and your crew goes home. There is no way back to this city.",
       yes: "Pull the plug",
@@ -931,7 +937,7 @@ function afterhoursHelper7() {
     }
   }, [value]);
   const focus = app.character(value2);
-  focusHelper12("select", {
+  focusHelper11("select", {
     focus,
     clip: value.at(-1) === value2 ? "picked" : undefined,
     padL: 934,
@@ -1005,11 +1011,11 @@ function afterhoursHelper7() {
       class: "start-text",
       children: "The city cuts the court lights at ten. Ten blocks, ten crews, one breaker. Bring three. One from each crew at most, or they start talking."
     }), jsx(sharedHelper3, {
-      class: pauseHelper1("start-wall", app.profile.customs.length < 3 && "even"),
+      class: classNames("start-wall", app.profile.customs.length < 3 && "even"),
       crews: app.crews.filter(record => seasonTable4.includes(record.id)),
       customs: app.profile.customs,
       onPick,
-      extra: app.profile.customs.length < 3 && jsx(pauseHelper5, {
+      extra: app.profile.customs.length < 3 && jsx(MenuButton, {
         id: "make",
         class: "wall-new",
         onClick: () => nav.go({
@@ -1036,7 +1042,7 @@ function afterhoursHelper7() {
           label
         })),
         onChange
-      }), jsx(pauseHelper5, {
+      }), jsx(MenuButton, {
         id: "go",
         class: "m-cta",
         off: value.length < 3,
@@ -1049,8 +1055,8 @@ function afterhoursHelper7() {
       class: "side-sheet hot"
     }), jsx("div", {
       class: "foot-nick",
-      style: pauseHelper2({
-        "--c": pauseHelper9(app.crews, focus)
+      style: cssVariables({
+        "--c": athleteAccent(app.crews, focus)
       }),
       children: jsx(sharedHelper7, {
         c: focus
@@ -1068,13 +1074,13 @@ function afterhoursHelper8(value) {
   const [value2, setValue] = useState(null);
   const away = seasonHelper9(app, circuit, value.court);
   const value3 = app.courts.find(record => record.id === value.court);
-  const entry = pauseHelper8(app.crews, {
+  const entry = crewForAthlete(app.crews, {
     crew: value3.crew
   });
   const value4 = seasonSettings1[value.court];
   const hot = circuit.active.map(item => app.character(item));
   const cold = away.map(item => app.character(item));
-  focusHelper12("select", {
+  focusHelper11("select", {
     hot,
     cold,
     cast: [...hot, ...cold],
@@ -1085,7 +1091,7 @@ function afterhoursHelper8(value) {
   const onClick = () => {
     app.audio.ui("start");
     flow.circuitCourt = value.court;
-    optionsHelper7(app, flow, {
+    launchSetup(app, flow, {
       mode: "circuit",
       court: value.court,
       rules: seasonHelper6(circuit, value.court),
@@ -1161,7 +1167,7 @@ function afterhoursHelper8(value) {
       children: [jsx("p", {
         children: value2 ? `Who sits down for ${app.character(value2).nick}?` : "On the bench"
       }), jsx("div", {
-        children: (value2 ? circuit.active : values).map(item => jsx(pauseHelper5, {
+        children: (value2 ? circuit.active : values).map(item => jsx(MenuButton, {
           id: `s:${item}`,
           class: "bench-seat",
           snd: "none",
@@ -1176,7 +1182,7 @@ function afterhoursHelper8(value) {
       })]
     }), jsx("div", {
       class: "set-go",
-      children: jsx(pauseHelper5, {
+      children: jsx(MenuButton, {
         id: "go",
         class: "m-cta",
         snd: "none",
@@ -1197,7 +1203,7 @@ function afterhoursHelper9(value) {
   const [value2, onFocus] = useState(items[0] ?? "nobody");
   const focus = items.includes(value2) ? app.character(value2) : null;
   const value3 = focus ?? app.character(items[0]);
-  focusHelper12("select", {
+  focusHelper11("select", {
     focus,
     padL: 700,
     padR: 546
@@ -1267,7 +1273,7 @@ function afterhoursHelper10() {
   const app = useGameApp();
   const circuit = app.profile.circuit;
   const [value, setValue] = useState(0);
-  focusHelper12("none");
+  focusHelper11("none");
   const values = circuit.active.map(item => app.character(item).nick);
   const apply = () => {
     if (value < 2) {

@@ -1,20 +1,23 @@
 // Shared layout and player components. See issues 017, 102.
 
 import { jsx } from 'preact/jsx-runtime'
-import { AthletePortrait, pauseHelper1, pauseHelper10, pauseHelper11, pauseHelper2, pauseHelper3, pauseHelper5, pauseHelper8, pauseHelper9, pauseSettings1 } from './pause.js'
+import { classNames, cssVariables } from './shared/styles.js'
 import { MenuFocusLayer, focusHelper10, menuFocus, useGameApp } from './navigation/focus.js'
+import { AthletePortrait, RatingBars } from './shared/athletes.js'
 import { dunks, tricks } from '../catalog/moves.js'
+import { athleteAccent, crewForAthlete, formatHeight, ratingNames } from './shared/ratings.js'
 import { perks } from '../catalog/roster.js'
 import { FittedMenuText } from './loading.js'
 import { ratingKeys } from '../catalog/rules.js'
 import { protocolLimit2, protocolText2 } from '../online/protocol.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Fragment } from 'preact'
+import { InputGlyph, MenuButton } from './shared/controls.js'
 
 // Render the side-specific panel with its width scaled by the CSS menu unit and place the spotlight background before its children.
 const MenuSlab = props => jsx("div", {
-  class: pauseHelper1("m-slab", `m-slab-${props.side}`, props.class),
-  style: pauseHelper2({
+  class: classNames("m-slab", `m-slab-${props.side}`, props.class),
+  style: cssVariables({
     "--w": `calc(${props.w} * var(--u))`
   }),
   children: [jsx("div", {
@@ -38,7 +41,7 @@ function sharedHelper3(value) {
       "data-snd": "none",
       "aria-disabled": value4 !== null ? "true" : undefined,
       "aria-label": record.nick,
-      class: pauseHelper1("wall-cell", value5 && "dark", value4 === 0 && "gone hot", value4 === 1 && "gone cold", value.ghost === record.id && "ghost"),
+      class: classNames("wall-cell", value5 && "dark", value4 === 0 && "gone hot", value4 === 1 && "gone cold", value.ghost === record.id && "ghost"),
       onClick: () => value.onPick(record),
       children: jsx(AthletePortrait, {
         c: record
@@ -47,8 +50,8 @@ function sharedHelper3(value) {
   };
   const value3 = (value.customs?.length ?? 0) + (value.extra ? 1.5 : 0);
   return jsx("div", {
-    class: pauseHelper1("wall", value.class),
-    style: pauseHelper2({
+    class: classNames("wall", value.class),
+    style: cssVariables({
       "--rows": Math.ceil(value.crews.length / 2) + Math.ceil(value3 / 6)
     }),
     "data-scroll": true,
@@ -57,8 +60,8 @@ function sharedHelper3(value) {
     children: [value.crews.map(entry => {
       const items = entry.members.map(item => value2.roster.find(record => record.id === item)).filter(item => item !== undefined);
       return jsx("section", {
-        class: pauseHelper1("wall-crew", items.every(item => value.dark?.(item)) && "dark"),
-        style: pauseHelper2({
+        class: classNames("wall-crew", items.every(item => value.dark?.(item)) && "dark"),
+        style: cssVariables({
           "--c": entry.colors.primary,
           "--c2": entry.colors.dark
         }),
@@ -72,7 +75,7 @@ function sharedHelper3(value) {
       }, entry.id);
     }), !!(value.customs?.length || value.extra) && jsx("section", {
       class: "wall-crew own",
-      style: pauseHelper2({
+      style: cssVariables({
         "--c": "var(--chalk-2)",
         "--c2": "#2a2636"
       }),
@@ -100,11 +103,11 @@ function sharedHelper6(value) {
   const {
     c: entry
   } = value;
-  const entry2 = pauseHelper8(crews2, entry);
+  const entry2 = crewForAthlete(crews2, entry);
   return jsx("div", {
-    class: pauseHelper1("sheet", value.class),
-    style: pauseHelper2({
-      "--c": pauseHelper9(crews2, entry)
+    class: classNames("sheet", value.class),
+    style: cssVariables({
+      "--c": athleteAccent(crews2, entry)
     }),
     children: [jsx("div", {
       class: "sheet-head",
@@ -112,7 +115,7 @@ function sharedHelper6(value) {
         children: sharedSettings1[entry.pos]
       }), jsx("b", {
         class: "unit",
-        children: pauseHelper10(entry.body.height)
+        children: formatHeight(entry.body.height)
       }), jsx("b", {
         children: entry.hand === "L" ? "Lefty" : "Righty"
       })]
@@ -126,7 +129,7 @@ function sharedHelper6(value) {
     }), jsx("h3", {
       class: "sheet-stats",
       children: "Stats"
-    }), jsx(pauseHelper11, {
+    }), jsx(RatingBars, {
       c: entry,
       than: value.than
     }), jsx("div", {
@@ -152,7 +155,7 @@ function sharedHelper6(value) {
 }
 function sharedHelper7(value) {
   return jsx("div", {
-    class: pauseHelper1("nick", value.class),
+    class: classNames("nick", value.class),
     children: [jsx("div", {
       class: "nick-box",
       children: jsx(FittedMenuText, {
@@ -174,21 +177,21 @@ function sharedHelper8(value) {
       const children = apply(value.hot, item);
       const children2 = apply(value.cold, item);
       return jsx("div", {
-        class: pauseHelper1("tape-row", children > children2 && "l", children2 > children && "r"),
+        class: classNames("tape-row", children > children2 && "l", children2 > children && "r"),
         children: [jsx("b", {
           class: "rl-num",
           children
         }), jsx("em", {
           children: jsx("i", {
-            style: pauseHelper2({
+            style: cssVariables({
               "--v": children / 99
             })
           })
         }), jsx("span", {
-          children: pauseSettings1[item]
+          children: ratingNames[item]
         }), jsx("em", {
           children: jsx("i", {
-            style: pauseHelper2({
+            style: cssVariables({
               "--v": children2 / 99
             })
           })
@@ -330,7 +333,7 @@ function TextEntryDialog(props) {
     length: protocolLimit2
   }, (first, second) => text[second] ?? "");
   return jsx(MenuFocusLayer, {
-    class: pauseHelper1("typing", `typing-${inputKind}`),
+    class: classNames("typing", `typing-${inputKind}`),
     initial: app.input.active.kind === "pad" && !props.value ? `k:${sharedSettings2[inputKind][1][Math.floor(sharedSettings2[inputKind][1].length / 2)]}` : "ok",
     onBack: () => currentTextRef.current && !props.value ? deleteLastCharacter() : cancel(),
     acts: inputActions,
@@ -364,13 +367,13 @@ function TextEntryDialog(props) {
           children: maxCharacters - [...text].length
         })]
       }), isRoomCode ? jsx("div", {
-        class: pauseHelper1("typing-cells", errorCount > 0 && "shake"),
+        class: classNames("typing-cells", errorCount > 0 && "shake"),
         children: codeCells.map((children, index) => jsx("b", {
-          class: pauseHelper1(children && "full", index === Math.min(text.length, protocolLimit2 - 1) && "at"),
+          class: classNames(children && "full", index === Math.min(text.length, protocolLimit2 - 1) && "at"),
           children
         }, index))
       }, errorCount) : jsx("div", {
-        class: pauseHelper1("typing-text", maxCharacters > 32 ? "long" : maxCharacters > 16 && "mid", errorCount > 0 && "shake"),
+        class: classNames("typing-text", maxCharacters > 32 ? "long" : maxCharacters > 16 && "mid", errorCount > 0 && "shake"),
         children: maxCharacters > 32 ? jsx("b", {
           children: [text, jsx("i", {})]
         }) : jsx(Fragment, {
@@ -382,13 +385,13 @@ function TextEntryDialog(props) {
         class: "typing-keys",
         "data-wrap": "xy",
         children: [sharedSettings2[inputKind].map((item, index) => jsx("div", {
-          children: [[...item].map(children => jsx(pauseHelper5, {
+          children: [[...item].map(children => jsx(MenuButton, {
             id: `k:${children}`,
             class: "key",
             snd: "none",
             onClick: () => appendKey(children),
             children
-          }, children)), index === 0 && jsx(pauseHelper5, {
+          }, children)), index === 0 && jsx(MenuButton, {
             id: "k:del",
             class: "key wide",
             snd: "none",
@@ -396,7 +399,7 @@ function TextEntryDialog(props) {
             children: "Delete"
           })]
         }, item)), showSpaceKey && jsx("div", {
-          children: jsx(pauseHelper5, {
+          children: jsx(MenuButton, {
             id: "k:space",
             class: "key wide bar",
             snd: "none",
@@ -404,13 +407,13 @@ function TextEntryDialog(props) {
             children: "Space"
           })
         })]
-      }), jsx(pauseHelper5, {
+      }), jsx(MenuButton, {
         id: "ok",
         class: "m-cta typing-ok",
         snd: "none",
         off: !canSubmit,
         onClick: submit,
-        children: [jsx(pauseHelper3, {
+        children: [jsx(InputGlyph, {
           a: submitOnConfirm ? "confirm" : "start"
         }), props.ok ?? "Done"]
       })]

@@ -69,76 +69,77 @@ function estimateAnkleChance(context, athlete, player, trick, athlete2, value) {
   }
   return clamp(result * context.cfg.mods.ankle * lerp(1, tuningAnkle.far, smoothstep(tuningAnkle.near, tuningAnkle.range, playerDistance(athlete, athlete2))), 0, tuningAnkle.max);
 }
-function considerTrick(decision, athlete, z) {
+// Score ordinary moves before eligible powered moves, drawing once per candidate that survives the repeat, turbo and fumble checks and saving the best positive move and direction.
+function considerTrick(decision, defender, trickGoal) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete2,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     L: difficulty,
     N: tendencies2
   } = decision;
-  const point = directionToHoop(player, athlete2);
-  const value = teamHasLights(context, player.team) || player.fx.trickRefill >= 0;
-  const value2 = athlete ? (athlete.x + athlete.vx * .22 - athlete2.x) * point.z - (athlete.z + athlete.vz * .22 - athlete2.z) * point.x : 0;
-  const value3 = Math.abs(value2) > .22 ? -Math.sign(value2) : memory[memoryIndex.SIDE] > 0 ? -1 : 1;
-  const value4 = athlete ? (athlete.x - athlete2.x) * point.x + (athlete.z - athlete2.z) * point.z : 0;
-  const value5 = athlete ? (athlete.vx * point.z - athlete.vz * point.x) * value3 : 0;
-  const value6 = athlete !== null && value4 > .6 * playerDistance(athlete2, athlete) && playerDistance(athlete2, athlete) < tuningTrick.keyholeR;
-  const value7 = chooseCrossover(context, athlete2, player, value3);
+  const rimDirection = directionToHoop(profile, handler);
+  const ignoreTurboCost = teamHasLights(match, profile.team) || profile.fx.trickRefill >= 0;
+  const predictedLateralOffset = defender ? (defender.x + defender.vx * .22 - handler.x) * rimDirection.z - (defender.z + defender.vz * .22 - handler.z) * rimDirection.x : 0;
+  const moveSide = Math.abs(predictedLateralOffset) > .22 ? -Math.sign(predictedLateralOffset) : memory[memoryIndex.SIDE] > 0 ? -1 : 1;
+  const defenderForwardOffset = defender ? (defender.x - handler.x) * rimDirection.x + (defender.z - handler.z) * rimDirection.z : 0;
+  const defenderVelocityTowardMoveSide = defender ? (defender.vx * rimDirection.z - defender.vz * rimDirection.x) * moveSide : 0;
+  const preferKeyhole = defender !== null && defenderForwardOffset > .6 * playerDistance(handler, defender) && playerDistance(handler, defender) < tuningTrick.keyholeR;
+  const lateralTrickId = chooseCrossover(match, handler, profile, moveSide);
   chosenTrick.k = -1;
-  let result = 0;
-  const apply = (x, ahead, z2, turbo) => {
+  let bestValue = 0;
+  const considerTrick2 = (x, ahead, z, turbo) => {
     const trick = tricks[x];
-    if (x === athlete2.lastTrick || turbo && !value && athlete2.turbo < trick.cost + .05) {
+    if (x === handler.lastTrick || turbo && !ignoreTurboCost && handler.turbo < trick.cost + .05) {
       return;
     }
-    const value8 = Math.min(tuningTrick.fumbleMax, Math.max(0, trick.need - player.stats.handle) * tuningTrick.fumble) * context.cfg.mods.slipBall;
-    if (value8 > .07) {
+    const value = Math.min(tuningTrick.fumbleMax, Math.max(0, trick.need - profile.stats.handle) * tuningTrick.fumble) * match.cfg.mods.slipBall;
+    if (value > .07) {
       return;
     }
-    const value9 = athlete ? estimateAnkleChance(context, athlete2, player, x, athlete, z2 !== 0 && value5 < -tuningAnkle.wrongSpeed && horizontalSpeed(athlete) > tuningAnkle.wrongSpeed) : 0;
-    let result2 = value9 * (z === trickIntent.WAY ? 1 : .6) + trick.volt * (z === trickIntent.SHOW ? 5 : 1) - value8 * 1.5 - (value ? 0 : trick.cost * .4);
-    if (z === trickIntent.WAY) {
-      result2 += trick.fwd > 0 ? .05 + trick.fwd * .03 : -.2;
+    const value2 = defender ? estimateAnkleChance(match, handler, profile, x, defender, z !== 0 && defenderVelocityTowardMoveSide < -tuningAnkle.wrongSpeed && horizontalSpeed(defender) > tuningAnkle.wrongSpeed) : 0;
+    let result = value2 * (trickGoal === trickIntent.WAY ? 1 : .6) + trick.volt * (trickGoal === trickIntent.SHOW ? 5 : 1) - value * 1.5 - (ignoreTurboCost ? 0 : trick.cost * .4);
+    if (trickGoal === trickIntent.WAY) {
+      result += trick.fwd > 0 ? .05 + trick.fwd * .03 : -.2;
     } else {
-      if (z === trickIntent.ROOM) {
-        result2 += trick.fwd < 0 ? .32 - trick.fwd * .05 : x === cpuHesitation ? .08 : -.1;
+      if (trickGoal === trickIntent.ROOM) {
+        result += trick.fwd < 0 ? .32 - trick.fwd * .05 : x === cpuHesitation ? .08 : -.1;
       }
     }
-    result2 += tendencies2.likes[x] * trickPreferences.own + (fractionalPart(memory[memoryIndex.MOOD] * 997 + x * .618) - .5) * trickPreferences.today + randomUnit(state) * (.08 + .16 * tendencies2.flash + .2 * (1 - difficulty.wit));
-    result2 -= x === cpuKeyhole ? trickPreferences.keyhole : x === cpuSpin ? trickPreferences.spin : 0;
-    if (!(result2 <= result)) {
-      result = result2;
+    result += tendencies2.likes[x] * trickPreferences.own + (fractionalPart(memory[memoryIndex.MOOD] * 997 + x * .618) - .5) * trickPreferences.today + randomUnit(state) * (.08 + .16 * tendencies2.flash + .2 * (1 - difficulty.wit));
+    result -= x === cpuKeyhole ? trickPreferences.keyhole : x === cpuSpin ? trickPreferences.spin : 0;
+    if (!(result <= bestValue)) {
+      bestValue = result;
       chosenTrick.k = x;
       chosenTrick.ahead = ahead;
-      chosenTrick.side = z2 * value3;
+      chosenTrick.side = z * moveSide;
       chosenTrick.turbo = turbo;
-      chosenTrick.shake = value9;
-      chosenTrick.slip = value8;
+      chosenTrick.shake = value2;
+      chosenTrick.slip = value;
     }
   };
-  apply(value7, .25, 1, false);
-  apply(cpuInOut, 1, 0, false);
-  apply(cpuHesitation, 0, 0, false);
-  if (z < trickIntent.SHOW) {
-    apply(cpuStepBack, -1, 0, false);
+  considerTrick2(lateralTrickId, .25, 1, false);
+  considerTrick2(cpuInOut, 1, 0, false);
+  considerTrick2(cpuHesitation, 0, 0, false);
+  if (trickGoal < trickIntent.SHOW) {
+    considerTrick2(cpuStepBack, -1, 0, false);
   }
-  if (z !== trickIntent.SIZE && (athlete || athlete2.turbo > .6 || value)) {
-    apply(athlete2.lastTrick === cpuSpin ? cpuDouble : cpuSpin, .1, 1, true);
-    apply(value6 ? cpuKeyhole : cpuOrbit, 1, 0, true);
-    if (z === trickIntent.ROOM) {
-      apply(cpuSnatch, -1, 0, true);
+  if (trickGoal !== trickIntent.SIZE && (defender || handler.turbo > .6 || ignoreTurboCost)) {
+    considerTrick2(handler.lastTrick === cpuSpin ? cpuDouble : cpuSpin, .1, 1, true);
+    considerTrick2(preferKeyhole ? cpuKeyhole : cpuOrbit, 1, 0, true);
+    if (trickGoal === trickIntent.ROOM) {
+      considerTrick2(cpuSnatch, -1, 0, true);
     }
-    if (athlete2.chain >= tuningTrick.signatureAt) {
-      apply(player.sigTrick, 0, 0, true);
+    if (handler.chain >= tuningTrick.signatureAt) {
+      considerTrick2(profile.sigTrick, 0, 0, true);
     }
   }
   if (chosenTrick.k >= 0) {
-    memory[memoryIndex.SIDE] = value3;
+    memory[memoryIndex.SIDE] = moveSide;
   }
-  return result;
+  return bestValue;
 }
 function commitTrick(decision) {
   const {
@@ -171,116 +172,118 @@ const attackChoice = {
   LOB: 5,
   TRICK: 6
 };
+// Advance face-up timers, honor ongoing actions before calls and buffered shots, then try a finish or steer the current plan until another decision is due.
 function planWithBall(decision) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     L: difficulty,
-    dt
+    dt: stepSeconds
   } = decision;
-  memory[memoryIndex.BEAT] -= dt;
+  memory[memoryIndex.BEAT] -= stepSeconds;
   if (memory[memoryIndex.PLAN] === cpuPlan.FACE) {
-    memory[memoryIndex.FACE] -= dt;
+    memory[memoryIndex.FACE] -= stepSeconds;
   }
   if (followAction(decision) || respondToCall(decision)) {
     return;
   }
   if (memory[memoryIndex.PLAN] === cpuPlan.CATCH) {
-    if (athlete.buf === inputButtons.SHOOT && athlete.sinceCatch < .1) {
+    if (handler.buf === inputButtons.SHOOT && handler.sinceCatch < .1) {
       decision.out.buttons |= inputButtons.SHOOT;
       return;
     }
     startProbe(decision);
   }
-  const value = distanceToHoop(player, athlete);
-  if (value < 9 && isTeamDown(context, 1 - player.team)) {
+  const rimDistance = distanceToHoop(profile, handler);
+  if (rimDistance < 9 && isTeamDown(match, 1 - profile.team)) {
     memory[memoryIndex.PLAN] = cpuPlan.DRIVE;
-    if (considerFinish(decision, value)) {
+    if (considerFinish(decision, rimDistance)) {
       return;
     }
-    moveToward(decision, attackHoopX(player), 0, 1);
-    if (canSprint(context, athlete, .03)) {
+    moveToward(decision, attackHoopX(profile), 0, 1);
+    if (canSprint(match, handler, .03)) {
       decision.out.buttons |= inputButtons.TURBO;
     }
     return;
   }
-  if (value < 4.8 && considerFinish(decision, value)) {
+  if (rimDistance < 4.8 && considerFinish(decision, rimDistance)) {
     return;
   }
   if (memory[memoryIndex.PLAN] !== cpuPlan.PROBE && memory[memoryIndex.PLAN] !== cpuPlan.DRIVE && memory[memoryIndex.PLAN] !== cpuPlan.POST && memory[memoryIndex.PLAN] !== cpuPlan.FACE) {
     startProbe(decision);
   }
-  if (memory[memoryIndex.PLAN] === cpuPlan.FACE || canFaceUp(decision, value)) {
-    attackDefender(decision, value);
+  if (memory[memoryIndex.PLAN] === cpuPlan.FACE || canFaceUp(decision, rimDistance)) {
+    attackDefender(decision, rimDistance);
     return;
   }
-  if ((value > desperationRange || memory[memoryIndex.FACE] > 0 && memory[memoryIndex.BEAT] <= 0 && state.rush <= 0 && !reachedProbe(decision, value)) && memory[memoryIndex.PLAN] !== cpuPlan.DRIVE && !(state.rush > 0 && laneOpenness(context, athlete, player) > .7)) {
+  if ((rimDistance > desperationRange || memory[memoryIndex.FACE] > 0 && memory[memoryIndex.BEAT] <= 0 && state.rush <= 0 && !reachedProbe(decision, rimDistance)) && memory[memoryIndex.PLAN] !== cpuPlan.DRIVE && !(state.rush > 0 && laneOpenness(match, handler, profile) > .7)) {
     advanceAttack(decision);
     return;
   }
   if (memory[memoryIndex.PLAN] === cpuPlan.DRIVE) {
-    moveToward(decision, attackHoopX(player), 0, 1);
-    if (canSprint(context, athlete, athlete.sprinting ? .03 : .12)) {
+    moveToward(decision, attackHoopX(profile), 0, 1);
+    if (canSprint(match, handler, handler.sprinting ? .03 : .12)) {
       decision.out.buttons |= inputButtons.TURBO;
     }
     applySteering(decision, false, memory[memoryIndex.SIDE]);
   } else if (memory[memoryIndex.PLAN] === cpuPlan.POST) {
-    moveToward(decision, attackHoopX(player), 0, .9);
+    moveToward(decision, attackHoopX(profile), 0, .9);
     decision.out.buttons |= inputButtons.STANCE;
   } else {
     steerTo(decision, memory[memoryIndex.X], memory[memoryIndex.Z], .4);
-    const value2 = frontDefender(context, athlete, player, 2.6);
-    if (value2 >= 0 && occupiedDefender(state.athletes[value2])) {
+    const value = frontDefender(match, handler, profile, 2.6);
+    if (value >= 0 && occupiedDefender(state.athletes[value])) {
       memory[memoryIndex.WAIT] = Math.min(memory[memoryIndex.WAIT], difficulty.react);
     } else {
-      if (value2 >= 0 && player.stats.handle < 60 && playerDistance(athlete, state.athletes[value2]) < (athlete.stance ? 1.6 : 1.15)) {
+      if (value >= 0 && profile.stats.handle < 60 && playerDistance(handler, state.athletes[value]) < (handler.stance ? 1.6 : 1.15)) {
         decision.out.buttons |= inputButtons.STANCE;
       }
     }
   }
-  if (memory[memoryIndex.WAIT] <= 0 && canTransition(context, athlete)) {
-    chooseAttack(decision, value);
+  if (memory[memoryIndex.WAIT] <= 0 && canTransition(match, handler)) {
+    chooseAttack(decision, rimDistance);
   }
 }
+// On a new action sequence use six draws for shot timing, a hold roll and conditional extra roll before two dunk direction draws, or one trick delay draw, then reuse that memory on later ticks.
 function followAction(decision) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     out: command,
     L: difficulty
   } = decision;
-  const matches = memory[memoryIndex.OWN] !== athlete.actSeq;
-  switch (athlete.act) {
+  const isNewAction = memory[memoryIndex.OWN] !== handler.actSeq;
+  switch (handler.act) {
     case athleteActions.Shot:
-      if (matches) {
-        memory[memoryIndex.OWN] = athlete.actSeq;
-        memory[memoryIndex.HOLD] = jumpShots[athlete.actVar].ideal / player.pace - 1.5 * tickSeconds + bellCurve(state) * timingError(difficulty.timing, effectiveRating(context, athlete.id, distanceToHoop(player, athlete) > courtDimensions.arcR ? "deep" : "shoot"));
+      if (isNewAction) {
+        memory[memoryIndex.OWN] = handler.actSeq;
+        memory[memoryIndex.HOLD] = jumpShots[handler.actVar].ideal / profile.pace - 1.5 * tickSeconds + bellCurve(state) * timingError(difficulty.timing, effectiveRating(match, handler.id, distanceToHoop(profile, handler) > courtDimensions.arcR ? "deep" : "shoot"));
       }
-      if (athlete.actT < memory[memoryIndex.HOLD]) {
+      if (handler.actT < memory[memoryIndex.HOLD]) {
         command.buttons |= inputButtons.SHOOT;
       }
-      if (athlete.actVar === cpuFadeaway) {
-        moveToward(decision, attackHoopX(player), 0, -1);
+      if (handler.actVar === cpuFadeaway) {
+        moveToward(decision, attackHoopX(profile), 0, -1);
       }
       return true;
     case athleteActions.Dunk:
-      if (matches) {
-        memory[memoryIndex.OWN] = athlete.actSeq;
-        const matches2 = randomUnit(state) < .25 + .5 * player.stats.dunk / 99 - decision.heart * .12;
-        memory[memoryIndex.HOLD] = matches2 ? randomUnit(state) < .2 * (1.15 - difficulty.wit) ? 2 : dunkDecisionTime + .06 : .1;
+      if (isNewAction) {
+        memory[memoryIndex.OWN] = handler.actSeq;
+        const matches = randomUnit(state) < .25 + .5 * profile.stats.dunk / 99 - decision.heart * .12;
+        memory[memoryIndex.HOLD] = matches ? randomUnit(state) < .2 * (1.15 - difficulty.wit) ? 2 : dunkDecisionTime + .06 : .1;
         const value = randomRange(state, -1, 1);
         const value2 = randomRange(state, -1, 1);
         const maxValue = Math.max(1, lengthXZ(value, value2));
         memory[memoryIndex.X] = value / maxValue;
         memory[memoryIndex.Z] = value2 / maxValue;
       }
-      if (athlete.actT < memory[memoryIndex.HOLD]) {
+      if (handler.actT < memory[memoryIndex.HOLD]) {
         command.buttons |= inputButtons.SHOOT;
       }
       command.mx = memory[memoryIndex.X];
@@ -293,50 +296,51 @@ function followAction(decision) {
     case athleteActions.Fumble:
       return true;
     case athleteActions.Pump:
-      return !canTransition(context, athlete);
+      return !canTransition(match, handler);
     case athleteActions.Trick:
       {
-        if (matches) {
-          memory[memoryIndex.OWN] = athlete.actSeq;
-          memory[memoryIndex.WAIT] = tricks[athlete.actVar].chainAt + randomRange(state, 0, .25) * difficulty.react;
+        if (isNewAction) {
+          memory[memoryIndex.OWN] = handler.actSeq;
+          memory[memoryIndex.WAIT] = tricks[handler.actVar].chainAt + randomRange(state, 0, .25) * difficulty.react;
         }
-        const value3 = frontDefender(context, athlete, player, 3);
+        const value3 = frontDefender(match, handler, profile, 3);
         if (value3 >= 0 && occupiedDefender(state.athletes[value3])) {
           memory[memoryIndex.WAIT] = 0;
         }
         if (memory[memoryIndex.PLAN] === cpuPlan.FACE) {
-          memory[memoryIndex.X] = athlete.x;
-          memory[memoryIndex.Z] = athlete.z;
+          memory[memoryIndex.X] = handler.x;
+          memory[memoryIndex.Z] = handler.z;
         } else {
-          if (tricks[athlete.actVar].fwd >= 0) {
-            moveToward(decision, athlete.tx + (attackHoopX(player) - athlete.x) * .3, athlete.tz - athlete.z * .3, 1);
+          if (tricks[handler.actVar].fwd >= 0) {
+            moveToward(decision, handler.tx + (attackHoopX(profile) - handler.x) * .3, handler.tz - handler.z * .3, 1);
           }
         }
-        return !canTransition(context, athlete);
+        return !canTransition(match, handler);
       }
     default:
       return false;
   }
 }
+// Check assigned callers in team order, accepting a pass at lane risk up to 0.55 or a lob when the caller is the selected target or has at most 0.6 seconds left on the call.
 function respondToCall(decision) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player
+    a: handler,
+    m: profile
   } = decision;
-  for (let index = player.own; index < player.own + teamSize; index++) {
+  for (let index = profile.own; index < profile.own + teamSize; index++) {
     const point = state.athletes[index];
-    if (!(index === athlete.id || point.call === 0 || point.slot < 0 || !canTransition(context, athlete))) {
+    if (!(index === handler.id || point.call === 0 || point.slot < 0 || !canTransition(match, handler))) {
       if (point.call < 0) {
-        if (chooseLobReceiver(context, athlete) !== index && point.call < -.6) {
+        if (chooseLobReceiver(match, handler) !== index && point.call < -.6) {
           continue;
         }
-        aimCommand(decision, point.x - athlete.x, point.z - athlete.z);
+        aimCommand(decision, point.x - handler.x, point.z - handler.z);
         pressButton(decision, inputButtons.LOB);
         return true;
       }
-      if (!(passRisk(context, athlete, point) > .55)) {
+      if (!(passRisk(match, handler, point) > .55)) {
         directPass(decision, index, false);
         return true;
       }
@@ -357,33 +361,34 @@ function directPass(decision, target, turbo) {
   }
   pressButton(decision, teammateIndex(player, athlete.id, 0) === target ? inputButtons.MATE1 : inputButtons.MATE2);
 }
-function considerFinish(decision, second) {
+// Check dunk and layup eligibility, allowing a pass instead when contest exceeds 0.5, the handler is over 1.2 units out, the timer permits it and the pass beats the finish by more than 0.08.
+function considerFinish(decision, rimDistance) {
   const {
-    c: context,
-    a: athlete,
-    m: player,
+    c: match,
+    a: handler,
+    m: profile,
     mem: memory,
     out: command
   } = decision;
-  if (!canTransition(context, athlete) || memory[memoryIndex.PLAN] !== cpuPlan.DRIVE && second > 2.4) {
+  if (!canTransition(match, handler) || memory[memoryIndex.PLAN] !== cpuPlan.DRIVE && rimDistance > 2.4) {
     return false;
   }
-  const value = hasUnlimitedTurbo(context, player.team);
-  const value2 = (athlete.turbo > .06 || value) && (memory[memoryIndex.FLAIR] > 0 || value) && chooseDunkTier(context, athlete, player) > 0;
-  if (!value2 && !canLayup(player, athlete)) {
+  const hasLightsOrBigAir = hasUnlimitedTurbo(match, profile.team);
+  const attemptDunk = (handler.turbo > .06 || hasLightsOrBigAir) && (memory[memoryIndex.FLAIR] > 0 || hasLightsOrBigAir) && chooseDunkTier(match, handler, profile) > 0;
+  if (!attemptDunk && !canLayup(profile, handler)) {
     return false;
   }
-  const value3 = shotContest(context, athlete);
-  if (second > (value2 ? 1.9 : 2.2) && value3 < (value2 ? .25 : .35) && !(value2 && (memory[memoryIndex.MOOD] > .3 || laneOpenness(context, athlete, player) < .55))) {
+  const contest = shotContest(match, handler);
+  if (rimDistance > (attemptDunk ? 1.9 : 2.2) && contest < (attemptDunk ? .25 : .35) && !(attemptDunk && (memory[memoryIndex.MOOD] > .3 || laneOpenness(match, handler, profile) < .55))) {
     return false;
   }
-  if (value3 > .5 && second > 1.2 && memory[memoryIndex.WAIT] <= 0 && (memory[memoryIndex.WAIT] = .2, evaluateTeammates(decision), bestPass.to >= 0 && bestPass.worth > evaluateFinish(context, athlete, player, Math.max(value3, rimProtection(context, player))) + .08)) {
+  if (contest > .5 && rimDistance > 1.2 && memory[memoryIndex.WAIT] <= 0 && (memory[memoryIndex.WAIT] = .2, evaluateTeammates(decision), bestPass.to >= 0 && bestPass.worth > evaluateFinish(match, handler, profile, Math.max(contest, rimProtection(match, profile))) + .08)) {
     directPass(decision, bestPass.to, false);
     return true;
   }
-  moveToward(decision, attackHoopX(player), 0, 1);
+  moveToward(decision, attackHoopX(profile), 0, 1);
   command.buttons &= -34;
-  if (value2) {
+  if (attemptDunk) {
     command.buttons |= inputButtons.TURBO;
   }
   pressButton(decision, inputButtons.SHOOT);
@@ -410,28 +415,29 @@ const bestPass = {
   worth: 0,
   now: 0
 };
+// Keep the best positive risk-adjusted pass value, subtracting 0.10 for a return pass within three seconds and adding 0.08 for a live human receiver.
 function evaluateTeammates(decision) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player
+    a: handler,
+    m: profile
   } = decision;
   bestPass.to = -1;
   bestPass.worth = bestPass.now = 0;
-  for (let index = player.own; index < player.own + teamSize; index++) {
-    const athlete2 = state.athletes[index];
-    if (index === athlete.id || occupiedDefender(athlete2) || playerDistance(athlete, athlete2) < 1.5 || distanceToHoop(player, athlete2) > 10.5) {
+  for (let index = profile.own; index < profile.own + teamSize; index++) {
+    const athlete = state.athletes[index];
+    if (index === handler.id || occupiedDefender(athlete) || playerDistance(handler, athlete) < 1.5 || distanceToHoop(profile, athlete) > 10.5) {
       continue;
     }
-    const value = estimatePassRisk(context, athlete, athlete2);
-    const value2 = receiverValue(context, athlete, athlete2);
-    const value3 = keepValue(decision, athlete2);
+    const value = estimatePassRisk(match, handler, athlete);
+    const value2 = receiverValue(match, handler, athlete);
+    const value3 = keepValue(decision, athlete);
     let result = (value2 > value3 ? lerp(value3, value2, .65) : value3 - .02) * (1 - value) - value * .1 + choiceNoise(decision, attackChoice.PASS);
-    if (index === state.ball.feed && athlete.sinceCatch < 3) {
+    if (index === state.ball.feed && handler.sinceCatch < 3) {
       result -= .1;
     }
-    if (humanControlled(context, athlete2)) {
+    if (humanControlled(match, athlete)) {
       result += .08;
     }
     if (result > bestPass.worth) {
@@ -451,12 +457,13 @@ const considerChoice = (action, worth) => {
     bestAttack.what = action;
   }
 };
+// Roll the pause first, then rank keep, shot, drive, pass, lob, post and trick in order, saving the fade preference before receiver estimates can overwrite it and favoring earlier choices on ties.
 function chooseAttack(decision, distance, urgency = 0) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     out: command,
     L: difficulty,
@@ -466,21 +473,21 @@ function chooseAttack(decision, distance, urgency = 0) {
   const driving = plan === cpuPlan.DRIVE;
   const remaining = state.shotClock > 0 ? state.shotClock : 14;
   memory[memoryIndex.WAIT] = difficulty.pause * randomRange(state, .7, 1.4) * (driving ? .6 : 1);
-  const defenderId = frontDefender(context, athlete, player, 2.6);
+  const defenderId = frontDefender(match, handler, profile, 2.6);
   const defender = defenderId < 0 ? null : state.athletes[defenderId];
-  const gap = defender ? playerDistance(athlete, defender) : 9;
-  const points = basketValue(context, player.team, false);
-  const keep = keepValue(decision, athlete);
+  const gap = defender ? playerDistance(handler, defender) : 9;
+  const points = basketValue(match, profile.team, false);
+  const keep = keepValue(decision, handler);
   const greed = (tendencies2.greed - .5) * .12 * points;
   bestAttack.what = attackChoice.KEEP;
-  bestAttack.worth = keep - urgency * points + (defender && remaining > 5 && screenComing(context, athlete) ? .07 * points : 0);
-  const range = remaining < 3 ? desperationRange : (urgency > 0 ? 8 : 7.2) + 3.2 * saturate(effectiveRating(context, athlete.id, "deep") - .6);
-  const jumper = distance < range ? evaluateJumper(context, athlete) + greed : 0;
+  bestAttack.worth = keep - urgency * points + (defender && remaining > 5 && screenComing(match, handler) ? .07 * points : 0);
+  const range = remaining < 3 ? desperationRange : (urgency > 0 ? 8 : 7.2) + 3.2 * saturate(effectiveRating(match, handler.id, "deep") - .6);
+  const jumper = distance < range ? evaluateJumper(match, handler) + greed : 0;
   const available = shotAssessment.on;
   if (distance > 1.4) {
     considerChoice(attackChoice.SHOOT, jumper + choiceNoise(decision, attackChoice.SHOOT));
   }
-  const drive = evaluateDrive(context, athlete, player) + greed * .5 + screenBonus(context, athlete, defender) * .2;
+  const drive = evaluateDrive(match, handler, profile) + greed * .5 + screenBonus(match, handler, defender) * .2;
   considerChoice(attackChoice.DRIVE, drive + (driving ? .1 : memory[memoryIndex.MOOD] * .05) + choiceNoise(decision, attackChoice.DRIVE));
   evaluateTeammates(decision);
   if (bestPass.to >= 0) {
@@ -489,37 +496,37 @@ function chooseAttack(decision, distance, urgency = 0) {
   if (distance > 2.8) {
     const value = considerLob(decision);
     if (value >= 0) {
-      considerChoice(attackChoice.LOB, evaluateLob(context, value) + .03 * (.5 + tendencies2.flash) * points + choiceNoise(decision, attackChoice.LOB));
+      considerChoice(attackChoice.LOB, evaluateLob(match, value) + .03 * (.5 + tendencies2.flash) * points + choiceNoise(decision, attackChoice.LOB));
     }
   }
   if (defender && gap < 1.7 && distance < 7.5 && distance > 1.8 && !driving) {
-    const value2 = duelStrength(context, athlete.id) - duelStrength(context, defender.id);
-    if (player.stats.power > 66 && value2 > 0) {
-      considerChoice(attackChoice.POST, (.46 + .35 * Math.min(.5, value2) + .15 * effectiveRating(context, athlete.id, "dunk") - .2 * rimProtection(context, player) + (plan === cpuPlan.POST ? .06 : 0)) * points * (remaining > 3 ? 1 : .5) + choiceNoise(decision, attackChoice.POST) * .5);
+    const value2 = duelStrength(match, handler.id) - duelStrength(match, defender.id);
+    if (profile.stats.power > 66 && value2 > 0) {
+      considerChoice(attackChoice.POST, (.46 + .35 * Math.min(.5, value2) + .15 * effectiveRating(match, handler.id, "dunk") - .2 * rimProtection(match, profile) + (plan === cpuPlan.POST ? .06 : 0)) * points * (remaining > 3 ? 1 : .5) + choiceNoise(decision, attackChoice.POST) * .5);
     }
   }
   if (defender && gap < 2.2 && memory[memoryIndex.COMBO] > 0 && remaining > 1.5 && distance > 1.8) {
-    const value3 = !driving && evaluateJumper(context, athlete, -2) > Math.max(.8 * points, drive);
+    const value3 = !driving && evaluateJumper(match, handler, -2) > Math.max(.8 * points, drive);
     if (considerTrick(decision, defender, value3 ? trickIntent.ROOM : trickIntent.WAY) > 0) {
-      const value4 = value3 && tricks[chosenTrick.k].fwd < 0 ? .5 * (keep + evaluateJumper(context, athlete, -.8)) : Math.max(keep, driving ? drive : 0);
+      const value4 = value3 && tricks[chosenTrick.k].fwd < 0 ? .5 * (keep + evaluateJumper(match, handler, -.8)) : Math.max(keep, driving ? drive : 0);
       considerChoice(attackChoice.TRICK, (chosenTrick.shake * .95 * points + (1 - chosenTrick.shake) * (value4 - .06)) * (1 - chosenTrick.slip) + .08 * tendencies2.flash + choiceNoise(decision, attackChoice.TRICK) * .4);
     }
   }
   switch (bestAttack.what) {
     case attackChoice.SHOOT:
-      if (remaining > 3 && gap < 1.9 && athlete.act !== athleteActions.Pump && defender && defender.act === athleteActions.None && !driving && randomUnit(state) < .22 * difficulty.wit) {
+      if (remaining > 3 && gap < 1.9 && handler.act !== athleteActions.Pump && defender && defender.act === athleteActions.None && !driving && randomUnit(state) < .22 * difficulty.wit) {
         pressButton(decision, inputButtons.FAKE);
         memory[memoryIndex.WAIT] = 0;
         return;
       }
       command.buttons &= -34;
-      if (player.fx.setShoot > 0 && distance < courtDimensions.arcR && !available && !plantedForShot(player, athlete)) {
+      if (profile.fx.setShoot > 0 && distance < courtDimensions.arcR && !available && !plantedForShot(profile, handler)) {
         command.mx = command.mz = 0;
         memory[memoryIndex.WAIT] = 0;
         return;
       }
       if (available) {
-        moveToward(decision, attackHoopX(player), 0, -1);
+        moveToward(decision, attackHoopX(profile), 0, -1);
       }
       pressButton(decision, inputButtons.SHOOT);
       return;
@@ -535,7 +542,7 @@ function chooseAttack(decision, distance, urgency = 0) {
       directPass(decision, bestPass.to, fancyPass(decision, bestPass.to));
       return;
     case attackChoice.LOB:
-      aimLob(decision, chooseLobReceiver(context, athlete));
+      aimLob(decision, chooseLobReceiver(match, handler));
       return;
     case attackChoice.TRICK:
       memory[memoryIndex.COMBO]--;
@@ -606,32 +613,33 @@ function screenComing(context, athlete) {
   }
   return false;
 }
-function startDrive(decision, athlete) {
+// Start a drive with a 0.3-second decision delay, roll for dunk intent using the dunk rating and choose a side from the defender's projected position 0.2 seconds ahead or a nearby screen.
+function startDrive(decision, defender) {
   const {
     s: state,
-    a: athlete2,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     out: command
   } = decision;
   memory[memoryIndex.PLAN] = cpuPlan.DRIVE;
   memory[memoryIndex.WAIT] = .3;
-  memory[memoryIndex.FLAIR] = randomUnit(state) < clamp((player.stats.dunk - 36) / 34, .04, .97) ? 1 : 0;
-  if (athlete) {
-    const value = attackHoopX(player) - athlete2.x;
-    const value2 = -athlete2.z;
-    let ratio = ((athlete.x + athlete.vx * .2 - athlete2.x) * value2 - (athlete.z + athlete.vz * .2 - athlete2.z) * value) / (lengthXZ(value, value2) || 1);
-    for (let index = player.own; index < player.own + teamSize; index++) {
+  memory[memoryIndex.FLAIR] = randomUnit(state) < clamp((profile.stats.dunk - 36) / 34, .04, .97) ? 1 : 0;
+  if (defender) {
+    const value = attackHoopX(profile) - handler.x;
+    const value2 = -handler.z;
+    let ratio = ((defender.x + defender.vx * .2 - handler.x) * value2 - (defender.z + defender.vz * .2 - handler.z) * value) / (lengthXZ(value, value2) || 1);
+    for (let index = profile.own; index < profile.own + teamSize; index++) {
       const point = state.athletes[index];
-      if (index !== athlete2.id && point.stance && playerDistance(point, athlete) < 1.25) {
-        ratio = -((point.x - athlete.x) * value2 - (point.z - athlete.z) * value);
+      if (index !== handler.id && point.stance && playerDistance(point, defender) < 1.25) {
+        ratio = -((point.x - defender.x) * value2 - (point.z - defender.z) * value);
       }
     }
     if (Math.abs(ratio) > .12) {
       memory[memoryIndex.SIDE] = -Math.sign(ratio);
     }
   }
-  moveToward(decision, attackHoopX(player), 0, 1);
+  moveToward(decision, attackHoopX(profile), 0, 1);
   command.buttons |= inputButtons.TURBO;
   applySteering(decision, false, memory[memoryIndex.SIDE]);
 }
@@ -665,34 +673,35 @@ function canFaceUp(decision, distance) {
   memory[memoryIndex.Z] = athlete.z + athlete.vz * tuningTempo.stops * .5;
   return true;
 }
+// Check passes on the decision timer and choose a size-up trick or lateral step on the beat timer until an opening, an expired face-up or a low shot clock prompts another attack decision.
 function attackDefender(decision, distance) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     out: command,
     L: difficulty,
     N: tendencies2
   } = decision;
-  const value = frontDefender(context, athlete, player, tuningTempo.lost);
-  const value2 = value < 0 ? null : state.athletes[value];
-  if (horizontalSpeed(athlete) > 1 && memory[memoryIndex.FACE] > 0) {
+  const defenderId = frontDefender(match, handler, profile, tuningTempo.lost);
+  const defender = defenderId < 0 ? null : state.athletes[defenderId];
+  if (horizontalSpeed(handler) > 1 && memory[memoryIndex.FACE] > 0) {
     command.mx = command.mz = 0;
   } else {
     steerTo(decision, memory[memoryIndex.X], memory[memoryIndex.Z], .3, 1 / 0, 0, 0, .3);
   }
-  const value3 = !value2 || occupiedDefender(value2) || screenBonus(context, athlete, value2) > 0;
-  if (value3) {
+  const hasOpening = !defender || occupiedDefender(defender) || screenBonus(match, handler, defender) > 0;
+  if (hasOpening) {
     memory[memoryIndex.WAIT] = Math.min(memory[memoryIndex.WAIT], difficulty.react);
   }
-  if (!canTransition(context, athlete)) {
+  if (!canTransition(match, handler)) {
     return;
   }
   if (memory[memoryIndex.WAIT] <= 0) {
-    const value4 = memory[memoryIndex.FACE] <= (screenComing(context, athlete) ? -.7 : 0) || state.shotClock > 0 && state.shotClock < tuningTempo.clock - 2;
-    if (value3 || value4) {
+    const value = memory[memoryIndex.FACE] <= (screenComing(match, handler) ? -.7 : 0) || state.shotClock > 0 && state.shotClock < tuningTempo.clock - 2;
+    if (hasOpening || value) {
       memory[memoryIndex.PLAN] = cpuPlan.PROBE;
       memory[memoryIndex.FACE] = 0;
       chooseAttack(decision, distance, tuningTempo.goes);
@@ -700,25 +709,25 @@ function attackDefender(decision, distance) {
     }
     memory[memoryIndex.WAIT] = difficulty.pause * randomRange(state, .7, 1.3);
     evaluateTeammates(decision);
-    if (bestPass.to >= 0 && bestPass.worth > keepValue(decision, athlete) + tuningTempo.sees) {
+    if (bestPass.to >= 0 && bestPass.worth > keepValue(decision, handler) + tuningTempo.sees) {
       directPass(decision, bestPass.to, fancyPass(decision, bestPass.to));
       return;
     }
   }
-  if (memory[memoryIndex.BEAT] > 0 || !value2) {
+  if (memory[memoryIndex.BEAT] > 0 || !defender) {
     return;
   }
   memory[memoryIndex.BEAT] = randomRange(state, tuningTempo.next[0], tuningTempo.next[1]);
-  if (memory[memoryIndex.FACE] > .3 && (memory[memoryIndex.COMBO] > 0 || athlete.lastTrick < 0) && randomUnit(state) < tuningBy(tuningTempo.shows, tendencies2.flash) && considerTrick(decision, value2, trickIntent.SIZE) > 0) {
+  if (memory[memoryIndex.FACE] > .3 && (memory[memoryIndex.COMBO] > 0 || handler.lastTrick < 0) && randomUnit(state) < tuningBy(tuningTempo.shows, tendencies2.flash) && considerTrick(decision, defender, trickIntent.SIZE) > 0) {
     memory[memoryIndex.COMBO]--;
     commitTrick(decision);
     return;
   }
-  const value5 = randomRange(state, tuningTempo.rock[0], tuningTempo.rock[1]) * (randomUnit(state) < .5 ? -1 : 1);
-  const value6 = attackHoopX(player) - athlete.x;
-  const value7 = lengthXZ(value6, athlete.z) || 1;
-  memory[memoryIndex.X] = athlete.x - athlete.z / value7 * value5;
-  memory[memoryIndex.Z] = athlete.z - value6 / value7 * value5;
+  const signedStep = randomRange(state, tuningTempo.rock[0], tuningTempo.rock[1]) * (randomUnit(state) < .5 ? -1 : 1);
+  const toRimX = attackHoopX(profile) - handler.x;
+  const directionDivisor = lengthXZ(toRimX, handler.z) || 1;
+  memory[memoryIndex.X] = handler.x - handler.z / directionDivisor * signedStep;
+  memory[memoryIndex.Z] = handler.z - toRimX / directionDivisor * signedStep;
 }
 function steerAttack(decision, value, value2, value3, value4) {
   const {
@@ -746,57 +755,59 @@ function steerAttack(decision, value, value2, value3, value4) {
     probeTarget(decision, value);
   }
 }
+// Roll the trick budget, draw a side only if unset, then test for a face-up and sample its duration only on success before choosing a probe target.
 function startProbe(decision) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory,
     L: difficulty,
     N: tendencies2
   } = decision;
   memory[memoryIndex.PLAN] = cpuPlan.PROBE;
-  memory[memoryIndex.COMBO] = Math.round(lerp(.3, 3.3, effectiveRating(context, athlete.id, "handle")) * (.5 + randomUnit(state)) * (.7 + .6 * tendencies2.flash));
-  memory[memoryIndex.WAIT] = athlete.sinceCatch < .3 ? difficulty.pause * .3 : .1;
+  memory[memoryIndex.COMBO] = Math.round(lerp(.3, 3.3, effectiveRating(match, handler.id, "handle")) * (.5 + randomUnit(state)) * (.7 + .6 * tendencies2.flash));
+  memory[memoryIndex.WAIT] = handler.sinceCatch < .3 ? difficulty.pause * .3 : .1;
   if (memory[memoryIndex.SIDE] === 0) {
     memory[memoryIndex.SIDE] = randomUnit(state) < .5 ? 1 : -1;
   }
-  const value = distanceToHoop(player, athlete);
-  const value2 = tuningBy(value > desperationRange ? tuningTempo.face : athlete.sinceCatch < .5 ? tuningTempo.faceCaught : tuningTempo.faceAgain, tendencies2.flash) * (context.people[player.team] > 0 ? tuningTempo.helper : 1);
-  memory[memoryIndex.FACE] = randomUnit(state) < value2 ? randomRange(state, tuningTempo.stand[0], tuningTempo.stand[1]) : 0;
+  const rimDistance = distanceToHoop(profile, handler);
+  const faceUpProbability = tuningBy(rimDistance > desperationRange ? tuningTempo.face : handler.sinceCatch < .5 ? tuningTempo.faceCaught : tuningTempo.faceAgain, tendencies2.flash) * (match.people[profile.team] > 0 ? tuningTempo.helper : 1);
+  memory[memoryIndex.FACE] = randomUnit(state) < faceUpProbability ? randomRange(state, tuningTempo.stand[0], tuningTempo.stand[1]) : 0;
   memory[memoryIndex.BEAT] = 0;
-  probeTarget(decision, value);
+  probeTarget(decision, rimDistance);
 }
-function probeTarget(decision, second) {
+// Sample four probe spots with angle, radius and score draws in that order for each, favoring the handler's preferred range and space away from teammates and opponents.
+function probeTarget(decision, rimDistance) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: handler,
+    m: profile,
     mem: memory
   } = decision;
-  const value = player.fx.hookAcc > 0 ? 4.1 : player.stats.deep > 58 ? 7 : player.def.pos === "BIG" ? 5 : 5.9;
-  const angle = Math.atan2(athlete.z, player.dir * (attackHoopX(player) - athlete.x));
-  let ratio = -1 / 0;
+  const preferredRange = profile.fx.hookAcc > 0 ? 4.1 : profile.stats.deep > 58 ? 7 : profile.def.pos === "BIG" ? 5 : 5.9;
+  const currentAngle = Math.atan2(handler.z, profile.dir * (attackHoopX(profile) - handler.x));
+  let bestScore = -1 / 0;
   for (let index = 0; index < 4; index++) {
-    const value2 = clamp(angle + randomRange(state, -.75, .75), -1.15, 1.15);
-    const value3 = lerp(Math.min(second, 8), value, .7) + randomRange(state, -.5, .5);
-    const value4 = distanceAlongCourt(player, value3 * Math.cos(value2));
-    const value5 = clamp(value3 * Math.sin(value2), -5.8, 5.8);
-    let result = -Math.abs(value2) * .4 + randomUnit(state) * .5;
+    const value = clamp(currentAngle + randomRange(state, -.75, .75), -1.15, 1.15);
+    const value2 = lerp(Math.min(rimDistance, 8), preferredRange, .7) + randomRange(state, -.5, .5);
+    const value3 = distanceAlongCourt(profile, value2 * Math.cos(value));
+    const value4 = clamp(value2 * Math.sin(value), -5.8, 5.8);
+    let result = -Math.abs(value) * .4 + randomUnit(state) * .5;
     for (let index2 = 0; index2 < 2 * teamSize; index2++) {
-      if (index2 === athlete.id) {
+      if (index2 === handler.id) {
         continue;
       }
-      const value6 = index2 >= player.own && index2 < player.own + teamSize;
-      const point = value6 ? predictReceiver(context, state.athletes[index2], false) : state.athletes[index2];
-      result -= Math.max(0, (value6 ? 3.4 : 2.2) - lengthXZ(point.x - value4, point.z - value5)) * .5;
+      const value5 = index2 >= profile.own && index2 < profile.own + teamSize;
+      const point = value5 ? predictReceiver(match, state.athletes[index2], false) : state.athletes[index2];
+      result -= Math.max(0, (value5 ? 3.4 : 2.2) - lengthXZ(point.x - value3, point.z - value4)) * .5;
     }
-    if (result > ratio) {
-      ratio = result;
-      memory[memoryIndex.X] = value4;
-      memory[memoryIndex.Z] = value5;
+    if (result > bestScore) {
+      bestScore = result;
+      memory[memoryIndex.X] = value3;
+      memory[memoryIndex.Z] = value4;
     }
   }
 }
@@ -1077,17 +1088,18 @@ function spotRating(x, player, x2, z) {
   const matches = value > courtDimensions.arcR;
   return Math.max(.3, shotSkill(x, player.id, value, true) + tuningShoot.hand) * (matches ? 2 : 1) * (matches ? 1 : 1.1);
 }
-function chooseSpot(decision, handler, z = false) {
+// Draw the decision and stay timers before checking for a fast break, then rank off-ball spots by scoring potential, spacing, drive interference and pass risk if the break did not set a target.
+function chooseSpot(decision, handler, preferRelocation = false) {
   const {
-    c: context,
+    c: match,
     s: state,
-    a: athlete,
-    m: player,
+    a: supportingAthlete,
+    m: profile,
     mem: memory,
     L: difficulty
   } = decision;
-  const value = memory[memoryIndex.X];
-  const value2 = memory[memoryIndex.Z];
+  const previousTargetX = memory[memoryIndex.X];
+  const previousTargetZ = memory[memoryIndex.Z];
   memory[memoryIndex.PLAN] = cpuPlan.SPOT;
   memory[memoryIndex.WAIT] = randomRange(state, .3, .6);
   memory[memoryIndex.STAY] = randomRange(state, tuningTempo.stay[0], tuningTempo.stay[1]);
@@ -1095,49 +1107,49 @@ function chooseSpot(decision, handler, z = false) {
   if (state.rush > 0 && considerCut(decision, handler)) {
     return;
   }
-  const value3 = isDriving(context, handler);
+  const handlerDriving = isDriving(match, handler);
   for (let index = 0; index < teamSize; index++) {
-    if (player.own + index !== athlete.id) {
-      const point = predictReceiver(context, state.athletes[player.own + index], player.own + index === handler.id);
+    if (profile.own + index !== supportingAthlete.id) {
+      const point = predictReceiver(match, state.athletes[profile.own + index], profile.own + index === handler.id);
       spacingTargets[index].x = point.x;
       spacingTargets[index].z = point.z;
     }
   }
-  const value4 = player.dir * (player.dir * courtDimensions.hoopX - athlete.x);
-  const value5 = !z && !value3 && value4 > .5 && distanceToHoop(player, athlete) < 7.6 ? 1 : 0;
-  let ratio = -1 / 0;
-  for (let index2 = -value5; index2 < spotUpLocations.length; index2++) {
-    const value6 = index2 < 0 ? value4 : spotUpLocations[index2][0];
-    const value7 = index2 < 0 ? athlete.z : spotUpLocations[index2][1];
-    const value8 = distanceAlongCourt(player, value6);
-    let result = spotRating(context, player, value6, value7) * 1.5 + (index2 < 0 ? tuningTempo.here : (randomUnit(state) - .5) * (.35 + .5 * (1 - difficulty.wit)));
+  const depthFromRim = profile.dir * (profile.dir * courtDimensions.hoopX - supportingAthlete.x);
+  const includeCurrentSpot = !preferRelocation && !handlerDriving && depthFromRim > .5 && distanceToHoop(profile, supportingAthlete) < 7.6 ? 1 : 0;
+  let bestScore = -1 / 0;
+  for (let index2 = -includeCurrentSpot; index2 < spotUpLocations.length; index2++) {
+    const value = index2 < 0 ? depthFromRim : spotUpLocations[index2][0];
+    const value2 = index2 < 0 ? supportingAthlete.z : spotUpLocations[index2][1];
+    const value3 = distanceAlongCourt(profile, value);
+    let result = spotRating(match, profile, value, value2) * 1.5 + (index2 < 0 ? tuningTempo.here : (randomUnit(state) - .5) * (.35 + .5 * (1 - difficulty.wit)));
     for (let index3 = 0; index3 < teamSize; index3++) {
-      if (player.own + index3 !== athlete.id) {
-        result -= Math.max(0, spacingRadius - lengthXZ(spacingTargets[index3].x - value8, spacingTargets[index3].z - value7)) * .4;
+      if (profile.own + index3 !== supportingAthlete.id) {
+        result -= Math.max(0, spacingRadius - lengthXZ(spacingTargets[index3].x - value3, spacingTargets[index3].z - value2)) * .4;
       }
     }
     let result2 = 3;
-    for (let index4 = player.opp; index4 < player.opp + teamSize; index4++) {
-      result2 = Math.min(result2, lengthXZ(state.athletes[index4].x - value8, state.athletes[index4].z - value7));
+    for (let index4 = profile.opp; index4 < profile.opp + teamSize; index4++) {
+      result2 = Math.min(result2, lengthXZ(state.athletes[index4].x - value3, state.athletes[index4].z - value2));
     }
-    result += result2 * .12 - lengthXZ(athlete.x - value8, athlete.z - value7) * .07;
-    const value9 = distanceToLane(player, handler, value8, value7);
-    if (value9 < 1.7) {
-      result -= (value3 ? .9 : .35) * (1.7 - value9);
+    result += result2 * .12 - lengthXZ(supportingAthlete.x - value3, supportingAthlete.z - value2) * .07;
+    const value4 = distanceToLane(profile, handler, value3, value2);
+    if (value4 < 1.7) {
+      result -= (handlerDriving ? .9 : .35) * (1.7 - value4);
     }
-    if (value3 && lanePenalty(player, handler, athlete, value8, value7)) {
+    if (handlerDriving && lanePenalty(profile, handler, supportingAthlete, value3, value2)) {
       result -= .6;
     }
-    spotCandidate.x = value8;
-    spotCandidate.z = value7;
-    result -= .35 * passRisk(context, handler, spotCandidate);
-    if (z && lengthXZ(value8 - value, value7 - value2) < 1) {
+    spotCandidate.x = value3;
+    spotCandidate.z = value2;
+    result -= .35 * passRisk(match, handler, spotCandidate);
+    if (preferRelocation && lengthXZ(value3 - previousTargetX, value2 - previousTargetZ) < 1) {
       result -= .45;
     }
-    if (result > ratio) {
-      ratio = result;
-      memory[memoryIndex.X] = value8;
-      memory[memoryIndex.Z] = value7;
+    if (result > bestScore) {
+      bestScore = result;
+      memory[memoryIndex.X] = value3;
+      memory[memoryIndex.Z] = value2;
     }
   }
 }
@@ -1276,23 +1288,25 @@ function runScreen(decision, handler) {
     }
   }
 }
+// Only Earthquake requires an idle handler less than 7.5 units from the rim and at least two standing opponents inside its radius.
 function shouldActivateSpecial(decision) {
   const {
-    c: context,
-    m: player,
-    a: athlete
+    c: match,
+    m: profile,
+    a: handler
   } = decision;
-  if (context.s.pick[player.team] !== specialKinds.Quake) {
+  if (match.s.pick[profile.team] !== specialKinds.Quake) {
     return true;
   }
-  let result = 0;
-  for (let index = player.opp; index < player.opp + teamSize; index++) {
-    if (isStanding(context.s.athletes[index]) && playerDistance(athlete, context.s.athletes[index]) < tuningPower.quake.flat) {
-      result++;
+  let opponentsInRange = 0;
+  for (let index = profile.opp; index < profile.opp + teamSize; index++) {
+    if (isStanding(match.s.athletes[index]) && playerDistance(handler, match.s.athletes[index]) < tuningPower.quake.flat) {
+      opponentsInRange++;
     }
   }
-  return result >= 2 && athlete.act === athleteActions.None && distanceToHoop(player, athlete) < 7.5;
+  return opponentsInRange >= 2 && handler.act === athleteActions.None && distanceToHoop(profile, handler) < 7.5;
 }
+// Tick the decision delay, reset plans and draw mood on a new play, then dispatch by phase and role, letting only an all-CPU side request a full-meter special before handler input.
 function decideCpuCommand(state, config, athleteId, command) {
   const context = bindSimulationState(state, config);
   const decision = prepareDecision(context, athleteId, command, tickSeconds * state.slow);

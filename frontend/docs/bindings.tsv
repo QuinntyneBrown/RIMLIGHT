@@ -1437,7 +1437,7 @@ index	1521	mpt	expectedTimingBonus	match/cpu/evaluation.js	756750	756868
 index	1522	OB	expectedShotAccuracy	match/cpu/evaluation.js	756874	756955	
 index	1523	gpt	plantedForShot	match/cpu/evaluation.js	756956	757017	
 index	1524	DC	shotAssessment	match/cpu/evaluation.js	757018	757028	
-index	1525	cb	evaluateJumper	match/cpu/evaluation.js	757029	757577	
+index	1525	cb	evaluateJumper	match/cpu/evaluation.js	757029	757577	37
 index	1526	$d	laneOpenness	match/cpu/evaluation.js	757577	757905	
 index	1527	Vy	rimProtection	match/cpu/evaluation.js	757905	758095	
 index	1528	XJ	evaluateFinish	match/cpu/evaluation.js	758095	758472	
@@ -1491,36 +1491,36 @@ index	1575	xD	fractionalPart	match/cpu/handler.js	770715	770736
 index	1576	h2	trickIntent	match/cpu/handler.js	770737	770768	
 index	1577	ur	chosenTrick	match/cpu/handler.js	770769	770817	
 index	1578	Opt	estimateAnkleChance	match/cpu/handler.js	770818	771344	
-index	1579	vD	considerTrick	match/cpu/handler.js	771344	772604	
+index	1579	vD	considerTrick	match/cpu/handler.js	771344	772604	37
 index	1580	kD	commitTrick	match/cpu/handler.js	772604	772829	
 index	1581	Npt	cpuFadeaway	match/cpu/handler.js	772835	772849	
 index	1582	tR	desperationRange	match/cpu/handler.js	772850	772856	
 index	1583	cr	attackChoice	match/cpu/handler.js	772857	772912	
-index	1584	Fpt	planWithBall	match/cpu/handler.js	772913	774010	
-index	1585	Bpt	followAction	match/cpu/handler.js	774010	775017	
-index	1586	Upt	respondToCall	match/cpu/handler.js	775017	775303	
+index	1584	Fpt	planWithBall	match/cpu/handler.js	772913	774010	37
+index	1585	Bpt	followAction	match/cpu/handler.js	774010	775017	37
+index	1586	Upt	respondToCall	match/cpu/handler.js	775017	775303	37
 index	1587	Yy	directPass	match/cpu/handler.js	775303	775422	
-index	1588	FB	considerFinish	match/cpu/handler.js	775422	775913	
+index	1588	FB	considerFinish	match/cpu/handler.js	775422	775913	37
 index	1589	Qb	keepValue	match/cpu/handler.js	775913	776152	
 index	1590	Wm	choiceNoise	match/cpu/handler.js	776152	776251	
 index	1591	Sa	bestPass	match/cpu/handler.js	776257	776281	
-index	1592	eR	evaluateTeammates	match/cpu/handler.js	776282	776655	
+index	1592	eR	evaluateTeammates	match/cpu/handler.js	776282	776655	37
 index	1593	T6	bestAttack	match/cpu/handler.js	776661	776680	
 index	1594	K3	considerChoice	match/cpu/handler.js	776681	776727	
-index	1595	oQ	chooseAttack	match/cpu/handler.js	776728	778358	
+index	1595	oQ	chooseAttack	match/cpu/handler.js	776728	778358	37
 index	1596	aQ	considerLob	match/cpu/handler.js	778358	778514	
 index	1597	rQ	aimLob	match/cpu/handler.js	778514	778605	
 index	1598	lQ	fancyPass	match/cpu/handler.js	778605	778782	
 index	1599	hQ	screenBonus	match/cpu/handler.js	778782	778946	
 index	1600	cQ	screenComing	match/cpu/handler.js	778946	779128	
-index	1601	Hpt	startDrive	match/cpu/handler.js	779128	779577	
+index	1601	Hpt	startDrive	match/cpu/handler.js	779128	779577	37
 index	1602	Gpt	defendersInside	match/cpu/handler.js	779577	779674	
 index	1603	dQ	reachedProbe	match/cpu/handler.js	779680	779766	
 index	1604	$pt	canFaceUp	match/cpu/handler.js	779767	780144	
-index	1605	Wpt	attackDefender	match/cpu/handler.js	780144	780991	
+index	1605	Wpt	attackDefender	match/cpu/handler.js	780144	780991	37
 index	1606	qpt	steerAttack	match/cpu/handler.js	780991	781328	
-index	1607	OC	startProbe	match/cpu/handler.js	781328	781757	
-index	1608	uQ	probeTarget	match/cpu/handler.js	781757	782289	
+index	1607	OC	startProbe	match/cpu/handler.js	781328	781757	37
+index	1608	uQ	probeTarget	match/cpu/handler.js	781757	782289	37
 index	1609	Xpt	advanceAttack	match/cpu/handler.js	782289	782856	
 index	1610	NA	spotUpLocations	match/cpu/handler.js	782862	783021	
 index	1611	Vpt	spacingRadius	match/cpu/handler.js	783022	783029	
@@ -1535,7 +1535,7 @@ index	1619	t4t	readyForScreen	match/cpu/handler.js	786191	786278
 index	1620	e4t	anotherCutter	match/cpu/handler.js	786279	786454	
 index	1621	ty	startCut	match/cpu/handler.js	786454	786586	
 index	1622	s4t	spotRating	match/cpu/handler.js	786586	786780	
-index	1623	Cp	chooseSpot	match/cpu/handler.js	786780	787716	
+index	1623	Cp	chooseSpot	match/cpu/handler.js	786780	787716	37
 index	1624	n4t	lanePenalty	match/cpu/handler.js	787716	787925	
 index	1625	FA	spotCandidate	match/cpu/handler.js	787931	787943	
 index	1626	ev	spacingTargets	match/cpu/handler.js	787944	787978	
@@ -1543,8 +1543,8 @@ index	1627	i4t	considerCut	match/cpu/handler.js	787979	788456
 index	1628	q7	deepScreenRange	match/cpu/handler.js	788462	788468	
 index	1629	o4t	considerScreen	match/cpu/handler.js	788469	788838	
 index	1630	a4t	runScreen	match/cpu/handler.js	788838	789447	
-index	1631	r4t	shouldActivateSpecial	match/cpu/handler.js	789447	789667	
-index	1632	l4t	decideCpuCommand	match/cpu/handler.js	789667	790319	
+index	1631	r4t	shouldActivateSpecial	match/cpu/handler.js	789447	789667	37
+index	1632	l4t	decideCpuCommand	match/cpu/handler.js	789667	790319	37
 index	1633	h4t	stepBall	match/ball/advance.js	790319	790373	24
 index	1634	Mp	ballOffset	match/ball/advance.js	790379	790403	
 index	1635	kh	setBallOffset	match/ball/advance.js	790404	790446	
@@ -2631,33 +2631,33 @@ index	2746	CT	connectionText3	online/connection.js	1409451	1409483
 index	2747	UH	connectionText4	online/connection.js	1409484	1409548	
 index	2748	IT	connectionText5	online/connection.js	1409549	1409564	
 index	2749	HH	ConnectionController1	online/connection.js	1409565	1409641	
-index	2750	qbt	RoomClient	online/connection.js	1409641	1416027	112
-index	2751	oet	transportHelper1	online/transport.js	1416027	1416245	
+index	2750	qbt	RoomClient	online/connection.js	1409641	1416027	115
+index	2751	oet	applyLobbyUpdate	online/transport.js	1416027	1416245	115
 index	2752	PT	transportLimit1	online/transport.js	1416251	1416257	
 index	2753	Xbt	transportLimit2	online/transport.js	1416258	1416266	
 index	2754	Vbt	transportObject1	online/transport.js	1416267	1416286	
-index	2755	Ybt	transportHelper2	online/transport.js	1416287	1416314	
+index	2755	Ybt	transportHelper1	online/transport.js	1416287	1416314	
 index	2756	aet	swapPageQuotesAndTildes	online/transport.js	1416315	1416359	113
 index	2757	lI	measureJsonStringContentBytes	online/transport.js	1416360	1416390	113
 index	2758	Kbt	splitPageMessage	online/transport.js	1416391	1416664	113
 index	2759	ret	PageMessageOutbox	online/transport.js	1416664	1417169	113
 index	2760	iO	isPageChunkBatch	online/transport.js	1417169	1417302	113
 index	2761	het	PageMessageInbox	online/transport.js	1417302	1417905	113
-index	2762	cet	transportHelper3	online/transport.js	1417905	1418001	
-index	2763	oO	transportHelper4	online/transport.js	1418001	1418139	
+index	2762	cet	transportHelper2	online/transport.js	1417905	1418001	
+index	2763	oO	transportHelper3	online/transport.js	1418001	1418139	
 index	2764	det	transportLimit3	online/transport.js	1418145	1418153	
 index	2765	jbt	transportLimit4	online/transport.js	1418154	1418162	
 index	2766	hI	transportLimit5	online/transport.js	1418163	1418169	
 index	2767	uet	transportLimit6	online/transport.js	1418170	1418178	
-index	2768	Zbt	transportHelper5	online/transport.js	1418179	1418206	
+index	2768	Zbt	transportHelper4	online/transport.js	1418179	1418206	
 index	2769	zM	readPageHostAnnouncement	online/transport.js	1418207	1418368	113
-index	2770	cI	transportHelper6	online/transport.js	1418368	1418485	
+index	2770	cI	transportHelper5	online/transport.js	1418368	1418485	
 index	2771	Jbt	readPageGuestAck	online/transport.js	1418485	1418608	113
 index	2772	Qbt	findPageHostAck	online/transport.js	1418608	1418763	113
 index	2773	tyt	encodePageHostMessage	online/transport.js	1418769	1418816	113
 index	2774	eyt	decodePageHostMessage	online/transport.js	1418817	1418922	113
-index	2775	fet	transportHelper7	online/transport.js	1418928	1418952	
-index	2776	dI	transportHelper8	online/transport.js	1418953	1419031	
+index	2775	fet	transportHelper6	online/transport.js	1418928	1418952	
+index	2776	dI	transportHelper7	online/transport.js	1418953	1419031	
 index	2777	syt	PageGuestConnection	online/transport.js	1419032	1421272	113
 index	2778	nyt	transportLimit7	online/transport.js	1421278	1421283	
 index	2779	GH	transportLimit8	online/transport.js	1421284	1421288	
@@ -4116,54 +4116,54 @@ index	4237	yb	finishesObject1	animation/finishes.js	2083012	2083035
 index	4238	F0t	finishesObject2	animation/finishes.js	2083036	2083060	
 index	4239	uq	finishesHelper23	animation/finishes.js	2083061	2083265	
 index	4240	dEt	finishesHelper24	animation/finishes.js	2083265	2083406	
-index	4241	uEt	finishesHelper25	animation/finishes.js	2083406	2085517	
-index	4242	fEt	finishesHelper26	animation/finishes.js	2085523	2085898	
-index	4243	pEt	finishesHelper27	animation/finishes.js	2085899	2086580	
-index	4244	mEt	finishesHelper28	animation/finishes.js	2086581	2086963	
-index	4245	gEt	finishesHelper29	animation/finishes.js	2086964	2087379	
-index	4246	wEt	finishesHelper30	animation/finishes.js	2087380	2088172	
-index	4247	bEt	finishesHelper31	animation/finishes.js	2088173	2089369	
-index	4248	yEt	finishesHelper32	animation/finishes.js	2089370	2090140	
-index	4249	xEt	finishesHelper33	animation/finishes.js	2090141	2090452	
-index	4250	Z_	finishesHelper34	animation/finishes.js	2090453	2090687	
-index	4251	vEt	finishesHelper35	animation/finishes.js	2090688	2091116	
-index	4252	kEt	finishesHelper36	animation/finishes.js	2091117	2091248	
-index	4253	MEt	finishesHelper37	animation/finishes.js	2091249	2091898	
-index	4254	SEt	finishesHelper38	animation/finishes.js	2091899	2092462	
-index	4255	REt	finishesHelper39	animation/finishes.js	2092463	2092813	
-index	4256	AEt	finishesHelper40	animation/finishes.js	2092814	2093621	
-index	4257	fq	finishesHelper41	animation/finishes.js	2093622	2093774	
-index	4258	TEt	finishesHelper42	animation/finishes.js	2093775	2094431	
-index	4259	_Et	finishesHelper43	animation/finishes.js	2094432	2095419	
-index	4260	LEt	finishesHelper44	animation/finishes.js	2095420	2095711	
-index	4261	pq	finishesHelper45	animation/finishes.js	2095712	2095767	
+index	4241	uEt	blendRimFinishRecordings	animation/finishes.js	2083406	2085517	68
+index	4242	fEt	finishesHelper25	animation/finishes.js	2085523	2085898	
+index	4243	pEt	finishesHelper26	animation/finishes.js	2085899	2086580	
+index	4244	mEt	finishesHelper27	animation/finishes.js	2086581	2086963	
+index	4245	gEt	finishesHelper28	animation/finishes.js	2086964	2087379	
+index	4246	wEt	finishesHelper29	animation/finishes.js	2087380	2088172	
+index	4247	bEt	finishesHelper30	animation/finishes.js	2088173	2089369	
+index	4248	yEt	finishesHelper31	animation/finishes.js	2089370	2090140	
+index	4249	xEt	finishesHelper32	animation/finishes.js	2090141	2090452	
+index	4250	Z_	finishesHelper33	animation/finishes.js	2090453	2090687	
+index	4251	vEt	finishesHelper34	animation/finishes.js	2090688	2091116	
+index	4252	kEt	finishesHelper35	animation/finishes.js	2091117	2091248	
+index	4253	MEt	finishesHelper36	animation/finishes.js	2091249	2091898	
+index	4254	SEt	finishesHelper37	animation/finishes.js	2091899	2092462	
+index	4255	REt	finishesHelper38	animation/finishes.js	2092463	2092813	
+index	4256	AEt	finishesHelper39	animation/finishes.js	2092814	2093621	
+index	4257	fq	finishesHelper40	animation/finishes.js	2093622	2093774	
+index	4258	TEt	finishesHelper41	animation/finishes.js	2093775	2094431	
+index	4259	_Et	finishesHelper42	animation/finishes.js	2094432	2095419	
+index	4260	LEt	finishesHelper43	animation/finishes.js	2095420	2095711	
+index	4261	pq	finishesHelper44	animation/finishes.js	2095712	2095767	
 index	4262	EEt	finishesTable5	animation/finishes.js	2095768	2095876	
-index	4263	B0t	finishesHelper46	animation/finishes.js	2095877	2095913	
-index	4264	CEt	finishesHelper47	animation/finishes.js	2095914	2096011	
-index	4265	IEt	finishesHelper48	animation/finishes.js	2096012	2096033	
-index	4266	PEt	finishesHelper49	animation/finishes.js	2096034	2099097	
-index	4267	U0t	finishesSettings11	animation/finishes.js	2099103	2099316	
-index	4268	H0t	finishesSettings12	animation/finishes.js	2099317	2099371	
-index	4269	zEt	finishesHelper50	animation/finishes.js	2099372	2099828	
-index	4270	G0t	finishesHelper51	animation/finishes.js	2099829	2099912	
-index	4271	$0t	finishesHelper52	animation/finishes.js	2099913	2100042	
-index	4272	DEt	finishesHelper53	animation/finishes.js	2100043	2100075	
-index	4273	OEt	finishesHelper54	animation/finishes.js	2100076	2100147	
-index	4274	NEt	finishesHelper55	animation/finishes.js	2100148	2100217	
-index	4275	FEt	finishesHelper56	animation/finishes.js	2100218	2100297	
+index	4263	B0t	finishesHelper45	animation/finishes.js	2095877	2095913	
+index	4264	CEt	finishesHelper46	animation/finishes.js	2095914	2096011	
+index	4265	IEt	finishesHelper47	animation/finishes.js	2096012	2096033	
+index	4266	PEt	buildRimFinishMotion	animation/finishes.js	2096034	2099097	68
+index	4267	U0t	dunkRecipesById	animation/finishes.js	2099103	2099316	68
+index	4268	H0t	alleyOopRecipesById	animation/finishes.js	2099317	2099371	68
+index	4269	zEt	createDunkStyleSelector	animation/finishes.js	2099372	2099828	68
+index	4270	G0t	finishesHelper48	animation/finishes.js	2099829	2099912	
+index	4271	$0t	finishesHelper49	animation/finishes.js	2099913	2100042	
+index	4272	DEt	finishesHelper50	animation/finishes.js	2100043	2100075	
+index	4273	OEt	finishesHelper51	animation/finishes.js	2100076	2100147	
+index	4274	NEt	finishesHelper52	animation/finishes.js	2100148	2100217	
+index	4275	FEt	finishesHelper53	animation/finishes.js	2100218	2100297	
 index	4276	YM	finishesResult1	animation/finishes.js	2100298	2100344	
 index	4277	ir	finishesLimit2	animation/finishes.js	2100345	2100349	
-index	4278	W0t	finishesSettings13	animation/finishes.js	2100350	2100506	
-index	4279	io	finishesHelper57	animation/finishes.js	2100507	2100763	
+index	4278	W0t	finishesSettings11	animation/finishes.js	2100350	2100506	
+index	4279	io	finishesHelper54	animation/finishes.js	2100507	2100763	
 index	4280	ax	finishesTable6	animation/finishes.js	2100764	2100820	
 index	4281	rx	finishesTable7	animation/finishes.js	2100821	2100875	
-index	4282	EO	finishesHelper58	animation/finishes.js	2100876	2100937	
-index	4283	BEt	finishesSettings14	animation/finishes.js	2100938	2101021	
-index	4284	UEt	finishesSettings15	animation/finishes.js	2101022	2101104	
-index	4285	q0t	finishesSettings16	animation/finishes.js	2101105	2101183	
-index	4286	HEt	finishesSettings17	animation/finishes.js	2101184	2101262	
-index	4287	GEt	finishesSettings18	animation/finishes.js	2101263	2101326	
-index	4288	$Et	finishesSettings19	animation/finishes.js	2101327	2101385	
+index	4282	EO	finishesHelper55	animation/finishes.js	2100876	2100937	
+index	4283	BEt	finishesSettings12	animation/finishes.js	2100938	2101021	
+index	4284	UEt	finishesSettings13	animation/finishes.js	2101022	2101104	
+index	4285	q0t	finishesSettings14	animation/finishes.js	2101105	2101183	
+index	4286	HEt	finishesSettings15	animation/finishes.js	2101184	2101262	
+index	4287	GEt	finishesSettings16	animation/finishes.js	2101263	2101326	
+index	4288	$Et	finishesSettings17	animation/finishes.js	2101327	2101385	
 index	4289	WEt	finishesResult2	animation/finishes.js	2101386	2102326	
 index	4290	qEt	finishesResult3	animation/finishes.js	2102327	2103413	
 index	4291	XEt	finishesResult4	animation/finishes.js	2103414	2104166	
@@ -4174,8 +4174,8 @@ index	4295	jEt	finishesResult8	animation/finishes.js	2107296	2108596
 index	4296	ZEt	finishesResult9	animation/finishes.js	2108597	2110067	
 index	4297	JEt	finishesResult10	animation/finishes.js	2110068	2111101	
 index	4298	QEt	finishesResult11	animation/finishes.js	2111102	2112186	
-index	4299	ak	finishesHelper59	animation/finishes.js	2112187	2112237	
-index	4300	ym	finishesHelper60	animation/finishes.js	2112238	2112348	
+index	4299	ak	finishesHelper56	animation/finishes.js	2112187	2112237	
+index	4300	ym	finishesHelper57	animation/finishes.js	2112238	2112348	
 index	4301	X0t	finishesResult12	animation/finishes.js	2112349	2112442	
 index	4302	tCt	finishesResult13	animation/finishes.js	2112443	2113324	
 index	4303	eCt	finishesResult14	animation/finishes.js	2113325	2114447	
@@ -4185,7 +4185,7 @@ index	4306	iCt	finishesResult17	animation/finishes.js	2116714	2117773
 index	4307	oCt	finishesResult18	animation/finishes.js	2117774	2119371	
 index	4308	aCt	finishesResult19	animation/finishes.js	2119372	2120390	
 index	4309	rCt	finishesResult20	animation/finishes.js	2120391	2121634	
-index	4310	Zm	finishesHelper61	animation/finishes.js	2121635	2121886	
+index	4310	Zm	finishesHelper58	animation/finishes.js	2121635	2121886	
 index	4311	lCt	finishesResult21	animation/finishes.js	2121887	2122579	
 index	4312	hCt	finishesResult22	animation/finishes.js	2122580	2123892	
 index	4313	cCt	finishesResult23	animation/finishes.js	2123893	2124922	
@@ -4197,32 +4197,32 @@ index	4318	mCt	finishesResult28	animation/finishes.js	2129074	2130042
 index	4319	gCt	finishesResult29	animation/finishes.js	2130043	2130991	
 index	4320	wCt	finishesResult30	animation/finishes.js	2130992	2132155	
 index	4321	bCt	finishesResult31	animation/finishes.js	2132156	2133823	
-index	4322	yCt	finishesSettings20	animation/finishes.js	2133824	2134057	
-index	4323	V0t	finishesHelper62	animation/finishes.js	2134058	2134085	
+index	4322	yCt	finishesSettings18	animation/finishes.js	2133824	2134057	
+index	4323	V0t	finishesHelper59	animation/finishes.js	2134058	2134085	
 index	4324	Jm	finishesResult32	animation/finishes.js	2134086	2134128	
-index	4325	Y0t	finishesSettings21	animation/finishes.js	2134129	2134812	
-index	4326	my	finishesSettings22	animation/finishes.js	2134813	2134840	
+index	4325	Y0t	finishesSettings19	animation/finishes.js	2134129	2134812	
+index	4326	my	finishesSettings20	animation/finishes.js	2134813	2134840	
 index	4327	CO	finishesTable8	animation/finishes.js	2134841	2134869	
-index	4328	Xh	finishesHelper63	animation/finishes.js	2134870	2136870	
-index	4329	mq	finishesHelper64	animation/finishes.js	2136870	2138070	
-index	4330	Qf	finishesHelper65	animation/finishes.js	2138070	2139073	
-index	4331	xCt	finishesHelper66	animation/finishes.js	2139079	2139542	
-index	4332	gq	finishesHelper67	animation/finishes.js	2139543	2139831	
-index	4333	wq	finishesHelper68	animation/finishes.js	2139832	2140121	
-index	4334	vCt	finishesHelper69	animation/finishes.js	2140122	2140483	
+index	4328	Xh	finishesHelper60	animation/finishes.js	2134870	2136870	
+index	4329	mq	finishesHelper61	animation/finishes.js	2136870	2138070	
+index	4330	Qf	finishesHelper62	animation/finishes.js	2138070	2139073	
+index	4331	xCt	finishesHelper63	animation/finishes.js	2139079	2139542	
+index	4332	gq	finishesHelper64	animation/finishes.js	2139543	2139831	
+index	4333	wq	finishesHelper65	animation/finishes.js	2139832	2140121	
+index	4334	vCt	finishesHelper66	animation/finishes.js	2140122	2140483	
 index	4335	bq	finishesTable9	animation/finishes.js	2140484	2140501	
 index	4336	tp	finishesTable10	animation/finishes.js	2140502	2140516	
 index	4337	xm	finishesLimit3	animation/finishes.js	2140517	2140523	
-index	4338	kCt	finishesHelper70	animation/finishes.js	2140524	2140545	
-index	4339	MCt	finishesHelper71	animation/finishes.js	2140546	2140586	
-index	4340	SCt	finishesHelper72	animation/finishes.js	2140587	2143975	
+index	4338	kCt	finishesHelper67	animation/finishes.js	2140524	2140545	
+index	4339	MCt	finishesHelper68	animation/finishes.js	2140546	2140586	
+index	4340	SCt	finishesHelper69	animation/finishes.js	2140587	2143975	
 index	4341	RCt	finishesResult33	animation/finishes.js	2143976	2144019	
-index	4342	ACt	finishesSettings23	animation/finishes.js	2144020	2144183	
+index	4342	ACt	finishesSettings21	animation/finishes.js	2144020	2144183	
 index	4343	TCt	finishesLimit4	animation/finishes.js	2144184	2144190	
-index	4344	_Ct	finishesSettings24	animation/finishes.js	2144191	2144275	
-index	4345	bo	finishesHelper73	animation/finishes.js	2144276	2144698	
-index	4346	If	finishesHelper74	animation/finishes.js	2144699	2144725	
-index	4347	K0t	finishesSettings25	animation/finishes.js	2144726	2144758	
+index	4344	_Ct	finishesSettings22	animation/finishes.js	2144191	2144275	
+index	4345	bo	finishesHelper70	animation/finishes.js	2144276	2144698	
+index	4346	If	finishesHelper71	animation/finishes.js	2144699	2144725	
+index	4347	K0t	finishesSettings23	animation/finishes.js	2144726	2144758	
 index	4348	LCt	finishesResult34	animation/finishes.js	2144759	2146070	
 index	4349	ECt	finishesResult35	animation/finishes.js	2146071	2147217	
 index	4350	CCt	finishesResult36	animation/finishes.js	2147218	2148531	
@@ -4242,140 +4242,140 @@ index	4363	WCt	finishesResult49	animation/finishes.js	2163565	2164760
 index	4364	qCt	finishesResult50	animation/finishes.js	2164761	2165843	
 index	4365	XCt	finishesResult51	animation/finishes.js	2165844	2166848	
 index	4366	VCt	finishesResult52	animation/finishes.js	2166849	2168208	
-index	4367	d6	finishesHelper75	animation/finishes.js	2168209	2170354	
-index	4368	OI	finishesHelper76	animation/finishes.js	2170355	2172525	
-index	4369	NI	finishesHelper77	animation/finishes.js	2172526	2174013	
-index	4370	FI	finishesHelper78	animation/finishes.js	2174014	2175837	
-index	4371	u6	finishesHelper79	animation/finishes.js	2175838	2178450	
+index	4367	d6	finishesHelper72	animation/finishes.js	2168209	2170354	
+index	4368	OI	finishesHelper73	animation/finishes.js	2170355	2172525	
+index	4369	NI	finishesHelper74	animation/finishes.js	2172526	2174013	
+index	4370	FI	finishesHelper75	animation/finishes.js	2174014	2175837	
+index	4371	u6	finishesHelper76	animation/finishes.js	2175838	2178450	
 index	4372	YCt	finishesResult53	animation/finishes.js	2178451	2179870	
 index	4373	KCt	finishesResult54	animation/finishes.js	2179871	2181137	
 index	4374	jCt	finishesResult55	animation/finishes.js	2181138	2182628	
-index	4375	t8	finishesHelper80	animation/finishes.js	2182629	2182645	
-index	4376	wh	finishesHelper81	animation/finishes.js	2182646	2182717	
-index	4377	yq	finishesHelper82	animation/finishes.js	2182718	2182787	
-index	4378	j0t	finishesHelper83	animation/finishes.js	2182788	2183531	
+index	4375	t8	finishesHelper77	animation/finishes.js	2182629	2182645	
+index	4376	wh	finishesHelper78	animation/finishes.js	2182646	2182717	
+index	4377	yq	finishesHelper79	animation/finishes.js	2182718	2182787	
+index	4378	j0t	finishesHelper80	animation/finishes.js	2182788	2183531	
 index	4379	J_	finishesResult56	animation/finishes.js	2183532	2183542	
 index	4380	Q_	finishesResult57	animation/finishes.js	2183543	2183553	
 index	4381	e8	finishesResult58	animation/finishes.js	2183554	2183562	
-index	4382	ZCt	finishesSettings26	animation/finishes.js	2183563	2184149	
-index	4383	JCt	finishesHelper84	animation/finishes.js	2184150	2184177	
-index	4384	xb	finishesSettings27	animation/finishes.js	2184178	2184605	
-index	4385	SR	finishesSettings28	animation/finishes.js	2184606	2185123	
-index	4386	Z0t	finishesSettings29	animation/finishes.js	2185124	2185503	
-index	4387	ep	finishesSettings30	animation/finishes.js	2185504	2185589	
-index	4388	QCt	finishesSettings31	animation/finishes.js	2185590	2189624	
-index	4389	tIt	finishesSettings32	animation/finishes.js	2189625	2192877	
-index	4390	rr	finishesHelper85	animation/finishes.js	2192878	2192971	
-index	4392	eIt	finishesSettings33	animation/finishes.js	2194792	2200228	
-index	4393	J0t	finishesHelper86	animation/finishes.js	2200229	2200758	
-index	4394	sIt	finishesSettings34	animation/finishes.js	2200764	2201327	
-index	4395	nIt	finishesSettings35	animation/finishes.js	2201328	2201676	
-index	4396	xq	finishesSettings36	animation/finishes.js	2201677	2202416	
+index	4382	ZCt	finishesSettings24	animation/finishes.js	2183563	2184149	
+index	4383	JCt	finishesHelper81	animation/finishes.js	2184150	2184177	
+index	4384	xb	finishesSettings25	animation/finishes.js	2184178	2184605	
+index	4385	SR	finishesSettings26	animation/finishes.js	2184606	2185123	
+index	4386	Z0t	finishesSettings27	animation/finishes.js	2185124	2185503	
+index	4387	ep	finishesSettings28	animation/finishes.js	2185504	2185589	
+index	4388	QCt	finishesSettings29	animation/finishes.js	2185590	2189624	
+index	4389	tIt	finishesSettings30	animation/finishes.js	2189625	2192877	
+index	4390	rr	finishesHelper82	animation/finishes.js	2192878	2192971	
+index	4392	eIt	finishesSettings31	animation/finishes.js	2194792	2200228	
+index	4393	J0t	finishesHelper83	animation/finishes.js	2200229	2200758	
+index	4394	sIt	finishesSettings32	animation/finishes.js	2200764	2201327	
+index	4395	nIt	finishesSettings33	animation/finishes.js	2201328	2201676	
+index	4396	xq	finishesSettings34	animation/finishes.js	2201677	2202416	
 index	4397	vq	finishesObject3	animation/finishes.js	2202417	2202440	
 index	4398	iIt	finishesObject4	animation/finishes.js	2202441	2202465	
 index	4399	kq	finishesLimit5	animation/finishes.js	2202466	2202472	
-index	4400	oIt	finishesHelper87	animation/finishes.js	2202473	2202568	
-index	4401	Q0t	finishesHelper88	animation/finishes.js	2202569	2202717	
-index	4402	sp	finishesHelper89	animation/finishes.js	2202717	2202843	
+index	4400	oIt	finishesHelper84	animation/finishes.js	2202473	2202568	
+index	4401	Q0t	finishesHelper85	animation/finishes.js	2202569	2202717	
+index	4402	sp	finishesHelper86	animation/finishes.js	2202717	2202843	
 index	4403	tL	finishesObject5	animation/finishes.js	2202849	2202938	
-index	4404	tst	finishesHelper90	animation/finishes.js	2202939	2203017	
+index	4404	tst	finishesHelper87	animation/finishes.js	2202939	2203017	
 index	4405	BI	finishesLimit6	animation/finishes.js	2203018	2203024	
 index	4406	Mq	finishesLimit7	animation/finishes.js	2203025	2203029	
 index	4407	aIt	finishesLimit8	animation/finishes.js	2203030	2203036	
-index	4408	UI	finishesHelper91	animation/finishes.js	2203037	2203176	
-index	4409	rIt	finishesHelper92	animation/finishes.js	2203177	2203373	
-index	4410	lIt	finishesSettings37	animation/finishes.js	2203379	2203434	
-index	4411	IO	finishesHelper93	animation/finishes.js	2203435	2208401	
-index	4412	est	finishesHelper94	animation/finishes.js	2208401	2209205	
-index	4413	hIt	finishesHelper95	animation/finishes.js	2209211	2209402	
+index	4408	UI	finishesHelper88	animation/finishes.js	2203037	2203176	
+index	4409	rIt	finishesHelper89	animation/finishes.js	2203177	2203373	
+index	4410	lIt	finishesSettings35	animation/finishes.js	2203379	2203434	
+index	4411	IO	buildJumpShotMotion	animation/finishes.js	2203435	2208401	68
+index	4412	est	finishesHelper90	animation/finishes.js	2208401	2209205	
+index	4413	hIt	buildShotGripKeys	animation/finishes.js	2209211	2209402	68
 index	4414	Yn	finishesTable11	animation/finishes.js	2209403	2209419	
 index	4415	cIt	finishesLimit9	animation/finishes.js	2209420	2209425	
-index	4416	sst	finishesHelper96	animation/finishes.js	2209426	2209502	
-index	4417	PO	finishesHelper97	animation/finishes.js	2209503	2209538	
-index	4418	nst	finishesHelper98	animation/finishes.js	2209539	2209557	
+index	4416	sst	finishesHelper91	animation/finishes.js	2209426	2209502	
+index	4417	PO	finishesHelper92	animation/finishes.js	2209503	2209538	
+index	4418	nst	finishesHelper93	animation/finishes.js	2209539	2209557	
 index	4419	dIt	finishesLimit10	animation/finishes.js	2209558	2209564	
 index	4420	uIt	finishesLimit11	animation/finishes.js	2209565	2209572	
 index	4421	Sq	finishesTable12	animation/finishes.js	2209573	2209613	
-index	4422	Rq	finishesSettings38	animation/finishes.js	2209614	2209650	
-index	4423	fIt	finishesSettings39	animation/finishes.js	2209651	2209709	
-index	4424	Aq	finishesHelper99	animation/finishes.js	2209710	2209768	
-index	4425	Ed	finishesHelper100	animation/finishes.js	2209769	2209837	
+index	4422	Rq	finishesSettings36	animation/finishes.js	2209614	2209650	
+index	4423	fIt	finishesSettings37	animation/finishes.js	2209651	2209709	
+index	4424	Aq	finishesHelper94	animation/finishes.js	2209710	2209768	
+index	4425	Ed	finishesHelper95	animation/finishes.js	2209769	2209837	
 index	4426	HI	finishesObject6	animation/finishes.js	2209838	2209892	
-index	4427	ist	finishesHelper101	animation/finishes.js	2209893	2210826	
-index	4428	pIt	finishesHelper102	animation/finishes.js	2210826	2212233	
-index	4429	J2	finishesHelper103	animation/finishes.js	2212239	2212359	
-index	4430	Tq	finishesHelper104	animation/finishes.js	2212360	2212388	
+index	4427	ist	finishesHelper96	animation/finishes.js	2209893	2210826	
+index	4428	pIt	buildShotArmTracks	animation/finishes.js	2210826	2212233	68
+index	4429	J2	finishesHelper97	animation/finishes.js	2212239	2212359	
+index	4430	Tq	finishesHelper98	animation/finishes.js	2212360	2212388	
 index	4431	mIt	finishesTable13	animation/finishes.js	2212389	2212405	
-index	4432	Gc	finishesHelper105	animation/finishes.js	2212406	2212442	
+index	4432	Gc	finishesHelper99	animation/finishes.js	2212406	2212442	
 index	4433	Q5	finishesObject7	animation/finishes.js	2212443	2212480	
-index	4434	RR	finishesHelper106	animation/finishes.js	2212481	2212632	
-index	4435	AR	finishesHelper107	animation/finishes.js	2212633	2212836	
-index	4436	gIt	finishesHelper108	animation/finishes.js	2212837	2213114	
-index	4437	_q	finishesHelper109	animation/finishes.js	2213115	2213317	
-index	4438	wIt	finishesHelper110	animation/finishes.js	2213318	2213553	
-index	4439	bIt	finishesHelper111	animation/finishes.js	2213554	2213716	
-index	4440	Lq	finishesHelper112	animation/finishes.js	2213717	2213962	
-index	4441	Eq	finishesHelper113	animation/finishes.js	2213963	2214149	
-index	4442	rk	finishesHelper114	animation/finishes.js	2214150	2214387	
-index	4443	Cq	finishesHelper115	animation/finishes.js	2214388	2214630	
-index	4444	lk	finishesHelper116	animation/finishes.js	2214631	2214841	
-index	4445	yIt	finishesHelper117	animation/finishes.js	2214842	2215029	
-index	4446	Iq	finishesHelper118	animation/finishes.js	2215030	2215178	
-index	4447	GI	finishesHelper119	animation/finishes.js	2215179	2215461	
-index	4448	$I	finishesHelper120	animation/finishes.js	2215462	2215633	
-index	4449	xIt	finishesHelper121	animation/finishes.js	2215634	2215795	
-index	4450	Pq	finishesHelper122	animation/finishes.js	2215796	2215959	
-index	4451	zq	finishesHelper123	animation/finishes.js	2215960	2215993	
-index	4452	zO	finishesHelper124	animation/finishes.js	2215994	2216150	
-index	4453	WI	finishesHelper125	animation/finishes.js	2216151	2216212	
-index	4454	ost	finishesHelper126	animation/finishes.js	2216213	2216564	
-index	4455	ast	finishesHelper127	animation/finishes.js	2216565	2216756	
-index	4456	vIt	finishesHelper128	animation/finishes.js	2216757	2217014	
-index	4457	kIt	finishesHelper129	animation/finishes.js	2217015	2217296	
-index	4458	MIt	finishesHelper130	animation/finishes.js	2217297	2217468	
-index	4459	SIt	finishesHelper131	animation/finishes.js	2217469	2218226	
-index	4460	RIt	finishesHelper132	animation/finishes.js	2218226	2222345	
-index	4461	Hu	finishesHelper133	animation/finishes.js	2222351	2222649	
-index	4462	Dq	finishesHelper134	animation/finishes.js	2222650	2222792	
-index	4463	hk	finishesHelper135	animation/finishes.js	2222793	2222991	
-index	4464	AIt	finishesHelper136	animation/finishes.js	2222992	2223115	
-index	4465	TIt	finishesHelper137	animation/finishes.js	2223116	2223263	
-index	4466	_It	finishesHelper138	animation/finishes.js	2223264	2225049	
+index	4434	RR	finishesHelper100	animation/finishes.js	2212481	2212632	
+index	4435	AR	finishesHelper101	animation/finishes.js	2212633	2212836	
+index	4436	gIt	finishesHelper102	animation/finishes.js	2212837	2213114	
+index	4437	_q	finishesHelper103	animation/finishes.js	2213115	2213317	
+index	4438	wIt	finishesHelper104	animation/finishes.js	2213318	2213553	
+index	4439	bIt	finishesHelper105	animation/finishes.js	2213554	2213716	
+index	4440	Lq	finishesHelper106	animation/finishes.js	2213717	2213962	
+index	4441	Eq	finishesHelper107	animation/finishes.js	2213963	2214149	
+index	4442	rk	finishesHelper108	animation/finishes.js	2214150	2214387	
+index	4443	Cq	finishesHelper109	animation/finishes.js	2214388	2214630	
+index	4444	lk	finishesHelper110	animation/finishes.js	2214631	2214841	
+index	4445	yIt	finishesHelper111	animation/finishes.js	2214842	2215029	
+index	4446	Iq	finishesHelper112	animation/finishes.js	2215030	2215178	
+index	4447	GI	finishesHelper113	animation/finishes.js	2215179	2215461	
+index	4448	$I	finishesHelper114	animation/finishes.js	2215462	2215633	
+index	4449	xIt	finishesHelper115	animation/finishes.js	2215634	2215795	
+index	4450	Pq	finishesHelper116	animation/finishes.js	2215796	2215959	
+index	4451	zq	finishesHelper117	animation/finishes.js	2215960	2215993	
+index	4452	zO	finishesHelper118	animation/finishes.js	2215994	2216150	
+index	4453	WI	finishesHelper119	animation/finishes.js	2216151	2216212	
+index	4454	ost	finishesHelper120	animation/finishes.js	2216213	2216564	
+index	4455	ast	finishesHelper121	animation/finishes.js	2216565	2216756	
+index	4456	vIt	finishesHelper122	animation/finishes.js	2216757	2217014	
+index	4457	kIt	finishesHelper123	animation/finishes.js	2217015	2217296	
+index	4458	MIt	finishesHelper124	animation/finishes.js	2217297	2217468	
+index	4459	SIt	finishesHelper125	animation/finishes.js	2217469	2218226	
+index	4460	RIt	finishesHelper126	animation/finishes.js	2218226	2222345	
+index	4461	Hu	finishesHelper127	animation/finishes.js	2222351	2222649	
+index	4462	Dq	finishesHelper128	animation/finishes.js	2222650	2222792	
+index	4463	hk	finishesHelper129	animation/finishes.js	2222793	2222991	
+index	4464	AIt	finishesHelper130	animation/finishes.js	2222992	2223115	
+index	4465	TIt	finishesHelper131	animation/finishes.js	2223116	2223263	
+index	4466	_It	finishesHelper132	animation/finishes.js	2223264	2225049	
 index	4467	rst	finishesLimit12	animation/finishes.js	2225055	2225062	
-index	4468	Zl	finishesSettings40	animation/finishes.js	2225063	2225945	
+index	4468	Zl	finishesSettings38	animation/finishes.js	2225063	2225945	
 index	4469	eL	finishesValue1	animation/finishes.js	2225946	2225957	
-index	4470	Oq	finishesHelper139	animation/finishes.js	2225958	2226097	
+index	4470	Oq	finishesHelper133	animation/finishes.js	2225958	2226097	
 index	4471	Nq	finishesTable14	animation/finishes.js	2226098	2226132	
-index	4472	Fq	finishesHelper140	animation/finishes.js	2226133	2226470	
+index	4472	Fq	finishesHelper134	animation/finishes.js	2226133	2226470	
 index	4473	$4	finishesObject8	animation/finishes.js	2226471	2226494	
-index	4474	lst	finishesHelper141	animation/finishes.js	2226495	2227788	
+index	4474	lst	blendLayupAndRunningShotMotion	animation/finishes.js	2226495	2227788	68
 index	4475	lx	finishesResult59	animation/finishes.js	2227794	2227836	
 index	4476	Lh	finishesValue2	animation/finishes.js	2227837	2227844	
 index	4477	ih	finishesValue3	animation/finishes.js	2227845	2227852	
 index	4478	Th	finishesTable15	animation/finishes.js	2227853	2227865	
-index	4479	LIt	finishesSettings41	animation/finishes.js	2227866	2228936	
-index	4480	EIt	finishesHelper142	animation/finishes.js	2228937	2229241	
-index	4481	kc	finishesHelper143	animation/finishes.js	2229247	2229377	
-index	4482	hst	finishesHelper144	animation/finishes.js	2229378	2229452	
-index	4483	CIt	finishesHelper145	animation/finishes.js	2229453	2229519	
-index	4484	kl	finishesHelper146	animation/finishes.js	2229520	2229722	
-index	4485	cst	finishesHelper147	animation/finishes.js	2229723	2229754	
-index	4486	dst	finishesHelper148	animation/finishes.js	2229755	2229781	
-index	4487	Ql	finishesHelper149	animation/finishes.js	2229782	2229811	
+index	4479	LIt	finishesSettings39	animation/finishes.js	2227866	2228936	
+index	4480	EIt	finishesHelper135	animation/finishes.js	2228937	2229241	
+index	4481	kc	finishesHelper136	animation/finishes.js	2229247	2229377	
+index	4482	hst	finishesHelper137	animation/finishes.js	2229378	2229452	
+index	4483	CIt	finishesHelper138	animation/finishes.js	2229453	2229519	
+index	4484	kl	finishesHelper139	animation/finishes.js	2229520	2229722	
+index	4485	cst	finishesHelper140	animation/finishes.js	2229723	2229754	
+index	4486	dst	finishesHelper141	animation/finishes.js	2229755	2229781	
+index	4487	Ql	finishesHelper142	animation/finishes.js	2229782	2229811	
 index	4488	IIt	finishesTable16	animation/finishes.js	2229812	2229849	
-index	4489	PIt	finishesHelper150	animation/finishes.js	2229850	2236920	
-index	4490	zIt	finishesHelper151	animation/finishes.js	2236920	2240843	
-index	4491	DIt	finishesHelper152	animation/finishes.js	2240843	2244072	
-index	4492	OIt	finishesHelper153	animation/finishes.js	2244072	2247563	
-index	4493	NIt	finishesHelper154	animation/finishes.js	2247563	2249442	
+index	4489	PIt	buildFingerRollMotions	animation/finishes.js	2229850	2236920	68
+index	4490	zIt	finishesHelper143	animation/finishes.js	2236920	2240843	
+index	4491	DIt	buildReverseLayupMotions	animation/finishes.js	2240843	2244072	68
+index	4492	OIt	buildEuroStepMotions	animation/finishes.js	2244072	2247563	68
+index	4493	NIt	buildLayupVariantPairs	animation/finishes.js	2247563	2249442	68
 index	4494	On	finishesValue4	animation/finishes.js	2249448	2249457	
 index	4495	vm	finishesLimit13	animation/finishes.js	2249458	2249463	
-index	4496	s8	finishesSettings42	animation/finishes.js	2249464	2249615	
-index	4497	n8	finishesSettings43	animation/finishes.js	2249616	2249692	
-index	4498	i8	finishesHelper155	animation/finishes.js	2249693	2250366	
-index	4499	Bq	finishesHelper156	animation/finishes.js	2250367	2250429	
-index	4500	o8	finishesHelper157	animation/finishes.js	2250430	2250514	
-index	4501	FIt	finishesHelper158	animation/finishes.js	2250515	2256474	
+index	4496	s8	finishesSettings40	animation/finishes.js	2249464	2249615	
+index	4497	n8	finishesSettings41	animation/finishes.js	2249616	2249692	
+index	4498	i8	finishesHelper144	animation/finishes.js	2249693	2250366	
+index	4499	Bq	finishesHelper145	animation/finishes.js	2250367	2250429	
+index	4500	o8	finishesHelper146	animation/finishes.js	2250430	2250514	
+index	4501	FIt	finishesHelper147	animation/finishes.js	2250515	2256474	
 index	4502	Li	finishesResult60	animation/finishes.js	2256480	2256511	
 index	4503	qo	finishesResult61	animation/finishes.js	2256512	2256540	
 index	4504	jl	finishesValue5	animation/finishes.js	2256541	2256570	
@@ -4383,30 +4383,30 @@ index	4504	ml	finishesValue6	animation/finishes.js	2256541	2256570
 index	4504	vd	finishesValue7	animation/finishes.js	2256541	2256570	
 index	4505	sL	finishesValue8	animation/finishes.js	2256571	2256594	
 index	4505	BIt	finishesValue9	animation/finishes.js	2256571	2256594	
-index	4506	Uq	finishesSettings44	animation/finishes.js	2256595	2256654	
+index	4506	Uq	finishesSettings42	animation/finishes.js	2256595	2256654	
 index	4507	B6	finishesTable17	animation/finishes.js	2256655	2256665	
 index	4508	UIt	finishesLimit14	animation/finishes.js	2256666	2256674	
-index	4509	R5	finishesHelper159	animation/finishes.js	2256675	2256899	
-index	4510	ust	finishesHelper160	animation/finishes.js	2256900	2257219	
-index	4511	HIt	finishesHelper161	animation/finishes.js	2257220	2263003	
-index	4512	GIt	finishesHelper162	animation/finishes.js	2263003	2267415	
-index	4513	$It	finishesSettings45	animation/finishes.js	2267421	2267475	
-index	4514	WIt	finishesHelper163	animation/finishes.js	2267476	2267532	
-index	4515	qIt	finishesHelper164	animation/finishes.js	2267533	2267553	
-index	4516	XIt	finishesHelper165	animation/finishes.js	2267554	2267603	
+index	4509	R5	buildRunningShotHandMotion	animation/finishes.js	2256675	2256899	68
+index	4510	ust	finishesHelper148	animation/finishes.js	2256900	2257219	
+index	4511	HIt	finishesHelper149	animation/finishes.js	2257220	2263003	
+index	4512	GIt	buildHookShotVariants	animation/finishes.js	2263003	2267415	68
+index	4513	$It	finishesSettings43	animation/finishes.js	2267421	2267475	
+index	4514	WIt	finishesHelper150	animation/finishes.js	2267476	2267532	
+index	4515	qIt	finishesHelper151	animation/finishes.js	2267533	2267553	
+index	4516	XIt	finishesHelper152	animation/finishes.js	2267554	2267603	
 index	4517	DO	finishesResult62	animation/finishes.js	2267604	2267646	
-index	4518	qI	finishesSettings46	animation/finishes.js	2267647	2268011	
-index	4519	OO	finishesHelper166	animation/finishes.js	2268012	2268115	
+index	4518	qI	finishesSettings44	animation/finishes.js	2267647	2268011	
+index	4519	OO	finishesHelper153	animation/finishes.js	2268012	2268115	
 index	4520	Hq	finishesObject9	animation/finishes.js	2268116	2268126	
-index	4521	S3	finishesHelper167	animation/finishes.js	2268127	2268383	
-index	4522	NO	finishesHelper168	animation/finishes.js	2268389	2268511	
-index	4523	VIt	finishesSettings47	animation/finishes.js	2268512	2268670	
-index	4524	R3	finishesSettings48	animation/finishes.js	2268671	2268727	
-index	4525	ol	finishesHelper169	animation/finishes.js	2268728	2268782	
-index	4526	al	finishesHelper170	animation/finishes.js	2268783	2268837	
-index	4527	W0	finishesHelper171	animation/finishes.js	2268838	2269004	
-index	4528	bi	finishesHelper172	animation/finishes.js	2269004	2269283	
-index	4529	H0	finishesHelper173	animation/finishes.js	2269283	2269681	
+index	4521	S3	finishesHelper154	animation/finishes.js	2268127	2268383	
+index	4522	NO	finishesHelper155	animation/finishes.js	2268389	2268511	
+index	4523	VIt	finishesSettings45	animation/finishes.js	2268512	2268670	
+index	4524	R3	finishesSettings46	animation/finishes.js	2268671	2268727	
+index	4525	ol	finishesHelper156	animation/finishes.js	2268728	2268782	
+index	4526	al	finishesHelper157	animation/finishes.js	2268783	2268837	
+index	4527	W0	finishesHelper158	animation/finishes.js	2268838	2269004	
+index	4528	bi	finishesHelper159	animation/finishes.js	2269004	2269283	
+index	4529	H0	finishesHelper160	animation/finishes.js	2269283	2269681	
 index	4530	un	dribbleHelper1	animation/dribble.js	2269687	2269751	
 index	4531	Gn	dribbleHelper2	animation/dribble.js	2269752	2269787	
 index	4532	Vg	dribbleHelper3	animation/dribble.js	2269788	2269821	
@@ -5612,39 +5612,39 @@ index	5821	eY	focusHelper9	ui/navigation/focus.js	3270399	3270531
 index	5822	m1	menuFocus	ui/navigation/focus.js	3270532	3270542	17
 index	5823	hS	GameUiContext	ui/navigation/focus.js	3270543	3270555	8
 index	5824	Fi	useGameUiContext	ui/navigation/focus.js	3270556	3270570	8
-index	5825	Nc	useRerenderOnChange	ui/navigation/focus.js	3270571	3270685	8
+index	5825	Nc	useChangeSubscription	ui/navigation/focus.js	3270571	3270685	115
 index	5826	In	useGameApp	ui/navigation/focus.js	3270685	3270747	8
 index	5827	_3	focusHelper10	ui/navigation/focus.js	3270747	3270806	
-index	5828	fN	focusHelper11	ui/navigation/focus.js	3270806	3270876	
+index	5828	fN	useRoomClient	ui/navigation/focus.js	3270806	3270876	115
 index	5829	LGt	getMenuScale	ui/navigation/focus.js	3270882	3270994	17
 index	5830	fx	useMenuViewport	ui/navigation/focus.js	3270995	3271213	17
 index	5831	S8	focusTable1	ui/navigation/focus.js	3271219	3271224	
-index	5832	or	focusHelper12	ui/navigation/focus.js	3271225	3271802	
+index	5832	or	focusHelper11	ui/navigation/focus.js	3271225	3271802	
 index	5833	b6	focusTable2	ui/navigation/focus.js	3271808	3271813	
 index	5834	_P	focusObject2	ui/navigation/focus.js	3271814	3271824	
 index	5835	sY	focusSettings1	ui/navigation/focus.js	3271825	3271900	
-index	5836	ZL	focusHelper13	ui/navigation/focus.js	3271901	3271935	
+index	5836	ZL	focusHelper12	ui/navigation/focus.js	3271901	3271935	
 index	5837	EGt	focusLimit1	ui/navigation/focus.js	3271940	3271945	
 index	5838	_n	MenuFocusLayer	ui/navigation/focus.js	3271946	3273057	17
-index	5839	Tit	focusSettings2	ui/navigation/focus.js	3273063	3273082	
-index	5840	CGt	focusLimit2	ui/navigation/focus.js	3273083	3273089	
-index	5841	IGt	focusLimit3	ui/navigation/focus.js	3273090	3273095	
-index	5842	LP	optionsLimit1	profile/options.js	3273096	3273100	
-index	5843	pN	optionsValue1	profile/options.js	3273101	3273115	
-index	5844	PGt	optionsHelper1	profile/options.js	3273116	3273328	
-index	5845	nY	optionsHelper2	profile/options.js	3273328	3273537	
-index	5846	zGt	optionsHelper3	profile/options.js	3273537	3273771	
-index	5847	i3	optionsSettings1	profile/options.js	3273777	3273883	
-index	5848	iY	optionsText1	profile/options.js	3273884	3273903	
+index	5839	Tit	initialDifficulty	modes/pickup/difficulty.js	3273063	3273082	
+index	5840	CGt	difficultyGain	modes/pickup/difficulty.js	3273083	3273089	
+index	5841	IGt	blowoutMargin	modes/pickup/difficulty.js	3273090	3273095	
+index	5842	LP	narrowStreak	modes/pickup/difficulty.js	3273096	3273100	
+index	5843	pN	maxDifficulty	modes/pickup/difficulty.js	3273101	3273115	
+index	5844	PGt	adjustDifficulty	modes/pickup/difficulty.js	3273116	3273328	
+index	5845	nY	readDifficulty	modes/pickup/difficulty.js	3273328	3273537	
+index	5846	zGt	difficultyNews	modes/pickup/difficulty.js	3273537	3273771	
+index	5847	i3	streetRules	modes/pickup/rules.js	3273777	3273883	
+index	5848	iY	uiStorageKey	profile/options.js	3273884	3273903	
 index	5849	DGt	createMenuFlow	profile/options.js	3273904	3274890	98
-index	5850	EP	optionsHelper4	profile/options.js	3274890	3274977	
-index	5851	OGt	optionsHelper5	profile/options.js	3274977	3275217	
-index	5852	NGt	optionsHelper6	profile/options.js	3275217	3275650	
-index	5853	zR	optionsHelper7	profile/options.js	3275650	3275775	
-index	5854	_it	optionsHelper8	profile/options.js	3275775	3275980	
-index	5855	Lit	optionsHelper9	profile/options.js	3275980	3276161	
-index	5856	FGt	optionsHelper10	profile/options.js	3276167	3276247	
-index	5857	BGt	optionsHelper11	profile/options.js	3276248	3276264	
+index	5850	EP	activeRules	modes/pickup/difficulty.js	3274890	3274977	
+index	5851	OGt	applyAdaptiveResult	modes/pickup/difficulty.js	3274977	3275217	
+index	5852	NGt	restoreStreetRules	modes/pickup/rules.js	3275217	3275650	
+index	5853	zR	launchSetup	modes/pickup/setup.js	3275650	3275775	
+index	5854	_it	practiceTeams	modes/gym/practice.js	3275775	3275980	
+index	5855	Lit	launchPractice	modes/gym/practice.js	3275980	3276161	
+index	5856	FGt	resolveCourtChoice	modes/pickup/setup.js	3276167	3276247	
+index	5857	BGt	opponentSide	modes/pickup/difficulty.js	3276248	3276264	
 index	5858	UGt	MenuRouteStack	ui/navigation/stack.js	3276265	3276954	17
 index	5859	px	seasonTable1	campaign/season.js	3276960	3277071	
 index	5860	mN	seasonHelper1	campaign/season.js	3277072	3277108	
@@ -5911,92 +5911,92 @@ index	6120	Kit	standoutStats	ui/hud/statistics.js	3548425	3548889
 index	6121	zWt	boxNameWidth	ui/hud/statistics.js	3548895	3548902	
 index	6122	SN	BoxScore	ui/hud/statistics.js	3548903	3549899	
 index	6123	DWt	LiveBoxScore	ui/hud/statistics.js	3549899	3550243	
-index	6124	ts	pauseHelper1	ui/pause.js	3550249	3550287	
-index	6125	Sn	pauseHelper2	ui/pause.js	3550288	3550295	
-index	6126	y1	pauseHelper3	ui/pause.js	3550296	3550434	
-index	6127	jit	pauseHelper4	ui/pause.js	3550434	3550865	
-index	6128	V0	pauseHelper5	ui/pause.js	3550865	3551167	
-index	6129	Rn	OptionRow	ui/pause.js	3551167	3551845	19
-index	6130	eh	pauseTable1	ui/pause.js	3551851	3551892	
-index	6131	Cc	SliderRow	ui/pause.js	3551893	3552897	19
-index	6132	Zit	pauseHelper6	ui/pause.js	3552897	3553202	
-index	6133	Sg	pauseHelper7	ui/pause.js	3553208	3553269	
-index	6134	RN	pauseSettings1	ui/pause.js	3553270	3553437	
-index	6135	kf	pauseHelper8	ui/pause.js	3553438	3553473	
-index	6136	w4	pauseHelper9	ui/pause.js	3553474	3553562	
-index	6137	Jit	pauseHelper10	ui/pause.js	3553563	3553589	
-index	6138	Mf	AthletePortrait	ui/pause.js	3553590	3554297	9
-index	6139	OWt	pauseHelper11	ui/pause.js	3554297	3554647	
-index	6140	AN	pauseHelper12	ui/pause.js	3554647	3555043	
-index	6141	UR	pauseHelper13	ui/pause.js	3555043	3555470	
-index	6142	UY	pauseHelper14	ui/pause.js	3555476	3555517	
-index	6143	r3	WordMenu	ui/pause.js	3555518	3556462	6
-index	6144	Qit	usePlayback	ui/pause.js	3556462	3556630	
-index	6145	NWt	songLabelMilliseconds	ui/pause.js	3556636	3556643	
-index	6146	FWt	suppressedSongScreens	ui/pause.js	3556644	3556707	
-index	6147	TN	NowPlaying	ui/pause.js	3556708	3557144	
-index	6148	BWt	ChooseMusic	ui/pause.js	3557144	3557628	
-index	6149	UWt	pauseHelper15	ui/pause.js	3557634	3557686	
-index	6150	HWt	pauseSettings2	ui/pause.js	3557687	3557814	
-index	6151	HY	pauseHelper16	ui/pause.js	3557815	3557900	
-index	6152	GWt	MusicCredits	ui/pause.js	3557901	3558343	19
-index	6153	$P	pauseActions	ui/pause.js	3558349	3558367	
-index	6154	GY	pauseHelper17	ui/pause.js	3558368	3558429	
-index	6155	pE	pauseHelper18	ui/pause.js	3558430	3558537	
-index	6156	Xk	pauseHelper19	ui/pause.js	3558538	3558719	
-index	6157	$Wt	pauseTable2	ui/pause.js	3558720	3559164	
-index	6158	WWt	pauseTable3	ui/pause.js	3559165	3559556	
-index	6159	qWt	pauseHelper20	ui/pause.js	3559557	3560677	
-index	6160	tot	MatchOverlayProvider	ui/pause.js	3560683	3560744	8
-index	6161	eot	pauseHelper21	ui/pause.js	3560745	3561238	
-index	6162	$Y	pauseHelper22	ui/pause.js	3561244	3561288	
-index	6163	WP	pauseText1	ui/pause.js	3561289	3561309	
-index	6164	XWt	pauseHelper23	ui/pause.js	3561310	3561673	
-index	6165	Vk	pauseHelper24	ui/pause.js	3561679	3561707	
-index	6166	VWt	pauseTable4	ui/pause.js	3561708	3561787	
-index	6167	YWt	pauseHelper25	ui/pause.js	3561788	3563180	
-index	6168	KWt	pauseHelper26	ui/pause.js	3563180	3565926	
-index	6169	jWt	PauseController1	ui/pause.js	3565926	3566371	
-index	6170	mE	resultsLimit1	ui/results.js	3566377	3566383	
-index	6171	gE	resultsLimit2	ui/results.js	3566384	3566388	
-index	6172	WY	resultsLimit3	ui/results.js	3566389	3566395	
-index	6173	zp	resultsSettings1	ui/results.js	3566396	3566562	
-index	6174	sot	resultsHelper1	ui/results.js	3566563	3566621	
-index	6175	ZWt	resultsResult1	ui/results.js	3566622	3566822	
-index	6176	qY	resultsResult2	ui/results.js	3566823	3566921	
-index	6177	fS	resultsSettings2	ui/results.js	3566922	3566976	
-index	6178	JWt	resultsHelper2	ui/results.js	3566977	3567001	
-index	6179	QWt	ResultsController1	ui/results.js	3567006	3571533	
-index	6180	tqt	resultsHelper3	ui/results.js	3571534	3571729	
-index	6181	Yk	resultsSettings3	ui/results.js	3571735	3571844	
-index	6182	eqt	resultsSettings4	ui/results.js	3571845	3572458	
-index	6183	sqt	resultsSettings5	ui/results.js	3572459	3572796	
-index	6184	XY	resultsSettings6	ui/results.js	3572797	3573033	
-index	6185	not	resultsText1	ui/results.js	3573034	3573059	
-index	6186	iot	resultsHelper4	ui/results.js	3573060	3573104	
-index	6187	oot	resultsHelper5	ui/results.js	3573105	3573154	
-index	6188	_N	resultsHelper6	ui/results.js	3573155	3573193	
-index	6189	j2	resultsHelper7	ui/results.js	3573194	3573216	
-index	6190	nqt	resultsSettings7	ui/results.js	3573217	3576519	
-index	6191	iqt	resultsHelper8	ui/results.js	3576520	3576570	
-index	6192	oqt	resultsHelper9	ui/results.js	3576571	3576607	
-index	6193	VY	resultsHelper10	ui/results.js	3576608	3577537	
-index	6194	YY	resultsHelper11	ui/results.js	3577543	3577712	
-index	6195	LN	resultsHelper12	ui/results.js	3577713	3577752	
-index	6196	KY	resultsHelper13	ui/results.js	3577753	3577958	
-index	6197	aqt	resultsHelper14	ui/results.js	3577964	3578015	
-index	6198	rqt	resultsTable1	ui/results.js	3578016	3578359	
-index	6199	lqt	resultsTable2	ui/results.js	3578360	3578485	
-index	6200	hqt	resultsHelper15	ui/results.js	3578486	3578782	
-index	6201	jY	resultsHelper16	ui/results.js	3578788	3578883	
-index	6202	cqt	resultsLimit4	ui/results.js	3578884	3578891	
-index	6203	dqt	resultsHelper17	ui/results.js	3578892	3579261	
-index	6204	uqt	resultsHelper18	ui/results.js	3579261	3579671	
-index	6205	fqt	resultsHelper19	ui/results.js	3579671	3580588	
-index	6206	pqt	resultsHelper20	ui/results.js	3580588	3581004	
-index	6207	pS	resultsText2	ui/results.js	3581008	3581018	
-index	6208	mqt	resultsHelper21	ui/results.js	3581019	3585250	
-index	6209	gqt	ResultsController2	ui/results.js	3585250	3587134	
+index	6124	ts	classNames	ui/shared/styles.js	3550249	3550287	
+index	6125	Sn	cssVariables	ui/shared/styles.js	3550288	3550295	
+index	6126	y1	InputGlyph	ui/shared/controls.js	3550296	3550434	
+index	6127	jit	ActionHints	ui/shared/controls.js	3550434	3550865	
+index	6128	V0	MenuButton	ui/shared/controls.js	3550865	3551167	
+index	6129	Rn	OptionRow	ui/shared/options.js	3551167	3551845	19
+index	6130	eh	toggleOptions	ui/shared/options.js	3551851	3551892	
+index	6131	Cc	SliderRow	ui/shared/options.js	3551893	3552897	19
+index	6132	Zit	TabStrip	ui/shared/tabs.js	3552897	3553202	
+index	6133	Sg	cycleSelection	ui/shared/tabs.js	3553208	3553269	
+index	6134	RN	ratingNames	ui/shared/ratings.js	3553270	3553437	
+index	6135	kf	crewForAthlete	ui/shared/ratings.js	3553438	3553473	
+index	6136	w4	athleteAccent	ui/shared/ratings.js	3553474	3553562	
+index	6137	Jit	formatHeight	ui/shared/ratings.js	3553563	3553589	
+index	6138	Mf	AthletePortrait	ui/shared/athletes.js	3553590	3554297	9
+index	6139	OWt	RatingBars	ui/shared/athletes.js	3554297	3554647	
+index	6140	AN	AnimatedCount	ui/shared/counter.js	3554647	3555043	
+index	6141	UR	ConfirmDialog	ui/shared/confirmation.js	3555043	3555470	
+index	6142	UY	menuWordScale	ui/shared/words.js	3555476	3555517	
+index	6143	r3	WordMenu	ui/shared/words.js	3555518	3556462	6
+index	6144	Qit	usePlayback	ui/music/playback.js	3556462	3556630	
+index	6145	NWt	songLabelMilliseconds	ui/music/playback.js	3556636	3556643	
+index	6146	FWt	suppressedSongScreens	ui/music/playback.js	3556644	3556707	
+index	6147	TN	NowPlaying	ui/music/playback.js	3556708	3557144	
+index	6148	BWt	ChooseMusic	ui/music/playback.js	3557144	3557628	
+index	6149	UWt	creditDomain	ui/music/credits.js	3557634	3557686	
+index	6150	HWt	licenseLinks	ui/music/credits.js	3557687	3557814	
+index	6151	HY	CreditLink	ui/music/credits.js	3557815	3557900	
+index	6152	GWt	MusicCredits	ui/music/credits.js	3557901	3558343	19
+index	6153	$P	pauseActions	ui/match/pause/actions.js	3558349	3558367	
+index	6154	GY	matchingTrickNames	ui/match/pause/moves.js	3558368	3558429	
+index	6155	pE	MoveKeys	ui/match/pause/moves.js	3558430	3558537	
+index	6156	Xk	TrickDirection	ui/match/pause/moves.js	3558538	3558719	
+index	6157	$Wt	attackControls	ui/match/pause/moves.js	3558720	3559164	
+index	6158	WWt	defenseControls	ui/match/pause/moves.js	3559165	3559556	
+index	6159	qWt	MoveList	ui/match/pause/moves.js	3559557	3560677	
+index	6160	tot	MatchOverlayProvider	ui/match/pause/overlay.js	3560683	3560744	8
+index	6161	eot	OverlayScope	ui/match/pause/overlay.js	3560745	3561238	
+index	6162	$Y	isPausePage	ui/match/pause/reasons.js	3561244	3561288	
+index	6163	WP	pauseBlurReason	ui/match/pause/reasons.js	3561289	3561309	
+index	6164	XWt	describePause	ui/match/pause/reasons.js	3561310	3561673	
+index	6165	Vk	percentLabel	ui/match/pause/settings.js	3561679	3561707	
+index	6166	VWt	speechOptions	ui/match/pause/settings.js	3561708	3561787	
+index	6167	YWt	PauseSettings	ui/match/pause/settings.js	3561788	3563180	
+index	6168	KWt	PauseMenu	ui/match/pause/menu.js	3563180	3565926	
+index	6169	jWt	PauseController	ui/match/pause/menu.js	3565926	3566371	
+index	6170	mE	commentaryRailInset	ui/hud/commentary-banner.js	3566377	3566383	
+index	6171	gE	maxCalloutLines	ui/hud/commentary-banner.js	3566384	3566388	
+index	6172	WY	microphoneWidth	ui/hud/commentary-banner.js	3566389	3566395	
+index	6173	zp	microphoneIcon	ui/hud/commentary-banner.js	3566396	3566562	
+index	6174	sot	stepKeyframes	ui/hud/commentary-banner.js	3566563	3566621	
+index	6175	ZWt	microphonePop	ui/hud/commentary-banner.js	3566622	3566822	
+index	6176	qY	microphoneBlink	ui/hud/commentary-banner.js	3566823	3566921	
+index	6177	fS	perforatedRule	ui/hud/commentary-banner.js	3566922	3566976	
+index	6178	JWt	spokenLineSeconds	ui/hud/commentary-banner.js	3566977	3567001	
+index	6179	QWt	CommentaryBanner	ui/hud/commentary-banner.js	3567006	3571533	
+index	6180	tqt	shouldHoldCommentary	ui/hud/high-stakes.js	3571534	3571729	
+index	6181	Yk	masthead	ui/match/results/stories.js	3571735	3571844	
+index	6182	eqt	headlinePatterns	ui/match/results/stories.js	3571845	3572458	
+index	6183	sqt	postgameLines	ui/match/results/stories.js	3572459	3572796	
+index	6184	XY	awardLabels	ui/match/results/stories.js	3572797	3573033	
+index	6185	not	alternateAwardLabel	ui/match/results/stories.js	3573034	3573059	
+index	6186	iot	awardLabel	ui/match/results/stories.js	3573060	3573104	
+index	6187	oot	fillHeadline	ui/match/results/stories.js	3573105	3573154	
+index	6188	_N	filterHeadlines	ui/match/results/stories.js	3573155	3573193	
+index	6189	j2	scoreAward	ui/match/results/stories.js	3573194	3573216	
+index	6190	nqt	awardCategories	ui/match/results/stories.js	3573217	3576519	
+index	6191	iqt	occurrences	ui/match/results/stories.js	3576520	3576570	
+index	6192	oqt	capitalizeStory	ui/match/results/stories.js	3576571	3576607	
+index	6193	VY	giveAwards	ui/match/results/stories.js	3576608	3577537	
+index	6194	YY	nightFromStats	ui/match/results/stories.js	3577543	3577712	
+index	6195	LN	chooseLine	ui/match/results/stories.js	3577713	3577752	
+index	6196	KY	writeHeadline	ui/match/results/stories.js	3577753	3577958	
+index	6197	aqt	closingLine	ui/match/results/stories.js	3577964	3578015	
+index	6198	rqt	charges	ui/match/results/bill.js	3578016	3578359	
+index	6199	lqt	voiceCharges	ui/match/results/bill.js	3578360	3578485	
+index	6200	hqt	calculateBill	ui/match/results/bill.js	3578486	3578782	
+index	6201	jY	formatBill	ui/match/results/bill.js	3578788	3578883	
+index	6202	cqt	resultLockMs	ui/match/results/choices.js	3578884	3578891	
+index	6203	dqt	fitWinnerName	ui/match/results/choices.js	3578892	3579261	
+index	6204	uqt	resultChoices	ui/match/results/choices.js	3579261	3579671	
+index	6205	fqt	AnnouncerBill	ui/match/results/front.js	3579671	3580588	
+index	6206	pqt	FrontPage	ui/match/results/front.js	3580588	3581004	
+index	6207	pS	lastResultPage	ui/match/results/screen.js	3581008	3581018	
+index	6208	mqt	ResultsScreen	ui/match/results/screen.js	3581019	3585250	
+index	6209	gqt	ResultsController	ui/match/results/screen.js	3585250	3587134	
 index	6210	mS	tutorialApp	ui/hud/lesson.js	3587138	3587145	
 index	6211	gS	tutorialRoot	ui/hud/lesson.js	3587146	3587153	
 index	6212	Jh	tutorialCard	ui/hud/lesson.js	3587154	3587161	
@@ -6134,43 +6134,43 @@ index	6343	mot	siteUrl	online/invites.js	3644110	3644185	112
 index	6344	got	canShareRoom	online/invites.js	3644186	3644215	112
 index	6345	fK	shareLink	online/invites.js	3644216	3644429	112
 index	6346	wot	ShareButton	online/invites.js	3644430	3644571	112
-index	6347	EXt	matchupLimit1	ui/pickup/matchup.js	3644572	3644577	
-index	6348	CXt	matchupLimit2	ui/pickup/matchup.js	3644578	3644585	
-index	6349	IXt	matchupLimit3	ui/pickup/matchup.js	3644586	3644594	
-index	6350	PXt	matchupHelper1	ui/pickup/matchup.js	3644595	3644853	
-index	6351	zXt	matchupHelper2	ui/pickup/matchup.js	3644853	3645238	
-index	6352	DXt	matchupHelper3	ui/pickup/matchup.js	3645238	3646069	
-index	6353	IN	draftHelper1	ui/pickup/draft.js	3646075	3646114	
-index	6354	wc	draftHelper2	ui/pickup/draft.js	3646115	3646167	
-index	6355	bot	draftHelper3	ui/pickup/draft.js	3646168	3646292	
-index	6356	Jk	draftHelper4	ui/pickup/draft.js	3646292	3646428	
-index	6357	pu	draftHelper5	ui/pickup/draft.js	3646434	3646481	
-index	6358	pK	draftHelper6	ui/pickup/draft.js	3646482	3646689	
-index	6359	OXt	draftHelper7	ui/pickup/draft.js	3646689	3646830	
-index	6360	yot	draftHelper8	ui/pickup/draft.js	3646830	3647236	
-index	6361	mK	draftHelper9	ui/pickup/draft.js	3647236	3647340	
-index	6362	Qk	draftTable1	ui/pickup/draft.js	3647346	3647446	
-index	6363	gK	draftLimit1	ui/pickup/draft.js	3647447	3647454	
-index	6364	xot	draftLimit2	ui/pickup/draft.js	3647455	3647460	
-index	6365	NXt	draftHelper10	ui/pickup/draft.js	3647461	3653775	
-index	6366	FXt	draftHelper11	ui/pickup/draft.js	3653775	3653898	
-index	6367	BXt	draftHelper12	ui/pickup/draft.js	3653898	3654638	
-index	6368	UXt	draftLimit3	ui/pickup/draft.js	3654644	3654649	
-index	6369	wK	preloadedCourtImages	ui/pickup/draft.js	3654650	3654655	98
-index	6370	f7	matchupCache	ui/pickup/sides.js	3654660	3654667	98
-index	6371	HXt	defaultRivals	ui/pickup/sides.js	3654674	3654702	98
-index	6372	vot	chooseMatchup	ui/pickup/sides.js	3654703	3654954	98
-index	6373	PN	SideSelection	ui/pickup/sides.js	3654955	3655178	98
-index	6374	GXt	TeamSelection	ui/pickup/sides.js	3655178	3659778	98
+index	6347	EXt	maxPregameDuels	modes/pickup/draft/rivalry.js	3644572	3644577	
+index	6348	CXt	openingDuelDelayMs	modes/pickup/draft/rivalry.js	3644578	3644585	
+index	6349	IXt	duelIntervalMs	modes/pickup/draft/rivalry.js	3644586	3644594	
+index	6350	PXt	choosePregameDuels	modes/pickup/draft/rivalry.js	3644595	3644853	
+index	6351	zXt	PregameBubble	modes/pickup/draft/rivalry.js	3644853	3645238	
+index	6352	DXt	PregameRivalries	modes/pickup/draft/rivalry.js	3645238	3646069	
+index	6353	IN	draftOrder	modes/pickup/draft/order.js	3646075	3646114	
+index	6354	wc	picksForTeam	modes/pickup/draft/order.js	3646115	3646167	
+index	6355	bot	nextDraftTeam	modes/pickup/draft/order.js	3646168	3646292	
+index	6356	Jk	nextDrafter	modes/pickup/draft/order.js	3646292	3646428	
+index	6357	pu	pickedBy	modes/pickup/draft/order.js	3646434	3646481	
+index	6358	pK	lineupForTeam	modes/pickup/draft/order.js	3646482	3646689	
+index	6359	OXt	draftRating	modes/pickup/draft/computer.js	3646689	3646830	
+index	6360	yot	pickComputerAthlete	modes/pickup/draft/computer.js	3646830	3647236	
+index	6361	mK	fillComputerTeam	modes/pickup/draft/computer.js	3647236	3647340	
+index	6362	Qk	positionChoices	modes/pickup/draft/screen.js	3647346	3647446	
+index	6363	gK	pickRevealMs	modes/pickup/draft/screen.js	3647447	3647454	
+index	6364	xot	featuredRosterIndex	modes/pickup/limits.js	3647455	3647460	
+index	6365	NXt	DraftScreen	modes/pickup/draft/screen.js	3647461	3653775	
+index	6366	FXt	pickAtTurn	modes/pickup/draft/order.js	3653775	3653898	
+index	6367	BXt	TeamComparison	modes/pickup/draft/compare.js	3653898	3654638	
+index	6368	UXt	seatsPerSide	modes/pickup/limits.js	3654644	3654649	
+index	6369	wK	preloadedCourtImages	modes/pickup/seats.js	3654650	3654655	98
+index	6370	f7	matchupCache	modes/pickup/seats.js	3654660	3654667	98
+index	6371	HXt	defaultRivals	modes/pickup/seats.js	3654674	3654702	98
+index	6372	vot	chooseMatchup	modes/pickup/seats.js	3654703	3654954	98
+index	6373	PN	SideSelection	modes/pickup/seats.js	3654955	3655178	98
+index	6374	GXt	TeamSelection	modes/pickup/seats.js	3655178	3659778	98
 index	6375	bK	menuOptions	ui/pickup/sides.js	3659784	3660374	98
 index	6376	$Xt	MainMenuScreen	ui/menu.js	3660375	3661441	18
-index	6377	KP	rulesSettings1	ui/pickup/rules.js	3661447	3661546	
-index	6378	WXt	rulesTable1	ui/pickup/rules.js	3661547	3661678	
-index	6379	kot	rulesHelper1	ui/pickup/rules.js	3661679	3661980	
-index	6380	Mot	rulesHelper2	ui/pickup/rules.js	3661980	3663358	
-index	6381	qXt	rulesHelper3	ui/pickup/rules.js	3663358	3664660	
-index	6382	Sot	rulesHelper4	ui/pickup/rules.js	3664660	3665948	
-index	6383	Rot	rulesHelper5	ui/pickup/rules.js	3665948	3667318	
+index	6377	KP	adaptiveChoice	modes/pickup/rules-panel.js	3661447	3661546	
+index	6378	WXt	difficultyHints	modes/pickup/rules-panel.js	3661547	3661678	
+index	6379	kot	describeRules	modes/pickup/rules-panel.js	3661679	3661980	
+index	6380	Mot	RulesPanel	modes/pickup/rules-panel.js	3661980	3663358	
+index	6381	qXt	CourtSelection	modes/pickup/courts.js	3663358	3664660	
+index	6382	Sot	CourtStrip	modes/pickup/courts.js	3664660	3665948	
+index	6383	Rot	AthletePicker	ui/shared/picker.js	3665948	3667318	115
 index	6384	Aot	appearanceLimit1	locker/appearance.js	3667324	3667330	
 index	6385	jP	appearanceTable1	locker/appearance.js	3667331	3667455	
 index	6386	k6	appearanceTable2	locker/appearance.js	3667456	3667650	
@@ -6241,12 +6241,12 @@ index	6449	Uot	getRoomReloadAction	ui/online.js	3693435	3693520	112
 index	6450	wVt	roomPhaseLabels	ui/online.js	3693521	3693608	112
 index	6451	bVt	OnlineDirectoryScreen	ui/online.js	3693609	3698070	112
 index	6452	yVt	NoLinePanel	ui/online.js	3698070	3698719	112
-index	6453	xVt	onlineTable1	ui/online.js	3698725	3698895	
-index	6454	tM	onlineTable2	ui/online.js	3698896	3698943	
-index	6455	vVt	onlineTable3	ui/online.js	3698944	3698961	
-index	6456	kVt	onlineHelper1	ui/online.js	3698962	3709116	
-index	6457	MVt	onlineHelper2	ui/online.js	3709122	3709266	
-index	6458	SVt	onlineHelper3	ui/online.js	3709267	3709594	
+index	6453	xVt	lobbyChatPresets	ui/online.js	3698725	3698895	115
+index	6454	tM	lobbyHostFocusOrder	ui/online.js	3698896	3698943	115
+index	6455	vVt	lobbyTeamZeroLabelWidths	ui/online.js	3698944	3698961	115
+index	6456	kVt	LobbyScreen	ui/online.js	3698962	3709116	115
+index	6457	MVt	formatSpectatorSummary	ui/online.js	3709122	3709266	115
+index	6458	SVt	LobbyCourtPicker	ui/online.js	3709267	3709594	115
 index	6459	RVt	gymSettings1	ui/gym.js	3709600	3709730	
 index	6460	AVt	gymSettings2	ui/gym.js	3709731	3709786	
 index	6461	RK	gymHelper1	ui/gym.js	3709787	3709899	
@@ -6364,7 +6364,7 @@ index	6573	P8	waitForStageFrame	app/frame.js	3803180	3803233	5
 index	6574	TYt	FrameRateCounter	app/frame.js	3803234	3803873	41
 index	6575	XK	resultDelaySeconds	app/timing.js	3803879	3803885	
 index	6576	_Yt	resultSkipSeconds	app/timing.js	3803886	3803893	
-index	6577	LYt	GameApplication	app/application.js	3803894	3818463	98
+index	6577	LYt	GameApplication	app/application.js	3803894	3818463	115
 index	6578	VK	emptyEvents	app/timing.js	3818469	3818474	
 index	6579	EYt	nextFrame	app/timing.js	3818475	3818529	
 land	1	vt	terrainNoise	courts/props/land.js	160	428	
@@ -7112,7 +7112,7 @@ underline	14	S	railOchre	courts/venues/underline.js	820	831
 underline	15	k0	railTeal	courts/venues/underline.js	832	844	
 underline	16	v	railRust	courts/venues/underline.js	845	856	
 underline	17	L0	railMint	courts/venues/underline.js	857	869	
-underline	18	eo	underlineLook	courts/venues/underline.js	870	1303	
+underline	18	eo	underlineLook	courts/venues/underline.js	870	1303	51
 underline	19	Q	gantryColumns	courts/venues/underline.js	1304	1325	
 underline	20	F	frontGantryZ	courts/venues/underline.js	1326	1333	
 underline	21	u	platformZ	courts/venues/underline.js	1334	1341	
@@ -7125,15 +7125,15 @@ underline	27	I	gantryHeight	courts/venues/underline.js	1382	1387
 underline	28	d	paintRailPath	courts/venues/underline.js	1388	1504	
 underline	29	w	discPath	courts/venues/underline.js	1505	1581	
 underline	30	so	offsetRoute	courts/venues/underline.js	1582	1889	
-underline	31	ro	paintSubwayMap	courts/venues/underline.js	1889	3467	
+underline	31	ro	paintSubwayMap	courts/venues/underline.js	1889	3467	51
 underline	32	O	playerStencil	courts/venues/underline.js	3473	3787	
 underline	33	N	pigeonStencil	courts/venues/underline.js	3788	4019	
 underline	34	D	boltStencil	courts/venues/underline.js	4020	4229	
 underline	35	lo	railPosters	courts/venues/underline.js	4230	7178	
 underline	36	no	paintLookupMural	courts/venues/underline.js	7179	8101	
-underline	37	io	paintTrainAds	courts/venues/underline.js	8101	8530	
+underline	37	io	paintTrainAds	courts/venues/underline.js	8101	8530	51
 underline	38	co	paintRailTags	courts/venues/underline.js	8530	9173	
-underline	39	fo	paintDestination	courts/venues/underline.js	9173	9396	
+underline	39	fo	paintDestination	courts/venues/underline.js	9173	9396	51
 underline	40	ho	platformCrowd	courts/venues/underline.js	9402	11127	
 underline	41	A	carLength	courts/venues/underline.js	11128	11134	
 underline	42	x0	trainCars	courts/venues/underline.js	11135	11139	
@@ -7141,19 +7141,19 @@ underline	43	X	trainLength	courts/venues/underline.js	11140	11146
 underline	44	p0	trainSpeed	courts/venues/underline.js	11147	11152	
 underline	45	bo	trainInterval	courts/venues/underline.js	11153	11158	
 underline	46	po	firstTrain	courts/venues/underline.js	11159	11163	
-underline	47	mo	buildTrain	courts/venues/underline.js	11164	13609	
-underline	48	uo	trainHeadlights	courts/venues/underline.js	13609	14325	
+underline	47	mo	buildTrain	courts/venues/underline.js	11164	13609	51
+underline	48	uo	trainHeadlights	courts/venues/underline.js	13609	14325	51
 underline	49	R0	trainLightColor	courts/venues/underline.js	14331	14340	
 underline	50	v0	trainDarkness	courts/venues/underline.js	14341	14353	
-underline	51	yo	buildGantry	courts/venues/underline.js	14354	14960	
-underline	52	Mo	addFootlight	courts/venues/underline.js	14960	15301	
-underline	53	So	buildPlatform	courts/venues/underline.js	15301	17541	
-underline	54	wo	buildStationStreet	courts/venues/underline.js	17541	20448	
-underline	55	ko	buildTracks	courts/venues/underline.js	20448	21199	
-underline	56	Lo	buildStationSteps	courts/venues/underline.js	21199	22567	
-underline	57	xo	buildSoundSystem	courts/venues/underline.js	22567	23644	
-underline	58	Ro	buildRoadBarriers	courts/venues/underline.js	23644	25347	
-underline	59	No	buildUnderline	courts/venues/underline.js	25353	28886	
+underline	51	yo	buildGantry	courts/venues/underline.js	14354	14960	51
+underline	52	Mo	addFootlight	courts/venues/underline.js	14960	15301	51
+underline	53	So	buildPlatform	courts/venues/underline.js	15301	17541	51
+underline	54	wo	buildStationStreet	courts/venues/underline.js	17541	20448	51
+underline	55	ko	buildTracks	courts/venues/underline.js	20448	21199	51
+underline	56	Lo	buildStationSteps	courts/venues/underline.js	21199	22567	51
+underline	57	xo	buildSoundSystem	courts/venues/underline.js	22567	23644	51
+underline	58	Ro	buildRoadBarriers	courts/venues/underline.js	23644	25347	51
+underline	59	No	buildUnderline	courts/venues/underline.js	25353	28886	51
 vehicles	3	v	vehicleCrossSection	courts/props/vehicles.js	148	434	
 vehicles	4	S	addWheel	courts/props/vehicles.js	434	995	
 vehicles	5	_	addFender	courts/props/vehicles.js	995	1320	

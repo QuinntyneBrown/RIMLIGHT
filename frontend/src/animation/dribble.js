@@ -1,7 +1,7 @@
 // Trick tracks, dribble variants and stage poses. See issues 069.
 
 import { elbowBend, headPitch, hipX, hipY, hipZ, keyframe, leftArm, makePose, mirroredKeys, motionClamp, motionLerp, motionSmoothstep, pelvisPitch, pelvisRoll, pelvisYaw, rightArm, sampleKeyframes, shoulderSpread, spinePitch, spineRoll, spineYaw, toRadians, wristRoll, wristYaw } from '../motion/decoder.js'
-import { finishesHelper163, finishesHelper164, finishesHelper165, finishesHelper166, finishesHelper167, finishesHelper168, finishesHelper169, finishesHelper170, finishesHelper171, finishesHelper172, finishesHelper173, finishesHelper53, finishesHelper54, finishesHelper55, finishesHelper56, finishesHelper62, finishesHelper84, finishesSettings48 } from './finishes.js'
+import { finishesHelper150, finishesHelper151, finishesHelper152, finishesHelper153, finishesHelper154, finishesHelper155, finishesHelper156, finishesHelper157, finishesHelper158, finishesHelper159, finishesHelper160, finishesHelper50, finishesHelper51, finishesHelper52, finishesHelper53, finishesHelper59, finishesHelper81, finishesSettings46 } from './finishes.js'
 import { ballArcKey, ballBounceKey, ballKey, ballRollKey, beardTarget, beltTargets, bothHands, bothSides, browTarget, chestTarget, chinTarget, claspTargets, closedHands, compileBallPath, createSparsePoseClip, fingertipKey, foldedHandTargets, glassesTarget, headbandTargets, heldBallKey, highHipTargets, kneeTargets, lapelTargets, lowHipTargets, mirrorTouchTarget, offeringTargets, pairedArms, pocketRoutine, recordingKeys, relaxedArms, relaxedPose, shirtTargets, signatureCelebration, stanceSteps, templeTargets, touchWindow, weightLeft, weightRight, wristTarget } from './poses.js'
 import { contactsHelper1, contactsHelper2, createScriptedStep } from './contacts.js'
 import { alleyOops, brokenAnkles, diveWindow, dunkDecisionTime, dunks, emoteIndex, jumpShots, knockedDown, layups, pickupWindow, shoveWindow, skyBlock, standingBlock, stealWindow, trickIndex, tricks } from '../catalog/moves.js'
@@ -24,7 +24,7 @@ const dribbleHelper6 = value => Math.max(motionSmoothstep(1, 4, value.chain), va
 const dribbleHelper7 = (first, second) => first.foot < 0 ? 0 : Math.cos((first.foot + second * motionLerp(1.25, 1.65, motionSmoothstep(2.5, 6.5, first.speed)) + .02) * Math.PI * 2);
 const dribbleHelper8 = (x, y, z, w) => x.chain > 1 && x.after.startsWith(y) ? z : w;
 // Use the exit sign for the lead foot and retime the authored right-to-left crossover to bounce at 0.102 seconds and reach the left hand at 0.170 seconds.
-const buildCrossoverPose = exitSign => finishesHelper173("cross", exitSign, [keyframe(0, {
+const buildCrossoverPose = exitSign => finishesHelper160("cross", exitSign, [keyframe(0, {
   hip: [-6 * exitSign, -13, -2],
   pel: [16, -14 * exitSign, -13 * exitSign],
   sp: [10, -16, -11 * exitSign],
@@ -47,7 +47,7 @@ const buildCrossoverPose = exitSign => finishesHelper173("cross", exitSign, [key
 }), keyframe(.2, {
   hip: [9 * exitSign, -15, 1],
   pel: [14, 16 * exitSign, 24 * exitSign],
-  ...finishesSettings48
+  ...finishesSettings46
 }, "out"), keyframe(.225, {
   sp: [7, 21, 15 * exitSign],
   hd: [-2, 12 * exitSign, -6 * exitSign]
@@ -71,12 +71,12 @@ const buildCrossoverPose = exitSign => finishesHelper173("cross", exitSign, [key
   n: [-.75, .75, -.2]
 }), ballArcKey(.054, [-22.5, 31.5, 20.5]), ballBounceKey(.096, -6.5, 26), ballKey(.16, "L", [8, 34, 27], {
   m: [.8, .65, -.2]
-}), ...finishesHelper172("L", .16, [16.5, 46, 19.5], [24, 50.5, 17], [26.5, 16.5])], {
+}), ...finishesHelper159("L", .16, [16.5, 46, 19.5], [24, 50.5, 17], [26.5, 16.5])], {
   face: "focus",
-  steps: [finishesHelper169(exitSign, .02, .17, 26, 5, 16, 5), finishesHelper170(exitSign, .165, .34, -10, -4, -8, 5)],
+  steps: [finishesHelper156(exitSign, .02, .17, 26, 5, 16, 5), finishesHelper157(exitSign, .165, .34, -10, -4, -8, 5)],
   suits: (first, second) => dribbleHelper1(first, 1.1, 1, .5) * (1 - .8 * dribbleHelper2(second))
 });
-const dribbleHelper9 = value => finishesHelper173("cross:snap", value, [keyframe(0, {
+const dribbleHelper9 = value => finishesHelper160("cross:snap", value, [keyframe(0, {
   hip: [-1 * value, -19, 1],
   pel: [15, -2 * value, -4 * value],
   sp: [11, -12, -5 * value],
@@ -128,12 +128,12 @@ const dribbleHelper9 = value => finishesHelper173("cross:snap", value, [keyframe
   n: [-.8, .65, -.15]
 }), ballArcKey(.052, [-22.5, 26.5, 30.5]), ballBounceKey(.096, -6.5, 38), ballKey(.16, "L", [14.5, 32.5, 34.5], {
   m: [.8, .6, -.15]
-}), ...finishesHelper172("L", .16, [20.5, 31.5, 22.5], [29.5, 39.5, 21.5], [28, 21.5])], {
+}), ...finishesHelper159("L", .16, [20.5, 31.5, 22.5], [29.5, 39.5, 21.5], [28, 21.5])], {
   face: "grit",
-  steps: [createScriptedStep("L", 0, .1, 19, 5, 24, 3), createScriptedStep("R", .012, .11, -18, 3, -26, 3), finishesHelper169(value, .18, .31, 21, 8, 14, 4), finishesHelper170(value, .172, .342, -12, -3, -10, 4)],
+  steps: [createScriptedStep("L", 0, .1, 19, 5, 24, 3), createScriptedStep("R", .012, .11, -18, 3, -26, 3), finishesHelper156(value, .18, .31, 21, 8, 14, 4), finishesHelper157(value, .172, .342, -12, -3, -10, 4)],
   suits: (first, second) => dribbleHelper5(second, "snap") * dribbleHelper3(second) * dribbleHelper1(first, 1.1, .7, .3) * (.7 + 1.1 * first.oppNear) * (first.chain > 2 ? .7 : 1.2)
 });
-const dribbleHelper10 = value => finishesHelper173("cross:skate", value, [keyframe(0, {
+const dribbleHelper10 = value => finishesHelper160("cross:skate", value, [keyframe(0, {
   hip: [-7 * value, -10, 0],
   pel: [16, -14 * value, -14 * value],
   sp: [10, -20, -13 * value],
@@ -189,10 +189,10 @@ const dribbleHelper10 = value => finishesHelper173("cross:skate", value, [keyfra
   m: [.2, 1, -.1]
 })], {
   face: [[0, "smug"]],
-  steps: [finishesHelper169(value, 0, .17, 32, 5, 24, 6), finishesHelper170(value, .27, .43, -12, -5, -10, 6)],
+  steps: [finishesHelper156(value, 0, .17, 32, 5, 24, 6), finishesHelper157(value, .27, .43, -12, -5, -10, 6)],
   suits: (first, second) => dribbleHelper5(second, "skate") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, .9, 1.1, .5) * (.3 + .9 * dribbleHelper4(second) + 1.1 * dribbleHelper6(first)) * (1 - first.tired * .5)
 });
-const dribbleHelper11 = value => finishesHelper173("cross:split", value, [keyframe(0, {
+const dribbleHelper11 = value => finishesHelper160("cross:split", value, [keyframe(0, {
   hip: [-1.5 * value, -10, 0],
   pel: [16, -6 * value, -4 * value],
   sp: [12, -10, -4 * value],
@@ -227,7 +227,7 @@ const dribbleHelper11 = value => finishesHelper173("cross:split", value, [keyfra
 }, "hit"), keyframe(.26, {
   hip: [7 * value, -14, 2],
   pel: [18, 15 * value, 18 * value],
-  ...finishesSettings48,
+  ...finishesSettings46,
   lc: [0, 2]
 }, "out"), keyframe(.282, {
   sp: [9, 17, 11 * value],
@@ -246,13 +246,13 @@ const dribbleHelper11 = value => finishesHelper173("cross:split", value, [keyfra
   n: [-.75, .7, -.2]
 }), ballArcKey(.055, [-17.5, 49.5, 24]), ballBounceKey(.096, -2.5, 41), ballKey(.16, "L", [16, 26.5, 32], {
   m: [.8, .65, -.15]
-}), ...finishesHelper172("L", .16, [22.5, 40, 17.5], [24, 49, 23], [36.5, 28.5])], {
+}), ...finishesHelper159("L", .16, [22.5, 40, 17.5], [24, 49, 23], [36.5, 28.5])], {
   face: "focus",
   beats: [.165],
-  steps: [createScriptedStep("L", 0, .155, 20, 5, 20, 13, 60), createScriptedStep("R", .012, .16, -19, 1, -20, 13, 60), finishesHelper169(value, .2, .34, 22, 13, 10, 5), finishesHelper170(value, .24, .4, -10, -2, -6, 5)],
+  steps: [createScriptedStep("L", 0, .155, 20, 5, 20, 13, 60), createScriptedStep("R", .012, .16, -19, 1, -20, 13, 60), finishesHelper156(value, .2, .34, 22, 13, 10, 5), finishesHelper157(value, .24, .4, -10, -2, -6, 5)],
   suits: (first, second) => dribbleHelper5(second, "split") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1, 1.3, .3) * (first.chain < 2 ? 1.3 : .7) * (.6 + .6 * second.style.bounce) * (1 - first.tired * .8)
 });
-const dribbleHelper12 = value => finishesHelper173("cross:flow", value, [keyframe(0, {
+const dribbleHelper12 = value => finishesHelper160("cross:flow", value, [keyframe(0, {
   hip: [-7 * value, -15, -3],
   pel: [19, -18 * value, -13 * value],
   sp: [14, -28, -9 * value],
@@ -301,12 +301,12 @@ const dribbleHelper12 = value => finishesHelper173("cross:flow", value, [keyfram
   n: [-.85, .55, -.2]
 }), ballArcKey(.052, [-19.5, 27.5, 27]), ballBounceKey(.096, -2, 26), ballKey(.16, "L", [11, 38, 32], {
   m: [.8, .6, -.1]
-}), ...finishesHelper172("L", .16, [21.5, 40.5, 23.5], [24, 44.5, 20.5], [32, 21])], {
+}), ...finishesHelper159("L", .16, [21.5, 40.5, 23.5], [24, 44.5, 20.5], [32, 21])], {
   face: "focus",
-  steps: [finishesHelper169(value, .01, .16, 27, 7, 18, 4), finishesHelper170(value, .172, .342, -11, -4, -8, 4)],
+  steps: [finishesHelper156(value, .01, .16, 27, 7, 18, 4), finishesHelper157(value, .172, .342, -11, -4, -8, 4)],
   suits: (first, second) => (1 - dribbleHelper2(second)) * dribbleHelper8(first, "back", 3, dribbleHelper8(first, "cross", .8, 0)) * dribbleHelper1(first, 1, 1, .5)
 });
-const dribbleHelper13 = value => finishesHelper173("cross:stride", value, [keyframe(0, {
+const dribbleHelper13 = value => finishesHelper160("cross:stride", value, [keyframe(0, {
   hip: [-3 * value, -8, 0],
   pel: [20, -8 * value, -9 * value],
   sp: [13, -14, -8 * value],
@@ -362,7 +362,7 @@ const dribbleHelper13 = value => finishesHelper173("cross:stride", value, [keyfr
   face: "focus",
   suits: (first, second) => dribbleHelper1(first, 0, .9, 3) * (1 - .6 * dribbleHelper2(second))
 });
-const dribbleHelper14 = value => finishesHelper173("cross:careful", value, [keyframe(0, {
+const dribbleHelper14 = value => finishesHelper160("cross:careful", value, [keyframe(0, {
   hip: [-3 * value, -4, -1],
   pel: [12, -6 * value, -5 * value],
   sp: [20, -9, -4 * value],
@@ -407,12 +407,12 @@ const dribbleHelper14 = value => finishesHelper173("cross:careful", value, [keyf
   n: [-.7, .75, -.2]
 }), ballArcKey(.052, [-19, 46, 19]), ballBounceKey(.096, -6, 34.5), ballKey(.16, "L", [13, 32.5, 28.5], {
   m: [.8, .65, -.15]
-}), ...finishesHelper172("L", .16, [22, 47.5, 17], [23.5, 44.5, 16.5], [21, 18])], {
+}), ...finishesHelper159("L", .16, [22, 47.5, 17], [23.5, 44.5, 16.5], [21, 18])], {
   face: "focus",
-  steps: [finishesHelper169(value, .02, .18, 21, 4, 12, 4), finishesHelper170(value, .152, .332, -12, -2, -8, 4)],
+  steps: [finishesHelper156(value, .02, .18, 21, 4, 12, 4), finishesHelper157(value, .152, .332, -12, -2, -8, 4)],
   suits: (first, second) => 3.2 * dribbleHelper2(second) * dribbleHelper1(first, 1.2, 1, .6) * dribbleHelper5(second, "careful")
 });
-const dribbleHelper15 = value => finishesHelper173("cross:shove", value, [keyframe(0, {
+const dribbleHelper15 = value => finishesHelper160("cross:shove", value, [keyframe(0, {
   hip: [-6 * value, -9, 0],
   pel: [16, -10 * value, -14 * value],
   sp: [11, -20, -9 * value],
@@ -460,13 +460,13 @@ const dribbleHelper15 = value => finishesHelper173("cross:shove", value, [keyfra
   n: [-.7, .75, -.2]
 }), ballArcKey(.052, [-20.5, 33.5, 25.5]), ballBounceKey(.096, 1.5, 34), ballKey(.16, "L", [16.5, 34, 30.5], {
   m: [.8, .65, -.15]
-}), ...finishesHelper172("L", .16, [20.5, 42.5, 21], [25, 46, 20.5], [31, 21])], {
+}), ...finishesHelper159("L", .16, [20.5, 42.5, 21], [25, 46, 20.5], [31, 21])], {
   face: "grit",
   beats: [.185],
-  steps: [finishesHelper169(value, .02, .17, 27, 6, 20, 9), finishesHelper170(value, .162, .352, -13, -3, -10, 5)],
+  steps: [finishesHelper156(value, .02, .17, 27, 6, 20, 9), finishesHelper157(value, .162, .352, -13, -3, -10, 5)],
   suits: (first, second) => 3 * dribbleHelper2(second) * dribbleHelper1(first, .8, 1.2, 1) * dribbleHelper5(second, "shove") * (.6 + .6 * second.style.heavy + .4 * first.oppNear)
 });
-const dribbleHelper16 = value => finishesHelper173("cross:sway", value, [keyframe(0, {
+const dribbleHelper16 = value => finishesHelper160("cross:sway", value, [keyframe(0, {
   hip: [-5 * value, -6, 0],
   pel: [5, -12 * value, -3 * value],
   sp: [4, -16, -10 * value],
@@ -519,10 +519,10 @@ const dribbleHelper16 = value => finishesHelper173("cross:sway", value, [keyfram
   m: [.2, 1, -.1]
 })], {
   face: "smug",
-  steps: [finishesHelper169(value, .03, .2, 22, 6, 18, 4), finishesHelper170(value, .172, .362, -9, 3, -8, 4)],
+  steps: [finishesHelper156(value, .03, .2, 22, 6, 18, 4), finishesHelper157(value, .172, .362, -9, 3, -8, 4)],
   suits: (first, second) => dribbleHelper5(second, "sway") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1.1, .7, 0) * (.5 + .8 * first.tired + (second.style.idle === "cool" || second.style.idle === "loose" ? .7 : 0)) * (1 - .7 * first.oppNear) * (first.chain > 1 ? .6 : 1)
 });
-const dribbleHelper17 = value => finishesHelper173("legs", value, [keyframe(0, {
+const dribbleHelper17 = value => finishesHelper160("legs", value, [keyframe(0, {
   hip: [-3 * value, -13, -2],
   pel: [15, -30, -8 * value],
   sp: [10, -6, -6 * value],
@@ -544,7 +544,7 @@ const dribbleHelper17 = value => finishesHelper173("legs", value, [keyframe(0, {
 }), keyframe(.23, {
   hip: [8 * value, -14, 0],
   pel: [15, 16 * value, 20 * value],
-  ...finishesSettings48
+  ...finishesSettings46
 }, "out"), keyframe(.255, {
   sp: [8, 19, 13 * value],
   hd: [-2, 12 * value, -4 * value]
@@ -568,13 +568,13 @@ const dribbleHelper17 = value => finishesHelper173("legs", value, [keyframe(0, {
   n: [-.65, .65, .4]
 }), ballArcKey(.06, [-12, 31, 22]), ballBounceKey(.114, 0, -1), ballKey(.19, "L", [18, 32, -13], {
   m: [.8, .5, -.4]
-}), ...finishesHelper172("L", .19, [24, 45, 1], [25, 43, 13], [26, 19], [.7, .75, -.15])], {
+}), ...finishesHelper159("L", .19, [24, 45, 1], [25, 43, 13], [26, 19], [.7, .75, -.15])], {
   face: "focus",
   steps: value > 0 ? [createScriptedStep("L", 0, .1, 15, 18, 20, 4), createScriptedStep("R", .02, .112, -15, -20, -34, 3, 34, 0, 0, 20), createScriptedStep("L", .18, .32, 25, 6, 12, 5), createScriptedStep("R", .24, .42, -10, -3, -8, 5)] : [createScriptedStep("R", 0, .09, -18, -19, -34, 4, 34, 0, 0, 20), createScriptedStep("L", .015, .105, 12, 19, 18, 4), createScriptedStep("R", .17, .31, -25, -4, -16, 5), createScriptedStep("L", .3, .45, 11, 5, 6, 5)],
   suits: (first, second) => dribbleHelper1(first, 1.1, 1, .3) * (1 - .5 * dribbleHelper2(second))
 });
 // Bounce the ball between the legs at 0.114 seconds, catch it with the left hand at 0.19 seconds and vary the landing steps with the exit direction.
-const buildBetweenLegsHopPose = exitSign => finishesHelper173("legs:hop", exitSign, [keyframe(0, {
+const buildBetweenLegsHopPose = exitSign => finishesHelper160("legs:hop", exitSign, [keyframe(0, {
   hip: [0, -10, 0],
   pel: [17, -22, 0],
   sp: [12, -4, 0],
@@ -614,7 +614,7 @@ const buildBetweenLegsHopPose = exitSign => finishesHelper173("legs:hop", exitSi
 }), keyframe(.3, {
   hip: [7 * exitSign, -16, 1],
   pel: [19, 13 * exitSign, 17 * exitSign],
-  ...finishesSettings48,
+  ...finishesSettings46,
   lc: [0, 0],
   L: [-21, 66, 15, 118]
 }, "hit"), keyframe(.32, {
@@ -633,13 +633,13 @@ const buildBetweenLegsHopPose = exitSign => finishesHelper173("legs:hop", exitSi
   n: [-.65, .65, .4]
 }), ballArcKey(.06, [-12, 34, 22]), ballBounceKey(.114, -1, 1), ballKey(.19, "L", [19, 35, -10], {
   m: [.8, .5, -.4]
-}), ...finishesHelper172("L", .19, [24, 52, 1], [26, 48, 13], [26, 19], [.7, .75, -.15])], {
+}), ...finishesHelper159("L", .19, [24, 52, 1], [26, 48, 13], [26, 19], [.7, .75, -.15])], {
   face: "focus",
   beats: [.135],
   steps: exitSign > 0 ? [createScriptedStep("L", 0, .13, 14, 20, 20, 9), createScriptedStep("R", .012, .135, -15, -20, -34, 9, 34, 0, 0, 16), createScriptedStep("L", .165, .29, 23, 0, 14, 8), createScriptedStep("R", .175, .3, -11, 9, -8, 8)] : [createScriptedStep("L", 0, .13, 14, 20, 20, 9), createScriptedStep("R", .012, .135, -15, -20, -34, 9, 34, 0, 0, 16), createScriptedStep("R", .165, .29, -23, 6, -14, 8), createScriptedStep("L", .175, .3, 11, -5, 8, 8)],
   suits: (first, second) => dribbleHelper5(second, "hop") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1.1, 1.1, .2) * (.4 + .8 * second.style.bounce) * (1 - first.tired * .8) * (1 - second.style.heavy * .6)
 });
-const dribbleHelper18 = value => finishesHelper173("legs:knee", value, [keyframe(0, {
+const dribbleHelper18 = value => finishesHelper160("legs:knee", value, [keyframe(0, {
   hip: [-4, -5, -1],
   pel: [4, -8, -6],
   sp: [4, -10, 7],
@@ -678,7 +678,7 @@ const dribbleHelper18 = value => finishesHelper173("legs:knee", value, [keyframe
 }), keyframe(.31, {
   hip: [6 * value, -10, 2],
   pel: [14, 12 * value, 13 * value],
-  ...finishesSettings48,
+  ...finishesSettings46,
   lc: [0, 0],
   L: [2, 41, -32, 63]
 }, "out"), keyframe(.33, {
@@ -697,12 +697,12 @@ const dribbleHelper18 = value => finishesHelper173("legs:knee", value, [keyframe
   n: [-.8, .6, 0]
 }), ballArcKey(.067, [-13.5, 37, 15.5]), ballBounceKey(.114, -1, 10.5), ballKey(.19, "L", [22, 24.5, -6], {
   m: [.85, .5, -.1]
-}), ...finishesHelper172("L", .19, [24.5, 44, 3], [27.5, 44.5, 14], [26, 17], [.75, .7, 0])], {
+}), ...finishesHelper159("L", .19, [24.5, 44, 3], [27.5, 44.5, 14], [26, 17], [.75, .7, 0])], {
   face: "smug",
   steps: value > 0 ? [createScriptedStep("L", 0, .26, 20, 9, 10, 30), createScriptedStep("R", .28, .44, -10, -2, -8, 6)] : [createScriptedStep("L", 0, .24, 9, 11, 4, 30), createScriptedStep("R", .22, .38, -23, 4, -12, 6)],
   suits: (first, second) => dribbleHelper5(second, "knee") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1, .8, 0) * (.25 + .8 * dribbleHelper4(second) + 1.2 * dribbleHelper6(first)) * (1 - .7 * first.oppNear)
 });
-const dribbleHelper19 = value => finishesHelper173("legs:pull", value, [keyframe(0, {
+const dribbleHelper19 = value => finishesHelper160("legs:pull", value, [keyframe(0, {
   hip: [-1 * value, -12, -2],
   pel: [19, -30, -4 * value],
   sp: [13, -18, 0],
@@ -737,7 +737,7 @@ const dribbleHelper19 = value => finishesHelper173("legs:pull", value, [keyframe
 }), keyframe(.34, {
   hip: [5 * value, -10, 1],
   pel: [17, 2 + 6 * value, 10 * value],
-  ...finishesSettings48,
+  ...finishesSettings46,
   lc: [0, 0]
 }), keyframe(.36, {
   sp: [10, 8, 6 * value],
@@ -755,12 +755,12 @@ const dribbleHelper19 = value => finishesHelper173("legs:pull", value, [keyframe
   n: [-.8, .6, .2]
 }), ballArcKey(.066, [-26, 25, 8.5]), ballBounceKey(.114, -7.5, 3), ballKey(.19, "L", [20, 32.5, 6.5], {
   m: [.85, .5, -.1]
-}), ...finishesHelper172("L", .19, [23.5, 46.5, 3.5], [28, 45.5, 10.5], [29.5, 16.5], [.7, .75, 0])], {
+}), ...finishesHelper159("L", .19, [23.5, 46.5, 3.5], [28, 45.5, 10.5], [29.5, 16.5], [.7, .75, 0])], {
   face: "smug",
   steps: value > 0 ? [createScriptedStep("L", 0, .1, 5, 19, -30, 4), createScriptedStep("R", .02, .112, -6, -16, -64, 4), createScriptedStep("L", .18, .33, 24, 6, 8, 5), createScriptedStep("R", .32, .47, -10, -3, -8, 5)] : [createScriptedStep("R", 0, .09, -11, -15, -60, 4), createScriptedStep("L", .015, .105, 4, 20, -30, 4), createScriptedStep("R", .17, .31, -24, -5, -30, 5), createScriptedStep("L", .3, .45, 11, 5, 4, 5)],
   suits: (first, second) => dribbleHelper5(second, "pull") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1.1, .8, 0) * (.6 + .7 * first.oppNear + .4 * first.oppBack)
 });
-const dribbleHelper20 = value => finishesHelper173("legs:weave", value, [keyframe(0, {
+const dribbleHelper20 = value => finishesHelper160("legs:weave", value, [keyframe(0, {
   hip: [-7 * value, -17, -1],
   pel: [19, -28, -16 * value],
   sp: [14, -8, -12 * value],
@@ -783,7 +783,7 @@ const dribbleHelper20 = value => finishesHelper173("legs:weave", value, [keyfram
 }), keyframe(.22, {
   hip: [10 * value, -18, 0],
   pel: [18, 18 * value, 24 * value],
-  ...finishesSettings48
+  ...finishesSettings46
 }, "out"), keyframe(.245, {
   sp: [9, 24, 17 * value],
   hd: [-6, 12 * value, -4 * value]
@@ -807,12 +807,12 @@ const dribbleHelper20 = value => finishesHelper173("legs:weave", value, [keyfram
   n: [-.65, .65, .4]
 }), ballArcKey(.059, [-13, 25, 22]), ballBounceKey(.114, 0, 0), ballKey(.19, "L", [17, 28, -14], {
   m: [.8, .5, -.45]
-}), ...finishesHelper172("L", .19, [24, 39, -5], [29, 39, 11], [32, 20], [.7, .75, -.15])], {
+}), ...finishesHelper159("L", .19, [24, 39, -5], [29, 39, 11], [32, 20], [.7, .75, -.15])], {
   face: "focus",
   steps: value > 0 ? [createScriptedStep("L", 0, .095, 17, 18, 22, 3), createScriptedStep("R", .02, .108, -17, -20, -36, 3, 34, 0, 0, 22), createScriptedStep("L", .17, .31, 27, 7, 14, 4), createScriptedStep("R", .3, .46, -11, -3, -8, 4)] : [createScriptedStep("R", 0, .085, -20, -19, -36, 3, 34, 0, 0, 22), createScriptedStep("L", .015, .1, 12, 19, 18, 3), createScriptedStep("R", .16, .3, -27, -3, -18, 4), createScriptedStep("L", .29, .44, 11, 6, 6, 4)],
   suits: (first, second) => (1 - dribbleHelper2(second)) * dribbleHelper8(first, "cross", 3, 0) * dribbleHelper1(first, 1, 1, .3)
 });
-const dribbleHelper21 = (first, second) => finishesHelper173(second ? "legs:stride" : "legs:strideR", first, [keyframe(0, {
+const dribbleHelper21 = (first, second) => finishesHelper160(second ? "legs:stride" : "legs:strideR", first, [keyframe(0, {
   hip: [-2 * first, -8, -1],
   pel: [20, second ? -8 : 6, -5 * first],
   sp: [14, second ? -14 : -24, -4 * first],
@@ -878,7 +878,7 @@ const dribbleHelper21 = (first, second) => finishesHelper173(second ? "legs:stri
   face: "focus",
   suits: (first2, second2) => dribbleHelper1(first2, 0, .7, 2.4) * (1 - .6 * dribbleHelper2(second2)) * Math.max(.05, .1 + 1.3 * dribbleHelper7(first2, .12) * (second ? 1 : -1))
 });
-const dribbleHelper22 = value => finishesHelper173("back", value, [keyframe(0, {
+const dribbleHelper22 = value => finishesHelper160("back", value, [keyframe(0, {
   hip: [-5 * value, -9, 3],
   pel: [9, 6 * value, -11 * value],
   sp: [3, -28, -9 * value],
@@ -928,12 +928,12 @@ const dribbleHelper22 = value => finishesHelper173("back", value, [keyframe(0, {
   n: [-.7, .4, -.6]
 }), ballArcKey(.077, [-13, 38, -18]), ballBounceKey(.126, 3, -24), ballKey(.21, "L", [21, 40, -10], {
   m: [.8, .45, -.45]
-}), ...finishesHelper172("L", .21, [25, 47, 3], [26, 44, 12], [25, 18], [.7, .7, -.35])], {
+}), ...finishesHelper159("L", .21, [25, 47, 3], [26, 44, 12], [25, 18], [.7, .7, -.35])], {
   face: "smug",
-  steps: [finishesHelper169(value, .03, .19, 26, 8, 14, 5), finishesHelper170(value, .152, .342, -10, -3, -6, 5)],
+  steps: [finishesHelper156(value, .03, .19, 26, 8, 14, 5), finishesHelper157(value, .152, .342, -10, -3, -6, 5)],
   suits: (first, second) => dribbleHelper1(first, 1.1, 1, .4) * (1 - .5 * dribbleHelper2(second))
 });
-const dribbleHelper23 = value => finishesHelper173("back:sling", value, [keyframe(0, {
+const dribbleHelper23 = value => finishesHelper160("back:sling", value, [keyframe(0, {
   hip: [-5 * value, -8, 0],
   pel: [12, -10 * value, -10 * value],
   sp: [6, -30, -10 * value],
@@ -992,10 +992,10 @@ const dribbleHelper23 = value => finishesHelper173("back:sling", value, [keyfram
   m: [.2, 1, -.1]
 })], {
   face: "smug",
-  steps: [finishesHelper169(value, 0, .19, 32, 7, 20, 6), finishesHelper170(value, .26, .43, -11, -4, -8, 5)],
+  steps: [finishesHelper156(value, 0, .19, 32, 7, 20, 6), finishesHelper157(value, .26, .43, -11, -4, -8, 5)],
   suits: (first, second) => dribbleHelper5(second, "sling") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, .9, 1.1, .4) * (.3 + .8 * dribbleHelper4(second) + dribbleHelper6(first)) * (1 - .4 * first.oppNear)
 });
-const dribbleHelper24 = value => finishesHelper173("back:tuck", value, [keyframe(0, {
+const dribbleHelper24 = value => finishesHelper160("back:tuck", value, [keyframe(0, {
   hip: [-2 * value, -4, 1],
   pel: [1, 4 * value, -4 * value],
   sp: [-5, -20, -3 * value],
@@ -1047,12 +1047,12 @@ const dribbleHelper24 = value => finishesHelper173("back:tuck", value, [keyframe
   n: [-.6, .4, -.7]
 }), ballArcKey(.08, [-9, 41, -18]), ballBounceKey(.126, 3, -21), ballKey(.21, "L", [17, 46, -12], {
   m: [.8, .5, -.4]
-}), ...finishesHelper172("L", .21, [21, 50, 0], [22, 48, 10], [21, 17], [.7, .7, -.3])], {
+}), ...finishesHelper159("L", .21, [21, 50, 0], [22, 48, 10], [21, 17], [.7, .7, -.3])], {
   face: "smug",
-  steps: [finishesHelper169(value, .02, .19, 20, 10, 10, 4), finishesHelper170(value, .152, .332, -9, 5, -6, 4)],
+  steps: [finishesHelper156(value, .02, .19, 20, 10, 10, 4), finishesHelper157(value, .152, .332, -9, 5, -6, 4)],
   suits: (first, second) => dribbleHelper5(second, "tuck") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1, 1, .4) * (.4 + .7 * dribbleHelper4(second) + (second.style.idle === "proud" || second.style.idle === "cool" ? .6 : 0)) * (1 - .5 * first.oppNear)
 });
-const dribbleHelper25 = value => finishesHelper173("back:dip", value, [keyframe(0, {
+const dribbleHelper25 = value => finishesHelper160("back:dip", value, [keyframe(0, {
   hip: [-6 * value, -17, 2],
   pel: [18, 10 * value, -14 * value],
   sp: [13, -32, -10 * value],
@@ -1102,12 +1102,12 @@ const dribbleHelper25 = value => finishesHelper173("back:dip", value, [keyframe(
   n: [-.6, .45, -.65]
 }), ballArcKey(.074, [-15, 28, -19]), ballBounceKey(.126, 4, -26), ballKey(.21, "L", [22, 36, -12], {
   m: [.8, .5, -.3]
-}), ...finishesHelper172("L", .21, [27, 42, 4], [28, 41, 14], [30, 20], [.7, .7, -.2])], {
+}), ...finishesHelper159("L", .21, [27, 42, 4], [28, 41, 14], [30, 20], [.7, .7, -.2])], {
   face: "focus",
-  steps: [finishesHelper169(value, .01, .18, 28, 9, 16, 4), finishesHelper170(value, .152, .342, -11, -3, -8, 4)],
+  steps: [finishesHelper156(value, .01, .18, 28, 9, 16, 4), finishesHelper157(value, .152, .342, -11, -3, -8, 4)],
   suits: (first, second) => (1 - dribbleHelper2(second)) * dribbleHelper8(first, "legs", 3, 0) * dribbleHelper1(first, 1, 1, .3)
 });
-const dribbleHelper26 = value => finishesHelper173("back:stride", value, [keyframe(0, {
+const dribbleHelper26 = value => finishesHelper160("back:stride", value, [keyframe(0, {
   hip: [-3 * value, -6, 2],
   pel: [14, 4 * value, -7 * value],
   sp: [6, -24, -6 * value],
@@ -1168,7 +1168,7 @@ const dribbleHelper26 = value => finishesHelper173("back:stride", value, [keyfra
 const dribbleTable1 = [buildCrossoverPose, dribbleHelper9, dribbleHelper10, dribbleHelper11, dribbleHelper12, dribbleHelper13, dribbleHelper14, dribbleHelper15, dribbleHelper16];
 const dribbleTable2 = [dribbleHelper17, buildBetweenLegsHopPose, dribbleHelper18, dribbleHelper19, dribbleHelper20, value => dribbleHelper21(value, true), value => dribbleHelper21(value, false)];
 const dribbleTable3 = [dribbleHelper22, dribbleHelper23, dribbleHelper24, dribbleHelper25, dribbleHelper26];
-const dribbleResult1 = finishesHelper173("hesi", 1, [keyframe(0, {
+const dribbleResult1 = finishesHelper160("hesi", 1, [keyframe(0, {
   hip: [1, -11, 0],
   pel: [17, -6, 2],
   sp: [12, -10, 2],
@@ -1216,7 +1216,7 @@ const dribbleResult1 = finishesHelper173("hesi", 1, [keyframe(0, {
   steps: [createScriptedStep("R", .01, .11, -12, -5, -14, 3), createScriptedStep("L", .09, .2, 10, 8, 4, 3)],
   suits: (first, second) => dribbleHelper1(first, 1.1, 1, .5) * (1 - .3 * dribbleHelper2(second))
 });
-const dribbleResult2 = finishesHelper173("hesi:stutter", 1, [keyframe(0, {
+const dribbleResult2 = finishesHelper160("hesi:stutter", 1, [keyframe(0, {
   hip: [3, -14, 0],
   pel: [24, 5, 7],
   sp: [17, 6, 6],
@@ -1270,7 +1270,7 @@ const dribbleResult2 = finishesHelper173("hesi:stutter", 1, [keyframe(0, {
   steps: [createScriptedStep("R", 0, .085, -15, -2, -16, 4), createScriptedStep("L", .075, .16, 13, 5, 12, 4), createScriptedStep("R", .15, .235, -14, 1, -14, 4), createScriptedStep("L", .225, .31, 14, 6, 12, 4), createScriptedStep("R", .3, .385, -13, -1, -12, 4)],
   suits: (first, second) => dribbleHelper5(second, "stutter") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1, 1.3, .4) * (.4 + .9 * second.style.bounce) * (1 - first.tired * .8) * (1 - second.style.heavy * .5)
 });
-const dribbleResult3 = finishesHelper173("hesi:rock", 1, [keyframe(0, {
+const dribbleResult3 = finishesHelper160("hesi:rock", 1, [keyframe(0, {
   hip: [0, -9, 3],
   pel: [16, -10, 0],
   sp: [11, -10, 0],
@@ -1323,7 +1323,7 @@ const dribbleResult3 = finishesHelper173("hesi:rock", 1, [keyframe(0, {
   steps: [createScriptedStep("R", 0, .115, -11, -19, -34, 5), createScriptedStep("L", .1, .21, 7, 12, -8, 3)],
   suits: (first, second) => dribbleHelper5(second, "rock") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1.2, .7, 0) * (.3 + .8 * dribbleHelper4(second) + .9 * dribbleHelper6(first))
 });
-const dribbleResult4 = finishesHelper173("hesi:gather", 1, [keyframe(0, {
+const dribbleResult4 = finishesHelper160("hesi:gather", 1, [keyframe(0, {
   hip: [0, -13, 0],
   pel: [20, -8, 0],
   sp: [14, -8, 0],
@@ -1379,7 +1379,7 @@ const dribbleResult4 = finishesHelper173("hesi:gather", 1, [keyframe(0, {
   steps: [createScriptedStep("R", 0, .1, -10, -2, -10, 4), createScriptedStep("L", .07, .18, 10, 6, 0, 4)],
   suits: (first, second) => dribbleHelper5(second, "gather") * dribbleHelper1(first, 1, 1.1, .3) * motionSmoothstep(11, 7, first.hoop) * (1.2 + .5 * dribbleHelper2(second))
 });
-const dribbleResult5 = finishesHelper173("hesi:coast", 1, [keyframe(0, {
+const dribbleResult5 = finishesHelper160("hesi:coast", 1, [keyframe(0, {
   hip: [.5, -8, 1],
   pel: [18, -6, 2],
   sp: [12, -9, 2],
@@ -1429,7 +1429,7 @@ const dribbleResult5 = finishesHelper173("hesi:coast", 1, [keyframe(0, {
   face: [[0, "focus"], [.2, "smug"]],
   suits: value => dribbleHelper1(value, 0, .9, 3)
 });
-const dribbleHelper27 = value => finishesHelper173("inout", value, [keyframe(0, {
+const dribbleHelper27 = value => finishesHelper160("inout", value, [keyframe(0, {
   hip: [2, -12, 0],
   pel: [16, 4, 7],
   sp: [11, 6, 6],
@@ -1486,7 +1486,7 @@ const dribbleHelper27 = value => finishesHelper173("inout", value, [keyframe(0, 
   steps: [createScriptedStep("L", 0, .085, 19, 9, 16, 3), createScriptedStep("R", .12, .26, -20, 14, -14, 5), createScriptedStep("L", .27, .4, 8, 6, 4, 5)],
   suits: (first, second) => dribbleHelper1(first, 1.1, 1, .3) * (1 - .4 * dribbleHelper2(second))
 });
-const dribbleHelper28 = value => finishesHelper173("inout:skip", value, [keyframe(0, {
+const dribbleHelper28 = value => finishesHelper160("inout:skip", value, [keyframe(0, {
   hip: [1, -10, 0],
   pel: [14, 4, 4],
   sp: [10, 8, 5],
@@ -1550,7 +1550,7 @@ const dribbleHelper28 = value => finishesHelper173("inout:skip", value, [keyfram
   steps: [createScriptedStep("L", 0, .165, 17, 9, 16, 13, 56), createScriptedStep("R", .015, .17, -16, 6, -16, 13, 56), createScriptedStep("R", .19, .32, -20, 15, -10, 5), createScriptedStep("L", .31, .43, 9, 6, 4, 4)],
   suits: (first, second) => dribbleHelper5(second, "skip") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, .9, 1.4, .6) * (.3 + .9 * second.style.bounce) * (1 - first.tired * .8)
 });
-const dribbleHelper29 = value => finishesHelper173("inout:pinch", value, [keyframe(0, {
+const dribbleHelper29 = value => finishesHelper160("inout:pinch", value, [keyframe(0, {
   hip: [0, -19, 1],
   pel: [16, -4, 0],
   sp: [12, -10, -2],
@@ -1610,7 +1610,7 @@ const dribbleHelper29 = value => finishesHelper173("inout:pinch", value, [keyfra
   steps: [createScriptedStep("L", 0, .08, 18, 11, 20, 3), createScriptedStep("R", .09, .2, -19, 10, -22, 3), createScriptedStep("L", .26, .38, 9, 7, 4, 4)],
   suits: (first, second) => dribbleHelper5(second, "pinch") * (.3 + .8 * dribbleHelper3(second)) * dribbleHelper1(first, 1.1, .8, .3) * (.4 + 1.3 * first.oppNear) * dribbleHelper8(first, "cross", 1.6, 1)
 });
-const dribbleHelper30 = value => finishesHelper173("inout:stride", value, [keyframe(0, {
+const dribbleHelper30 = value => finishesHelper160("inout:stride", value, [keyframe(0, {
   hip: [1, -8, 0],
   pel: [19, 2, 4],
   sp: [13, 4, 4],
@@ -1667,7 +1667,7 @@ const dribbleHelper30 = value => finishesHelper173("inout:stride", value, [keyfr
   face: "focus",
   suits: (first, second) => dribbleHelper1(first, 0, .8, 2.8) * (1 - .5 * dribbleHelper2(second))
 });
-const dribbleResult6 = finishesHelper173("stepback", 1, [keyframe(0, {
+const dribbleResult6 = finishesHelper160("stepback", 1, [keyframe(0, {
   hip: [1, -12, 5],
   pel: [24, -14, 3],
   sp: [16, -12, 2],
@@ -1723,13 +1723,13 @@ const dribbleResult6 = finishesHelper173("stepback", 1, [keyframe(0, {
   n: [-.3, .95, .2]
 }), ballKey(.37, "R", [-20, 46, 11], {
   n: [-.45, .9, 0]
-}), ...finishesHelper172("R", .37, [21, 47, 12], [22, 41, 14], [20.5, 16])], {
+}), ...finishesHelper159("R", .37, [21, 47, 12], [22, 41, 14], [20.5, 16])], {
   planted: true,
   face: [[0, "grit"], [.24, "smug"]],
   suits: value => .8 + .8 * value.oppNear,
   steps: [createScriptedStep("L", 0, .065, 8, 18, 4, 3), createScriptedStep("R", 0, .06, -10, -8, -14, 2), createScriptedStep("R", .1, .28, -13, -8, -10, 8, 20), createScriptedStep("L", .115, .31, 11, 3, 6, 9, 20)]
 });
-const dribbleResult7 = finishesHelper173("stepback:spring", 1, [keyframe(0, {
+const dribbleResult7 = finishesHelper160("stepback:spring", 1, [keyframe(0, {
   hip: [0, -15, 3],
   pel: [28, -8, 0],
   sp: [20, -8, 0],
@@ -1784,14 +1784,14 @@ const dribbleResult7 = finishesHelper173("stepback:spring", 1, [keyframe(0, {
   n: [-.55, .85, .1]
 }), ballKey(.37, "R", [-26.5, 42, 2], {
   n: [-.5, .9, 0]
-}), ...finishesHelper172("R", .37, [25, 44, 6], [23.5, 38, 11], [21, 15])], {
+}), ...finishesHelper159("R", .37, [25, 44, 6], [23.5, 38, 11], [21, 15])], {
   planted: true,
   beats: [.315],
   face: [[0, "focus"], [.3, "smug"]],
   steps: [createScriptedStep("L", .075, .31, 14, 4, 6, 13, 24), createScriptedStep("R", .085, .315, -15, -5, -16, 13, 24)],
   suits: (first, second) => dribbleHelper5(second, "spring") * (1.1 - dribbleHelper2(second) * .6) * (.5 + .6 * second.style.bounce) * (1 - second.style.heavy * .5)
 });
-const dribbleResult8 = finishesHelper173("stepback:drag", 1, [keyframe(0, {
+const dribbleResult8 = finishesHelper160("stepback:drag", 1, [keyframe(0, {
   hip: [2, -10, 4],
   pel: [18, -16, 4],
   sp: [12, -14, 4],
@@ -1844,13 +1844,13 @@ const dribbleResult8 = finishesHelper173("stepback:drag", 1, [keyframe(0, {
   n: [-.65, .8, .15]
 }), ballKey(.39, "R", [-29, 54, 4], {
   n: [-.6, .85, .1]
-}), ...finishesHelper172("R", .37, [26, 49, 8], [24, 42, 12], [21, 15]).slice(1)], {
+}), ...finishesHelper159("R", .37, [26, 49, 8], [24, 42, 12], [21, 15]).slice(1)], {
   planted: true,
   face: "smug",
   steps: [createScriptedStep("R", .02, .2, -13, -20, -36, 7, 20), createScriptedStep("L", .1, .37, 6, 17, -6, 1.5, 40)],
   suits: (first, second) => dribbleHelper5(second, "drag") * (1 - dribbleHelper2(second)) * (.3 + .9 * dribbleHelper4(second) + .7 * dribbleHelper6(first)) * (first.oppNear > .5 ? .8 : 1.1)
 });
-const dribbleResult9 = finishesHelper173("stepback:wave", 1, [keyframe(0, {
+const dribbleResult9 = finishesHelper160("stepback:wave", 1, [keyframe(0, {
   hip: [0, -8, 3],
   pel: [14, -10, 2],
   sp: [8, -10, 2],
@@ -1909,7 +1909,7 @@ const dribbleResult9 = finishesHelper173("stepback:wave", 1, [keyframe(0, {
   n: [-.45, .95, 0]
 }), ballKey(.4, "R", [-22, 53, 11], {
   n: [-.4, 1, 0]
-}), ...finishesHelper172("R", .37, [22, 50, 12], [21.5, 43, 14], [20.5, 16]).slice(1)], {
+}), ...finishesHelper159("R", .37, [22, 50, 12], [21.5, 43, 14], [20.5, 16]).slice(1)], {
   planted: true,
   face: [[0, "smug"], [.2, "grin"]],
   steps: [createScriptedStep("R", 0, .12, -11, -10, -16, 5, 26), createScriptedStep("L", .1, .23, 9, -6, 2, 5, 26), createScriptedStep("R", .21, .34, -11, -7, -14, 5, 26), createScriptedStep("L", .32, .45, 10, 4, 2, 5, 26)],
@@ -1918,7 +1918,7 @@ const dribbleResult9 = finishesHelper173("stepback:wave", 1, [keyframe(0, {
 const dribbleTable4 = [dribbleResult1, dribbleResult2, dribbleResult3, dribbleResult4, dribbleResult5];
 const dribbleTable5 = [dribbleHelper27, dribbleHelper28, dribbleHelper29, dribbleHelper30];
 const dribbleTable6 = [dribbleResult6, dribbleResult7, dribbleResult8, dribbleResult9];
-const dribbleHelper31 = value => finishesHelper173("leash", value, [keyframe(0, {
+const dribbleHelper31 = value => finishesHelper160("leash", value, [keyframe(0, {
   hip: [-5, -12, 0],
   pel: [18, -12, -11],
   sp: [12, -20, -9],
@@ -1977,11 +1977,11 @@ const dribbleHelper31 = value => finishesHelper173("leash", value, [keyframe(0, 
   n: [.55, .55, -.6]
 }), ballArcKey(.165, [-46, 34.5, 30]), ballBounceKey(.264, -59.5, 38), ballKey(.44, "L", [15.5, 43.5, 24.5], {
   m: [.85, .55, -.1]
-}), ...finishesHelper172("L", .44, [22.5, 42, 13.5], [26, 42.5, 17], [23.5, 17])], {
+}), ...finishesHelper159("L", .44, [22.5, 42, 13.5], [26, 42.5, 17], [23.5, 17])], {
   face: [[0, "smug"], [.4, "grin"]],
   steps: [createScriptedStep("R", .01, .14, -25, 9, -26, 4), createScriptedStep("L", .27, .42, 16, 4, 10, 4), createScriptedStep("R", .4, .56, -11, -3, -8, 5)]
 });
-const dribbleHelper32 = value => finishesHelper173("leash:tug", value, [keyframe(0, {
+const dribbleHelper32 = value => finishesHelper160("leash:tug", value, [keyframe(0, {
   hip: [-2, -12, -2],
   pel: [16, 12, -4],
   sp: [11, 16, -4],
@@ -2042,7 +2042,7 @@ const dribbleHelper32 = value => finishesHelper173("leash:tug", value, [keyframe
   n: [.05, .6, -.8]
 }), ballArcKey(.165, [-13, 36, 56]), ballBounceKey(.264, -8, 74), ballKey(.44, "L", [19.5, 35, 20], {
   m: [.7, .4, .55]
-}), ...finishesHelper172("L", .44, [22.5, 43, 12], [22.5, 36, 15], [21, 16])], {
+}), ...finishesHelper159("L", .44, [22.5, 43, 12], [22.5, 36, 15], [21, 16])], {
   face: [[0, "focus"], [.4, "grin"]],
   suits: (first, second) => dribbleHelper5(second, "tug") * (.7 + .5 * first.oppNear),
   steps: [createScriptedStep("R", .01, .15, -11, 34, -6, 5), createScriptedStep("R", .29, .44, -13, -4, -14, 6, 24), createScriptedStep("L", .42, .57, 10, 3, 6, 4)]
@@ -2055,7 +2055,7 @@ const dribbleSettings1 = {
   lc: [6, -10],
   rc: [6, -10]
 };
-const dribbleResult10 = finishesHelper173("rainbow", 1, [keyframe(0, {
+const dribbleResult10 = finishesHelper160("rainbow", 1, [keyframe(0, {
   hip: [0, -12, 1],
   pel: [28, 0, 0],
   sp: [24, 0, 0],
@@ -2129,7 +2129,7 @@ const dribbleResult10 = finishesHelper173("rainbow", 1, [keyframe(0, {
   face: [[0, "focus"], [.34, "grin"]],
   steps: [createScriptedStep("L", 0, .1, 6, 10, 6, 3), createScriptedStep("R", .01, .12, -4, -19, -4, 3, 60), createScriptedStep("R", .17, .43, -8, 26, -4, 20, 100, -22), createScriptedStep("L", .2, .33, 7, 24, 4, 7), createScriptedStep("L", .43, .58, 8, 26, 4, 7), createScriptedStep("R", .58, .74, -8, 22, -4, 7), createScriptedStep("L", .75, .91, 8, 14, 4, 6)]
 });
-const dribbleResult11 = finishesHelper173("rainbow:donkey", 1, [keyframe(0, {
+const dribbleResult11 = finishesHelper160("rainbow:donkey", 1, [keyframe(0, {
   hip: [0, -14, 2],
   pel: [30, -4, 0],
   sp: [26, -4, 0],
@@ -2214,7 +2214,7 @@ const dribbleResult11 = finishesHelper173("rainbow:donkey", 1, [keyframe(0, {
 });
 const dribbleHelper33 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("halo", value, [keyframe(0, {
+  return finishesHelper160("halo", value, [keyframe(0, {
     hip: [-2 * value, -11, 0],
     pel: [16, apply(-6), -4 * value],
     sp: [8, 6 * value, 0],
@@ -2283,17 +2283,17 @@ const dribbleHelper33 = value => {
     R: [44, 32, -22, 70]
   })], [ballKey(0, "R", [-23, 65.5, 14], {
     n: [-.7, .7, 0]
-  }), finishesHelper171(apply(26), ballKey(.1, "R", [-24.5, 62, 15.5], {
+  }), finishesHelper158(apply(26), ballKey(.1, "R", [-24.5, 62, 15.5], {
     n: [-.9, .1, .35]
-  })), finishesHelper171(apply(96), ballKey(.19, "R", [-23, 84, 11], {
+  })), finishesHelper158(apply(96), ballKey(.19, "R", [-23, 84, 11], {
     n: [-.85, 0, .45]
-  })), finishesHelper171(apply(150), ballKey(.265, "R", [-13.5, 100.5, 0], {
+  })), finishesHelper158(apply(150), ballKey(.265, "R", [-13.5, 100.5, 0], {
     n: [-.7, 0, -.65]
-  })), finishesHelper171(apply(180), ballArcKey(.305, [-7, 105.5, -5.5], 1.2)), finishesHelper171(apply(240), ballKey(.38, "L", [9.5, 103.5, -3.5], {
+  })), finishesHelper158(apply(180), ballArcKey(.305, [-7, 105.5, -5.5], 1.2)), finishesHelper158(apply(240), ballKey(.38, "L", [9.5, 103.5, -3.5], {
     m: [.72, 0, -.65]
-  })), finishesHelper171(apply(314), ballKey(.48, "L", [23.5, 83.5, 11], {
+  })), finishesHelper158(apply(314), ballKey(.48, "L", [23.5, 83.5, 11], {
     m: [.85, 0, .45]
-  })), finishesHelper171(apply(346), ballKey(.54, "L", [27, 59.5, 15], {
+  })), finishesHelper158(apply(346), ballKey(.54, "L", [27, 59.5, 15], {
     m: [.8, .5, .2]
   })), ballKey(.6, "L", [23, 45, 15], {
     m: [.4, 1, -.1]
@@ -2310,7 +2310,7 @@ const dribbleHelper33 = value => {
 };
 const dribbleHelper34 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("halo:tray", value, [keyframe(0, {
+  return finishesHelper160("halo:tray", value, [keyframe(0, {
     hip: [-3 * value, -13, 0],
     pel: [20, apply(-10), -7 * value],
     sp: [12, -8 * value, -4 * value],
@@ -2384,17 +2384,17 @@ const dribbleHelper34 = value => {
     R: [44, 32, -22, 70]
   })], [ballKey(0, "R", [-22.5, 57, 16], {
     n: [-.7, .6, .1]
-  }), finishesHelper171(apply(16), ballKey(.1, "R", [-21.5, 60.5, 17.5], {
+  }), finishesHelper158(apply(16), ballKey(.1, "R", [-21.5, 60.5, 17.5], {
     n: [-.6, -.7, -.1]
-  })), finishesHelper171(apply(80), ballKey(.175, "R", [-18, 84.5, 16], {
+  })), finishesHelper158(apply(80), ballKey(.175, "R", [-18, 84.5, 16], {
     n: [-.25, -.95, -.2]
-  })), finishesHelper171(apply(124), ballKey(.25, "R", [-13, 115, 6.5], {
+  })), finishesHelper158(apply(124), ballKey(.25, "R", [-13, 115, 6.5], {
     n: [0, -1, -.1]
-  })), finishesHelper171(apply(200), ballKey(.34, "R", [-8, 118, 5], {
+  })), finishesHelper158(apply(200), ballKey(.34, "R", [-8, 118, 5], {
     n: [0, -1, -.1]
-  })), finishesHelper171(apply(240), ballArcKey(.385, [-3, 112, 12], 1)), finishesHelper171(apply(290), ballKey(.45, "L", [13, 88, 19], {
+  })), finishesHelper158(apply(240), ballArcKey(.385, [-3, 112, 12], 1)), finishesHelper158(apply(290), ballKey(.45, "L", [13, 88, 19], {
     m: [.78, .5, .3]
-  })), finishesHelper171(apply(346), ballKey(.54, "L", [23.5, 60, 18.5], {
+  })), finishesHelper158(apply(346), ballKey(.54, "L", [23.5, 60, 18.5], {
     m: [.65, .8, .1]
   })), ballKey(.6, "L", [23, 45.5, 16], {
     m: [.4, 1, -.1]
@@ -2412,7 +2412,7 @@ const dribbleHelper34 = value => {
 };
 const dribbleHelper35 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("roulette", value, [keyframe(0, {
+  return finishesHelper160("roulette", value, [keyframe(0, {
     hip: [-3 * value, -13, 1],
     pel: [22, apply(0), -8 * value],
     sp: [15, 6 * value, -6 * value],
@@ -2469,15 +2469,15 @@ const dribbleHelper35 = value => {
     hd: [0, 0, 0]
   })], [ballKey(0, "R", [-29.5, 51.5, 8], {
     n: [-.4, .9, -.3]
-  }), finishesHelper171(apply(34), ballKey(.11, "R", [-36.5, 30, 9.5], {
+  }), finishesHelper158(apply(34), ballKey(.11, "R", [-36.5, 30, 9.5], {
     n: [-.7, .65, .3]
-  })), finishesHelper171(apply(90), ballKey(.2, "R", [-43.5, 25, 5.5], {
+  })), finishesHelper158(apply(90), ballKey(.2, "R", [-43.5, 25, 5.5], {
     n: [-.7, .65, .3]
-  })), finishesHelper171(apply(148), ballKey(.29, "R", [-41.5, 23.5, 1.5], {
+  })), finishesHelper158(apply(148), ballKey(.29, "R", [-41.5, 23.5, 1.5], {
     n: [-.6, .8, .1]
-  })), finishesHelper171(apply(166), ballArcKey(.31, [-41.5, 20, 1])), finishesHelper171(apply(200), ballBounceKey(.36, -42, 1.5)), finishesHelper171(apply(346), ballKey(.59, "L", [33.5, 39.5, 21], {
+  })), finishesHelper158(apply(166), ballArcKey(.31, [-41.5, 20, 1])), finishesHelper158(apply(200), ballBounceKey(.36, -42, 1.5)), finishesHelper158(apply(346), ballKey(.59, "L", [33.5, 39.5, 21], {
     m: [.5, .85, 0]
-  })), ...finishesHelper172("L", .6, [23.5, 43, 15], [22, 38.5, 16.5], [21, 17])], {
+  })), ...finishesHelper159("L", .6, [23.5, 43, 15], [22, 38.5, 16.5], [21, 17])], {
     planted: true,
     onTheRun: 0,
     face: [[0, "grit"], [.5, "smug"]],
@@ -2486,7 +2486,7 @@ const dribbleHelper35 = value => {
 };
 const dribbleHelper36 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("roulette:scale", value, [keyframe(0, {
+  return finishesHelper160("roulette:scale", value, [keyframe(0, {
     hip: [-3 * value, -11, 1],
     pel: [20, apply(-4), -7 * value],
     sp: [13, 4 * value, -5 * value],
@@ -2545,15 +2545,15 @@ const dribbleHelper36 = value => {
     hd: [0, 0, 0]
   })], [ballKey(0, "R", [-29.5, 51, 11.5], {
     n: [-.4, .9, -.3]
-  }), finishesHelper171(apply(34), ballKey(.11, "R", [-37, 31, 16.5], {
+  }), finishesHelper158(apply(34), ballKey(.11, "R", [-37, 31, 16.5], {
     n: [-.6, .8, .1]
-  })), finishesHelper171(apply(90), ballKey(.2, "R", [-39.5, 30.5, 18], {
+  })), finishesHelper158(apply(90), ballKey(.2, "R", [-39.5, 30.5, 18], {
     n: [-.5, .85, .1]
-  })), finishesHelper171(apply(150), ballKey(.29, "R", [-35.5, 27.5, 16], {
+  })), finishesHelper158(apply(150), ballKey(.29, "R", [-35.5, 27.5, 16], {
     n: [-.45, .9, 0]
-  })), finishesHelper171(apply(170), ballArcKey(.31, [-35.5, 22.5, 15.5])), finishesHelper171(apply(202), ballBounceKey(.36, -38.5, 14)), finishesHelper171(apply(344), ballKey(.59, "L", [34, 43.5, 20], {
+  })), finishesHelper158(apply(170), ballArcKey(.31, [-35.5, 22.5, 15.5])), finishesHelper158(apply(202), ballBounceKey(.36, -38.5, 14)), finishesHelper158(apply(344), ballKey(.59, "L", [34, 43.5, 20], {
     m: [.5, .85, 0]
-  })), ...finishesHelper172("L", .6, [24, 44, 15.5], [23, 40.5, 19], [22, 18])], {
+  })), ...finishesHelper159("L", .6, [24, 44, 15.5], [23, 40.5, 19], [22, 18])], {
     planted: true,
     onTheRun: 0,
     face: [[0, "focus"], [.5, "grin"]],
@@ -2561,7 +2561,7 @@ const dribbleHelper36 = value => {
     steps: value > 0 ? [createScriptedStep("L", 0, .11, 6, 12, -64, 3), createScriptedStep("L", .15, .31, -10, -9, -186, 1.4, 26, 0, -1), createScriptedStep("R", .1, .46, 13, 4, -262, 34, 60, 0, -1), createScriptedStep("L", .44, .59, 17, 5, -340, 6, 40, 0, -1), createScriptedStep("R", .58, .75, -11, 2, -360, 5)] : [createScriptedStep("R", 0, .11, -6, 12, 64, 3), createScriptedStep("R", .15, .31, 10, -9, 186, 1.4, 26, 0, 1), createScriptedStep("L", .1, .46, -13, 4, 262, 34, 60, 0, 1), createScriptedStep("R", .44, .59, -17, 5, 340, 6, 40, 0, 1), createScriptedStep("L", .58, .75, 11, 2, 360, 5)]
   });
 };
-const dribbleHelper37 = value => finishesHelper173("pendulum", value, [keyframe(0, {
+const dribbleHelper37 = value => finishesHelper160("pendulum", value, [keyframe(0, {
   hip: [-1, -13, 2],
   pel: [16, -6, -3],
   sp: [8, -10, -3],
@@ -2639,12 +2639,12 @@ const dribbleHelper37 = value => finishesHelper173("pendulum", value, [keyframe(
   n: [-.5, .6, .65]
 }), ballKey(.53, "R", [-25, 50.5, 13.5], {
   n: [-.4, 1, 0]
-}), ...finishesHelper172("R", .53, [23, 45, 15.5], [24, 43, 18.5], [23, 18]), ballKey(1.05, "R", [-21, 41, 14])], {
+}), ...finishesHelper159("R", .53, [23, 45, 15.5], [24, 43, 18.5], [23, 18]), ballKey(1.05, "R", [-21, 41, 14])], {
   onTheRun: 0,
   face: [[0, "smug"], [.45, "grin"]],
-  steps: [createScriptedStep("L", 0, .11, 21, 9, 16, 4), createScriptedStep("R", .02, .13, -20, -4, -24, 4), finishesHelper169(value, .5, .64, 13, 10, 8, 5), finishesHelper170(value, .64, .8, -10, -2, -8, 5)]
+  steps: [createScriptedStep("L", 0, .11, 21, 9, 16, 4), createScriptedStep("R", .02, .13, -20, -4, -24, 4), finishesHelper156(value, .5, .64, 13, 10, 8, 5), finishesHelper157(value, .64, .8, -10, -2, -8, 5)]
 });
-const dribbleHelper38 = value => finishesHelper173("pendulum:bell", value, [keyframe(0, {
+const dribbleHelper38 = value => finishesHelper160("pendulum:bell", value, [keyframe(0, {
   hip: [-5, -9, 0],
   pel: [16, -10, -10],
   sp: [10, -14, -8],
@@ -2726,7 +2726,7 @@ const dribbleHelper38 = value => finishesHelper173("pendulum:bell", value, [keyf
   onTheRun: 0,
   face: [[0, "smug"], [.5, "grin"]],
   suits: (first, second) => dribbleHelper5(second, "bell") * (.7 + .5 * dribbleHelper4(second) + .3 * dribbleHelper6(first)),
-  steps: [createScriptedStep("L", .02, .17, 24, 4, 16, 5), createScriptedStep("R", .29, .44, -25, 5, -18, 5), finishesHelper169(value, .52, .66, 14, 10, 8, 5), finishesHelper170(value, .66, .82, -10, -2, -8, 5)]
+  steps: [createScriptedStep("L", .02, .17, 24, 4, 16, 5), createScriptedStep("R", .29, .44, -25, 5, -18, 5), finishesHelper156(value, .52, .66, 14, 10, 8, 5), finishesHelper157(value, .66, .82, -10, -2, -8, 5)]
 });
 const dribbleSettings2 = {
   L: [-4, 92, 60, 10],
@@ -2736,7 +2736,7 @@ const dribbleSettings2 = {
   lf: [14, -20],
   rf: [14, -20]
 };
-const dribbleHelper39 = value => finishesHelper173("shoulders", value, [keyframe(0, {
+const dribbleHelper39 = value => finishesHelper160("shoulders", value, [keyframe(0, {
   hip: [2, -9, 0],
   pel: [12, -6, 4],
   sp: [6, -8, 4],
@@ -2806,9 +2806,9 @@ const dribbleHelper39 = value => finishesHelper173("shoulders", value, [keyframe
 })], {
   onTheRun: 0,
   face: [[0, "smug"], [.5, "grin"]],
-  steps: [createScriptedStep("L", .02, .17, 14, 8, 12, 4), createScriptedStep("R", .2, .36, -12, 10, -14, 4), finishesHelper169(value, .4, .56, 14, 8, 10, 4), finishesHelper170(value, .6, .76, -11, 0, -8, 5)]
+  steps: [createScriptedStep("L", .02, .17, 14, 8, 12, 4), createScriptedStep("R", .2, .36, -12, 10, -14, 4), finishesHelper156(value, .4, .56, 14, 8, 10, 4), finishesHelper157(value, .6, .76, -11, 0, -8, 5)]
 });
-const dribbleHelper40 = value => finishesHelper173("shoulders:shrug", value, [keyframe(0, {
+const dribbleHelper40 = value => finishesHelper160("shoulders:shrug", value, [keyframe(0, {
   hip: [3, -11, 0],
   pel: [16, -8, 6],
   sp: [9, -10, 5],
@@ -2883,7 +2883,7 @@ const dribbleHelper40 = value => finishesHelper173("shoulders:shrug", value, [ke
   onTheRun: 0,
   face: [[0, "focus"], [.3, "smug"], [.52, "grin"]],
   suits: (first, second) => dribbleHelper5(second, "shrug") * (.6 + .5 * dribbleHelper4(second) + .5 * dribbleHelper6(first)) * (1 - .6 * first.oppNear),
-  steps: [createScriptedStep("L", .02, .15, 17, 9, 14, 4), createScriptedStep("R", .12, .26, -17, 7, -16, 4), finishesHelper169(value, .46, .6, 14, 9, 10, 4), finishesHelper170(value, .6, .76, -11, 0, -8, 5)]
+  steps: [createScriptedStep("L", .02, .15, 17, 9, 14, 4), createScriptedStep("R", .12, .26, -17, 7, -16, 4), finishesHelper156(value, .46, .6, 14, 9, 10, 4), finishesHelper157(value, .6, .76, -11, 0, -8, 5)]
 });
 const dribbleTable7 = [dribbleHelper31, dribbleHelper32];
 const dribbleTable8 = [dribbleResult10, dribbleResult11];
@@ -2894,7 +2894,7 @@ const dribbleTable12 = [dribbleHelper39, dribbleHelper40];
 const dribbleHelper41 = (first, second = 6) => first > 0 ? [createScriptedStep("L", 0, .08, 7, 13, -46, 3), createScriptedStep("R", .075, .29, 15, 6, -205, second, 40, 0, -1), createScriptedStep("L", .27, .46, 16, 3, -338, second - 1, 34, 0, -1), createScriptedStep("R", .45, .62, -11, 2, -360, 5, 34, 0, -1)] : [createScriptedStep("R", 0, .08, -7, 13, 46, 3), createScriptedStep("L", .075, .29, -15, 6, 205, second, 40, 0, 1), createScriptedStep("R", .27, .46, -16, 3, 338, second - 1, 34, 0, 1), createScriptedStep("L", .45, .62, 11, 2, 360, 5, 34, 0, 1)];
 const dribbleHelper42 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("spin", value, [keyframe(0, {
+  return finishesHelper160("spin", value, [keyframe(0, {
     hip: [-3 * value, -12, 1],
     pel: [20, apply(4), -8 * value],
     sp: [13, 8 * value, -5 * value],
@@ -2944,13 +2944,13 @@ const dribbleHelper42 = value => {
     lc: [0, 0]
   })], [ballKey(0, "R", [-28.5, 44, 17.5], {
     n: [-.6, .85, 0]
-  }), finishesHelper171(apply(40), ballKey(.11, "R", [-28, 46.5, 19.5], {
+  }), finishesHelper158(apply(40), ballKey(.11, "R", [-28, 46.5, 19.5], {
     n: [-.85, .5, .25]
-  })), finishesHelper171(apply(76), ballArcKey(.153, [-26, 28, 1.5])), finishesHelper171(apply(120), ballBounceKey(.204, -22.5, 7)), finishesHelper171(apply(243), ballKey(.34, "L", [22.5, 36.5, 10.5], {
+  })), finishesHelper158(apply(76), ballArcKey(.153, [-26, 28, 1.5])), finishesHelper158(apply(120), ballBounceKey(.204, -22.5, 7)), finishesHelper158(apply(243), ballKey(.34, "L", [22.5, 36.5, 10.5], {
     m: [.7, .75, .1]
-  })), finishesHelper171(apply(313), ballKey(.41, "L", [23, 40, 11], {
+  })), finishesHelper158(apply(313), ballKey(.41, "L", [23, 40, 11], {
     m: [.45, .95, 0]
-  })), finishesHelper171(apply(338), ballArcKey(.462, [27, 35, 13])), ballBounceKey(.557, 21, 15), ballKey(.68, "L", [21, 38, 13], {
+  })), finishesHelper158(apply(338), ballArcKey(.462, [27, 35, 13])), ballBounceKey(.557, 21, 15), ballKey(.68, "L", [21, 38, 13], {
     m: [.2, 1, -.1]
   })], {
     planted: true,
@@ -2961,7 +2961,7 @@ const dribbleHelper42 = value => {
 };
 const dribbleHelper43 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("spin:tall", value, [keyframe(0, {
+  return finishesHelper160("spin:tall", value, [keyframe(0, {
     hip: [-3 * value, -9, 1],
     pel: [15, apply(-6), -8 * value],
     sp: [9, -4 * value, -6 * value],
@@ -3020,15 +3020,15 @@ const dribbleHelper43 = value => {
     rc: [0, 0]
   })], [ballKey(0, "R", [-29, 54.5, 13], {
     n: [-.6, .85, 0]
-  }), finishesHelper171(apply(40), ballKey(.105, "R", [-29.5, 46.5, 14.5], {
+  }), finishesHelper158(apply(40), ballKey(.105, "R", [-29.5, 46.5, 14.5], {
     n: [-.8, .6, .2]
-  })), finishesHelper171(apply(74), ballArcKey(.15, [-25, 35, 7.5])), finishesHelper171(apply(118), ballBounceKey(.204, -23.5, 8.5)), finishesHelper171(apply(236), ballKey(.335, "L", [23.5, 44.5, 10.5], {
+  })), finishesHelper158(apply(74), ballArcKey(.15, [-25, 35, 7.5])), finishesHelper158(apply(118), ballBounceKey(.204, -23.5, 8.5)), finishesHelper158(apply(236), ballKey(.335, "L", [23.5, 44.5, 10.5], {
     m: [.75, .6, .1]
-  })), finishesHelper171(apply(310), ballKey(.415, "L", [20.5, 56, 13.5], {
+  })), finishesHelper158(apply(310), ballKey(.415, "L", [20.5, 56, 13.5], {
     m: [.75, .65, .15]
-  })), finishesHelper171(apply(346), ballKey(.475, "L", [24.5, 48.5, 14], {
+  })), finishesHelper158(apply(346), ballKey(.475, "L", [24.5, 48.5, 14], {
     m: [.35, 1, -.1]
-  })), finishesHelper171(apply(352), ballArcKey(.49, [25.5, 42, 15.5])), ballBounceKey(.557, 23.5, 17.5), ballKey(.68, "L", [21, 40, 14], {
+  })), finishesHelper158(apply(352), ballArcKey(.49, [25.5, 42, 15.5])), ballBounceKey(.557, 23.5, 17.5), ballKey(.68, "L", [21, 40, 14], {
     m: [.2, 1, -.1]
   })], {
     planted: true,
@@ -3039,7 +3039,7 @@ const dribbleHelper43 = value => {
 };
 const dribbleHelper44 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("spin:kite", value, [keyframe(0, {
+  return finishesHelper160("spin:kite", value, [keyframe(0, {
     hip: [-5 * value, -14, 2],
     pel: [23, apply(-4), -13 * value],
     sp: [15, -8 * value, -9 * value],
@@ -3099,13 +3099,13 @@ const dribbleHelper44 = value => {
     hd: [0, 0, 0]
   })], [ballKey(0, "R", [-30, 49, 7], {
     n: [-.6, .85, 0]
-  }), finishesHelper171(apply(30), ballKey(.1, "R", [-29.5, 32.5, 7], {
+  }), finishesHelper158(apply(30), ballKey(.1, "R", [-29.5, 32.5, 7], {
     n: [-.8, .6, .2]
-  })), finishesHelper171(apply(64), ballArcKey(.148, [-29, 26, 8])), finishesHelper171(apply(104), ballBounceKey(.204, -27.5, 12)), finishesHelper171(apply(262), ballKey(.34, "L", [19.5, 30, 10.5], {
+  })), finishesHelper158(apply(64), ballArcKey(.148, [-29, 26, 8])), finishesHelper158(apply(104), ballBounceKey(.204, -27.5, 12)), finishesHelper158(apply(262), ballKey(.34, "L", [19.5, 30, 10.5], {
     m: [.7, .75, .1]
-  })), finishesHelper171(apply(328), ballKey(.41, "L", [24, 41.5, 11], {
+  })), finishesHelper158(apply(328), ballKey(.41, "L", [24, 41.5, 11], {
     m: [.6, .85, 0]
-  })), finishesHelper171(apply(348), ballArcKey(.462, [28, 41.5, 19.5])), ballBounceKey(.557, 27.5, 19), ballKey(.68, "L", [21, 36, 15], {
+  })), finishesHelper158(apply(348), ballArcKey(.462, [28, 41.5, 19.5])), ballBounceKey(.557, 27.5, 19), ballKey(.68, "L", [21, 36, 15], {
     m: [.2, 1, -.1]
   })], {
     planted: true,
@@ -3116,7 +3116,7 @@ const dribbleHelper44 = value => {
 };
 const dribbleHelper45 = value => {
   const apply = value2 => -value2 * value;
-  return finishesHelper173("spin:sweep", value, [keyframe(0, {
+  return finishesHelper160("spin:sweep", value, [keyframe(0, {
     hip: [-4 * value, -13, 1],
     pel: [26, apply(-4), -10 * value],
     sp: [17, -6 * value, -8 * value],
@@ -3172,13 +3172,13 @@ const dribbleHelper45 = value => {
     lc: [0, 0]
   })], [ballKey(0, "R", [-32.5, 54.5, 9], {
     n: [-.6, .85, 0]
-  }), finishesHelper171(apply(30), ballKey(.1, "R", [-32, 32.5, 8], {
+  }), finishesHelper158(apply(30), ballKey(.1, "R", [-32, 32.5, 8], {
     n: [-.8, .6, .2]
-  })), finishesHelper171(apply(64), ballArcKey(.148, [-29, 22, 8])), finishesHelper171(apply(104), ballBounceKey(.204, -25, 11.5)), finishesHelper171(apply(262), ballKey(.34, "L", [20.5, 26.5, 11], {
+  })), finishesHelper158(apply(64), ballArcKey(.148, [-29, 22, 8])), finishesHelper158(apply(104), ballBounceKey(.204, -25, 11.5)), finishesHelper158(apply(262), ballKey(.34, "L", [20.5, 26.5, 11], {
     m: [.7, .75, .1]
-  })), finishesHelper171(apply(328), ballKey(.41, "L", [24.5, 36.5, 12.5], {
+  })), finishesHelper158(apply(328), ballKey(.41, "L", [24.5, 36.5, 12.5], {
     m: [.6, .85, 0]
-  })), finishesHelper171(apply(348), ballArcKey(.462, [28, 34.5, 17])), ballBounceKey(.557, 27, 18), ballKey(.68, "L", [21, 35, 15], {
+  })), finishesHelper158(apply(348), ballArcKey(.462, [28, 34.5, 17])), ballBounceKey(.557, 27, 18), ballKey(.68, "L", [21, 35, 15], {
     m: [.2, 1, -.1]
   })], {
     planted: true,
@@ -3188,7 +3188,7 @@ const dribbleHelper45 = value => {
   }, .1);
 };
 // Send the ball from right to left and back to the right at 0.355 seconds after retiming, keeping the original hand in control for the exit steps.
-const buildDoubleCrossPose = exitSign => finishesHelper173("double", exitSign, [keyframe(0, {
+const buildDoubleCrossPose = exitSign => finishesHelper160("double", exitSign, [keyframe(0, {
   hip: [-5, -13, -2],
   pel: [17, -10, -13],
   sp: [11, -14, -10],
@@ -3259,12 +3259,12 @@ const buildDoubleCrossPose = exitSign => finishesHelper173("double", exitSign, [
   n: [-.6, .85, -.1]
 }), ballKey(.48, "R", [-25.5, 45.5, 13], {
   n: [-.35, 1, -.1]
-}), ...finishesHelper172("R", .48, [24.5, 43.5, 13.5], [26.5, 42, 16.5], [20.5, 18])], {
+}), ...finishesHelper159("R", .48, [24.5, 43.5, 13.5], [26.5, 42, 16.5], [20.5, 18])], {
   face: [[0, "focus"], [.4, "grit"]],
   suits: value => dribbleHelper1(value, 1.1, 1, .8),
-  steps: [createScriptedStep("L", .02, .15, 23, 3, 14, 4), createScriptedStep("R", .18, .32, -22, 2, -14, 4), finishesHelper169(exitSign, .37, .51, 21, 9, 12, 5), finishesHelper170(exitSign, .51, .66, -10, -2, -6, 5)]
+  steps: [createScriptedStep("L", .02, .15, 23, 3, 14, 4), createScriptedStep("R", .18, .32, -22, 2, -14, 4), finishesHelper156(exitSign, .37, .51, 21, 9, 12, 5), finishesHelper157(exitSign, .51, .66, -10, -2, -6, 5)]
 });
-const dribbleHelper46 = value => finishesHelper173("double:sew", value, [keyframe(0, {
+const dribbleHelper46 = value => finishesHelper160("double:sew", value, [keyframe(0, {
   hip: [-1, -19, 0],
   pel: [17, -4, -4],
   sp: [13, -11, -4],
@@ -3332,13 +3332,13 @@ const dribbleHelper46 = value => finishesHelper173("double:sew", value, [keyfram
   n: [-.6, .85, -.1]
 }), ballKey(.48, "R", [-24, 39.5, 18], {
   n: [-.35, 1, -.2]
-}), ...finishesHelper172("R", .48, [25, 40, 17], [24.5, 41, 20.5], [20, 20])], {
+}), ...finishesHelper159("R", .48, [25, 40, 17], [24.5, 41, 20.5], [20, 20])], {
   face: "grit",
   beats: [.13, .31],
-  steps: [createScriptedStep("L", 0, .1, 15, 5, 14, 4), createScriptedStep("R", .08, .18, -15, 3, -14, 4), createScriptedStep("L", .17, .27, 16, 6, 14, 4), createScriptedStep("R", .25, .35, -15, 4, -14, 4), finishesHelper169(value, .35, .49, 21, 12, 10, 5), finishesHelper170(value, .49, .64, -10, 0, -6, 5)],
+  steps: [createScriptedStep("L", 0, .1, 15, 5, 14, 4), createScriptedStep("R", .08, .18, -15, 3, -14, 4), createScriptedStep("L", .17, .27, 16, 6, 14, 4), createScriptedStep("R", .25, .35, -15, 4, -14, 4), finishesHelper156(value, .35, .49, 21, 12, 10, 5), finishesHelper157(value, .49, .64, -10, 0, -6, 5)],
   suits: (first, second) => dribbleHelper5(second, "sew") * (.2 + dribbleHelper3(second)) * dribbleHelper1(first, 1, 1, .7) * (.6 + first.oppNear) * (1 - second.style.heavy * .5)
 });
-const dribbleHelper47 = value => finishesHelper173("double:loop", value, [keyframe(0, {
+const dribbleHelper47 = value => finishesHelper160("double:loop", value, [keyframe(0, {
   hip: [-5, -12, -1],
   pel: [15, -8, -13],
   sp: [10, -13, -10],
@@ -3413,12 +3413,12 @@ const dribbleHelper47 = value => finishesHelper173("double:loop", value, [keyfra
   n: [-.7, .75, -.1]
 }), ballKey(.48, "R", [-25.5, 43, 11], {
   n: [-.35, 1, -.1]
-}), ...finishesHelper172("R", .48, [24, 43.5, 13.5], [26, 42, 17.5], [20.5, 18])], {
+}), ...finishesHelper159("R", .48, [24, 43.5, 13.5], [26, 42, 17.5], [20.5, 18])], {
   face: "smug",
   steps: [createScriptedStep("L", .02, .14, 21, 1, 14, 4), createScriptedStep("R", .13, .25, -11, 15, -8, 4), createScriptedStep("L", .16, .275, 13, -11, 20, 4), createScriptedStep("R", .35, .47, value > 0 ? -12 : -22, 8, -8, 5), createScriptedStep("L", .47, .62, value > 0 ? 19 : 10, 6, 8, 5)],
   suits: (first, second) => dribbleHelper5(second, "loop") * (1 - dribbleHelper2(second)) * dribbleHelper1(first, 1.1, 1, .5) * (.5 + .6 * dribbleHelper4(second) + .5 * dribbleHelper6(first))
 });
-const dribbleHelper48 = value => finishesHelper173("keyhole", value, [keyframe(0, {
+const dribbleHelper48 = value => finishesHelper160("keyhole", value, [keyframe(0, {
   hip: [-3, -13, 2],
   pel: [26, -14, -7],
   sp: [17, -17, -6],
@@ -3468,12 +3468,12 @@ const dribbleHelper48 = value => finishesHelper173("keyhole", value, [keyframe(0
   n: [-.6, .4, -.8]
 }), ballArcKey(.13, [-15, 23.5, 35]), ballBounceKey(.23, 0, 44), ballArcKey(.33, [-6, 32.5, 45.5]), ballKey(.43, "R", [-21, 43, 33.5], {
   n: [-.3, .95, -.4]
-}), ...finishesHelper172("R", .43, [19.5, 48, 24], [20, 41, 24], [18.5, 30])], {
+}), ...finishesHelper159("R", .43, [19.5, 48, 24], [20, 41, 24], [18.5, 30])], {
   face: [[0, "focus"], [.25, "shout"], [.5, "grin"]],
   suits: value2 => dribbleHelper1(value2, 1.2, 1.1, .7),
   steps: [createScriptedStep("L", 0, .12, 9, 24, 4, 4), createScriptedStep("R", .13, .29, -9, 26, -4, 7), createScriptedStep("L", .3, .45, 8, 20, 4, 7), createScriptedStep("R", .46, .6, -9, 12, -4, 6)]
 });
-const dribbleHelper49 = value => finishesHelper173("keyhole:stroll", value, [keyframe(0, {
+const dribbleHelper49 = value => finishesHelper160("keyhole:stroll", value, [keyframe(0, {
   hip: [0, -9, 1],
   pel: [14, 6, 3],
   sp: [8, 12, 4],
@@ -3539,12 +3539,12 @@ const dribbleHelper49 = value => finishesHelper173("keyhole:stroll", value, [key
   n: [-.35, -.3, -.9]
 }), ballArcKey(.13, [-19, 26.5, 26], .4), ballBounceKey(.23, -1.5, 43, .6), ballArcKey(.33, [-7, 29, 45.5]), ballKey(.43, "R", [-18, 47.5, 27.5], {
   n: [-.3, .95, -.4]
-}), ...finishesHelper172("R", .43, [21, 54.5, 24.5], [21, 47.5, 21.5], [20.5, 30])], {
+}), ...finishesHelper159("R", .43, [21, 54.5, 24.5], [21, 47.5, 21.5], [20.5, 30])], {
   face: [[0, "smug"], [.3, "grin"]],
   steps: [createScriptedStep("L", 0, .13, 9, 22, 4, 4), createScriptedStep("R", .14, .3, -9, 25, -4, 6), createScriptedStep("L", .31, .46, 8, 19, 4, 6), createScriptedStep("R", .47, .61, -9, 11, -4, 5)],
   suits: (first, second) => dribbleHelper5(second, "stroll") * dribbleHelper1(first, 1.1, 1.2, 1) * (.3 + .9 * dribbleHelper4(second) + .8 * dribbleHelper6(first))
 });
-const dribbleHelper50 = value => finishesHelper173("keyhole:race", value, [keyframe(0, {
+const dribbleHelper50 = value => finishesHelper160("keyhole:race", value, [keyframe(0, {
   hip: [0, -7, 1],
   pel: [18, -10, -4],
   sp: [13, -14, -4],
@@ -3596,12 +3596,12 @@ const dribbleHelper50 = value => finishesHelper173("keyhole:race", value, [keyfr
   n: [-.4, .5, -.8]
 }), ballArcKey(.125, [-9, 28, 45.5]), ballBounceKey(.23, 0, 58), ballArcKey(.33, [-7, 34.5, 55]), ballKey(.43, "R", [-16.5, 45, 42], {
   n: [-.25, .95, -.3]
-}), ...finishesHelper172("R", .43, [18, 51, 33], [18, 43.5, 27], [17.5, 37])], {
+}), ...finishesHelper159("R", .43, [18, 51, 33], [18, 43.5, 27], [17.5, 37])], {
   onTheRun: .85,
   face: [[0, "grit"], [.45, "shout"]],
   suits: value2 => dribbleHelper1(value2, 0, .5, 2.6)
 });
-const dribbleHelper51 = value => finishesHelper173("keyhole:waiter", value, [keyframe(0, {
+const dribbleHelper51 = value => finishesHelper160("keyhole:waiter", value, [keyframe(0, {
   hip: [-2, -12, 2],
   pel: [24, -12, -6],
   sp: [16, -16, -4],
@@ -3670,7 +3670,7 @@ const dribbleHelper51 = value => finishesHelper173("keyhole:waiter", value, [key
   steps: [createScriptedStep("L", 0, .12, 9, 24, 4, 4), createScriptedStep("R", .13, .29, -9, 26, -4, 7), createScriptedStep("L", .3, .46, 8, 19, 4, 6, 40), createScriptedStep("R", .47, .61, -9, 12, -4, 6)],
   suits: (first, second) => dribbleHelper5(second, "waiter") * (1 - .6 * dribbleHelper2(second)) * dribbleHelper1(first, 1, 1.2, .8) * (.4 + .9 * dribbleHelper4(second) + .6 * dribbleHelper6(first))
 });
-const dribbleHelper52 = value => finishesHelper173("keyhole:door", value, [keyframe(0, {
+const dribbleHelper52 = value => finishesHelper160("keyhole:door", value, [keyframe(0, {
   hip: [-2, -13, 2],
   pel: [26, -10, -6],
   sp: [17, -14, -5],
@@ -3719,20 +3719,20 @@ const dribbleHelper52 = value => finishesHelper173("keyhole:door", value, [keyfr
   n: [-.7, .75, -.3]
 }), ballKey(.09, "R", [-16.5, 39.5, 21.5], {
   n: [-.6, .4, -.8]
-}), ballArcKey(.13, [-12.5, 26, 35]), ballBounceKey(.23, -2, 45), finishesHelper171(60 * value, ballArcKey(.33, value > 0 ? [-22.5, 32, 27] : [-12.5, 32, 35])), finishesHelper171(76 * value, ballKey(.43, "R", [-28, 44, 17.5], {
+}), ballArcKey(.13, [-12.5, 26, 35]), ballBounceKey(.23, -2, 45), finishesHelper158(60 * value, ballArcKey(.33, value > 0 ? [-22.5, 32, 27] : [-12.5, 32, 35])), finishesHelper158(76 * value, ballKey(.43, "R", [-28, 44, 17.5], {
   n: [-.45, .9, -.2]
-})), finishesHelper171(58 * value, ballKey(.488, "R", [-24, 47.5, 16], {
+})), finishesHelper158(58 * value, ballKey(.488, "R", [-24, 47.5, 16], {
   n: [-.5, .85, -.1]
-})), finishesHelper171(38 * value, ballKey(.538, "R", [-24, 41.5, 19], {
+})), finishesHelper158(38 * value, ballKey(.538, "R", [-24, 41.5, 19], {
   n: [-.3, 1, -.2]
-})), finishesHelper171(34 * value, ballArcKey(.552, [-23.5, 37.5, 20])), ballBounceKey(.647, -19.5, 27), ballKey(.77, "R", [-19, 36, 26], {
+})), finishesHelper158(34 * value, ballArcKey(.552, [-23.5, 37.5, 20])), ballBounceKey(.647, -19.5, 27), ballKey(.77, "R", [-19, 36, 26], {
   n: [-.2, 1, -.1]
 })], {
   face: [[0, "focus"], [.25, "grit"], [.5, "smug"]],
   steps: value > 0 ? [createScriptedStep("L", 0, .12, 8, 24, 20, 4), createScriptedStep("R", .13, .29, 0, 27, 66, 7), createScriptedStep("L", .3, .45, 13, 8, 74, 6), createScriptedStep("R", .46, .61, -9, 13, 4, 6)] : [createScriptedStep("L", 0, .12, 6, 24, -20, 4), createScriptedStep("R", .13, .29, -12, 20, -62, 7), createScriptedStep("L", .3, .45, -3, 24, -74, 6), createScriptedStep("R", .46, .61, -10, 8, -10, 6)],
   suits: (first, second) => dribbleHelper5(second, "door") * (.35 + 1.1 * first.oppNear) * dribbleHelper1(first, 1.2, 1.1, .5) * (1 - .4 * dribbleHelper2(second))
 });
-const dribbleResult12 = finishesHelper173("orbit", 1, [keyframe(0, {
+const dribbleResult12 = finishesHelper160("orbit", 1, [keyframe(0, {
   hip: [3, -8, 1],
   pel: [11, -8, 5],
   sp: [5, -20, -2],
@@ -3807,13 +3807,13 @@ const dribbleResult12 = finishesHelper173("orbit", 1, [keyframe(0, {
   n: [-.75, .5, .45]
 }), ballKey(.42, "R", [-20.5, 45.5, 20], {
   n: [-.4, 1, -.1]
-}), ...finishesHelper172("R", .42, [22.5, 44.5, 15.5], [22.5, 39, 17], [19.5, 24])], {
+}), ...finishesHelper159("R", .42, [22.5, 44.5, 15.5], [22.5, 39, 17], [19.5, 24])], {
   onTheRun: .5,
   face: "grin",
   suits: value => dribbleHelper1(value, 1, 1.1, 1),
   steps: [createScriptedStep("L", .02, .15, 9, 18, 4, 6), createScriptedStep("R", .17, .32, -9, 19, -4, 6), createScriptedStep("L", .34, .49, 8, 16, 4, 6), createScriptedStep("R", .5, .63, -9, 6, -6, 5)]
 }, .085);
-const dribbleResult13 = finishesHelper173("orbit:hem", 1, [keyframe(0, {
+const dribbleResult13 = finishesHelper160("orbit:hem", 1, [keyframe(0, {
   hip: [1, -14, -1],
   pel: [28, -8, 2],
   sp: [22, -16, 0],
@@ -3888,12 +3888,12 @@ const dribbleResult13 = finishesHelper173("orbit:hem", 1, [keyframe(0, {
   n: [-.7, .6, .4]
 }), ballKey(.42, "R", [-22, 42.5, 23], {
   n: [-.4, 1, -.1]
-}), ...finishesHelper172("R", .42, [22, 42, 17], [23, 39.5, 18], [19.5, 24])], {
+}), ...finishesHelper159("R", .42, [22, 42, 17], [23, 39.5, 18], [19.5, 24])], {
   face: [[0, "focus"], [.34, "grin"]],
   suits: (first, second) => dribbleHelper5(second, "hem") * dribbleHelper1(first, 1.2, .8, 0) * (1 - second.style.heavy * .6),
   steps: [createScriptedStep("L", .01, .12, 12, 12, 8, 4), createScriptedStep("R", .17, .32, -11, 18, -8, 5), createScriptedStep("L", .34, .49, 8, 17, 4, 6), createScriptedStep("R", .5, .63, -9, 6, -6, 5)]
 }, .085);
-const dribbleResult14 = finishesHelper173("orbit:over", 1, [keyframe(0, {
+const dribbleResult14 = finishesHelper160("orbit:over", 1, [keyframe(0, {
   hip: [2, -8, 1],
   pel: [16, -10, 4],
   sp: [9, -18, -3],
@@ -3961,13 +3961,13 @@ const dribbleResult14 = finishesHelper173("orbit:over", 1, [keyframe(0, {
   n: [-.5, .45, .75]
 }), ballKey(.42, "R", [-14, 63, 26.5], {
   n: [-.5, .8, .4]
-}), ...finishesHelper172("R", .42, [18.5, 46.5, 27], [21, 41, 22.5], [20, 24])], {
+}), ...finishesHelper159("R", .42, [18.5, 46.5, 27], [21, 41, 22.5], [20, 24])], {
   onTheRun: .7,
   face: [[0, "smug"], [.3, "grin"]],
   suits: (first, second) => dribbleHelper5(second, "over") * dribbleHelper1(first, .9, 1.1, 1.5) * (.2 + dribbleHelper3(second) * .6 + dribbleHelper4(second) * .6),
   steps: [createScriptedStep("L", .02, .15, 9, 18, 4, 6), createScriptedStep("R", .17, .32, -9, 19, -4, 6), createScriptedStep("L", .34, .49, 8, 16, 4, 6), createScriptedStep("R", .5, .63, -9, 6, -6, 5)]
 });
-const dribbleHelper53 = value => finishesHelper173("snatch", value, [keyframe(0, {
+const dribbleHelper53 = value => finishesHelper160("snatch", value, [keyframe(0, {
   hip: [0, -14, 8],
   pel: [32, -12, -4],
   sp: [19, -10, 0],
@@ -4025,7 +4025,7 @@ const dribbleHelper53 = value => finishesHelper173("snatch", value, [keyframe(0,
   suits: value2 => .7 + .7 * value2.oppNear,
   steps: [createScriptedStep("L", 0, .065, 9, 22, 4, 3), createScriptedStep("R", 0, .05, -11, -10, -18, 2), createScriptedStep("R", .1, .28, -13, -24, -14, 8, 20), createScriptedStep("L", .12, .32, 12, -12, 8, 9, 20), createScriptedStep("R", .36, .5, -12, -6, -10, 4), createScriptedStep("L", .42, .57, 10, 6, 6, 4)]
 });
-const dribbleHelper54 = value => finishesHelper173("snatch:drawer", value, [keyframe(0, {
+const dribbleHelper54 = value => finishesHelper160("snatch:drawer", value, [keyframe(0, {
   hip: [-2, -11, 7],
   pel: [24, 14, -6],
   sp: [15, 18, -6],
@@ -4086,7 +4086,7 @@ const dribbleHelper54 = value => finishesHelper173("snatch:drawer", value, [keyf
   steps: [createScriptedStep("L", 0, .065, 9, 20, 4, 3), createScriptedStep("R", 0, .05, -11, -8, -18, 2), createScriptedStep("R", .1, .27, -14, -22, -20, 9, 20), createScriptedStep("L", .13, .33, 14, -9, 8, 10, 20), createScriptedStep("R", .37, .51, -12, -5, -10, 4), createScriptedStep("L", .43, .58, 10, 6, 6, 4)],
   suits: (first, second) => dribbleHelper5(second, "drawer") * (1 - .7 * dribbleHelper2(second)) * (.5 + .7 * dribbleHelper4(second) + .5 * dribbleHelper6(first))
 });
-const dribbleHelper55 = value => finishesHelper173("snatch:bull", value, [keyframe(0, {
+const dribbleHelper55 = value => finishesHelper160("snatch:bull", value, [keyframe(0, {
   hip: [-2 * value, -8, 6],
   pel: [15, -16, -5 * value],
   sp: [7, -14, -4 * value],
@@ -4148,7 +4148,7 @@ const dribbleHelper55 = value => finishesHelper173("snatch:bull", value, [keyfra
   steps: [createScriptedStep("L", 0, .065, 8, 17, 4, 3), createScriptedStep("R", 0, .05, -9, -6, -14, 2), createScriptedStep("R", .1, .27, -7, -14, -18, 7, 40), createScriptedStep("L", .13, .33, 8, -8, 6, 8, 40), createScriptedStep("R", .37, .51, -10, -5, -10, 4), createScriptedStep("L", .43, .58, 10, 5, 6, 4)],
   suits: (first, second) => dribbleHelper5(second, "bull") * (1 - .6 * dribbleHelper2(second)) * (.4 + .9 * dribbleHelper4(second) + .6 * dribbleHelper6(first))
 });
-const dribbleHelper56 = value => finishesHelper173("snatch:cat", value, [keyframe(0, {
+const dribbleHelper56 = value => finishesHelper160("snatch:cat", value, [keyframe(0, {
   hip: [0, -15, 7],
   pel: [33, 0, 0],
   sp: [20, -6, 0],
@@ -4246,7 +4246,7 @@ function dribbleHelper60(value, value2, entry, take, value3, value4) {
   const value6 = value2 < 0 ? entry.away ?? 1 : 1;
   const {
     was
-  } = finishesHelper167(value);
+  } = finishesHelper154(value);
   const {
     shape
   } = entry;
@@ -4286,7 +4286,7 @@ function buildHandSwapTrickFromTake(trickId, exitSign, variant) {
   const transferRate = (variant.have - variant.go) / (swapSeconds - releaseSeconds);
   const leadInRate = variant.pre ?? motionClamp(transferRate, .9, 1.3);
   const followThroughRate = variant.post ?? motionClamp(transferRate, .9, 1.3);
-  return dribbleHelper60(trickId, exitSign, variant, dribbleHelper58(variant, [[variant.go - releaseSeconds * leadInRate, 0], [variant.go, releaseSeconds], [variant.have, swapSeconds], [variant.have + (durationSeconds - swapSeconds) * followThroughRate, durationSeconds]]), [...(variant.via ? variant.via.map(([item, item2]) => ballKey(finishesHelper167(trickId)(item), "R", item2, {
+  return dribbleHelper60(trickId, exitSign, variant, dribbleHelper58(variant, [[variant.go - releaseSeconds * leadInRate, 0], [variant.go, releaseSeconds], [variant.have, swapSeconds], [variant.have + (durationSeconds - swapSeconds) * followThroughRate, durationSeconds]]), [...(variant.via ? variant.via.map(([item, item2]) => ballKey(finishesHelper154(trickId)(item), "R", item2, {
     n: [-.7, .7, 0]
   })) : [heldBallKey(0, "r")]), ballArcKey(releaseSeconds, variant.out), ballBounceKey(bounceSeconds, variant.floor[0], variant.floor[1]), ...dribbleHelper59("L", swapSeconds, variant.in, variant.push, variant.next)], [keyframe(0, {
     rw: [0, -14, 0],
@@ -4311,7 +4311,7 @@ function buildHandSwapTrickFromTake(trickId, exitSign, variant) {
 }
 function dribbleHelper61(x, y, items) {
   const dur = dribbleResult15[x].dur;
-  const [value, value2] = finishesHelper166(x);
+  const [value, value2] = finishesHelper153(x);
   const value3 = value - dribbleHelper57(value);
   const [at, at2, at3, at4] = items.at;
   const value4 = motionClamp((at2[0] - at[0]) / (at2[1] - at[1]), .9, 1.15);
@@ -4336,7 +4336,7 @@ function dribbleHelper61(x, y, items) {
   })]);
 }
 const dribbleHelper62 = (x, y, values, w) => {
-  const callback = finishesHelper167(x);
+  const callback = finishesHelper154(x);
   const value = values.length - 1;
   const [value2, value3] = values[value - 1];
   const [value4, value5] = values[value];
@@ -4344,11 +4344,11 @@ const dribbleHelper62 = (x, y, values, w) => {
 };
 // Retime the recorded double cross, its two releases and the wrist keys together so the right hand recovers the ball at 0.350 seconds before the next dribble.
 function buildDoubleCrossFromTake(trickId, exitSign, variant) {
-  const toActionSeconds = finishesHelper167(trickId);
+  const toActionSeconds = finishesHelper154(trickId);
   return dribbleHelper60(trickId, exitSign, variant, {
     ...dribbleHelper62(trickId, variant.id, variant.at, variant.flip),
     wide: variant.wide
-  }, finishesHelper168(trickId, [heldBallKey(0, "r"), ballArcKey(.034, variant.out), ballBounceKey(.09, variant.floor[0], variant.floor[1]), ballKey(.15, "L", variant.in, {
+  }, finishesHelper155(trickId, [heldBallKey(0, "r"), ballArcKey(.034, variant.out), ballBounceKey(.09, variant.floor[0], variant.floor[1]), ballKey(.15, "L", variant.in, {
     m: [.8, .6, -.2]
   }), ballKey(.195, "L", variant.push, {
     m: [.7, .8, -.1]
@@ -4394,7 +4394,7 @@ function buildTrickWithAuthoredArms(trickId, exitSign, variant) {
   const directionWeight = exitSign < 0 ? variant.away ?? 1 : 1;
   const {
     was: toAuthoredSeconds
-  } = finishesHelper167(trickId);
+  } = finishesHelper154(trickId);
   const {
     shape: shapePose
   } = variant;
@@ -4413,7 +4413,7 @@ function buildTrickWithAuthoredArms(trickId, exitSign, variant) {
       shape: shapePose && ((first, second) => shapePose(first, toAuthoredSeconds(second)))
     }),
     take,
-    track: compileBallPath(finishesHelper168(trickId, variant.ball), variant.early ?? .085),
+    track: compileBallPath(finishesHelper155(trickId, variant.ball), variant.early ?? .085),
     live: .3,
     rise: 8,
     vary: {
@@ -4995,17 +4995,17 @@ const dribbleHelper75 = (first, second) => [ballKey(0, "R", [-23, first + 4, 5],
 }), ...dribbleHelper59("L", .21, [23, first - 6, second + 8], [29, first - 2, 6], [28, 20]).slice(1)];
 const dribbleHelper76 = value => [ballKey(0, "R", [-23, 58, 15], {
   n: [-.7, .7, 0]
-}), finishesHelper171(value[0], ballKey(.1, "R", [-25, 62, 15.5], {
+}), finishesHelper158(value[0], ballKey(.1, "R", [-25, 62, 15.5], {
   n: [-.9, .1, .35]
-})), finishesHelper171(value[1], ballKey(.19, "R", [-24, 82, 11], {
+})), finishesHelper158(value[1], ballKey(.19, "R", [-24, 82, 11], {
   n: [-.85, 0, .45]
-})), finishesHelper171(value[2], ballKey(.265, "R", [-14, 99, 2], {
+})), finishesHelper158(value[2], ballKey(.265, "R", [-14, 99, 2], {
   n: [-.7, 0, -.65]
-})), finishesHelper171(value[3], ballArcKey(.305, [-7, 104, -2], 1.2)), finishesHelper171(value[4], ballKey(.38, "L", [10, 102, 0], {
+})), finishesHelper158(value[3], ballArcKey(.305, [-7, 104, -2], 1.2)), finishesHelper158(value[4], ballKey(.38, "L", [10, 102, 0], {
   m: [.72, 0, -.65]
-})), finishesHelper171(value[5], ballKey(.48, "L", [24, 82, 11], {
+})), finishesHelper158(value[5], ballKey(.48, "L", [24, 82, 11], {
   m: [.85, 0, .45]
-})), finishesHelper171(value[6], ballKey(.54, "L", [27, 59.5, 15], {
+})), finishesHelper158(value[6], ballKey(.54, "L", [27, 59.5, 15], {
   m: [.8, .5, .2]
 })), ballKey(.6, "L", [24, 45, 15], {
   m: [.4, 1, -.1]
@@ -5370,15 +5370,15 @@ const dribbleHelper82 = (items, ...value) => items.map(item => ({
 }));
 const dribbleSettings11 = {
   tricks: dribbleHelper81,
-  pump: finishesHelper164,
-  passes: finishesHelper84,
-  emotes: finishesHelper62,
-  dunkMisses: finishesHelper55,
-  oopMisses: finishesHelper56,
-  shots: value => finishesHelper163(value).map((item, index) => dribbleHelper82(item, jumpShots[index].liftoff, jumpShots[index].dur - .07)),
-  layups: value => finishesHelper165(value).map(([item, item2], index) => [dribbleHelper82(item, layups[index].liftoff), dribbleHelper82(item2, layups[index].liftoff)]),
-  dunks: value => finishesHelper53(value).map((item, index) => dribbleHelper82(item, dunks[index].liftoff)),
-  oops: value => finishesHelper54(value).map((item, index) => dribbleHelper82(item, .1, alleyOops[index].catchAt)),
+  pump: finishesHelper151,
+  passes: finishesHelper81,
+  emotes: finishesHelper59,
+  dunkMisses: finishesHelper52,
+  oopMisses: finishesHelper53,
+  shots: value => finishesHelper150(value).map((item, index) => dribbleHelper82(item, jumpShots[index].liftoff, jumpShots[index].dur - .07)),
+  layups: value => finishesHelper152(value).map(([item, item2], index) => [dribbleHelper82(item, layups[index].liftoff), dribbleHelper82(item2, layups[index].liftoff)]),
+  dunks: value => finishesHelper50(value).map((item, index) => dribbleHelper82(item, dunks[index].liftoff)),
+  oops: value => finishesHelper51(value).map((item, index) => dribbleHelper82(item, .1, alleyOops[index].catchAt)),
   body: value => {
     const contactMovePools = buildContactMovePools(value);
     return {
@@ -9815,7 +9815,7 @@ function buildAthleteShowcasePlan(mode, persona, athleteState, context) {
   const neutralMotion = gaitHelper29();
   const gestures = buildAthleteGesturePools(persona);
   const tauntSuitability = value9 => value9.suits?.(dribbleSettings29, persona) ?? 1;
-  const tauntOpenings = [...finishesHelper62()[emoteIndex(athleteDef.taunt)]].sort((left, right) => tauntSuitability(right) - tauntSuitability(left)).map(move => dribbleHelper98(() => [{
+  const tauntOpenings = [...finishesHelper59()[emoteIndex(athleteDef.taunt)]].sort((left, right) => tauntSuitability(right) - tauntSuitability(left)).map(move => dribbleHelper98(() => [{
     move,
     dur: move.clip.dur + (move.tail ?? 0)
   }]));

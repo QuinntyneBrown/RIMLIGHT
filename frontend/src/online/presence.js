@@ -1,7 +1,7 @@
 // Hosting channel and presence coordination. See issues 113, 119.
 
 import { ProtocolController1, parseRoomClientMessage, protocolHelper1, protocolHelper18, protocolLimit1, protocolLimit2, protocolText2, roomLimits } from './protocol.js'
-import { PageGuestConnection, PageMessageInbox, PageMessageOutbox, encodePageHostMessage, isPageChunkBatch, readPageGuestAck, readPageHostAnnouncement, transportHelper3, transportHelper4, transportHelper5, transportHelper6, transportHelper7, transportHelper8, transportLimit3, transportLimit4, transportLimit5, transportLimit6 } from './transport.js'
+import { PageGuestConnection, PageMessageInbox, PageMessageOutbox, encodePageHostMessage, isPageChunkBatch, readPageGuestAck, readPageHostAnnouncement, transportHelper2, transportHelper3, transportHelper4, transportHelper5, transportHelper6, transportHelper7, transportLimit3, transportLimit4, transportLimit5, transportLimit6 } from './transport.js'
 import { PageLobbyAuthority } from './lobby.js'
 import { decodeSnapshotPacket } from './packets.js'
 
@@ -82,7 +82,7 @@ class PageRoomHost {
     this.env = environment;
     this.origin = origin;
     this.write = writePresence;
-    this.stream = transportHelper7(environment);
+    this.stream = transportHelper6(environment);
     this.epoch = restoredRoom?.epoch ?? 0;
     this.out = new PageMessageOutbox(this.stream);
     this.room = new PageLobbyAuthority({
@@ -95,7 +95,7 @@ class PageRoomHost {
         send: value4 => this.say(null, value4),
         frame: last => {
           this.last = last;
-          this.frame = transportHelper3(last);
+          this.frame = transportHelper2(last);
           this.dirty = true;
           this.home?.picture(last);
         }
@@ -126,7 +126,7 @@ class PageRoomHost {
   }
   get heirs() {
     for (const item29 of this.guests.values()) {
-      if (item29.id && !item29.lost && item29.endAt < 0 && item29.presence && item29.presence.w !== 1 && transportHelper6(item29.presence)?.epoch === this.epoch) {
+      if (item29.id && !item29.lost && item29.endAt < 0 && item29.presence && item29.presence.w !== 1 && transportHelper5(item29.presence)?.epoch === this.epoch) {
         return true;
       }
     }
@@ -219,7 +219,7 @@ class PageRoomHost {
   }
   publish() {
     this.dirty = false;
-    const hostHeader = transportHelper5(this.epoch, this.beat, this.leavingAt >= 0 ? Math.max(1, this.out.last) : 0, this.player);
+    const hostHeader = transportHelper4(this.epoch, this.beat, this.leavingAt >= 0 ? Math.max(1, this.out.last) : 0, this.player);
     const guestAcks = [];
     for (const item29 of this.guests.values()) {
       if (item29.lost) {
@@ -349,7 +349,7 @@ class PageRoomHost {
       return;
     }
     guest.input = encodedInput;
-    const inputBytes = encodedInput.length <= 2e3 ? transportHelper4(encodedInput) : null;
+    const inputBytes = encodedInput.length <= 2e3 ? transportHelper3(encodedInput) : null;
     if (inputBytes && guest.id && guest.endAt < 0) {
       this.room.frame(guest.id, inputBytes);
     }
@@ -614,7 +614,7 @@ class PageRoomChannel {
   offer(nowMs) {
     this.offeredAt = nowMs;
     this.put({
-      c: this.copy && [this.copy.epoch, transportHelper8(this.copy), ++this.offers],
+      c: this.copy && [this.copy.epoch, transportHelper7(this.copy), ++this.offers],
       w: this.slow >= presenceLimit15 ? 1 : null
     });
   }
@@ -659,18 +659,18 @@ class PageRoomChannel {
   }
   get known() {
     for (const item29 of this.pages.values()) {
-      if (readPageHostAnnouncement(item29.presence) || transportHelper6(item29.presence)) {
+      if (readPageHostAnnouncement(item29.presence) || transportHelper5(item29.presence)) {
         return true;
       }
     }
     return false;
   }
   rank(roomCopy, nowMs) {
-    const localProgress = transportHelper8(roomCopy);
+    const localProgress = transportHelper7(roomCopy);
     const localSlowFlag = this.slow >= presenceLimit15 ? 1 : 0;
     let higherPriorityPeers = 0;
     for (const item29 of this.pages.values()) {
-      const value4 = transportHelper6(item29.presence);
+      const value4 = transportHelper5(item29.presence);
       if (!value4 || nowMs - item29.changedAt > transportLimit5) {
         continue;
       }
@@ -704,7 +704,7 @@ class PageRoomChannel {
       presence
     } of this.pages.values()) {
       if (typeof presence.s == "string" && presence.s.length < 6e3 && readPageHostAnnouncement(presence)?.stream === roomCopy.stream) {
-        considerFrame(transportHelper4(presence.s));
+        considerFrame(transportHelper3(presence.s));
       }
     }
     return latestSnapshot;

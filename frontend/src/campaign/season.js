@@ -1,6 +1,6 @@
 // Campaign tiers, rivals, substitutions and map text. See issues 107, 108.
 
-import { optionsSettings1 } from '../profile/options.js'
+import { streetRules } from '../modes/pickup/rules.js'
 import { hashText } from '../match/math.js'
 import seasonSettings1 from '../data/campaign/season/seasonSettings1.json' with {type:'json'}
 
@@ -24,7 +24,7 @@ const seasonHelper5 = value => seasonTable1.flat().find(item => !seasonHelper2(v
 function seasonHelper6(first, second) {
   const value = seasonHelper1(second);
   return {
-    ...optionsSettings1,
+    ...streetRules,
     target: seasonTable3[value],
     difficulty: seasonTable2[first.difficulty][value]
   };

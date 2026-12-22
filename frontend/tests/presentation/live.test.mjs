@@ -7,6 +7,9 @@ import {installCapture,compareFrame} from '../support/court-images.mjs'
 import {liveNames} from '../support/live.mjs'
 
 async function boot(){
+  // Use the real silent clock. AudioContext.currentTime advances while shader compilation
+  // waits on the driver, so a live output device would defeat identical replay timing.
+  window.AudioContext=undefined
   let seed=8172
   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32)
   const canvas=document.body.appendChild(document.createElement('canvas'))
@@ -40,7 +43,6 @@ async function runMatch(second){
   let buildSeed=320
   Math.random=()=>((buildSeed=Math.imul(1664525,buildSeed)+1013904223>>>0)/2**32)
   if(!await app.open('pickup',null,[],()=>g.createLocalSession(cfg,[]),cfg))throw Error('Cannot open Underline '+app.slip.textContent)
-  gfx.finish.uGrain.value=0
   const {view,session}=app.live
   const render=world.render.bind(world)
   const state=session.view
@@ -62,7 +64,7 @@ async function runMatch(second){
     if(!label||frames.some(f=>f.label===label))return
     const pixels=shot(()=>render(...args))
     const points=state.athletes.map(a=>[a.x,a.y,a.z])
-    frames.push({label,points,pixels,tick:state.tick,ball:view.ballPos.toArray(),
+    frames.push({label,beat:app.audio.beat.phase,points,pixels,tick:state.tick,ball:view.ballPos.toArray(),
       transforms:view.athletes.map(({model})=>model.rig.bones.head.matrixWorld.toArray()),
       camera:view.camera.matrixWorld.toArray(),phase:state.phase,poss:state.poss,
       name:world.court.id,score:[...state.score],clock:state.shotClock})
@@ -72,11 +74,18 @@ async function runMatch(second){
   // simulation has its own seed and advances through the normal application frame.
   let random=77
   Math.random=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296)
+  // Before an audio gesture the crowd takes its beat from performance.now(). Drive
+  // that clock from the same timeline as RAF so loading speed cannot move the spectators.
+  const realtime=performance.now.bind(performance)
+  let now=app.asked=app.last=second?20000:4000
+  performance.now=()=>now
   for(let i=0;i<680;i++){
     if(pending.length!==1)throw Error('Expected one active application loop')
-    pending.shift()(app.last+1000/60)
+    now+=1000/60
+    pending.shift()(now)
     if(frames.some(f=>f.label==='inbound')||second&&count>=3)break
   }
+  performance.now=realtime
   world.render=render
   app.audio.onEvent=delivered
   app.close()

@@ -14,8 +14,8 @@ import { MatchIntroduction } from './introduction.js'
 import { mountLessonPrompt } from './lesson.js'
 import { MatchHighlights } from './highlights.js'
 import { LiveBoxScore } from './statistics.js'
-import { PauseController1 } from '../pause.js'
-import { ResultsController2 } from '../results.js'
+import { PauseController } from '../match/pause/menu.js'
+import { ResultsController } from '../match/results/screen.js'
 import { hudUnit } from './palette.js'
 import { decorateTeams } from './ink.js'
 import { fitLabel, scriptFace } from './typography.js'
@@ -79,8 +79,8 @@ function createMatchHud(host, app) {
   const callback = mountLessonPrompt(root, app);
   const matchHighlights = new MatchHighlights();
   const liveBoxScore = new LiveBoxScore(iconsHelper5("hb-host", value), app);
-  const pauseController1 = new PauseController1(iconsHelper5("", value), options2);
-  const resultsController2 = new ResultsController2(iconsHelper5("", value), options2, matchHighlights);
+  const pauseController = new PauseController(iconsHelper5("", value), options2);
+  const resultsController = new ResultsController(iconsHelper5("", value), options2, matchHighlights);
   const value7 = matchMedia("(prefers-reduced-motion: reduce)");
   let result3 = null;
   let result4 = null;
@@ -128,7 +128,7 @@ function createMatchHud(host, app) {
     });
     result5 = null;
     enabled = false;
-    resultsController2.hide();
+    resultsController.hide();
     apply3(context);
     matchHighlights.begin(app, context);
     matchScoreboard.begin(context);
@@ -161,15 +161,15 @@ function createMatchHud(host, app) {
         playerIndicators.begin(result4);
       }
     }
-    if (match?.paused && result4 && !resultsController2.open) {
-      if (!pauseController1.open) {
+    if (match?.paused && result4 && !resultsController.open) {
+      if (!pauseController.open) {
         liveBoxScore.hide();
-        pauseController1.show(result4, items);
+        pauseController.show(result4, items);
       }
     } else {
-      pauseController1.hide();
+      pauseController.hide();
     }
-    root.classList.toggle("is-held", resultsController2.open || pauseController1.open && match?.mode !== "online");
+    root.classList.toggle("is-held", resultsController.open || pauseController.open && match?.mode !== "online");
   };
   text2 = "none";
   apply6();
@@ -192,7 +192,7 @@ function createMatchHud(host, app) {
     if (enabled3) {
       apply6();
     }
-    if (resultsController2.open || pauseController1.open && app.match?.mode !== "online") {
+    if (resultsController.open || pauseController.open && app.match?.mode !== "online") {
       return;
     }
     const value9 = isReplaying(context);
@@ -205,7 +205,7 @@ function createMatchHud(host, app) {
         calloutDirector.onEvent(result5, context);
       }
     }
-    const value10 = app.input.isDown?.("stats") === true && !pauseController1.open && !matchIntroduction.showing;
+    const value10 = app.input.isDown?.("stats") === true && !pauseController.open && !matchIntroduction.showing;
     classFlag2.set(value10);
     liveBoxScore.update(first, value10, context, items);
     if (!enabled) {
@@ -222,7 +222,7 @@ function createMatchHud(host, app) {
       calloutDirector.update(first, context);
       commentaryOverlay.update(first, context);
       teachingPrompts.update(first, context, calloutDirector.loud);
-      pauseController1.update(first);
+      pauseController.update(first);
     }
   };
   const apply8 = (event, context) => {
@@ -312,11 +312,11 @@ function createMatchHud(host, app) {
         matchIntroduction.clear();
         liveBoxScore.hide();
         for (const item3 of [0, 1]) {
-          resultsController2.rehearse(value9, items, item3);
+          resultsController.rehearse(value9, items, item3);
           await apply10(1);
-          resultsController2.hide();
+          resultsController.hide();
         }
-        pauseController1.show(value9, items);
+        pauseController.show(value9, items);
         await apply10(1);
       } finally {
         this.show(false);
@@ -329,8 +329,8 @@ function createMatchHud(host, app) {
       if (!value9) {
         apply5();
         commentaryOverlay.end();
-        pauseController1.hide();
-        resultsController2.hide();
+        pauseController.hide();
+        resultsController.hide();
         result3 = null;
         result4 = null;
         root.classList.remove("is-held");
@@ -338,7 +338,7 @@ function createMatchHud(host, app) {
     },
     results(x, y, z, w) {
       apply5();
-      const value9 = resultsController2.show(x, y, z, items, result4 ? localSeatIds(result4) : [], commentaryOverlay.sum(x, matchHighlights.behind(x.winner)), w);
+      const value9 = resultsController.show(x, y, z, items, result4 ? localSeatIds(result4) : [], commentaryOverlay.sum(x, matchHighlights.behind(x.winner)), w);
       apply6();
       return value9;
     },
@@ -354,8 +354,8 @@ function createMatchHud(host, app) {
       removeEventListener("resize", apply2);
       value7.removeEventListener("change", apply2);
       apply5();
-      pauseController1.hide();
-      resultsController2.hide();
+      pauseController.hide();
+      resultsController.hide();
       calloutDirector.dispose();
       callback();
       root.remove();

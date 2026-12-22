@@ -89,7 +89,7 @@ test('013, 019 — persistent tabs, binding warnings, scoreboard limits and canc
 test('019 — the pause settings drawer omits full-screen credits and profile editing',async t=>{
   const {page,errors}=await menuPage(await launch(t),await dev(t))
   await page.evaluate(async()=>{
-    const {pauseActions}=await import('/src/ui/pause.js')
+    const {pauseActions}=await import('/src/ui/match/pause/actions.js')
     pauseActions.settings()
   })
   const drawer=page.locator('.settings.on-match')

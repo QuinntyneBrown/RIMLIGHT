@@ -1,15 +1,20 @@
 // Binding capture, settings, audio and credits. See issues 019, 013.
 
-import { MenuFocusLayer, focusHelper10, focusHelper12, useGameApp, useGameUiContext, useRerenderOnChange } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper10, focusHelper11, useChangeSubscription, useGameApp, useGameUiContext } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { MenuSlab, TextEntryDialog, sharedLimit1, sharedTable2, sharedTable3, sharedTable4, sharedTable5, sharedText1, sharedText2 } from './shared.js'
 import { jsx } from 'preact/jsx-runtime'
-import { MusicCredits, OptionRow, SliderRow, pauseHelper1, pauseHelper13, pauseHelper2, pauseHelper4, pauseHelper5, pauseHelper6, pauseHelper7, pauseTable1 } from './pause.js'
+import { classNames, cssVariables } from './shared/styles.js'
 import { Fragment } from 'preact'
 import { glyphMarkup } from './hud/glyphs.js'
+import { ActionHints, MenuButton } from './shared/controls.js'
+import { OptionRow, SliderRow, toggleOptions } from './shared/options.js'
 import { defaultSettings } from '../profile/storage.js'
+import { TabStrip, cycleSelection } from './shared/tabs.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
+import { ConfirmDialog } from './shared/confirmation.js'
 import { RimlightWordmark } from './loading.js'
+import { MusicCredits } from './music/credits.js'
 
 const lastPad = input => input.devices().filter(item => item.kind === "pad" && item.connected).sort((left, right) => right.lastUsed - left.lastUsed)[0];
 // Track the most recently used pad with a 45 ms rumble on each new activation and distinguish blocked or missing access from a disconnected pad that gets extra pairing advice after nine seconds.
@@ -144,7 +149,7 @@ function ControllerTest(props) {
             r: item2
           }, item))]
         }), jsx("p", {
-          class: pauseHelper1("padcheck-say", !lastActivation && "quiet"),
+          class: classNames("padcheck-say", !lastActivation && "quiet"),
           role: "status",
           children: lastActivation ? jsx(Fragment, {
             children: [jsx("span", {
@@ -161,7 +166,7 @@ function ControllerTest(props) {
         children: padAccess === "blocked" ? "The site around this page keeps controllers out, so the game cannot see one. Keyboard and mouse play everything." : padAccess === "missing" ? "This browser does not hand controllers to pages. Chrome, Edge, Firefox and Safari do." : `Plug it in or pair it with this computer, then press any button on it.${showPairingTips ? " Still nothing? Click into the game once, and close other programs that use the controller." : ""}`
       }), jsx("div", {
         class: "ask-go",
-        children: jsx(pauseHelper5, {
+        children: jsx(MenuButton, {
           id: "done",
           snd: "back",
           onClick: props.onDone,
@@ -289,9 +294,9 @@ function EditBindings(props) {
   const slotIndices = deviceKind === "kbm" ? [0, 1, 2] : [0, 1];
   const renderBindingSlot = (first, second) => {
     const value = bindings[deviceKind][first]?.[second];
-    return jsx(pauseHelper5, {
+    return jsx(MenuButton, {
       id: `b:${first}:${second}`,
-      class: pauseHelper1("bind-key", !value && "free"),
+      class: classNames("bind-key", !value && "free"),
       snd: "toggle",
       label: `${bindingLabel(first)}: ${value ? formatBinding(value) : "nothing"}`,
       onClick: () => setCaptureTarget({
@@ -319,7 +324,7 @@ function EditBindings(props) {
           setDeviceKind(value);
         }
       }), jsx("div", {
-        class: pauseHelper1("bind-grid", slotIndices.length > 2 && "three"),
+        class: classNames("bind-grid", slotIndices.length > 2 && "three"),
         "data-scroll": true,
         children: [bindingRows.slice(0, 9), bindingRows.slice(9)].map((items, index) => jsx("ul", {
           children: items.map(([item, children]) => jsx("li", {
@@ -330,12 +335,12 @@ function EditBindings(props) {
         }, index))
       }), jsx("div", {
         class: "bind-foot",
-        children: [jsx(pauseHelper5, {
+        children: [jsx(MenuButton, {
           id: "factory",
           snd: "none",
           onClick: resetDeviceBindings,
           children: "Default keys"
-        }), deviceKind === "pad" && jsx(pauseHelper5, {
+        }), deviceKind === "pad" && jsx(MenuButton, {
           id: "check",
           onClick: () => setTestingPad(true),
           children: "Try it"
@@ -391,7 +396,7 @@ function CaptureBinding(props) {
         children: props.kind === "pad" ? "Press it on the pad." : props.kind === "kbm" ? "Press a key, or a button on the mouse. Esc leaves it alone." : "Press a key. Esc leaves it alone."
       }), jsx("i", {
         class: "capture-time",
-        style: pauseHelper2({
+        style: cssVariables({
           "--wait": `${visibleBindingRows}s`
         })
       })]
@@ -534,16 +539,16 @@ function SettingsScreen(props) {
     a: "tabL",
     b: "tabR",
     label: "Next page",
-    run: () => selectTab(pauseHelper7(visibleTabs.map(item => item.v), activeTab, -1))
+    run: () => selectTab(cycleSelection(visibleTabs.map(item => item.v), activeTab, -1))
   }, {
     a: "tabR",
     label: "",
     quiet: true,
-    run: () => selectTab(pauseHelper7(visibleTabs.map(item => item.v), activeTab, 1))
+    run: () => selectTab(cycleSelection(visibleTabs.map(item => item.v), activeTab, 1))
   }];
   return jsx(Fragment, {
     children: [!props.onClose && jsx(SettingsBackdrop, {}), jsx(MenuFocusLayer, {
-      class: pauseHelper1("settings", props.onClose && "on-match"),
+      class: classNames("settings", props.onClose && "on-match"),
       data: {
         tab: activeTab
       },
@@ -561,7 +566,7 @@ function SettingsScreen(props) {
       }), jsx("h1", {
         class: "m-title settings-title",
         children: "Settings"
-      }), jsx(pauseHelper6, {
+      }), jsx(TabStrip, {
         class: "settings-tabs",
         items: visibleTabs,
         value: activeTab,
@@ -598,7 +603,7 @@ function SettingsScreen(props) {
             label: "Show frame rate",
             note: "Small, in the corner, with resolution and quality.",
             value: settings.showFps,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: showFps => updateSettings({
               showFps
             })
@@ -606,14 +611,14 @@ function SettingsScreen(props) {
             id: "full",
             label: "Fullscreen",
             value: document.fullscreenElement !== null,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: () => app.toggleFullscreen()
           }), jsx(OptionRow, {
             id: "calm",
             label: "Calm lights",
             note: "No flicker, no flashes, no strobes.",
             value: settings.reduceFlashing,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: reduceFlashing => updateSettings({
               reduceFlashing
             })
@@ -622,7 +627,7 @@ function SettingsScreen(props) {
             label: "Yellow and blue",
             note: "Crew lights that stay apart for every eye.",
             value: settings.colorblind,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: colorblind => updateSettings({
               colorblind
             })
@@ -663,7 +668,7 @@ function SettingsScreen(props) {
             label: "Release ring",
             note: "Shows when to let go of a shot.",
             value: settings.shotMeter,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: shotMeter2 => updateSettings({
               shotMeter: shotMeter2
             })
@@ -671,7 +676,7 @@ function SettingsScreen(props) {
             id: "tags",
             label: "Names overhead",
             value: settings.nameTags,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: nameTags => updateSettings({
               nameTags
             })
@@ -680,7 +685,7 @@ function SettingsScreen(props) {
             label: "Hints",
             note: "Buttons for what you could do right now.",
             value: settings.hints,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: hints => updateSettings({
               hints
             })
@@ -709,11 +714,11 @@ function SettingsScreen(props) {
             label: "Rumble",
             note: "Pads only.",
             value: settings.vibration,
-            options: pauseTable1,
+            options: toggleOptions,
             onChange: vibration => updateSettings({
               vibration
             })
-          }), !props.onClose && jsx(pauseHelper5, {
+          }), !props.onClose && jsx(MenuButton, {
             id: "name",
             class: "m-row m-line",
             onClick: () => setNameEditorOpen(true),
@@ -726,7 +731,7 @@ function SettingsScreen(props) {
             })]
           }), jsx("div", {
             class: "m-rows-end",
-            children: jsx(pauseHelper5, {
+            children: jsx(MenuButton, {
               id: "reset",
               onClick: () => setResetPromptOpen(true),
               children: "Reset everything"
@@ -734,7 +739,7 @@ function SettingsScreen(props) {
           })]
         })]
       }, activeTab)]
-    }), isResetPromptOpen && jsx(pauseHelper13, {
+    }), isResetPromptOpen && jsx(ConfirmDialog, {
       title: "Reset everything?",
       text: "Sound, picture, game and every key you moved. Your people and your numbers stay.",
       yes: "Do it",
@@ -757,7 +762,7 @@ function SettingsScreen(props) {
   });
 }
 function SettingsBackdrop() {
-  focusHelper12("title", {
+  focusHelper11("title", {
     lit: true,
     padL: 940
   });
@@ -824,13 +829,13 @@ class SettingsDoors {
 }
 // Subscribe to overlay visibility and pass a close callback that hides settings over the paused match without popping the menu stack.
 function SettingsOverlay(props) {
-  useRerenderOnChange(value => props.doors.on(value));
+  useChangeSubscription(value => props.doors.on(value));
   if (props.doors.settings) {
     return jsx("div", {
       class: "m-screen over-match",
       children: [jsx(SettingsScreen, {
         onClose: () => props.doors.set(false)
-      }), jsx(pauseHelper4, {})]
+      }), jsx(ActionHints, {})]
     });
   }
   return null;

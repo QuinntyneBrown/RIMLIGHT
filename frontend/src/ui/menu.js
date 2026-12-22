@@ -1,12 +1,13 @@
 // Home menu and live hints. See issues 018.
 
-import { MenuFocusLayer, focusHelper11, focusHelper12, useGameApp, useGameUiContext } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from './navigation/focus.js'
 import { useState } from 'preact/hooks'
-import { SideSelection, chooseMatchup, menuOptions } from './pickup/sides.js'
+import { SideSelection, chooseMatchup } from '../modes/pickup/seats.js'
 import { jsx } from 'preact/jsx-runtime'
 import { RimlightWordmark } from './loading.js'
 import { ShareButton } from '../online/invites.js'
-import { WordMenu } from './pause.js'
+import { WordMenu } from './shared/words.js'
+import { menuOptions } from './pickup/sides.js'
 
 // Keep the six choices in table order, derive hints from controllers, profile and lobby state, pin the gym tip and delegate Pick-up to the device count check.
 function MainMenuScreen() {
@@ -15,9 +16,9 @@ function MainMenuScreen() {
     nav: navigation
   } = uiContext;
   const app = useGameApp();
-  const network = focusHelper11();
+  const network = useRoomClient();
   const [focusedItemId, setFocusedItemId] = useState("pickup");
-  focusHelper12("title", {
+  focusHelper11("title", {
     lit: true,
     padL: 760,
     soon: chooseMatchup(app)

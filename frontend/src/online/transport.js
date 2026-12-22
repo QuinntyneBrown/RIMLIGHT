@@ -3,24 +3,25 @@
 import { normalizeRoomText, parseRoomHostMessage, protocolHelper5, protocolLimit1, roomLimits } from './protocol.js'
 import { peekSnapshotTick } from './packets.js'
 
-function transportHelper1(first, second) {
-  switch (second.t) {
+// Return a new lobby by merging the patch, appending a chat entry in arrival order with a 40-entry limit or updating only seats whose peers have ping samples.
+function applyLobbyUpdate(lobby, message) {
+  switch (message.t) {
     case "lobby":
       return {
-        ...first,
-        ...second.patch
+        ...lobby,
+        ...message.patch
       };
     case "chat":
       return {
-        ...first,
-        chat: [...first.chat, second.m].slice(-40)
+        ...lobby,
+        chat: [...lobby.chat, message.m].slice(-40)
       };
     case "pings":
       return {
-        ...first,
-        seats: first.seats.map(item => item.peer && item.peer in second.p ? {
+        ...lobby,
+        seats: lobby.seats.map(item => item.peer && item.peer in message.p ? {
           ...item,
-          ping: second.p[item.peer]
+          ping: message.p[item.peer]
         } : item)
       };
   }
@@ -28,11 +29,11 @@ function transportHelper1(first, second) {
 const transportLimit1 = 560;
 const transportLimit2 = 12e4;
 const transportObject1 = new TextEncoder();
-const transportHelper2 = value => transportObject1.encode(value).length;
+const transportHelper1 = value => transportObject1.encode(value).length;
 // Exchange double quotes and tildes to reduce JSON escaping on send and apply the same swap after assembly to restore both characters.
 const swapPageQuotesAndTildes = text => text.replace(/["~]/g, value => value === '"' ? "~" : '"');
 // Count the UTF-8 bytes of an escaped JSON string without its two enclosing quotes for chunk sizing and batch budgeting.
-const measureJsonStringContentBytes = text => transportHelper2(JSON.stringify(text)) - 2;
+const measureJsonStringContentBytes = text => transportHelper1(JSON.stringify(text)) - 2;
 // Swap quotes and tildes, limit each payload to 560 JSON-escaped UTF-8 bytes before tagging and mark a whole message with A or its first, middle and final chunks with B, C and D.
 function splitPageMessage(message) {
   const swappedText = swapPageQuotesAndTildes(message);
@@ -156,14 +157,14 @@ class PageMessageInbox {
     return continuous;
   }
 }
-function transportHelper3(values) {
+function transportHelper2(values) {
   let text = "";
   for (let index = 0; index < values.length; index++) {
     text += String.fromCharCode(values[index]);
   }
   return btoa(text);
 }
-function transportHelper4(value) {
+function transportHelper3(value) {
   try {
     const values = atob(value);
     const uint8Array = new Uint8Array(values.length);
@@ -179,7 +180,7 @@ const transportLimit3 = 3500;
 const transportLimit4 = 1950;
 const transportLimit5 = 5e3;
 const transportLimit6 = 1200;
-const transportHelper5 = (x, y, z, w) => [protocolLimit1, x, y, z, w];
+const transportHelper4 = (x, y, z, w) => [protocolLimit1, x, y, z, w];
 // Read the epoch and player from the host header and the stream ID from a valid chunk batch, using zero for a missing or invalid final sequence.
 function readPageHostAnnouncement(presence) {
   const {
@@ -196,7 +197,7 @@ function readPageHostAnnouncement(presence) {
     stream: chunkBatch[0]
   };
 }
-function transportHelper6(value) {
+function transportHelper5(value) {
   const {
     c: value2
   } = value;
@@ -247,8 +248,8 @@ function decodePageHostMessage(message) {
     json: message.slice(separatorIndex + 1)
   };
 }
-const transportHelper7 = value => value.random() >>> 0 || 1;
-const transportHelper8 = value => Math.max(value.keys?.matches ?? 0, value.start?.no ?? 0) * 1e7 + (value.frame ? peekSnapshotTick(value.frame) : 0);
+const transportHelper6 = value => value.random() >>> 0 || 1;
+const transportHelper7 = value => Math.max(value.keys?.matches ?? 0, value.start?.no ?? 0) * 1e7 + (value.frame ? peekSnapshotTick(value.frame) : 0);
 // Ignore broadcasts until addressed on this guest stream, then deliver complete messages before reporting a sequence gap but disconnect before reading a different host stream.
 class PageGuestConnection {
   constructor(environment, hostPeerId, hostStreamId, hostEpoch, replicatedKeys, handlers, writePresence) {
@@ -259,7 +260,7 @@ class PageGuestConnection {
     this.keys = replicatedKeys;
     this.ev = handlers;
     this.write = writePresence;
-    this.out = new PageMessageOutbox(transportHelper7(environment));
+    this.out = new PageMessageOutbox(transportHelper6(environment));
   }
   copy = null;
   over = false;
@@ -280,7 +281,7 @@ class PageGuestConnection {
   }
   frame(inputBytes) {
     if (!(this.closedAt >= 0 || this.over)) {
-      this.input = transportHelper3(inputBytes);
+      this.input = transportHelper2(inputBytes);
       this.publish();
     }
   }
@@ -364,7 +365,7 @@ class PageGuestConnection {
       return;
     }
     this.picture = hostPresence.s;
-    const snapshotBytes2 = hostPresence.s.length < 6e3 ? transportHelper4(hostPresence.s) : null;
+    const snapshotBytes2 = hostPresence.s.length < 6e3 ? transportHelper3(hostPresence.s) : null;
     if (snapshotBytes2) {
       if (this.copy) {
         this.copy.frame = snapshotBytes2;
@@ -397,7 +398,7 @@ class PageGuestConnection {
     const roomCopy = this.copy;
     if (!(!roomCopy || !message)) {
       if (message.t === "lobby" || message.t === "chat" || message.t === "pings") {
-        roomCopy.lobby = transportHelper1(roomCopy.lobby, message);
+        roomCopy.lobby = applyLobbyUpdate(roomCopy.lobby, message);
       } else {
         if (message.t === "start") {
           roomCopy.start = message.start;
@@ -417,7 +418,7 @@ class PageGuestConnection {
       k: [this.stream, this.inbox.last],
       i: this.input,
       o: this.out.pack(transportLimit3 - (this.input?.length ?? 0) - 120),
-      c: this.copy?.keys ? [this.epoch, transportHelper8(this.copy), 0] : null
+      c: this.copy?.keys ? [this.epoch, transportHelper7(this.copy), 0] : null
     });
   }
   lose() {
@@ -441,4 +442,4 @@ const transportLimit14 = 1e3;
 const transportLimit15 = 6e4;
 const transportValue2 = roomLimits.clients * 2;
 
-export { PageGuestConnection, PageMessageInbox, PageMessageOutbox, encodePageHostMessage, isPageChunkBatch, readPageGuestAck, readPageHostAnnouncement, transportHelper1, transportHelper3, transportHelper4, transportHelper5, transportHelper6, transportHelper7, transportHelper8, transportLimit10, transportLimit11, transportLimit12, transportLimit13, transportLimit14, transportLimit15, transportLimit3, transportLimit4, transportLimit5, transportLimit6, transportLimit7, transportLimit8, transportLimit9, transportValue1, transportValue2 }
+export { PageGuestConnection, PageMessageInbox, PageMessageOutbox, applyLobbyUpdate, encodePageHostMessage, isPageChunkBatch, readPageGuestAck, readPageHostAnnouncement, transportHelper2, transportHelper3, transportHelper4, transportHelper5, transportHelper6, transportHelper7, transportLimit10, transportLimit11, transportLimit12, transportLimit13, transportLimit14, transportLimit15, transportLimit3, transportLimit4, transportLimit5, transportLimit6, transportLimit7, transportLimit8, transportLimit9, transportValue1, transportValue2 }

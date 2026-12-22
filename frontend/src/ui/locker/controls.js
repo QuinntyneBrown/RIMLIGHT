@@ -2,7 +2,9 @@
 
 import { useGameUiContext } from '../navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
-import { OptionRow, SliderRow, pauseHelper1, pauseHelper2, pauseHelper5, pauseTable1 } from '../pause.js'
+import { MenuButton } from '../shared/controls.js'
+import { classNames, cssVariables } from '../shared/styles.js'
+import { OptionRow, SliderRow, toggleOptions } from '../shared/options.js'
 import { appearanceHelper2, appearanceHelper3, appearanceHelper8, appearanceObject1, appearanceObject2, appearanceObject3, appearanceObject4, appearanceObject5, appearanceObject6, appearanceSettings2, appearanceSettings3, appearanceTable1, appearanceTable11, appearanceTable12, appearanceTable13, appearanceTable14, appearanceTable15, appearanceTable16, appearanceTable17, appearanceTable2, appearanceTable3, appearanceTable4, appearanceTable5, appearanceTable6, appearanceText1 } from '../../locker/appearance.js'
 import { Fragment } from 'preact'
 import { accessoryShapes, bottomStyles, browShapes, eyeShapes, facePaintStyles, facialHairStyles, hairStyles, hairlines, headShapes, hemShapes, jawShapes, noseShapes, scarLocations, shavePatterns, shoeModelCounts, shoeStyles, sleeveSeams, teethStyles, topStyles, uniformPatterns } from '../../catalog/validation.js'
@@ -21,7 +23,7 @@ function controlsHelper1(entry) {
       entry.onChange(values[value3]);
     }
   };
-  return jsx(pauseHelper5, {
+  return jsx(MenuButton, {
     id: entry.id,
     class: "m-row m-swatches",
     snd: "none",
@@ -32,12 +34,12 @@ function controlsHelper1(entry) {
       children: entry.label
     }), jsx("span", {
       class: "m-glass",
-      style: pauseHelper2({
+      style: cssVariables({
         "--n": values.length
       }),
       children: values.map((item, index) => jsx("i", {
-        class: pauseHelper1(!item && "none", index === maxValue && "on"),
-        style: item ? pauseHelper2({
+        class: classNames(!item && "none", index === maxValue && "on"),
+        style: item ? cssVariables({
           "--g": item
         }) : undefined,
         onClick: value2 => {
@@ -96,13 +98,13 @@ function controlsHelper5(record) {
 function controlsHelper6(record) {
   return jsx("div", {
     class: "pegs",
-    style: pauseHelper2({
+    style: cssVariables({
       "--cols": record.cols
     }),
     "data-keep": `${record.id}:${record.value}`,
-    children: record.items.map(item => jsx(pauseHelper5, {
+    children: record.items.map(item => jsx(MenuButton, {
       id: `${record.id}:${item.v}`,
-      class: pauseHelper1("peg", item.v === record.value && "on"),
+      class: classNames("peg", item.v === record.value && "on"),
       snd: "pick",
       onClick: () => record.onPick(item.v),
       children: item.label
@@ -110,7 +112,7 @@ function controlsHelper6(record) {
   });
 }
 function controlsHelper7(record) {
-  return jsx(pauseHelper5, {
+  return jsx(MenuButton, {
     id: record.id,
     class: "m-row m-line",
     onClick: record.onClick,
@@ -118,7 +120,7 @@ function controlsHelper7(record) {
       class: "m-opt-k",
       children: record.label
     }), jsx("span", {
-      class: pauseHelper1("m-line-v", !record.value && "none"),
+      class: classNames("m-line-v", !record.value && "none"),
       children: record.value || "Nothing"
     })]
   });
@@ -196,7 +198,7 @@ function controlsHelper11({
         return jsx(Fragment, {
           children: [apply3("skin", "Skin", value2.skin, appearanceTable1, (first, skin) => {
             first.skin = skin;
-          }), apply2("lines", "Years", Math.max(0, ((face.lines ?? 0) - .2) / .8), [0, 1], ["Some", "Enough", "Plenty", "All of them"], (first, second) => appearanceHelper3(first.face, "lines", second ? Number((.2 + .8 * second).toFixed(3)) : undefined), "Few"), apply("freckles", "Freckles", !!face.freckles, pauseTable1, (first, second) => appearanceHelper3(first.face, "freckles", second)), apply("moles", "Moles", face.moles, appearanceTable11, (first, moles) => {
+          }), apply2("lines", "Years", Math.max(0, ((face.lines ?? 0) - .2) / .8), [0, 1], ["Some", "Enough", "Plenty", "All of them"], (first, second) => appearanceHelper3(first.face, "lines", second ? Number((.2 + .8 * second).toFixed(3)) : undefined), "Few"), apply("freckles", "Freckles", !!face.freckles, toggleOptions, (first, second) => appearanceHelper3(first.face, "freckles", second)), apply("moles", "Moles", face.moles, appearanceTable11, (first, moles) => {
             first.face.moles = moles;
           }), apply2("tan", "Tan line", value2.tan ?? 0, [0, .9], ["Shoulder", "Half way", "Elbow"], (first, second) => appearanceHelper3(first, "tan", second || undefined), "None"), jsx(controlsHelper3, {
             children: "Scars and bandages"

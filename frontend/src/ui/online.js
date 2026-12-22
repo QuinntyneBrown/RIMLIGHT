@@ -1,19 +1,24 @@
 // Online entry, lobby and spectator controls. See issues 112, 115.
 
-import { MenuFocusLayer, focusHelper11, focusHelper12, useGameApp, useGameUiContext } from './navigation/focus.js'
+import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { protocolText1, roomLimits } from '../online/protocol.js'
 import { jsx } from 'preact/jsx-runtime'
 import { Fragment } from 'preact'
-import { AthletePortrait, WordMenu, pauseHelper1, pauseHelper2, pauseHelper3, pauseHelper5 } from './pause.js'
-import { SideSelection } from './pickup/sides.js'
+import { classNames, cssVariables } from './shared/styles.js'
+import { SideSelection } from '../modes/pickup/seats.js'
+import { InputGlyph, MenuButton } from './shared/controls.js'
 import { ShareButton, canShareRoom, shareLink } from '../online/invites.js'
 import { FittedMenuText, loadingHelper1, loadingHelper2 } from './loading.js'
+import { WordMenu } from './shared/words.js'
 import { MenuSlab, TextEntryDialog } from './shared.js'
 import { suggestPlayerName } from '../locker/appearance.js'
 import { iconsHelper1 } from './icons.js'
+import { AthletePortrait } from './shared/athletes.js'
 import { teamLabels } from '../presentation/teams.js'
-import { rulesHelper1, rulesHelper2, rulesHelper4, rulesHelper5 } from './pickup/rules.js'
+import { RulesPanel, describeRules } from '../modes/pickup/rules-panel.js'
+import { AthletePicker } from './shared/picker.js'
+import { CourtStrip } from '../modes/pickup/courts.js'
 
 // Offer a reload callback only when the error contains the whole word reload in any case, restoring the attempted room code to the URL fragment first if present.
 const getRoomReloadAction = (errorMessage, roomCode) => errorMessage && /\breload\b/i.test(errorMessage) ? () => {
@@ -37,7 +42,7 @@ function OnlineDirectoryScreen() {
     flow: menuFlow
   } = menuContext;
   const app = useGameApp();
-  const roomClient = focusHelper11();
+  const roomClient = useRoomClient();
   const [focusedId, setFocusedId] = useState("quick");
   const [promptKind, setPromptKind] = useState(null);
   const [choosingPrivacy, setChoosingPrivacy] = useState(false);
@@ -51,7 +56,7 @@ function OnlineDirectoryScreen() {
   const hasCarrier = roomClient.backend !== "none";
   const focusedRoom = rooms.find(item => focusedId === `r:${item.code}`);
   const showQuietLayout = (hasCarrier || !discoverySettled) && !rooms.length;
-  focusHelper12(focusedRoom && focusedRoom.court !== "random" ? "court" : "title", focusedRoom && focusedRoom.court !== "random" ? {
+  focusHelper11(focusedRoom && focusedRoom.court !== "random" ? "court" : "title", focusedRoom && focusedRoom.court !== "random" ? {
     court: focusedRoom.court
   } : showQuietLayout ? {
     lit: true,
@@ -175,7 +180,7 @@ function OnlineDirectoryScreen() {
   const connectionLabel = discoverySettled ? hasCarrier ? roomClient.backend === "page" ? "Line is up. This page connects you" : "Line is up" : "No line" : "Looking for a line";
   const directoryContent = jsx(Fragment, {
     children: [jsx("p", {
-      class: pauseHelper1("online-line", hasCarrier && "up", discoverySettled && !hasCarrier && "down"),
+      class: classNames("online-line", hasCarrier && "up", discoverySettled && !hasCarrier && "down"),
       children: [jsx("i", {}), connectionLabel]
     }), discoverySettled && !hasCarrier ? jsx(NoLinePanel, {
       onCouch: () => SideSelection(menuContext)
@@ -187,10 +192,10 @@ function OnlineDirectoryScreen() {
         children: "Open courts"
       }), rooms.map(item => {
         const entry = app.courts.find(record => record.id === item.court);
-        return jsx(pauseHelper5, {
+        return jsx(MenuButton, {
           id: `r:${item.code}`,
           class: "room",
-          style: pauseHelper2({
+          style: cssVariables({
             "--a": entry?.palette.a ?? "#b9b3ab"
           }),
           onClick: () => requestEntry({
@@ -252,7 +257,7 @@ function OnlineDirectoryScreen() {
       }), jsx("h1", {
         class: "m-title online-title",
         children: "Online"
-      }), jsx(pauseHelper5, {
+      }), jsx(MenuButton, {
         id: "name",
         class: "online-name",
         onClick: () => setPromptKind("name"),
@@ -297,8 +302,8 @@ function OnlineDirectoryScreen() {
           off: !hasCarrier
         }]
       }), (isConnecting || roomClient.status === "error") && jsx("p", {
-        class: pauseHelper1("online-say", !isConnecting && "bad"),
-        children: [isConnecting ? "Calling. This can take a moment." : roomClient.error, reloadAction && jsx(pauseHelper5, {
+        class: classNames("online-say", !isConnecting && "bad"),
+        children: [isConnecting ? "Calling. This can take a moment." : roomClient.error, reloadAction && jsx(MenuButton, {
           id: "reload",
           onClick: reloadAction,
           children: "Reload"
@@ -371,7 +376,7 @@ function NoLinePanel(props) {
     }), jsx("p", {
       class: "m-copy",
       children: "On one couch you need none of this."
-    }), jsx(pauseHelper5, {
+    }), jsx(MenuButton, {
       id: "couch",
       onClick: props.onCouch,
       children: [jsx(iconsHelper1, {
@@ -380,90 +385,94 @@ function NoLinePanel(props) {
     })]
   });
 }
-const onlineTable1 = ["Run it.", "One more.", "Give me a minute.", "Switch courts?", "You again?", "Bold pick. Bad one.", "Bring a towel.", "That was luck.", "Talk less, play more.", "Good game."];
-const onlineTable2 = ["code", "public", "court", "rules", "say", "go"];
-const onlineTable3 = [318, 280, 236];
-function onlineHelper1() {
+// Supply ten quick chat lines in menu order before the option to type a message.
+const lobbyChatPresets = ["Run it.", "One more.", "Give me a minute.", "Switch courts?", "You again?", "Bold pick. Bad one.", "Bring a towel.", "That was luck.", "Talk less, play more.", "Good game."];
+// Provide the up and down neighbors of the host's visibility, court and rules buttons between the invitation and chat controls.
+const lobbyHostFocusOrder = ["code", "public", "court", "rules", "say", "go"];
+// Fit team zero's seat labels to 318, 280 and 236 design pixels by seat index modulo three while team one uses 292 throughout.
+const lobbyTeamZeroLabelWidths = [318, 280, 236];
+// Use seat ownership and host status to select controls, show the six newest chat entries in order and send queued actions oldest first on reconnection.
+function LobbyScreen() {
   const {
-    nav,
-    flow
+    nav: navigation,
+    flow: menuFlow
   } = useGameUiContext();
   const app = useGameApp();
-  const value = focusHelper11();
-  const config = value.lobby;
-  const [value2, onFocus] = useState("go");
-  const [value3, setValue] = useState(null);
-  const [value4, setValue2] = useState(false);
-  const ref = useRef(0);
-  const [value5, setValue3] = useState(false);
-  const [value6, setValue4] = useState(false);
-  const ref2 = useRef("");
-  if (config) {
-    ref2.current = config.code;
+  const roomClient = useRoomClient();
+  const lobby = roomClient.lobby;
+  const [focusedId, setFocusedId] = useState("go");
+  const [dialog, setDialog] = useState(null);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const copyResetTimerRef = useRef(0);
+  const [retryingJoin, setRetryingJoin] = useState(false);
+  const [startWarningActive, setStartWarningActive] = useState(false);
+  const lastRoomCodeRef = useRef("");
+  if (lobby) {
+    lastRoomCodeRef.current = lobby.code;
   }
-  const record = app.courts.find(record2 => record2.id === (config?.phase === "starting" ? config.nextCourt ?? config.court : config?.court)) ?? null;
-  focusHelper12("court", {
-    court: record?.id ?? app.courts[0].id,
-    cast: config?.seats.map(value14 => app.character(value14.athlete))
+  const displayedCourt = app.courts.find(record => record.id === (lobby?.phase === "starting" ? lobby.nextCourt ?? lobby.court : lobby?.court)) ?? null;
+  focusHelper11("court", {
+    court: displayedCourt?.id ?? app.courts[0].id,
+    cast: lobby?.seats.map(value2 => app.character(value2.athlete))
   });
-  const ref3 = useRef([]);
-  const off = value.status === "connecting";
-  const apply = value14 => {
-    if (value.status === "connecting") {
-      ref3.current.push(value14);
+  const pendingActionsRef = useRef([]);
+  const isConnecting = roomClient.status === "connecting";
+  const sendOrQueueAction = value2 => {
+    if (roomClient.status === "connecting") {
+      pendingActionsRef.current.push(value2);
     } else {
-      value.send(value14);
+      roomClient.send(value2);
     }
   };
   useEffect(() => {
-    if (value.status === "online") {
-      ref3.current.splice(0).forEach(item => value.send(item));
+    if (roomClient.status === "online") {
+      pendingActionsRef.current.splice(0).forEach(item => roomClient.send(item));
     } else {
-      if (!config) {
-        ref3.current = [];
+      if (!lobby) {
+        pendingActionsRef.current = [];
       }
     }
-  }, [!config, value.status]);
+  }, [!lobby, roomClient.status]);
   useEffect(() => {
-    if (!config && value.status === "offline") {
-      nav.to("online");
+    if (!lobby && roomClient.status === "offline") {
+      navigation.to("online");
     }
-  }, [config, value.status]);
+  }, [lobby, roomClient.status]);
   useEffect(() => {
-    flow.up = null;
-    app.onlineDevices = flow.locals;
+    menuFlow.up = null;
+    app.onlineDevices = menuFlow.locals;
   }, []);
-  const children = config?.phase === "starting" ? config.countdown : 0;
+  const countdownSeconds = lobby?.phase === "starting" ? lobby.countdown : 0;
   useEffect(() => {
-    if (children > 0) {
+    if (countdownSeconds > 0) {
       app.audio.ui("countdown");
-      setValue(null);
+      setDialog(null);
     }
-  }, [children]);
-  if (!config) {
-    if (value.status === "offline") {
+  }, [countdownSeconds]);
+  if (!lobby) {
+    if (roomClient.status === "offline") {
       return jsx("div", {
         class: "lobby"
       });
     }
-    const off2 = value5 || value.status === "connecting";
-    const apply2 = () => {
-      setValue3(true);
-      value.join(ref2.current, app.profile.name).then(() => setValue3(false), () => setValue3(false));
+    const off = retryingJoin || roomClient.status === "connecting";
+    const apply = () => {
+      setRetryingJoin(true);
+      roomClient.join(lastRoomCodeRef.current, app.profile.name).then(() => setRetryingJoin(false), () => setRetryingJoin(false));
     };
-    const value7 = off2 ? null : getRoomReloadAction(value.error, ref2.current);
-    const apply3 = () => {
-      value.leave();
-      nav.to("online");
+    const value = off ? null : getRoomReloadAction(roomClient.error, lastRoomCodeRef.current);
+    const apply2 = () => {
+      roomClient.leave();
+      navigation.to("online");
     };
     return jsx(MenuFocusLayer, {
       class: "ask",
       initial: "again",
-      onBack: apply3,
+      onBack: apply2,
       acts: [{
         a: "back",
         label: "Leave",
-        run: apply3
+        run: apply2
       }, {
         a: "confirm",
         label: "Select"
@@ -472,61 +481,61 @@ function onlineHelper1() {
         class: "ask-box",
         children: [jsx("h2", {
           class: "m-title",
-          children: off2 ? "Calling" : "Off the court"
+          children: off ? "Calling" : "Off the court"
         }), jsx("p", {
           class: "m-copy",
-          children: off2 ? `Trying room ${ref2.current} again.` : value.error
+          children: off ? `Trying room ${lastRoomCodeRef.current} again.` : roomClient.error
         }), jsx("div", {
           class: "ask-go",
-          children: [jsx(pauseHelper5, {
+          children: [jsx(MenuButton, {
             id: "again",
-            off: off2,
-            onClick: value7 ?? apply2,
-            children: value7 ? "Reload" : "Try again"
-          }), jsx(pauseHelper5, {
+            off,
+            onClick: value ?? apply,
+            children: value ? "Reload" : "Try again"
+          }), jsx(MenuButton, {
             id: "out",
             snd: "back",
-            onClick: apply3,
+            onClick: apply2,
             children: "Leave"
           })]
         })]
       })
     }, "down");
   }
-  const matches = config.hostId === value.you;
-  const apply4 = value14 => config.customs[value14] ?? app.roster.find(record2 => record2.id === value14) ?? app.profile.customs.find(record2 => record2.id === value14) ?? null;
-  const values = config.seats.filter(item => item.kind === "human" && item.peer === value.you);
-  const matches2 = values.length > 0;
-  const value8 = matches2 && values.every(item => item.ready);
-  const values2 = config.seats.filter(item => item.kind === "human" && !item.ready && !item.away && item.peer !== value.you);
-  const entry = value2.startsWith("s:") ? config.seats[Number(value2.slice(2))] : null;
-  const value9 = !!entry && entry.kind === "human" && entry.peer === value.you;
-  const value10 = !!entry && (value9 || entry.kind !== "human" && (matches || values.some(item => item.team === entry.team)));
-  const apply5 = () => {
-    value.leave();
-    nav.to("online");
+  const isHost = lobby.hostId === roomClient.you;
+  const findLobbyAthlete = value2 => lobby.customs[value2] ?? app.roster.find(record => record.id === value2) ?? app.profile.customs.find(record => record.id === value2) ?? null;
+  const localSeats = lobby.seats.filter(item => item.kind === "human" && item.peer === roomClient.you);
+  const isSeated = localSeats.length > 0;
+  const allLocalSeatsReady = isSeated && localSeats.every(item => item.ready);
+  const unreadyRemoteSeats = lobby.seats.filter(item => item.kind === "human" && !item.ready && !item.away && item.peer !== roomClient.you);
+  const focusedSeat = focusedId.startsWith("s:") ? lobby.seats[Number(focusedId.slice(2))] : null;
+  const ownsFocusedSeat = !!focusedSeat && focusedSeat.kind === "human" && focusedSeat.peer === roomClient.you;
+  const canPickForFocusedSeat = !!focusedSeat && (ownsFocusedSeat || focusedSeat.kind !== "human" && (isHost || localSeats.some(item => item.team === focusedSeat.team)));
+  const leaveRoom = () => {
+    roomClient.leave();
+    navigation.to("online");
   };
-  const apply6 = (first, player = values[0]?.player ?? 0) => {
+  const requestSeat = (first, player = localSeats[0]?.player ?? 0) => {
     app.audio.ui("lock");
-    apply({
+    sendOrQueueAction({
       t: "sit",
       seat: first.index,
       player
     });
   };
-  const apply7 = value14 => value14.kind === "open" && values.some(item => item.team === value14.team);
-  const apply8 = value14 => {
-    if (apply7(value14)) {
-      onClick();
+  const isOpenTeammateSeat = value2 => value2.kind === "open" && localSeats.some(item => item.team === value2.team);
+  const selectSeat = value2 => {
+    if (isOpenTeammateSeat(value2)) {
+      shareInvitation();
     } else {
-      if (value14.kind !== "human") {
-        apply6(value14);
+      if (value2.kind !== "human") {
+        requestSeat(value2);
       } else {
-        if (value14.peer === value.you) {
+        if (value2.peer === roomClient.you) {
           app.audio.ui("confirm");
-          setValue({
+          setDialog({
             k: "pick",
-            seat: value14.index
+            seat: value2.index
           });
         } else {
           app.audio.ui("error");
@@ -534,220 +543,220 @@ function onlineHelper1() {
       }
     }
   };
-  const onClick2 = () => {
-    if (value.status === "connecting") {
+  const handlePrimaryAction = () => {
+    if (roomClient.status === "connecting") {
       app.audio.ui("error");
       return;
     }
-    if (config.phase === "starting") {
+    if (lobby.phase === "starting") {
       app.audio.ui("back");
-      apply({
+      sendOrQueueAction({
         t: "ready",
         ready: false
       });
       return;
     }
-    if (!matches2) {
-      const value14 = config.seats.find(item => item.kind === "open") ?? config.seats.find(item => item.kind === "cpu");
-      if (value14) {
-        apply6(value14, 0);
+    if (!isSeated) {
+      const value2 = lobby.seats.find(item => item.kind === "open") ?? lobby.seats.find(item => item.kind === "cpu");
+      if (value2) {
+        requestSeat(value2, 0);
       } else {
         app.audio.ui("error");
       }
       return;
     }
-    if (!matches) {
-      app.audio.ui(value8 ? "back" : "ready");
-      apply({
+    if (!isHost) {
+      app.audio.ui(allLocalSeatsReady ? "back" : "ready");
+      sendOrQueueAction({
         t: "ready",
-        ready: !value8
+        ready: !allLocalSeatsReady
       });
       return;
     }
-    if (values2.length && !value6) {
+    if (unreadyRemoteSeats.length && !startWarningActive) {
       app.audio.ui("error");
-      setValue4(true);
-      setTimeout(() => setValue4(false), 5500);
-      apply({
+      setStartWarningActive(true);
+      setTimeout(() => setStartWarningActive(false), 5500);
+      sendOrQueueAction({
         t: "start"
       });
       return;
     }
-    setValue4(false);
+    setStartWarningActive(false);
     app.audio.ui("start");
-    apply({
+    sendOrQueueAction({
       t: "start"
     });
   };
-  const onClick = () => {
-    const apply13 = () => {
+  const shareInvitation = () => {
+    const apply3 = () => {
       app.audio.ui("confirm");
-      setValue2(true);
-      clearTimeout(ref.current);
-      ref.current = window.setTimeout(() => setValue2(false), 6e3);
+      setInviteCopied(true);
+      clearTimeout(copyResetTimerRef.current);
+      copyResetTimerRef.current = window.setTimeout(() => setInviteCopied(false), 6e3);
     };
-    const apply14 = () => {
+    const apply4 = () => {
       app.audio.ui("confirm");
-      setValue({
+      setDialog({
         k: "link"
       });
     };
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareLink(value.backend, config.code)).then(apply13, apply14);
+      navigator.clipboard.writeText(shareLink(roomClient.backend, lobby.code)).then(apply3, apply4);
     } else {
-      apply14();
+      apply4();
     }
   };
-  const raw = value14 => {
-    if (value14.action !== "start" || flow.locals.includes(value14.device) || flow.locals.length >= roomLimits.localPlayers || !matches2) {
+  const tryAddLocalDevice = value2 => {
+    if (value2.action !== "start" || menuFlow.locals.includes(value2.device) || menuFlow.locals.length >= roomLimits.localPlayers || !isSeated) {
       return false;
     }
-    const value15 = config.seats.find(item => item.kind !== "human");
-    if (value15) {
-      flow.locals = [...flow.locals, value14.device];
-      app.onlineDevices = flow.locals;
-      apply6(value15, flow.locals.length - 1);
+    const value3 = lobby.seats.find(item => item.kind !== "human");
+    if (value3) {
+      menuFlow.locals = [...menuFlow.locals, value2.device];
+      app.onlineDevices = menuFlow.locals;
+      requestSeat(value3, menuFlow.locals.length - 1);
       return true;
     }
     return false;
   };
-  const run = () => {
-    if (!(!entry || !value9)) {
+  const standFromFocusedSeat = () => {
+    if (!(!focusedSeat || !ownsFocusedSeat)) {
       app.audio.ui("back");
-      apply({
+      sendOrQueueAction({
         t: "stand",
-        player: entry.player
+        player: focusedSeat.player
       });
-      if (entry.player > 0 && entry.player === flow.locals.length - 1) {
-        flow.locals = flow.locals.slice(0, -1);
-        app.onlineDevices = flow.locals;
+      if (focusedSeat.player > 0 && focusedSeat.player === menuFlow.locals.length - 1) {
+        menuFlow.locals = menuFlow.locals.slice(0, -1);
+        app.onlineDevices = menuFlow.locals;
       }
     }
   };
-  const run2 = () => {
-    if (entry) {
+  const toggleFocusedCpu = () => {
+    if (focusedSeat) {
       app.audio.ui("toggle");
-      apply({
+      sendOrQueueAction({
         t: "cpu",
-        seat: entry.index,
-        on: entry.kind !== "cpu"
+        seat: focusedSeat.index,
+        on: focusedSeat.kind !== "cpu"
       });
     }
   };
-  const acts = [{
+  const lobbyActions = [{
     a: "back",
     label: "Walk off",
-    run: apply5
+    run: leaveRoom
   }, {
     a: "alt",
     label: "Say something",
-    run: () => setValue({
+    run: () => setDialog({
       k: "say"
     })
-  }, ...(entry && value10 && !value9 ? [{
+  }, ...(focusedSeat && canPickForFocusedSeat && !ownsFocusedSeat ? [{
     a: "alt2",
     label: "Pick for them",
-    run: () => setValue({
+    run: () => setDialog({
       k: "pick",
-      seat: entry.index
+      seat: focusedSeat.index
     })
-  }] : []), ...(value9 ? [{
+  }] : []), ...(ownsFocusedSeat ? [{
     a: "alt2",
     label: "Just watch",
-    run
-  }] : []), ...(matches && entry && entry.kind !== "human" ? [{
+    run: standFromFocusedSeat
+  }] : []), ...(isHost && focusedSeat && focusedSeat.kind !== "human" ? [{
     a: "info",
-    label: entry.kind === "cpu" ? "Keep it free" : "CPU plays",
-    run: run2
-  }] : []), ...(matches && entry && entry.kind === "human" && !value9 ? [{
+    label: focusedSeat.kind === "cpu" ? "Keep it free" : "CPU plays",
+    run: toggleFocusedCpu
+  }] : []), ...(isHost && focusedSeat && focusedSeat.kind === "human" && !ownsFocusedSeat ? [{
     a: "info",
     label: "Show them the gate",
-    run: () => setValue({
+    run: () => setDialog({
       k: "kick",
-      peer: entry.peer,
-      name: entry.name
+      peer: focusedSeat.peer,
+      name: focusedSeat.name
     })
-  }] : []), ...(matches && config.phase === "lobby" && config.seats.filter(item => item.kind === "human").length > 2 ? [{
+  }] : []), ...(isHost && lobby.phase === "lobby" && lobby.seats.filter(item => item.kind === "human").length > 2 ? [{
     a: "tabR",
     label: "Mix the crews",
     run: () => {
       app.audio.ui("lock");
-      apply({
+      sendOrQueueAction({
         t: "mix"
       });
     }
   }] : []), {
     a: "confirm",
-    label: entry ? value9 ? "Pick your athlete" : entry.kind === "human" ? "Taken" : apply7(entry) ? "Invite a friend" : "Play here" : "Select"
+    label: focusedSeat ? ownsFocusedSeat ? "Pick your athlete" : focusedSeat.kind === "human" ? "Taken" : isOpenTeammateSeat(focusedSeat) ? "Invite a friend" : "Play here" : "Select"
   }];
-  const apply9 = entry2 => {
-    const value14 = apply4(entry2.athlete);
-    const matches3 = entry2.kind === "human";
+  const renderSeat = entry => {
+    const lobbyAthlete = findLobbyAthlete(entry.athlete);
+    const matches = entry.kind === "human";
     return jsx("button", {
       type: "button",
       tabIndex: -1,
-      "data-f": `s:${entry2.index}`,
+      "data-f": `s:${entry.index}`,
       "data-snd": "none",
-      onClick: () => apply8(entry2),
-      "aria-label": entry2.name || (apply7(entry2) ? "Open spot: invite a friend" : "Open spot: play here"),
-      class: pauseHelper1("plate", entry2.kind, apply7(entry2) && "invite", matches3 && entry2.ready && "ready", matches3 && entry2.peer === value.you && "me", entry2.away && "away"),
-      children: [value14 && jsx(AthletePortrait, {
-        c: value14
+      onClick: () => selectSeat(entry),
+      "aria-label": entry.name || (isOpenTeammateSeat(entry) ? "Open spot: invite a friend" : "Open spot: play here"),
+      class: classNames("plate", entry.kind, isOpenTeammateSeat(entry) && "invite", matches && entry.ready && "ready", matches && entry.peer === roomClient.you && "me", entry.away && "away"),
+      children: [lobbyAthlete && jsx(AthletePortrait, {
+        c: lobbyAthlete
       }), jsx("span", {
         class: "plate-who",
-        children: [matches3 ? entry2.name : entry2.kind === "cpu" ? "CPU" : "Open spot", matches3 && entry2.peer === config.hostId && jsx(iconsHelper1, {
+        children: [matches ? entry.name : entry.kind === "cpu" ? "CPU" : "Open spot", matches && entry.peer === lobby.hostId && jsx(iconsHelper1, {
           n: "crown"
-        }), matches3 && jsx("small", {
-          children: entry2.away ? "lost the line" : `${entry2.ping} ms`
+        }), matches && jsx("small", {
+          children: entry.away ? "lost the line" : `${entry.ping} ms`
         })]
       }), jsx("b", {
         class: "plate-nick",
         children: jsx(FittedMenuText, {
-          text: entry2.kind !== "open" ? value14?.nick ?? "" : apply7(entry2) ? value4 ? "Link copied" : "Invite" : "Play here",
+          text: entry.kind !== "open" ? lobbyAthlete?.nick ?? "" : isOpenTeammateSeat(entry) ? inviteCopied ? "Link copied" : "Invite" : "Play here",
           max: 74,
-          width: entry2.team === 0 ? onlineTable3[entry2.index % 3] : 292
+          width: entry.team === 0 ? lobbyTeamZeroLabelWidths[entry.index % 3] : 292
         })
       }), jsx("i", {
         class: "plate-tube"
       })]
-    }, entry2.index);
+    }, entry.index);
   };
-  const apply10 = (id, y, onClick3, children2) => matches ? jsx(pauseHelper5, {
+  const renderHostControl = (id, y, onClick, children) => isHost ? jsx(MenuButton, {
     id,
     class: y,
-    up: onlineTable2[onlineTable2.indexOf(id) - 1],
-    down: onlineTable2[onlineTable2.indexOf(id) + 1],
-    onClick: onClick3,
-    children: children2
+    up: lobbyHostFocusOrder[lobbyHostFocusOrder.indexOf(id) - 1],
+    down: lobbyHostFocusOrder[lobbyHostFocusOrder.indexOf(id) + 1],
+    onClick,
+    children
   }) : jsx("div", {
     class: y,
-    children: children2
+    children
   });
-  const value11 = matches && matches2 && config.phase !== "starting" && values2.length > 0;
-  const value12 = off || config.phase === "starting" ? "Hold on" : matches2 ? matches ? "Tip off" : value8 ? "Not ready" : "Ready" : "Sit down";
-  const dev = app.input.devices().find(record2 => record2.connected && record2.kind !== "kbm" && !flow.locals.includes(record2.id));
-  const apply11 = () => off ? jsx("span", {
+  const showHostStartWarning = isHost && isSeated && lobby.phase !== "starting" && unreadyRemoteSeats.length > 0;
+  const primaryLabel = isConnecting || lobby.phase === "starting" ? "Hold on" : isSeated ? isHost ? "Tip off" : allLocalSeatsReady ? "Not ready" : "Ready" : "Sit down";
+  const availableExtraDevice = app.input.devices().find(record => record.connected && record.kind !== "kbm" && !menuFlow.locals.includes(record.id));
+  const renderLobbyNote = () => isConnecting ? jsx("span", {
     class: "bad",
     children: "Lost the line. Trying again."
-  }) : config.phase === "match" ? "They are playing. You have next." : config.phase === "starting" ? "" : value4 ? "Now paste it into a message to your friend. It opens this room." : matches && values2.length ? value6 ? `Press again and the CPU plays for ${values2.map(entry2 => entry2.name).join(", ")}` : `Waiting for ${values2.map(entry2 => entry2.name).join(", ")}` : !matches && value8 ? "Waiting for the host" : dev && matches2 ? jsx(Fragment, {
-    children: [jsx(pauseHelper3, {
+  }) : lobby.phase === "match" ? "They are playing. You have next." : lobby.phase === "starting" ? "" : inviteCopied ? "Now paste it into a message to your friend. It opens this room." : isHost && unreadyRemoteSeats.length ? startWarningActive ? `Press again and the CPU plays for ${unreadyRemoteSeats.map(entry => entry.name).join(", ")}` : `Waiting for ${unreadyRemoteSeats.map(entry => entry.name).join(", ")}` : !isHost && allLocalSeatsReady ? "Waiting for the host" : availableExtraDevice && isSeated ? jsx(Fragment, {
+    children: [jsx(InputGlyph, {
       a: "start",
-      dev
+      dev: availableExtraDevice
     }), "One more on this screen"]
   }) : "";
-  const value13 = teamLabels(app.profile.settings.colorblind);
-  const apply12 = () => setValue(null);
+  const teamLabels2 = teamLabels(app.profile.settings.colorblind);
+  const closeDialog = () => setDialog(null);
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
-      class: pauseHelper1("lobby", children > 0 && "counting"),
+      class: classNames("lobby", countdownSeconds > 0 && "counting"),
       name: "lobby",
       initial: "go",
-      acts,
-      onBack: apply5,
-      onFocus,
-      raw,
-      children: [record ? jsx(loadingHelper1, {
-        c: record
+      acts: lobbyActions,
+      onBack: leaveRoom,
+      onFocus: setFocusedId,
+      raw: tryAddLocalDevice,
+      children: [displayedCourt ? jsx(loadingHelper1, {
+        c: displayedCourt
       }) : jsx(loadingHelper2, {}), jsx("div", {
         class: "lobby-shade"
       }), jsx(MenuSlab, {
@@ -761,133 +770,133 @@ function onlineHelper1() {
       }), jsx("div", {
         class: "lobby-side hot",
         children: [jsx("h2", {
-          children: [value13[0], jsx("b", {
-            children: config.series[0]
+          children: [teamLabels2[0], jsx("b", {
+            children: lobby.series[0]
           })]
-        }), config.seats.filter(item => item.team === 0).map(apply9)]
+        }), lobby.seats.filter(item => item.team === 0).map(renderSeat)]
       }), jsx("div", {
         class: "lobby-side cold",
         children: [jsx("h2", {
           children: [jsx("b", {
-            children: config.series[1]
-          }), value13[1]]
-        }), config.seats.filter(item => item.team === 1).map(apply9)]
+            children: lobby.series[1]
+          }), teamLabels2[1]]
+        }), lobby.seats.filter(item => item.team === 1).map(renderSeat)]
       }), jsx("div", {
         class: "lobby-mid",
-        children: [jsx(pauseHelper5, {
+        children: [jsx(MenuButton, {
           id: "code",
           class: "lobby-code",
           snd: "none",
-          down: matches ? "public" : "say",
-          onClick,
-          label: `Room ${config.code}: invite a friend`,
+          down: isHost ? "public" : "say",
+          onClick: shareInvitation,
+          label: `Room ${lobby.code}: invite a friend`,
           children: [jsx("b", {
-            children: config.code
+            children: lobby.code
           }), jsx("span", {
-            class: pauseHelper1("lobby-invite", value4 && "did"),
+            class: classNames("lobby-invite", inviteCopied && "did"),
             children: [jsx(iconsHelper1, {
-              n: value4 ? "check" : "plus"
-            }), value4 ? "Link copied" : "Invite a friend"]
+              n: inviteCopied ? "check" : "plus"
+            }), inviteCopied ? "Link copied" : "Invite a friend"]
           })]
-        }), apply10("public", "lobby-public", () => apply({
+        }), renderHostControl("public", "lobby-public", () => sendOrQueueAction({
           t: "public",
-          on: !config.isPublic
+          on: !lobby.isPublic
         }), jsx(Fragment, {
           children: [jsx(iconsHelper1, {
-            n: config.isPublic ? "eye" : "lock"
-          }), config.isPublic ? "Anybody can walk in" : canShareRoom(value.backend) ? "Friends only. The link brings them here" : "Friends only. They need this page and the code"]
-        })), children > 0 && jsx("strong", {
+            n: lobby.isPublic ? "eye" : "lock"
+          }), lobby.isPublic ? "Anybody can walk in" : canShareRoom(roomClient.backend) ? "Friends only. The link brings them here" : "Friends only. They need this page and the code"]
+        })), countdownSeconds > 0 && jsx("strong", {
           class: "lobby-count",
-          children
-        }, children), apply10("court", "lobby-court", () => setValue({
+          children: countdownSeconds
+        }, countdownSeconds), renderHostControl("court", "lobby-court", () => setDialog({
           k: "court"
         }), jsx(FittedMenuText, {
-          text: record?.name ?? "Anywhere",
+          text: displayedCourt?.name ?? "Anywhere",
           max: 104,
           width: 580
-        })), apply10("rules", "lobby-rules", () => setValue({
+        })), renderHostControl("rules", "lobby-rules", () => setDialog({
           k: "rules"
-        }), rulesHelper1(config.rules).map(children2 => jsx("span", {
-          children: children2
-        }, children2))), record && config.rules.houseRule && jsx("p", {
+        }), describeRules(lobby.rules).map(children => jsx("span", {
+          children
+        }, children))), displayedCourt && lobby.rules.houseRule && jsx("p", {
           class: "lobby-house slice-rule",
           children: [jsx("b", {
-            children: record.rule.name
-          }), record.rule.text]
-        }), jsx(pauseHelper5, {
+            children: displayedCourt.rule.name
+          }), displayedCourt.rule.text]
+        }), jsx(MenuButton, {
           id: "say",
           class: "lobby-chat",
-          up: matches ? "rules" : "code",
+          up: isHost ? "rules" : "code",
           down: "go",
           label: "Say something",
-          onClick: () => setValue({
+          onClick: () => setDialog({
             k: "say"
           }),
-          children: config.chat.slice(-6).map(entry2 => jsx("span", {
-            class: pauseHelper1(entry2.system && "sys", entry2.from === value.you && "own"),
-            children: [!entry2.system && jsx("b", {
-              children: entry2.name
-            }), entry2.text]
-          }, entry2.id))
-        }), config.watchers.length > 0 && jsx("p", {
+          children: lobby.chat.slice(-6).map(entry => jsx("span", {
+            class: classNames(entry.system && "sys", entry.from === roomClient.you && "own"),
+            children: [!entry.system && jsx("b", {
+              children: entry.name
+            }), entry.text]
+          }, entry.id))
+        }), lobby.watchers.length > 0 && jsx("p", {
           class: "lobby-watch",
           children: [jsx(iconsHelper1, {
             n: "eye"
-          }), onlineHelper2(config.watchers.map(entry2 => entry2.name))]
+          }), formatSpectatorSummary(lobby.watchers.map(entry => entry.name))]
         }), jsx("div", {
           class: "lobby-go",
-          children: jsx(pauseHelper5, {
+          children: jsx(MenuButton, {
             id: "go",
-            off,
-            class: value11 && !value6 ? "m-cta is-late" : "m-cta",
+            off: isConnecting,
+            class: showHostStartWarning && !startWarningActive ? "m-cta is-late" : "m-cta",
             snd: "none",
             up: "say",
-            onClick: onClick2,
-            children: value6 && value11 ? "Without them" : value12
+            onClick: handlePrimaryAction,
+            children: startWarningActive && showHostStartWarning ? "Without them" : primaryLabel
           })
         }), jsx("p", {
           class: "lobby-note",
-          children: apply11()
+          children: renderLobbyNote()
         })]
       })]
-    }, "room"), value3?.k === "pick" && jsx(rulesHelper5, {
-      title: config.seats[value3.seat].kind === "human" ? "Pick yours" : "Pick for them",
-      start: config.seats[value3.seat].athlete,
-      tone: config.seats[value3.seat].team === 0 ? "hot" : "cold",
-      onBack: apply12,
-      taken: value14 => config.seats.find(item => item.athlete === value14 && item.kind === "human" && item.index !== value3.seat)?.team ?? null,
+    }, "room"), dialog?.k === "pick" && jsx(AthletePicker, {
+      title: lobby.seats[dialog.seat].kind === "human" ? "Pick yours" : "Pick for them",
+      start: lobby.seats[dialog.seat].athlete,
+      tone: lobby.seats[dialog.seat].team === 0 ? "hot" : "cold",
+      onBack: closeDialog,
+      taken: value2 => lobby.seats.find(item => item.athlete === value2 && item.kind === "human" && item.index !== dialog.seat)?.team ?? null,
       onPick: custom => {
-        apply({
+        sendOrQueueAction({
           t: "athlete",
-          seat: value3.seat,
+          seat: dialog.seat,
           id: custom.id,
           ...(custom.id.startsWith("custom-") ? {
             custom
           } : {})
         });
-        apply12();
+        closeDialog();
       }
-    }), value3?.k === "court" && jsx(onlineHelper3, {
-      at: config.court,
-      onBack: apply12,
+    }), dialog?.k === "court" && jsx(LobbyCourtPicker, {
+      at: lobby.court,
+      onBack: closeDialog,
       onPick: id => {
         app.audio.ui("confirm");
-        apply({
+        sendOrQueueAction({
           t: "court",
           id
         });
-        apply12();
+        closeDialog();
       }
-    }), value3?.k === "rules" && jsx(MenuFocusLayer, {
+    }), dialog?.k === "rules" && jsx(MenuFocusLayer, {
       class: "drawer",
       initial: "target",
-      onBack: apply12,
+      onBack: closeDialog,
       acts: [{
         a: "back",
         label: "Done",
         run: () => {
           app.audio.ui("back");
-          apply12();
+          closeDialog();
         }
       }, {
         a: "left",
@@ -896,7 +905,7 @@ function onlineHelper1() {
       }],
       children: [jsx("div", {
         class: "drawer-shade",
-        onClick: apply12
+        onClick: closeDialog
       }), jsx(MenuSlab, {
         side: "r",
         w: 860,
@@ -904,25 +913,25 @@ function onlineHelper1() {
         children: [jsx("h1", {
           class: "m-title",
           children: "Rules"
-        }), jsx(rulesHelper2, {
-          rules: config.rules,
-          court: record,
-          onChange: rules => apply({
+        }), jsx(RulesPanel, {
+          rules: lobby.rules,
+          court: displayedCourt,
+          onChange: rules => sendOrQueueAction({
             t: "rules",
             rules
           })
         })]
       })]
-    }), value3?.k === "say" && jsx(MenuFocusLayer, {
+    }), dialog?.k === "say" && jsx(MenuFocusLayer, {
       class: "say",
       initial: "p0",
-      onBack: apply12,
+      onBack: closeDialog,
       acts: [{
         a: "back",
         label: "Say nothing",
         run: () => {
           app.audio.ui("back");
-          apply12();
+          closeDialog();
         }
       }, {
         a: "confirm",
@@ -933,21 +942,21 @@ function onlineHelper1() {
         children: jsx("div", {
           class: "say-list",
           "data-wrap": "xy",
-          children: [onlineTable1.map((item, index) => jsx(pauseHelper5, {
+          children: [lobbyChatPresets.map((item, index) => jsx(MenuButton, {
             id: `p${index}`,
             class: "say-it",
             onClick: () => {
-              apply({
+              sendOrQueueAction({
                 t: "chat",
                 text: item
               });
-              apply12();
+              closeDialog();
             },
             children: item
-          }, item)), jsx(pauseHelper5, {
+          }, item)), jsx(MenuButton, {
             id: "type",
             class: "say-it own",
-            onClick: () => setValue({
+            onClick: () => setDialog({
               k: "type"
             }),
             children: [jsx(iconsHelper1, {
@@ -956,29 +965,29 @@ function onlineHelper1() {
           })]
         })
       })
-    }), value3?.k === "type" && jsx(TextEntryDialog, {
-      title: `To everybody in ${config.code}`,
+    }), dialog?.k === "type" && jsx(TextEntryDialog, {
+      title: `To everybody in ${lobby.code}`,
       kind: "line",
       value: "",
       max: roomLimits.chat,
       ok: "Say it",
       onDone: text => {
         if (text) {
-          apply({
+          sendOrQueueAction({
             t: "chat",
             text
           });
         }
-        apply12();
+        closeDialog();
       }
-    }), value3?.k === "link" && jsx(MenuFocusLayer, {
+    }), dialog?.k === "link" && jsx(MenuFocusLayer, {
       class: "ask",
       initial: "ok",
-      onBack: apply12,
+      onBack: closeDialog,
       acts: [{
         a: "back",
         label: "Done",
-        run: apply12
+        run: closeDialog
       }],
       children: jsx("div", {
         class: "ask-box",
@@ -987,25 +996,25 @@ function onlineHelper1() {
           children: "Send them this"
         }), jsx("p", {
           class: "m-copy lobby-link",
-          children: shareLink(value.backend, config.code)
+          children: shareLink(roomClient.backend, lobby.code)
         }), jsx("div", {
           class: "ask-go",
-          children: jsx(pauseHelper5, {
+          children: jsx(MenuButton, {
             id: "ok",
             snd: "back",
-            onClick: apply12,
+            onClick: closeDialog,
             children: "Done"
           })
         })]
       })
-    }), value3?.k === "kick" && jsx(MenuFocusLayer, {
+    }), dialog?.k === "kick" && jsx(MenuFocusLayer, {
       class: "ask",
       initial: "no",
-      onBack: apply12,
+      onBack: closeDialog,
       acts: [{
         a: "back",
         label: "Let them stay",
-        run: apply12
+        run: closeDialog
       }, {
         a: "confirm",
         label: "Select"
@@ -1014,26 +1023,26 @@ function onlineHelper1() {
         class: "ask-box",
         children: [jsx("h2", {
           class: "m-title",
-          children: ["Out with ", value3.name, "?"]
+          children: ["Out with ", dialog.name, "?"]
         }), jsx("p", {
           class: "m-copy",
           children: "They stay out for a minute, unless you share a roof. They will know it was you."
         }), jsx("div", {
           class: "ask-go",
-          children: [jsx(pauseHelper5, {
+          children: [jsx(MenuButton, {
             id: "no",
             snd: "back",
-            onClick: apply12,
+            onClick: closeDialog,
             children: "Let them stay"
-          }), jsx(pauseHelper5, {
+          }), jsx(MenuButton, {
             id: "yes",
             class: "m-btn bad",
             onClick: () => {
-              apply({
+              sendOrQueueAction({
                 t: "kick",
-                peer: value3.peer
+                peer: dialog.peer
               });
-              apply12();
+              closeDialog();
             },
             children: "Show them the gate"
           })]
@@ -1042,25 +1051,27 @@ function onlineHelper1() {
     })]
   });
 }
-const onlineHelper2 = values => values.length > 3 ? `${values.length} people are watching` : `${values.length > 1 ? `${values.slice(0, -1).join(", ")} and ${values[values.length - 1]} are` : `${values[0]} is`} watching`;
-function onlineHelper3(value) {
-  const [at, setValue] = useState(value.at);
+// For a nonempty watcher list, name up to three spectators in order with singular or plural wording and switch to a count at four.
+const formatSpectatorSummary = spectatorNames => spectatorNames.length > 3 ? `${spectatorNames.length} people are watching` : `${spectatorNames.length > 1 ? `${spectatorNames.slice(0, -1).join(", ")} and ${spectatorNames[spectatorNames.length - 1]} are` : `${spectatorNames[0]} is`} watching`;
+// Strip the focus prefix to preview a court locally and forward the chosen court ID only when the host confirms a selection.
+function LobbyCourtPicker(props) {
+  const [focusedCourtId, setFocusedCourtId] = useState(props.at);
   return jsx(MenuFocusLayer, {
     class: "courts over",
-    initial: `c:${value.at}`,
-    onBack: value.onBack,
+    initial: `c:${props.at}`,
+    onBack: props.onBack,
     acts: [{
       a: "back",
       label: "Back",
-      run: value.onBack
+      run: props.onBack
     }, {
       a: "confirm",
       label: "Play here"
     }],
-    onFocus: values => setValue(values.slice(2)),
-    children: [jsx(rulesHelper4, {
-      at,
-      onPick: value.onPick
+    onFocus: values => setFocusedCourtId(values.slice(2)),
+    children: [jsx(CourtStrip, {
+      at: focusedCourtId,
+      onPick: props.onPick
     }), jsx("p", {
       class: "lobby-hostnote",
       children: "Everybody in the room comes along."
@@ -1068,4 +1079,4 @@ function onlineHelper3(value) {
   });
 }
 
-export { OnlineDirectoryScreen, onlineHelper1 }
+export { LobbyScreen, OnlineDirectoryScreen }

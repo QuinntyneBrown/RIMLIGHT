@@ -451,8 +451,8 @@ const menuFocus = new MenuFocusManager();
 const GameUiContext = createContext(null);
 // Read the nearest game UI provider through Preact's context hook and return its value unchanged.
 const useGameUiContext = () => useContext(GameUiContext);
-// Subscribe once in a layout effect, request a rerender immediately to catch missed changes and return the unsubscribe callback to Preact for cleanup.
-function useRerenderOnChange(subscribe) {
+// Subscribe once at mount, request an immediate refresh after registering the listener and return the unsubscribe function for cleanup on unmount.
+function useChangeSubscription(subscribe) {
   const [, setRevision] = useState(0);
   const subscribeRef = useRef(subscribe);
   subscribeRef.current = subscribe;
@@ -468,20 +468,21 @@ function useGameApp() {
   const {
     app
   } = useGameUiContext();
-  useRerenderOnChange(value => app.onChange(value));
+  useChangeSubscription(value => app.onChange(value));
   return app;
 }
 function focusHelper10() {
   const {
     app
   } = useGameUiContext();
-  useRerenderOnChange(value => app.input.onChange(value));
+  useChangeSubscription(value => app.input.onChange(value));
 }
-function focusHelper11() {
+// Subscribe the screen to changes on the menu application's room client and return that same client.
+function useRoomClient() {
   const {
     app
   } = useGameUiContext();
-  useRerenderOnChange(value => app.net.onChange(value));
+  useChangeSubscription(value => app.net.onChange(value));
   return app.net;
 }
 // Fit the 1840 × 760 layout below 560 CSS pixels in height and otherwise fit the 1560 × 1080 layout with a maximum scale of 2.4.
@@ -504,7 +505,7 @@ function useMenuViewport() {
   return viewport;
 }
 const focusTable1 = [];
-function focusHelper12(first, second = {}) {
+function focusHelper11(first, second = {}) {
   const {
     app
   } = useGameUiContext();
@@ -551,7 +552,7 @@ const focusSettings1 = {
     };
   }
 };
-const focusHelper13 = () => {
+const focusHelper12 = () => {
   for (const item of [...focusObject2]) {
     item();
   }
@@ -591,14 +592,14 @@ function MenuFocusLayer(props) {
       acts: latestPropsRef.current.acts ?? [],
       id: actionListIdRef.current
     });
-    focusHelper13();
+    focusHelper12();
     return () => {
       value.pop();
       const index = focusTable2.findIndex(record => record.id === actionListIdRef.current);
       if (index >= 0) {
         focusTable2.splice(index, 1);
       }
-      focusHelper13();
+      focusHelper12();
     };
   }, []);
   const actionHintSignature = (props.acts ?? []).map(item => `${item.a}:${item.b}:${item.label}:${item.quiet}:${item.dev?.id}`).join("|");
@@ -609,7 +610,7 @@ function MenuFocusLayer(props) {
         ...item,
         run: item.run && (value2 => latestPropsRef.current.acts?.find(value3 => value3.a === item.a)?.run?.(value2))
       }));
-      focusHelper13();
+      focusHelper12();
     }
   }, [actionHintSignature]);
   const dataAttributes = Object.fromEntries(Object.entries(props.data ?? {}).map(([item, item2]) => [`data-${item}`, item2]));
@@ -621,11 +622,5 @@ function MenuFocusLayer(props) {
     children: props.children
   });
 }
-const focusSettings2 = {
-  level: 0,
-  run: 0
-};
-const focusLimit2 = .3;
-const focusLimit3 = 8;
 
-export { GameUiContext, MenuFocusLayer, focusHelper10, focusHelper11, focusHelper12, focusHelper2, focusLimit2, focusLimit3, focusSettings1, focusSettings2, menuFocus, useGameApp, useGameUiContext, useMenuViewport, useRerenderOnChange }
+export { GameUiContext, MenuFocusLayer, focusHelper10, focusHelper11, focusHelper2, focusSettings1, menuFocus, useChangeSubscription, useGameApp, useGameUiContext, useMenuViewport, useRoomClient }
