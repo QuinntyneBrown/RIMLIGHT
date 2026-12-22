@@ -118,9 +118,9 @@ class SceneLightBuffer {
       });
     }
     visibleLights.length = 0;
-    for (const item29 of sceneCache.all) {
-      if (item29.layers.test(camera.layers) && visibleInHierarchy(item29)) {
-        visibleLights.push(item29);
+    for (const item28 of sceneCache.all) {
+      if (item28.layers.test(camera.layers) && visibleInHierarchy(item28)) {
+        visibleLights.push(item28);
       }
     }
     if (!visibleLights.length && this.buffer) {
@@ -553,8 +553,8 @@ class PosterPass {
         entry.layers.enable(second);
       }
     });
-    for (const item29 of panel.rest) {
-      enableMeshLayer(item29, posterBackgroundLayer);
+    for (const item28 of panel.rest) {
+      enableMeshLayer(item28, posterBackgroundLayer);
     }
     if (panel.other) {
       enableMeshLayer(panel.other, posterOpponentLayer);
@@ -587,16 +587,16 @@ class PosterPass {
     const savedClearAlpha = renderer.getClearAlpha();
     renderer.getClearColor(this.clear);
     savedRimColor.copy(sharedSceneUniforms.uEnvRim.value);
-    lights.forEach((item29, index16) => {
+    lights.forEach((item28, index16) => {
       (savedLights[index16] ??= {
         i: 0,
         c: new Color()
-      }).i = item29.intensity;
-      savedLights[index16].c.copy(item29.color);
-      item29.intensity = 0;
+      }).i = item28.intensity;
+      savedLights[index16].c.copy(item28.color);
+      item28.intensity = 0;
     });
-    const keyLight = lights.find(item29 => item29.isDirectionalLight && item29.castShadow);
-    const hemisphereLight = lights.find(item29 => item29.isHemisphereLight);
+    const keyLight = lights.find(item28 => item28.isDirectionalLight && item28.castShadow);
+    const hemisphereLight = lights.find(item28 => item28.isHemisphereLight);
     const savedShadowIntensity = keyLight?.shadow.intensity ?? 1;
     if (keyLight) {
       savedKeyPosition.copy(keyLight.position);
@@ -627,9 +627,9 @@ class PosterPass {
     try {
       draw();
     } finally {
-      lights.forEach((item29, index16) => {
-        item29.intensity = savedLights[index16].i;
-        item29.color.copy(savedLights[index16].c);
+      lights.forEach((item28, index16) => {
+        item28.intensity = savedLights[index16].i;
+        item28.color.copy(savedLights[index16].c);
       });
       if (keyLight) {
         keyLight.position.copy(savedKeyPosition);
@@ -780,7 +780,7 @@ class CourtLighting {
     this.group.add(light);
   }
   setPractical(light, intensityMultiplier) {
-    const practical = this.practicals.find(item29 => item29.light === light);
+    const practical = this.practicals.find(item28 => item28.light === light);
     if (practical) {
       light.intensity = practical.base * intensityMultiplier * MathUtils.lerp(1, practical.survives, sharedSceneUniforms.uLightsOut.value);
     }
@@ -908,8 +908,8 @@ class SmaaOutputPass {
   between = this.inner._materialBlend;
   last;
   constructor(finishUniforms) {
-    for (const item29 of [this.inner._edgesRT, this.inner._weightsRT]) {
-      item29.texture.type = UnsignedByteType;
+    for (const item28 of [this.inner._edgesRT, this.inner._weightsRT]) {
+      item28.texture.type = UnsignedByteType;
     }
     const weightsMaterial = this.inner._materialWeights;
     weightsMaterial.fragmentShader = weightsMaterial.fragmentShader.replace(/texture2D\( (\w+), ([^;]*?), 0\.0 \)/g, "textureLod( $1, $2, 0.0 )").replace(/texture2D\( (\w+), (\w+) \)/g, "textureLod( $1, $2, 0.0 )");
@@ -1420,15 +1420,15 @@ void main() { outColor = vec4( finish( smoothed(), vUv ), 1.0 ); }`, {
         renderer.setRenderTarget(second);
         return renderer.compileAsync(first, camera);
       };
-      const items2 = [...items.map(item31 => apply3(item31.mesh, webGLRenderTarget)), ...this.smaa.materials.map((item31, index16, values2) => apply3(new Mesh(geometry, item31), index16 < values2.length - 1 ? webGLRenderTarget : null))];
+      const items2 = [...items.map(item30 => apply3(item30.mesh, webGLRenderTarget)), ...this.smaa.materials.map((item30, index16, values2) => apply3(new Mesh(geometry, item30), index16 < values2.length - 1 ? webGLRenderTarget : null))];
       renderer.setRenderTarget(null);
       await Promise.all(items2);
       if (!this.lost) {
-        for (const item29 of items) {
-          item29.render(renderer, webGLRenderTarget);
+        for (const item28 of items) {
+          item28.render(renderer, webGLRenderTarget);
         }
-        for (const item30 of [webGLRenderTarget, null]) {
-          this.smaa.render(renderer, this.graded, item30);
+        for (const item29 of [webGLRenderTarget, null]) {
+          this.smaa.render(renderer, this.graded, item29);
         }
         webGLRenderTarget.dispose();
       }
@@ -1464,13 +1464,13 @@ void main() { outColor = vec4( finish( smoothed(), vUv ), 1.0 ); }`, {
     const renderer = this.renderer;
     const downsampleUniforms = this.down.material.uniforms;
     let bloomSource = this.sceneRT;
-    this.mips.forEach((item29, index17) => {
+    this.mips.forEach((item28, index17) => {
       downsampleUniforms.tSrc.value = bloomSource.texture;
       downsampleUniforms.uTexel.value.set(1 / bloomSource.width, 1 / bloomSource.height);
       downsampleUniforms.uFirst.value = index17 === 0 ? 1 : 0;
       downsampleUniforms.uThreshold.value = this.look.bloom.threshold;
-      this.down.render(renderer, item29);
-      bloomSource = item29;
+      this.down.render(renderer, item28);
+      bloomSource = item28;
     });
     const upsampleUniforms = this.up.material.uniforms;
     for (let index16 = this.mips.length - 1; index16 > 0; index16--) {
@@ -1493,7 +1493,7 @@ void main() { outColor = vec4( finish( smoothed(), vUv ), 1.0 ); }`, {
     gradeUniforms.uLines.value = effects.lines;
     gradeUniforms.uFlash.value = effects.flash;
     gradeUniforms.uFxSat.value = effects.saturation;
-    (effects.radial > .002 || effects.aberration > 5e-4 || effects.lines > .01 || sharedSceneUniforms.uLightsOut.value > .002 || this.look.grade.gamma.some(item29 => item29 !== 1) ? this.gradeFx : this.grade).render(renderer, this.graded);
+    (effects.radial > .002 || effects.aberration > 5e-4 || effects.lines > .01 || sharedSceneUniforms.uLightsOut.value > .002 || this.look.grade.gamma.some(item28 => item28 !== 1) ? this.gradeFx : this.grade).render(renderer, this.graded);
     this.show();
   }
   show() {

@@ -242,15 +242,15 @@ class FeaturesController1 {
     this.q.push(value4, value5, value6, value7, value8, value9);
   }
   paint(value4, value5, value6, globalAlpha, value7 = .4) {
-    for (const [item29, item30] of [[value4, value6], [value5, proportionsHelper23(value7)]]) {
-      if (!item29) {
+    for (const [item28, item29] of [[value4, value6], [value5, proportionsHelper23(value7)]]) {
+      if (!item28) {
         continue;
       }
-      item29.fillStyle = item30;
-      item29.globalAlpha = globalAlpha;
+      item28.fillStyle = item29;
+      item28.globalAlpha = globalAlpha;
       const values2 = this.q;
       for (let index16 = 0; index16 < values2.length;) {
-        item29.beginPath();
+        item28.beginPath();
         for (const index17 = Math.min(values2.length, index16 + 6 * 300); index16 < index17; index16 += 6) {
           const value8 = values2[index16];
           const value9 = values2[index16 + 1];
@@ -263,13 +263,13 @@ class FeaturesController1 {
           const value14 = values2[index16 + 5];
           const value15 = value8 + value10 * .5 + value12 * value14;
           const value16 = value9 + value11 * .5 + value13 * value14;
-          item29.moveTo(value8 + value12 * ratio2, value9 + value13 * ratio2);
-          item29.quadraticCurveTo(value15 + value12 * ratio2 * .7, value16 + value13 * ratio2 * .7, value8 + value10, value9 + value11);
-          item29.quadraticCurveTo(value15 - value12 * ratio2 * .7, value16 - value13 * ratio2 * .7, value8 - value12 * ratio2, value9 - value13 * ratio2);
+          item28.moveTo(value8 + value12 * ratio2, value9 + value13 * ratio2);
+          item28.quadraticCurveTo(value15 + value12 * ratio2 * .7, value16 + value13 * ratio2 * .7, value8 + value10, value9 + value11);
+          item28.quadraticCurveTo(value15 - value12 * ratio2 * .7, value16 - value13 * ratio2 * .7, value8 - value12 * ratio2, value9 - value13 * ratio2);
         }
-        item29.fill();
+        item28.fill();
       }
-      item29.globalAlpha = 1;
+      item28.globalAlpha = 1;
     }
   }
 }
@@ -730,9 +730,9 @@ class HairMeshBuilder {
     if (options2.nap) {
       this.naps(shellRange);
     } else {
-      mesh.map(shellRange, this.streak, (item29, index17, item30, item31, item32) => {
-        item32[0] = this.across(angleAt(index17, item30, item31) * 2 / Math.PI);
-        item32[1] = this.streak.h * proportionsHelper4(Math.hypot((options2.sym ? Math.abs(index17) : index17) - flowTarget[0], item30 - flowTarget[1], item31 - flowTarget[2]) / 34);
+      mesh.map(shellRange, this.streak, (item28, index17, item29, item30, item31) => {
+        item31[0] = this.across(angleAt(index17, item29, item30) * 2 / Math.PI);
+        item31[1] = this.streak.h * proportionsHelper4(Math.hypot((options2.sym ? Math.abs(index17) : index17) - flowTarget[0], item29 - flowTarget[1], item30 - flowTarget[2]) / 34);
       });
     }
     this.color(shellRange, (x, y, z) => {
@@ -771,9 +771,9 @@ class HairMeshBuilder {
       nap: napRect
     } = this;
     const foldUV = value4 => Math.abs((value4 % 2 + 2) % 2 - 1) * .12;
-    mesh.map(range, napRect, (item29, index16, item30, item31, item32) => {
-      item32[0] = foldUV(skeletonHelper14(index16, item31) * 1.45);
-      item32[1] = foldUV((item30 + Math.hypot(index16, item31) * -.6) / 7.5);
+    mesh.map(range, napRect, (item28, index16, item29, item30, item31) => {
+      item31[0] = foldUV(skeletonHelper14(index16, item30) * 1.45);
+      item31[1] = foldUV((item29 + Math.hypot(index16, item30) * -.6) / 7.5);
     });
   }
   loft(path, rows, columns, outwardAt, writeSection) {
@@ -808,7 +808,7 @@ class HairMeshBuilder {
       lid,
       band
     } = this.hat;
-    const compression = lid || band ? path.map(item29 => this.cran(...item29) < 1.7 ? proportionsHelper5(.25, 1, this.press(skeletonHelper14(item29[0], item29[2]), item29[1])) : 1) : undefined;
+    const compression = lid || band ? path.map(item28 => this.cran(...item28) < 1.7 ? proportionsHelper5(.25, 1, this.press(skeletonHelper14(item28[0], item28[2]), item28[1])) : 1) : undefined;
     const range = mesh.grid(rows, columns, (x, y, z) => {
       writeSection(x, y % columns, section);
       const value9 = proportionsHelper3(section[2] * lastPoint, 0, lastPoint - 1e-6);
@@ -878,7 +878,7 @@ class HairMeshBuilder {
     const outwardAt = typeof outward == "function" ? outward : outward ? () => outward : value10 => [value10[0], Math.max((value10[1] - 11) * .9, 0), value10[2] + 1];
     const phase = random.next() * featuresValue3;
     const pathSamples = options2.roll ? undefined : featuresHelper23(path, rows);
-    const bandScales = this.hat.band && path.map(item29 => this.cran(...item29) < 1.6 ? proportionsHelper5(.2, 1, this.press(skeletonHelper14(item29[0], item29[2]), item29[1])) : 1);
+    const bandScales = this.hat.band && path.map(item28 => this.cran(...item28) < 1.6 ? proportionsHelper5(.2, 1, this.press(skeletonHelper14(item28[0], item28[2]), item28[1])) : 1);
     const {
       r: range,
       t: pathFractions,
@@ -921,10 +921,10 @@ class HairMeshBuilder {
         mesh.nrm[value9 + index22] = mesh.nrm[value9 - stride * 3 + index22];
       }
     }
-    mesh.map(range, lockRect, (item29, index23, item30, item31, item32) => {
-      const ratio = (items[columnOf(item29)] + 1) / 2;
-      item32[0] = lockRect.w * (value6 + proportionsHelper5(.015, .485, flipUV ? 1 - ratio : ratio));
-      item32[1] = lockRect.h * proportionsHelper5(.01, .99, pathFractions[item29 - range.v0]);
+    mesh.map(range, lockRect, (item28, index23, item29, item30, item31) => {
+      const ratio = (items[columnOf(item28)] + 1) / 2;
+      item31[0] = lockRect.w * (value6 + proportionsHelper5(.015, .485, flipUV ? 1 - ratio : ratio));
+      item31[1] = lockRect.h * proportionsHelper5(.01, .99, pathFractions[item28 - range.v0]);
     });
     const light = options2.light ?? 1;
     const shadow = options2.deep ?? .64;
@@ -982,13 +982,13 @@ class HairMeshBuilder {
     const valleyWeights = new Float32Array(vertexCount);
     const positions2 = new Float32Array(vertexCount * 3);
     const lobes = options2.lobes.map(({
-      p: item29,
-      r: item30
+      p: item28,
+      r: item29
     }) => {
-      const value27 = featuresHelper21(item29, options2.c, -1);
+      const value27 = featuresHelper21(item28, options2.c, -1);
       return {
         x: value27,
-        q: value27[0] * value27[0] + value27[1] * value27[1] + value27[2] * value27[2] - item30 * item30
+        q: value27[0] * value27[0] + value27[1] * value27[1] + value27[2] * value27[2] - item29 * item29
       };
     });
     const value9 = directionAt(Math.PI, 0);
@@ -1100,10 +1100,10 @@ class HairMeshBuilder {
     };
     const value25 = apply4(columnLengths);
     const value26 = apply4(rowLengths);
-    mesh.map(range, curlRect, (item29, index22, item30, item31, item32) => {
-      const value27 = item29 - range.v0;
-      item32[0] = apply3(value25[value27 % stride]) * curlRect.w;
-      item32[1] = apply3(value26[Math.floor(value27 / stride)]) * curlRect.h;
+    mesh.map(range, curlRect, (item28, index22, item29, item30, item31) => {
+      const value27 = item28 - range.v0;
+      item31[0] = apply3(value25[value27 % stride]) * curlRect.w;
+      item31[1] = apply3(value26[Math.floor(value27 / stride)]) * curlRect.h;
     });
     this.color(range, (x, y, z, w) => {
       const value27 = x - range.v0;
@@ -1159,14 +1159,14 @@ class HairMeshBuilder {
     }
     const apply3 = value6 => Math.abs((value6 - range.v0) % stride / columns * 2 - 1);
     if (useLock) {
-      mesh.map(range, lockRect, (item29, index18, item30, item31, item32) => {
-        item32[0] = lockRect.w * .5 * proportionsHelper5(.05, .95, apply3(item29));
-        item32[1] = lockRect.h * proportionsHelper5(.05, .8, pathFractions[item29 - range.v0]);
+      mesh.map(range, lockRect, (item28, index18, item29, item30, item31) => {
+        item31[0] = lockRect.w * .5 * proportionsHelper5(.05, .95, apply3(item28));
+        item31[1] = lockRect.h * proportionsHelper5(.05, .8, pathFractions[item28 - range.v0]);
       });
     } else {
-      mesh.map(range, ropeRect, (item29, index18, item30, item31, item32) => {
-        item32[0] = ropeRect.w * apply3(item29);
-        item32[1] = proportionsHelper3(pathFractions[item29 - range.v0] * length * (options2.laid ? .0135 : .0085), .002, .358);
+      mesh.map(range, ropeRect, (item28, index18, item29, item30, item31) => {
+        item31[0] = ropeRect.w * apply3(item28);
+        item31[1] = proportionsHelper3(pathFractions[item28 - range.v0] * length * (options2.laid ? .0135 : .0085), .002, .358);
       });
     }
     this.color(range, value6 => {
@@ -1218,10 +1218,10 @@ class HairMeshBuilder {
       z[1] = Math.sin(value5) * radius * .72 * value6;
       z[2] = value4;
     });
-    mesh.map(range, plaitRect, (item29, index16, item30, item31, item32) => {
-      const value4 = item29 - range.v0;
-      item32[0] = plaitRect.w * (.5 - .49 * cosines[value4]);
-      item32[1] = proportionsHelper3(plaitRect.h - .0064 * (2 + pathFractions[value4] * length / linkLength), .001, .359);
+    mesh.map(range, plaitRect, (item28, index16, item29, item30, item31) => {
+      const value4 = item28 - range.v0;
+      item31[0] = plaitRect.w * (.5 - .49 * cosines[value4]);
+      item31[1] = proportionsHelper3(plaitRect.h - .0064 * (2 + pathFractions[value4] * length / linkLength), .001, .359);
     });
     this.color(range, value4 => {
       const pathFraction = pathFractions[value4 - range.v0];
@@ -1263,7 +1263,7 @@ class HairMeshBuilder {
       ink: .45,
       mat: metal ? proportionsSettings2.metal : proportionsSettings2.plain
     });
-    const range = mesh.sweep([-1, -.72, .72, 1].map(item29 => pointAtOffset(item29 * width / 2)), value4 => {
+    const range = mesh.sweep([-1, -.72, .72, 1].map(item28 => pointAtOffset(item28 * width / 2)), value4 => {
       const value5 = radius * (value4 > .1 && value4 < .9 ? 1 : .86);
       return [value5, value5 * .92];
     }, this.n(5, 5), {
@@ -1289,9 +1289,9 @@ class HairMeshBuilder {
     }, this.n(8, 6), {
       up: Math.abs(direction[1]) < .9 ? [0, 1, 0] : [0, 0, 1]
     });
-    mesh.map(range, this.lock, (item29, index16, item30, item31, item32) => {
-      item32[0] = this.lock.w * .25;
-      item32[1] = this.lock.h * .5;
+    mesh.map(range, this.lock, (item28, index16, item29, item30, item31) => {
+      item31[0] = this.lock.w * .25;
+      item31[1] = this.lock.h * .5;
     });
     this.color(range, value4 => {
       mesh.srf[value4 * 3] = 0;
@@ -1420,11 +1420,11 @@ class HairMeshBuilder {
     const toBindSpace = value4 => [value4[0] * metresPerUnit, value4[1] * metresPerUnit + originY, value4[2] * metresPerUnit];
     const count = angles.length;
     const angleStep = angles[1] - angles[0];
-    const bones = angles.map((item29, index16) => this.skel.loose(`${namePrefix}${index16}`));
-    this.springs.ring(bones, angles.map(item29 => ({
-      root: toBindSpace(pointAt(item29, rootY)),
-      tip: toBindSpace(pointAt(item29, tipYAt(item29))),
-      out: [Math.sin(item29), 0, Math.cos(item29)]
+    const bones = angles.map((item28, index16) => this.skel.loose(`${namePrefix}${index16}`));
+    this.springs.ring(bones, angles.map(item28 => ({
+      root: toBindSpace(pointAt(item28, rootY)),
+      tip: toBindSpace(pointAt(item28, tipYAt(item28))),
+      out: [Math.sin(item28), 0, Math.cos(item28)]
     })), false, (x, y, z, w) => {
       w.fill(0);
       w[0] = facesValue1.head;
@@ -1491,16 +1491,16 @@ class HairMeshBuilder {
         mesh.sw[value6 + result2] = second;
         result2++;
       };
-      for (const [item29, item30] of [[chains[minValue], 1 - value7], [chains[Math.min(chains.length - 1, minValue + 1)], value7]]) {
-        const length = item29.bones.length;
-        const apply4 = value9 => (item29.at[value9] + item29.at[value9 + 1]) / 2;
+      for (const [item28, item29] of [[chains[minValue], 1 - value7], [chains[Math.min(chains.length - 1, minValue + 1)], value7]]) {
+        const length = item28.bones.length;
+        const apply4 = value9 => (item28.at[value9] + item28.at[value9 + 1]) / 2;
         let result3 = -1;
         for (; result3 < length - 1 && value52 > apply4(result3 + 1);) {
           result3++;
         }
         const value8 = result3 < 0 ? proportionsHelper6(0, 1, value52 / apply4(0)) : result3 < length - 1 ? (value52 - apply4(result3)) / (apply4(result3 + 1) - apply4(result3)) : 0;
-        apply3(result3 < 0 ? facesValue1.head : item29.bones[result3], item30 * (1 - value8));
-        apply3(item29.bones[Math.min(length - 1, result3 + 1)], item30 * value8);
+        apply3(result3 < 0 ? facesValue1.head : item28.bones[result3], item29 * (1 - value8));
+        apply3(item28.bones[Math.min(length - 1, result3 + 1)], item29 * value8);
       }
     });
   }
@@ -1575,7 +1575,7 @@ class HairMeshBuilder {
       closed: true,
       up: normal
     });
-    mesh.map(range, this.streak, (item29, index17, item30, item31, item32) => this.plain(item32));
+    mesh.map(range, this.streak, (item28, index17, item29, item30, item31) => this.plain(item31));
     Object.assign(mesh.pen, savedPen);
   }
 }
@@ -2250,17 +2250,17 @@ class AthleteBoneMatrices {
       root
     } = rig;
     const boneCount = bones.length;
-    const indexByBone = new Map(bones.map((item29, index16) => [item29, index16]));
+    const indexByBone = new Map(bones.map((item28, index16) => [item28, index16]));
     this.world = bones.map(object => object.matrixWorld.elements);
-    this.above = bones.map(item29 => item29.parent.matrixWorld.elements);
+    this.above = bones.map(item28 => item28.parent.matrixWorld.elements);
     this.up = Int16Array.from(bones, value4 => indexByBone.get(value4.parent) ?? -1);
-    this.pos = bones.map(item29 => item29.position);
-    this.rot = bones.map(item29 => item29.quaternion);
-    this.own = bones.map(item29 => item29.matrix.elements);
+    this.pos = bones.map(item28 => item28.position);
+    this.rot = bones.map(item28 => item28.quaternion);
+    this.own = bones.map(item28 => item28.matrix.elements);
     this.was = new Float64Array(rig.list.length * 7).fill(NaN);
     this.moved = new Uint8Array(rig.list.length);
     this.inv = new Float64Array(boneCount * 16);
-    skeleton.boneInverses.forEach((item29, index16) => item29.toArray(this.inv, index16 * 16));
+    skeleton.boneInverses.forEach((item28, index16) => item28.toArray(this.inv, index16 * 16));
     skeleton.computeBoneTexture();
     skeleton.update = () => this.pack();
     for (const bone of bones) {
@@ -2358,9 +2358,9 @@ class AthleteBoneMatrices {
       this.stale = this.dirty = true;
     }
     if (root.children.length !== managedObjects.size) {
-      for (const item29 of root.children) {
-        if (!managedObjects.has(item29)) {
-          item29.updateMatrixWorld(true);
+      for (const item28 of root.children) {
+        if (!managedObjects.has(item28)) {
+          item28.updateMatrixWorld(true);
         }
       }
     }
@@ -2923,13 +2923,13 @@ class FeaturesController2 {
         float32Array[value13] = magnitude;
       }
     }
-    const values2 = items.filter((item29, index17) => items2[index17] > float32Array[items3[index17]] - .012);
+    const values2 = items.filter((item28, index17) => items2[index17] > float32Array[items3[index17]] - .012);
     const maxValue = Math.max(1, Math.floor(values2.length / value8));
-    this.at = values2.filter((item29, index17) => index17 % maxValue === 0).sort((left, right) => pos[left * 3 + 1] - pos[right * 3 + 1]);
+    this.at = values2.filter((item28, index17) => index17 % maxValue === 0).sort((left, right) => pos[left * 3 + 1] - pos[right * 3 + 1]);
     this.spot = new Float32Array(this.at.length * 3);
-    this.at.forEach((item29, index17) => {
+    this.at.forEach((item28, index17) => {
       for (let index18 = 0; index18 < 3; index18++) {
-        this.spot[index17 * 3 + index18] = pos[item29 * 3 + index18];
+        this.spot[index17 * 3 + index18] = pos[item28 * 3 + index18];
       }
     });
     this.bones = this.at.reduce((first, second) => Math.max(first, value4.si[second * 4], value4.si[second * 4 + 1], value4.si[second * 4 + 2], value4.si[second * 4 + 3]), 0) + 1;
@@ -3007,8 +3007,8 @@ class FeaturesController2 {
         si[index16 * 4 + index19] = value14 ? items[index19] : items[0];
         sw[index16 * 4 + index19] = value14 ? (float32Array[items[index19]] - value13) / result4 : index19 ? 0 : 1;
       }
-      for (const item29 of items) {
-        float32Array[item29] = 0;
+      for (const item28 of items) {
+        float32Array[item28] = 0;
       }
       items.length = 0;
     }
@@ -3108,22 +3108,22 @@ let FeaturesController3 = class {
   F;
   n = 0;
   constructor(items, y, z) {
-    this.folds = items.map(item30 => {
-      const value5 = featuresHelper65(item30.lean);
-      const ratio = proportionsHelper5(1.2, 1.7, item30.crisp) * z / (featuresHelper66(value5) - value5);
-      const items2 = [Math.max(item30.w[0], ratio), Math.max(item30.w[1], ratio)];
+    this.folds = items.map(item29 => {
+      const value5 = featuresHelper65(item29.lean);
+      const ratio = proportionsHelper5(1.2, 1.7, item29.crisp) * z / (featuresHelper66(value5) - value5);
+      const items2 = [Math.max(item29.w[0], ratio), Math.max(item29.w[1], ratio)];
       return {
-        ...item30,
+        ...item29,
         w: items2,
-        h: item30.h * Math.sqrt((item30.w[0] + item30.w[1]) / (items2[0] + items2[1]))
+        h: item29.h * Math.sqrt((item29.w[0] + item29.w[1]) / (items2[0] + items2[1]))
       };
     });
     const value4 = items.length * (y ? 2 : 1);
     this.S = new Float64Array(value4 * (featuresLimit6 + 1) * 2);
     this.F = new Float64Array(value4 * featuresLimit7);
     for (const fold of this.folds) {
-      for (const item29 of y ? [-y, 0, y] : [0]) {
-        this.put(fold, item29, y);
+      for (const item28 of y ? [-y, 0, y] : [0]) {
+        this.put(fold, item28, y);
       }
     }
   }

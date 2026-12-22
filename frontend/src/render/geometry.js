@@ -247,6 +247,7 @@ function disposeSceneTree(root, alreadyReleased = new Set()) {
 // Yield to a zero-delay timer between court construction stages so the browser can process other tasks before baking continues.
 // Yield to a zero-delay timer between court construction stages so the browser can process other tasks before baking continues.
 // Yield to a zero-delay timer between court construction stages so the browser can process other tasks before baking continues.
+// Yield to a zero-delay timer between court construction stages so the browser can process other tasks before baking continues.
 const yieldToBrowser = () => new Promise(resolve => setTimeout(resolve, 0));
 const cardColumns = 4;
 const cardWidth = 256;

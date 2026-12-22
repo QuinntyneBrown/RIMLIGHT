@@ -1827,13 +1827,13 @@ function addBlackGlass(court) {
 }
 const ringRadiusX = 17.8;
 const ringRadiusZ = 13.4;
-const ringHeight = 3.62;
+const crownRingHeight = 3.62;
 const ringPitch = .315;
 const ringBandHeight = 1.06;
 const messageRepeats = 6;
 const pixelRows = 24;
 const ringSeconds = 20;
-const ringY = height => ringHeight + ringPitch * (height + ringRadiusZ);
+const ringY = height => crownRingHeight + ringPitch * (height + ringRadiusZ);
 // Use 2,880 chords to space samples by horizontal arc length on the tilted ellipse and return each 3D position, cumulative distance and outward direction including the closing seam.
 function buildOval(court) {
   const ellipsePointXZ = value6 => {

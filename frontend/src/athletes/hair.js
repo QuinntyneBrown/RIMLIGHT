@@ -2163,11 +2163,11 @@ class HeadwearBuilder {
     }, options2.flip);
     mesh.gridNormals(range, rows, columns, !options2.arc, options2.flip);
     if (patch) {
-      mesh.map(range, patch, (item29, index16, item30, item31, item32) => {
-        const value4 = item29 - range.v0;
+      mesh.map(range, patch, (item28, index16, item29, item30, item31) => {
+        const value4 = item28 - range.v0;
         const rounded = Math.floor(value4 / (columns + 1));
-        item32[0] = value4 % (columns + 1) / columns * width;
-        item32[1] = proportionsHelper3(options2.vs ? options2.vs[rounded] : rounded / rows, .004, .996) * height;
+        item31[0] = value4 % (columns + 1) / columns * width;
+        item31[1] = proportionsHelper3(options2.vs ? options2.vs[rounded] : rounded / rows, .004, .996) * height;
       });
     }
     return range;
@@ -2205,7 +2205,7 @@ class HeadwearBuilder {
       H: profileLength,
       dens: options2.dens,
       paint,
-      vs: distances.map(item29 => item29 / profileLength)
+      vs: distances.map(item28 => item28 / profileLength)
     });
     mesh.tint(bandRange, (x, y, z, w) => proportionsHelper5(.72, 1.05, proportionsHelper6(-.9, .35, mesh.nrm[w * 3 + 1])));
     if (!options2.arc) {
@@ -2280,10 +2280,10 @@ class HeadwearBuilder {
       mesh.nrm[value5 + 2] = 0;
     }
     if (patch) {
-      mesh.map(crown, patch, (item29, index19, item30, item31, item32) => {
-        const value6 = item29 - crown.v0;
-        item32[0] = value6 % (columns + 1) / columns * width;
-        item32[1] = proportionsHelper3(Math.floor(value6 / (columns + 1)) / rows, .005, .995) * height;
+      mesh.map(crown, patch, (item28, index19, item29, item30, item31) => {
+        const value6 = item28 - crown.v0;
+        item31[0] = value6 % (columns + 1) / columns * width;
+        item31[1] = proportionsHelper3(Math.floor(value6 / (columns + 1)) / rows, .005, .995) * height;
       });
     }
     mesh.tint(crown, (first, second) => proportionsHelper5(.8, 1.04, proportionsHelper6(13, 21, second)));
@@ -2356,10 +2356,10 @@ class HeadwearBuilder {
       z[2] = Math.cos(value7) * value9 - .8 + cosHeading * value10 - sinHeading * value11;
     }, true);
     mesh.gridNormals(brim, rows, columns, false, true);
-    mesh.map(brim, patch, (item29, index18, item30, item31, item32) => {
-      const value4 = item29 - brim.v0;
-      item32[0] = value4 % (columns + 1) / columns * width;
-      item32[1] = height - profile[Math.floor(value4 / (columns + 1))][2];
+    mesh.map(brim, patch, (item28, index18, item29, item30, item31) => {
+      const value4 = item28 - brim.v0;
+      item31[0] = value4 % (columns + 1) / columns * width;
+      item31[1] = height - profile[Math.floor(value4 / (columns + 1))][2];
     });
     return brim;
   }
@@ -2403,23 +2403,23 @@ class HeadwearBuilder {
       z[1] = fabric.rect.h * (1 - .98 * x);
     };
     this.dye(color);
-    for (const item29 of [1, -1]) {
-      const values2 = hairBuilder.fall([item29 * .4, height - .1, backZ - .35], featuresHelper17([item29 * .75, -.5, -.75]), length * tailScales[item29 > 0 ? 0 : 1], this.n(6, 4), {
+    for (const item28 of [1, -1]) {
+      const values2 = hairBuilder.fall([item28 * .4, height - .1, backZ - .35], featuresHelper17([item28 * .75, -.5, -.75]), length * tailScales[item28 > 0 ? 0 : 1], this.n(6, 4), {
         g: .2,
         off: .85,
         body: true
       });
       const value4 = values2.length - 1;
-      const value5 = hairBuilder.chain(`knot${item29}`, [values2[0], values2[values2.length >> 1], values2[value4]], {
+      const value5 = hairBuilder.chain(`knot${item28}`, [values2[0], values2[values2.length >> 1], values2[value4]], {
         stiff: 115,
         drag: 2.4,
         air: 3,
         radius: .5,
         limit: 1.5,
-        wave: featuresHelper17([item29 * .3, .1, -1])
+        wave: featuresHelper17([item28 * .3, .1, -1])
       });
       const callback = featuresHelper44(1, 1, 2.6);
-      this.follow(featuresHelper43(mesh, values2, [featuresHelper17([item29 * .3, .1, -1])], columns, (x, y, z) => {
+      this.follow(featuresHelper43(mesh, values2, [featuresHelper17([item28 * .3, .1, -1])], columns, (x, y, z) => {
         callback(y, z);
         const value6 = halfWidth * proportionsHelper5(.42, 1, proportionsHelper6(0, .45, x)) * proportionsHelper5(1, .12, proportionsHelper6(.78, 1, x));
         const value7 = z[0];
@@ -2531,10 +2531,10 @@ class HeadwearBuilder {
         }
         const angle = Math.atan2(value4, value6 + .8);
         let result2 = 0;
-        for (const item29 of this.touch) {
-          const value7 = (value5 - item29.y(angle)) * item29.way;
-          if (value7 > -.8 && value7 < item29.reach) {
-            result2 = Math.max(result2, item29.k * (1 - Math.max(0, value7) / item29.reach) ** 1.4);
+        for (const item28 of this.touch) {
+          const value7 = (value5 - item28.y(angle)) * item28.way;
+          if (value7 > -.8 && value7 < item28.reach) {
+            result2 = Math.max(result2, item28.k * (1 - Math.max(0, value7) / item28.reach) ** 1.4);
           }
         }
         if (!(result2 < .02 || head.cran(value4, value5, value6) > 1.6)) {
@@ -2552,9 +2552,9 @@ class HeadwearBuilder {
     this.dye(color, 0, .25, .8, proportionsSettings2.terry);
     this.roll(headwearHeightByType.headband, 1.6, .08, value4 => .72 + .05 * Math.sin(value4 * 5 + 1) + .03 * Math.sin(value4 * 13), (x, y, z) => {
       featuresHelper49(x, z, y, this.rnd, color, 1, [[.37, .63, trim]]);
-      for (const [item29, item30] of [[x, color], [z, proportionsHelper23(0)]]) {
-        item29.fillStyle = item30;
-        item29.fillRect(30.6 - 1.75, y.h * .24, 3.5, y.h * .52);
+      for (const [item28, item29] of [[x, color], [z, proportionsHelper23(0)]]) {
+        item28.fillStyle = item29;
+        item28.fillRect(30.6 - 1.75, y.h * .24, 3.5, y.h * .52);
       }
       featuresHelper51(x, z, y, featuresHelper56(this.def.crew, 30.6, y.h * .5, .98), trim, 1, 1.05, 30.6, y.h * .5);
       featuresHelper50(x, z, y, 1.5, 1, color);
@@ -2587,9 +2587,9 @@ class HeadwearBuilder {
       colorCtx.beginPath();
       colorCtx.arc(index16 + spacing * .5, centerY, .23, 0, hairValue1);
       colorCtx.fill();
-      for (const [item29, item30] of [[.42, .5], [.62, -.42], [.36, -.5], [.66, .42]]) {
+      for (const [item28, item29] of [[.42, .5], [.62, -.42], [.36, -.5], [.66, .42]]) {
         colorCtx.beginPath();
-        colorCtx.arc(index16 + spacing * item29, centerY + item30 * 1.05, .105, 0, hairValue1);
+        colorCtx.arc(index16 + spacing * item28, centerY + item29 * 1.05, .105, 0, hairValue1);
         colorCtx.fill();
       }
     }
@@ -2618,9 +2618,9 @@ class HeadwearBuilder {
         const value5 = y.h * items[index17 % 3] + .05;
         featuresHelper46(x, z, value4, value5, value4 + this.rnd.range(-1.3, 1.3), value5 + this.rnd.range(.5, 1.2), .16, shadeColor(color, .6), -1.2);
       }
-      for (const item29 of [0, y.w]) {
+      for (const item28 of [0, y.w]) {
         for (let index18 = 0; index18 < 6; index18++) {
-          featuresHelper46(x, z, item29, y.h * (.12 + index18 * .15), item29 + (item29 ? -1 : 1) * this.rnd.range(1.6, 3.4), y.h * (.1 + index18 * .16), .24, shadeColor(color, .55), -1.6);
+          featuresHelper46(x, z, item28, y.h * (.12 + index18 * .15), item28 + (item28 ? -1 : 1) * this.rnd.range(1.6, 3.4), y.h * (.1 + index18 * .16), .24, shadeColor(color, .55), -1.6);
         }
       }
       featuresHelper47(x, y, .16);
@@ -2651,24 +2651,24 @@ class HeadwearBuilder {
     this.dye(color, 0, .3);
     this.roll(centerHeight, halfHeight, .08, (first, second) => .66 + .16 * frontWeight(first) * (1 - .4 * second), (drawing, y, drawing2) => {
       proportionsHelper1(drawing, y, color);
-      for (const [item29, item30] of [[.12, .1], [.78, .1]]) {
+      for (const [item28, item29] of [[.12, .1], [.78, .1]]) {
         drawing.fillStyle = trim;
-        drawing.fillRect(-1, y.h * item29, y.w + 2, y.h * item30);
+        drawing.fillRect(-1, y.h * item28, y.w + 2, y.h * item29);
         drawing2.fillStyle = proportionsHelper23(.9);
-        drawing2.fillRect(-1, y.h * item29, y.w + 2, y.h * item30);
+        drawing2.fillRect(-1, y.h * item28, y.w + 2, y.h * item29);
         drawing.fillStyle = shadeColor(color, .6);
-        drawing.fillRect(-1, y.h * (item29 + item30), y.w + 2, .08);
+        drawing.fillRect(-1, y.h * (item28 + item29), y.w + 2, .08);
       }
-      for (const item31 of [-1, 1]) {
-        proportionsHelper29(drawing, drawing2, proportionsHelper24([[logoX + item31 * 7.4, 0], [logoX + item31 * 7.4, y.h]]), {
+      for (const item30 of [-1, 1]) {
+        proportionsHelper29(drawing, drawing2, proportionsHelper24([[logoX + item30 * 7.4, 0], [logoX + item30 * 7.4, y.h]]), {
           deep: 1.2,
           wide: .26,
           shade: shadeColor(color, .55)
         });
       }
-      for (const item32 of [5, 51]) {
+      for (const item31 of [5, 51]) {
         for (let index16 = 0; index16 < 9; index16++) {
-          featuresHelper46(drawing, drawing2, item32 + (index16 - 4) * .7, y.h * .24, item32 + (index16 - 4) * .7, y.h * .74, .2, shadeColor(color, .66), -1.2);
+          featuresHelper46(drawing, drawing2, item31 + (index16 - 4) * .7, y.h * .24, item31 + (index16 - 4) * .7, y.h * .74, .2, shadeColor(color, .66), -1.2);
         }
       }
       featuresHelper51(drawing, drawing2, y, featuresHelper56(this.def.crew, logoX, y.h * .48, 1.02), trim === color ? shadeColor(color, 1.5) : trim, 1, 1.1, logoX, y.h * .48);
@@ -2708,14 +2708,14 @@ class HeadwearBuilder {
       up: [0, 0, 1]
     });
   }
-  cap(item29, backwards) {
+  cap(item28, backwards) {
     const {
       g: mesh
     } = this;
     const {
       color,
       color2: trim = shadeColor(color, .72)
-    } = item29;
+    } = item28;
     const rimHeight = backwards ? headwearHeightByType.cap_back : headwearHeightByType.cap;
     const seamColor = shadeColor(color, .58);
     const frontWeight = value4 => backwards ? hairHelper5(value4) : 1 - hairHelper5(value4);
@@ -2734,8 +2734,8 @@ class HeadwearBuilder {
             wide: .34,
             shade: seamColor
           });
-          for (const item30 of [-.42, .42]) {
-            proportionsHelper30(drawing, z, proportionsHelper24([[value4 + item30, 0], [value4 + item30, y.h - 1.2]]), seamColor, {
+          for (const item29 of [-.42, .42]) {
+            proportionsHelper30(drawing, z, proportionsHelper24([[value4 + item29, 0], [value4 + item29, y.h - 1.2]]), seamColor, {
               long: .32,
               gap: .14,
               wide: .085
@@ -2775,20 +2775,20 @@ class HeadwearBuilder {
         if (!backwards) {
           featuresHelper51(drawing, z, y, featuresHelper56(this.def.crew, ratio2, value7, 2.35), trim, 1, 2.5, ratio2, value7);
         }
-        for (const item31 of backwards ? [ratio2] : [0, y.w]) {
-          for (const [item32, item33] of [[3.5, seamColor], [3, backwards ? shadeColor(this.def.look.skin, .72) : shadeColor(this.def.look.hair.color, .6)]]) {
-            drawing.fillStyle = item33;
+        for (const item30 of backwards ? [ratio2] : [0, y.w]) {
+          for (const [item31, item32] of [[3.5, seamColor], [3, backwards ? shadeColor(this.def.look.skin, .72) : shadeColor(this.def.look.hair.color, .6)]]) {
+            drawing.fillStyle = item32;
             drawing.beginPath();
-            drawing.ellipse(item31, y.h - 1.5, item32, item32 * .98, 0, Math.PI, 0);
+            drawing.ellipse(item30, y.h - 1.5, item31, item31 * .98, 0, Math.PI, 0);
             drawing.fill();
           }
           drawing.fillStyle = featuresHelper40(.4);
           drawing.beginPath();
-          drawing.ellipse(item31, y.h - 1.5, 3, 2.95, 0, Math.PI, 0);
-          drawing.ellipse(item31, y.h - 1.2, 2.7, 2.3, 0, 0, Math.PI, true);
+          drawing.ellipse(item30, y.h - 1.5, 3, 2.95, 0, Math.PI, 0);
+          drawing.ellipse(item30, y.h - 1.2, 2.7, 2.3, 0, 0, Math.PI, true);
           drawing.fill();
           proportionsHelper27(z, y, value8 => {
-            value8.ellipse(item31, y.h - 1.5, 3.3, 3.25, 0, Math.PI, 0);
+            value8.ellipse(item30, y.h - 1.5, 3.3, 3.25, 0, Math.PI, 0);
           }, .55, 1.2);
         }
       }
@@ -2816,7 +2816,7 @@ class HeadwearBuilder {
       to: backwards ? Math.PI : 0,
       rise: backwards ? 0 : .52,
       bend: 2.3,
-      top: item29.color2 ?? color,
+      top: item28.color2 ?? color,
       under: shadeColor(color, .72),
       binding: color,
       badge: (x, y, z) => {
@@ -2899,8 +2899,8 @@ class HeadwearBuilder {
             wide: .4,
             shade: seamColor
           });
-          for (const item32 of [-.45, .45]) {
-            proportionsHelper30(x, z, proportionsHelper24([[value13 + item32, 0], [value13 + item32, y.h]]), seamColor, {
+          for (const item31 of [-.45, .45]) {
+            proportionsHelper30(x, z, proportionsHelper24([[value13 + item31, 0], [value13 + item31, y.h]]), seamColor, {
               long: .34,
               gap: .16,
               wide: .1
@@ -2939,10 +2939,10 @@ class HeadwearBuilder {
       const value14 = this.rad(x, value13) + flapDepth(x, y) + z;
       return [Math.sin(x) * value14, value13, Math.cos(x) * value14 - .8];
     };
-    for (const [item29, item30] of [[-.72, 1.7], [-.5, 2.7], [.42, 1.5], [.6, 3.1], [.78, 1.9]]) {
-      const value4 = flapPoint(item29, -.9, -.5);
+    for (const [item28, item29] of [[-.72, 1.7], [-.5, 2.7], [.42, 1.5], [.6, 3.1], [.78, 1.9]]) {
+      const value4 = flapPoint(item28, -.9, -.5);
       this.dye("#dff4ff", .9, .95, .75, proportionsSettings2.plain);
-      mesh.sweep([featuresHelper21(value4, [0, .4, 0]), featuresHelper21(value4, [0, -item30 * .35, 0]), featuresHelper21(value4, [0, -item30 * .7, 0]), featuresHelper21(value4, [0, -item30, 0])], value13 => {
+      mesh.sweep([featuresHelper21(value4, [0, .4, 0]), featuresHelper21(value4, [0, -item29 * .35, 0]), featuresHelper21(value4, [0, -item29 * .7, 0]), featuresHelper21(value4, [0, -item29, 0])], value13 => {
         const value14 = proportionsHelper5(.4, .05, value13 ** .8);
         return [value14, value14];
       }, this.n(5, 4), {
@@ -2963,11 +2963,11 @@ class HeadwearBuilder {
         drawing.stroke();
       };
       proportionsHelper1(drawing, second, "#fbfdff");
-      for (const [item32, item33, item34] of [[-2.3, 0, "#2f8fd8"], [0, 2.3, "#e8432a"]]) {
-        drawing.strokeStyle = item34;
+      for (const [item31, item32, item33] of [[-2.3, 0, "#2f8fd8"], [0, 2.3, "#e8432a"]]) {
+        drawing.strokeStyle = item33;
         drawing.lineWidth = .42;
         drawing.beginPath();
-        drawing.arc(2.5, 2.5, 1.95, item32 - Math.PI / 2, item33 - Math.PI / 2);
+        drawing.arc(2.5, 2.5, 1.95, item31 - Math.PI / 2, item32 - Math.PI / 2);
         drawing.stroke();
       }
       for (let index16 = -4; index16 <= 4; index16++) {
@@ -2987,19 +2987,19 @@ class HeadwearBuilder {
       up: [0, 1, 0]
     });
     this.dye("#ffffff", .4, .8, 0, proportionsSettings2.plain);
-    mesh.map(mesh.disc(featuresHelper21(dialCenter, dialNormal, .64), dialNormal, dialRadius, dialRadius, segments), dialPatch, (item32, index16, item33, item34, item35) => {
-      item35[0] = 2.5 + (index16 - dialCenter[0]) * 1.01;
-      item35[1] = 2.5 + (item33 - dialCenter[1] - .08) * 1.01;
+    mesh.map(mesh.disc(featuresHelper21(dialCenter, dialNormal, .64), dialNormal, dialRadius, dialRadius, segments), dialPatch, (item31, index16, item32, item33, item34) => {
+      item34[0] = 2.5 + (index16 - dialCenter[0]) * 1.01;
+      item34[1] = 2.5 + (item32 - dialCenter[1] - .08) * 1.01;
     });
-    for (const item31 of [1, -1]) {
+    for (const item30 of [1, -1]) {
       const value5 = this.n(6, 4);
       const value6 = this.n(7, 6) + 1;
-      const value7 = this.rad(item31 * 1.62, 13.4) + 1.2;
-      const values2 = skeletonHelper8([[item31 * value7, 14.7, -1.2], [item31 * (value7 + 1), 11.6, -1.3], [item31 * (value7 + 2), 8, -1.1], [item31 * (value7 + 2.6), 4.2, -.7]], value5);
-      const value8 = featuresHelper17([item31, .3, .12]);
+      const value7 = this.rad(item30 * 1.62, 13.4) + 1.2;
+      const values2 = skeletonHelper8([[item30 * value7, 14.7, -1.2], [item30 * (value7 + 1), 11.6, -1.3], [item30 * (value7 + 2), 8, -1.1], [item30 * (value7 + 2.6), 4.2, -.7]], value5);
+      const value8 = featuresHelper17([item30, .3, .12]);
       const apply3 = value13 => proportionsHelper5(.84, 1.06, proportionsHelper6(0, .7, value13)) * Math.sqrt(Math.max(.03, 1 - proportionsHelper6(.68, 1.04, value13) ** 2));
       const callback = featuresHelper44(1, 1, 3);
-      const value9 = hairBuilder.chain(`flap${item31}`, [values2[0], values2[values2.length >> 1], values2[values2.length - 1]], {
+      const value9 = hairBuilder.chain(`flap${item30}`, [values2[0], values2[values2.length >> 1], values2[values2.length - 1]], {
         stiff: 74,
         drag: 4.2,
         air: .5,
@@ -3028,8 +3028,8 @@ class HeadwearBuilder {
       this.dye(color, .05, .35, .9, proportionsSettings2.nylon);
       const rect2 = this.atlas.rect(7, 13, 11, (x, y, z) => {
         proportionsHelper1(x, y, color);
-        for (const item32 of [.12, .88]) {
-          proportionsHelper30(x, z, proportionsHelper24([[y.w * item32, 0], [y.w * item32, y.h]]), seamColor, {
+        for (const item31 of [.12, .88]) {
+          proportionsHelper30(x, z, proportionsHelper24([[y.w * item31, 0], [y.w * item31, y.h]]), seamColor, {
             long: .36,
             gap: .16,
             wide: .1,
@@ -3042,7 +3042,7 @@ class HeadwearBuilder {
           shade: seamColor
         });
       });
-      this.follow(featuresHelper43(mesh, values2.map(item32 => featuresHelper21(item32, value8, .95)), [value8], value6, (x, y, z) => {
+      this.follow(featuresHelper43(mesh, values2.map(item31 => featuresHelper21(item31, value8, .95)), [value8], value6, (x, y, z) => {
         callback(y, z);
         z[0] *= 3.15 * apply3(x);
         z[1] *= .32;
@@ -3055,11 +3055,11 @@ class HeadwearBuilder {
       const value11 = featuresHelper21(values2[values2.length - 1], value8, .5);
       const value12 = mesh.begin();
       this.dye(trim, .05, .35, .8, proportionsSettings2.rib);
-      mesh.sweep([featuresHelper21(value11, [0, .8, 0]), featuresHelper21(value11, [item31 * .15, -1.5, .1]), featuresHelper21(value11, [item31 * .1, -3.2, 0])], () => [.2, .2], 4, {
+      mesh.sweep([featuresHelper21(value11, [0, .8, 0]), featuresHelper21(value11, [item30 * .15, -1.5, .1]), featuresHelper21(value11, [item30 * .1, -3.2, 0])], () => [.2, .2], 4, {
         up: [0, 0, 1]
       });
       this.dye(furColor, 0, .2, .9, proportionsSettings2.fleece);
-      mesh.sweep([featuresHelper21(value11, [item31 * .1, -2.9, 0]), featuresHelper21(value11, [item31 * .1, -3.7, 0]), featuresHelper21(value11, [item31 * .1, -4.5, 0])], () => [.95, .95], this.n(6, 5), {
+      mesh.sweep([featuresHelper21(value11, [item30 * .1, -2.9, 0]), featuresHelper21(value11, [item30 * .1, -3.7, 0]), featuresHelper21(value11, [item30 * .1, -4.5, 0])], () => [.95, .95], this.n(6, 5), {
         up: [0, 0, 1],
         round: true
       });
@@ -3101,21 +3101,21 @@ class HeadwearBuilder {
           drawing.lineTo(index16 + y.h, 0);
         }
         drawing.stroke();
-        for (const item29 of [0, y.w]) {
+        for (const item28 of [0, y.w]) {
           drawing.fillStyle = shadeColor(color, .8);
-          drawing.fillRect(item29 - .6, 0, 1.2, y.h);
+          drawing.fillRect(item28 - .6, 0, 1.2, y.h);
         }
         const ratio = y.w / 2;
         const value4 = panelAngle / hairValue1 * y.w;
         drawing.fillStyle = panelColor;
         drawing.fillRect(ratio - value4, -1, 2 * value4, y.h + 2);
-        for (const item30 of [-1, 1]) {
-          proportionsHelper29(drawing, z, proportionsHelper24([[ratio + item30 * value4, 0], [ratio + item30 * value4, y.h]]), {
+        for (const item29 of [-1, 1]) {
+          proportionsHelper29(drawing, z, proportionsHelper24([[ratio + item29 * value4, 0], [ratio + item29 * value4, y.h]]), {
             deep: 2,
             wide: .4,
             shade: seamColor
           });
-          proportionsHelper30(drawing, z, proportionsHelper24([[ratio + item30 * (value4 - .55), 0], [ratio + item30 * (value4 - .55), y.h]]), pipingColor, {
+          proportionsHelper30(drawing, z, proportionsHelper24([[ratio + item29 * (value4 - .55), 0], [ratio + item29 * (value4 - .55), y.h]]), pipingColor, {
             long: .34,
             gap: .16,
             wide: .11
@@ -3146,11 +3146,11 @@ class HeadwearBuilder {
         drawing.fill();
         drawing.fillStyle = panelColor;
         drawing.fillRect(1.5, -3.3, .85, .6);
-        for (const [item31, item32] of [[.66, panelColor], [.46, "#4a1a12"]]) {
-          drawing.fillStyle = item32;
-          for (const item33 of [-3, -1.8, 1.6, 3.1]) {
+        for (const [item30, item31] of [[.66, panelColor], [.46, "#4a1a12"]]) {
+          drawing.fillStyle = item31;
+          for (const item32 of [-3, -1.8, 1.6, 3.1]) {
             drawing.beginPath();
-            drawing.arc(item33, -1.7, item31, 0, hairValue1);
+            drawing.arc(item32, -1.7, item30, 0, hairValue1);
             drawing.fill();
           }
         }
@@ -3162,9 +3162,9 @@ class HeadwearBuilder {
         drawing.fillStyle = linearGradient;
         drawing.fillRect(-1, y.h - 3.6, y.w + 2, 3.7);
         drawing.fillStyle = shadeColor(this.def.look.hair.color, .6);
-        for (const item34 of [0, y.w]) {
+        for (const item33 of [0, y.w]) {
           drawing.beginPath();
-          drawing.ellipse(item34, y.h - 1.5, 3, 2.9, 0, Math.PI, 0);
+          drawing.ellipse(item33, y.h - 1.5, 3, 2.9, 0, Math.PI, 0);
           drawing.fill();
         }
       }
@@ -3261,8 +3261,8 @@ class HeadwearBuilder {
       drawing2.fillRect(badgeX - value4, value5, value4 * 2, value6 - value5);
       proportionsHelper28(drawing2, y, apply3, 1.8, .05);
       featuresHelper51(drawing, drawing2, y, featuresHelper56(crew, badgeX, (value5 + value6) / 2, .92), color === cuffColor ? "#f5efe2" : cuffColor, 1, 1, badgeX, (value5 + value6) / 2);
-      for (const item29 of [-1, 1]) {
-        proportionsHelper30(drawing, drawing2, proportionsHelper24([[badgeX + item29 * (value4 - .24), value5], [badgeX + item29 * (value4 - .24), value6]]), "#f5efe2", {
+      for (const item28 of [-1, 1]) {
+        proportionsHelper30(drawing, drawing2, proportionsHelper24([[badgeX + item28 * (value4 - .24), value5], [badgeX + item28 * (value4 - .24), value6]]), "#f5efe2", {
           long: .2,
           gap: .1,
           wide: .08
@@ -3286,38 +3286,38 @@ class HeadwearBuilder {
       paint: (drawing, y, z) => {
         proportionsHelper1(drawing, y, color);
         const linearGradient = drawing.createLinearGradient(0, y.h * .18, 0, y.h * .62);
-        for (const [item29, item30] of [[0, 0], [.4, .34], [.55, .34], [1, 0]]) {
-          linearGradient.addColorStop(item29, `rgba(255,255,255,${item30})`);
+        for (const [item28, item29] of [[0, 0], [.4, .34], [.55, .34], [1, 0]]) {
+          linearGradient.addColorStop(item28, `rgba(255,255,255,${item29})`);
         }
         drawing.fillStyle = linearGradient;
         drawing.fillRect(-1, y.h * .18, y.w + 2, y.h * .44);
-        for (const item31 of [y.w / 2, 0, y.w]) {
-          proportionsHelper29(drawing, z, proportionsHelper24([[item31, 0], [item31, y.h]]), {
+        for (const item30 of [y.w / 2, 0, y.w]) {
+          proportionsHelper29(drawing, z, proportionsHelper24([[item30, 0], [item30, y.h]]), {
             deep: 1.8,
             wide: .4,
             shade: seamColor
           });
-          for (const item32 of [-.4, .4]) {
-            proportionsHelper30(drawing, z, proportionsHelper24([[item31 + item32, 0], [item31 + item32, y.h]]), trim, {
+          for (const item31 of [-.4, .4]) {
+            proportionsHelper30(drawing, z, proportionsHelper24([[item30 + item31, 0], [item30 + item31, y.h]]), trim, {
               long: .3,
               gap: .14,
               wide: .08
             });
           }
         }
-        for (const item33 of [-1, 1]) {
+        for (const item32 of [-1, 1]) {
           for (let index16 = 0; index16 < 9; index16++) {
-            const value4 = y.w / 2 + item33 * (27 - index16 * 1.1);
+            const value4 = y.w / 2 + item32 * (27 - index16 * 1.1);
             const value5 = y.h - .6 - index16 * .5;
-            featuresHelper46(drawing, z, value4, value5, value4 - item33 * (6 + index16 * 1.5), value5 - 2.5 - index16 * 1.1, .42, seamColor, -1.8);
+            featuresHelper46(drawing, z, value4, value5, value4 - item32 * (6 + index16 * 1.5), value5 - 2.5 - index16 * 1.1, .42, seamColor, -1.8);
           }
         }
-        for (const item34 of [-1, 1]) {
-          for (const [item35, item36] of [[8, 1.6], [15, 1.2]]) {
+        for (const item33 of [-1, 1]) {
+          for (const [item34, item35] of [[8, 1.6], [15, 1.2]]) {
             proportionsHelper27(z, y, value6 => {
-              value6.moveTo(y.w / 2 + item34 * item35, y.h);
-              value6.quadraticCurveTo(y.w / 2 + item34 * (item35 + 5), y.h * .55, y.w / 2 + item34 * (item35 + 11), y.h * .2);
-            }, .9, item36);
+              value6.moveTo(y.w / 2 + item33 * item34, y.h);
+              value6.quadraticCurveTo(y.w / 2 + item33 * (item34 + 5), y.h * .55, y.w / 2 + item33 * (item34 + 11), y.h * .2);
+            }, .9, item35);
           }
         }
       }
@@ -3340,8 +3340,8 @@ class HeadwearBuilder {
     });
     const tiePatch = this.atlas.rect(3.2, 13, 11, (x, y, z) => {
       proportionsHelper1(x, y, color);
-      for (const item29 of [.5, y.w - .5]) {
-        proportionsHelper30(x, z, proportionsHelper24([[item29, 0], [item29, y.h]]), trim, {
+      for (const item28 of [.5, y.w - .5]) {
+        proportionsHelper30(x, z, proportionsHelper24([[item28, 0], [item28, y.h]]), trim, {
           long: .3,
           gap: .14,
           wide: .09
@@ -3452,8 +3452,8 @@ class HeadwearBuilder {
         proportionsHelper28(z, y, value9 => {
           value9.rect(-1, apply3(.235), width + 2, apply3(.05) - apply3(.235));
         }, 1.1, .05);
-        for (const item29 of [.225, .06]) {
-          proportionsHelper30(drawing, z, proportionsHelper24([[-1, apply3(item29)], [width + 1, apply3(item29)]]), shadeColor(trim, 1.5), {
+        for (const item28 of [.225, .06]) {
+          proportionsHelper30(drawing, z, proportionsHelper24([[-1, apply3(item28)], [width + 1, apply3(item28)]]), shadeColor(trim, 1.5), {
             long: .36,
             gap: .18,
             wide: .1
@@ -3464,21 +3464,21 @@ class HeadwearBuilder {
           wide: .42,
           shade: seamColor
         });
-        for (const item30 of [-.55, .6]) {
-          proportionsHelper30(drawing, z, proportionsHelper24([[-1, value4 + item30], [width + 1, value4 + item30]]), seamColor, {
+        for (const item29 of [-.55, .6]) {
+          proportionsHelper30(drawing, z, proportionsHelper24([[-1, value4 + item29], [width + 1, value4 + item29]]), seamColor, {
             long: .36,
             gap: .16,
             wide: .1
           });
         }
-        for (const item31 of [14, 42]) {
-          proportionsHelper29(drawing, z, proportionsHelper24([[item31, value4], [item31, height]]), {
+        for (const item30 of [14, 42]) {
+          proportionsHelper29(drawing, z, proportionsHelper24([[item30, value4], [item30, height]]), {
             deep: 1.4,
             wide: .3,
             shade: seamColor
           });
-          for (const item32 of [-1, 1]) {
-            const value5 = item31 + item32 * 2.2;
+          for (const item31 of [-1, 1]) {
+            const value5 = item30 + item31 * 2.2;
             const value6 = apply3(.44);
             drawing.strokeStyle = "#cfd6dc";
             drawing.lineWidth = .26;
@@ -3517,10 +3517,10 @@ class HeadwearBuilder {
         drawing.arc(value7, value8, 1.82, 0, hairValue1);
         drawing.stroke();
         featuresHelper51(drawing, z, y, featuresHelper56(this.def.crew, value7, value8, 1.22), trim, 1, 1.3, value7, value8);
-        for (const [item33, item34, item35] of [[36, .47, 5], [6, .4, 5.5], [48, .33, -4.6]]) {
+        for (const [item32, item33, item34] of [[36, .47, 5], [6, .4, 5.5], [48, .33, -4.6]]) {
           proportionsHelper27(z, y, value9 => {
-            value9.moveTo(item33, apply3(item34));
-            value9.quadraticCurveTo(item33 + item35 * .5, apply3(item34) + .9, item33 + item35, apply3(item34) + .3);
+            value9.moveTo(item32, apply3(item33));
+            value9.quadraticCurveTo(item32 + item34 * .5, apply3(item33) + .9, item32 + item34, apply3(item33) + .3);
           }, 1.1, -2.2);
         }
         const linearGradient = drawing.createLinearGradient(0, height, 0, height - 1.6);
@@ -3560,7 +3560,7 @@ class HeadwearBuilder {
       W: width,
       H: brimTextureHeight,
       dens: 12,
-      vs: profile.map(item29 => 1 - item29[2] / brimTextureHeight),
+      vs: profile.map(item28 => 1 - item28[2] / brimTextureHeight),
       paint: (drawing, y, drawing2) => {
         proportionsHelper1(drawing, y, color);
         for (let index18 = 0; index18 < 5; index18++) {
@@ -3586,12 +3586,12 @@ class HeadwearBuilder {
             wide: .09
           });
         }
-        for (const [item29, item30, item31] of [[0, 1.3, .5], [brimTextureHeight, 7.2, .6]]) {
-          const linearGradient = drawing.createLinearGradient(0, item29, 0, item30);
-          linearGradient.addColorStop(0, featuresHelper40(item31));
+        for (const [item28, item29, item30] of [[0, 1.3, .5], [brimTextureHeight, 7.2, .6]]) {
+          const linearGradient = drawing.createLinearGradient(0, item28, 0, item29);
+          linearGradient.addColorStop(0, featuresHelper40(item30));
           linearGradient.addColorStop(1, featuresHelper40(0));
           drawing.fillStyle = linearGradient;
-          drawing.fillRect(-1, Math.min(item29, item30), width + 2, Math.abs(item29 - item30));
+          drawing.fillRect(-1, Math.min(item28, item29), width + 2, Math.abs(item28 - item29));
         }
       }
     });
@@ -3613,8 +3613,8 @@ class HeadwearBuilder {
       H: head
     } = this;
     const raisedGoggles = byType.goggles_up;
-    const item29 = raisedGoggles ?? byType.goggles ?? byType.shades ?? byType.glasses ?? byType.round_glasses;
-    if (!item29) {
+    const item28 = raisedGoggles ?? byType.goggles ?? byType.shades ?? byType.glasses ?? byType.round_glasses;
+    if (!item28) {
       return;
     }
     const style = raisedGoggles ?? byType.goggles ? "goggles" : byType.shades ? "shades" : byType.glasses ? "glasses" : "round";
@@ -3624,11 +3624,11 @@ class HeadwearBuilder {
     const rimSteps = this.n(15, 11);
     const sectionSteps = this.n(3, 4);
     if (isGoggles) {
-      this.strapped(item29, !!raisedGoggles);
+      this.strapped(item28, !!raisedGoggles);
     }
     const centerY = raisedGoggles ? headwearHeightByType.goggles_up(0) + .15 : head.eye.y - (isShades ? .35 : .12);
     const centerX = isGoggles ? Math.max(3.1, head.eye.x - .05) : head.eye.x + (isRound ? .05 : .1);
-    const cheekClearance = isRound ? Math.max(...[3.35, 3.7, 4.05].map(item36 => head.z(centerX + 2.5 * Math.cos(item36), centerY + 2.42 * Math.sin(item36)))) - .95 : 0;
+    const cheekClearance = isRound ? Math.max(...[3.35, 3.7, 4.05].map(item35 => head.z(centerX + 2.5 * Math.cos(item35), centerY + 2.42 * Math.sin(item35)))) - .95 : 0;
     let baseZ = raisedGoggles ? this.rad(.3, centerY) + .35 : Math.max(head.z(centerX, head.eye.y), head.z(1.2, head.eye.y) - .6, cheekClearance) + (isGoggles ? .75 : .9);
     const curvature = isGoggles ? .055 : isShades ? .036 : .026;
     const lensDepth = (first, second) => baseZ + .25 - curvature * first * first - (raisedGoggles ? (second - centerY) * .42 : (second - centerY) * -.03);
@@ -3638,9 +3638,9 @@ class HeadwearBuilder {
         const items = [centerX - 1.2 + index16 % 5 * .9, centerY - shape[1] - 2.2 + Math.floor(index16 / 5) * .8, 0];
         items[2] = head.z(items[0], items[1]);
         sampleFacialExpressionDeltas(head, ...items, index17);
-        for (const [item30, item31] of hairTable1) {
+        for (const [item29, item30] of hairTable1) {
           for (let index18 = 0; index18 < 3; index18++) {
-            items[index18] += index17[item30 + index18] * item31;
+            items[index18] += index17[item29 + index18] * item30;
           }
         }
         if ((Math.abs(items[0] - centerX) / shape[0]) ** shape[2] + (Math.abs(items[1] - centerY) / shape[1]) ** shape[2] < 1.2) {
@@ -3663,19 +3663,19 @@ class HeadwearBuilder {
       }
       return [value18 * (1 + (isGoggles ? 0 : .035) * value19), value19 + (isGoggles ? -.04 : .03) * value18];
     };
-    const frameColor = isGoggles ? item29.color2 ?? shadeColor(item29.color, .7) : item29.color;
-    const lensColor = isGoggles ? item29.color : item29.color2 ?? (isShades ? "#14121f" : "#dff3ff");
-    const tinted = !isShades && !isGoggles && !!item29.color2 && colorBrightness(lensColor) < .86;
+    const frameColor = isGoggles ? item28.color2 ?? shadeColor(item28.color, .7) : item28.color;
+    const lensColor = isGoggles ? item28.color : item28.color2 ?? (isShades ? "#14121f" : "#dff3ff");
+    const tinted = !isShades && !isGoggles && !!item28.color2 && colorBrightness(lensColor) < .86;
     const rimWidth = isRound ? .17 : isGoggles ? .36 : isShades ? .44 : .38;
     const rimDepth = isRound ? .2 : isGoggles ? .5 : .34;
     const material = isRound ? proportionsSettings2.metal : proportionsSettings2.plain;
     const dyeFrame = () => this.dye(frameColor, isRound ? .9 : isGoggles ? .25 : .4, isRound ? .85 : .6, isRound ? .45 : .6, material);
-    for (const item32 of [1, -1]) {
-      const apply3 = (x, y, z = 0) => [item32 * (centerX + x), centerY + y, lensDepth(centerX + x, centerY + y) + z];
+    for (const item31 of [1, -1]) {
+      const apply3 = (x, y, z = 0) => [item31 * (centerX + x), centerY + y, lensDepth(centerX + x, centerY + y) + z];
       const items2 = Array.from({
         length: rimSteps
       }, (first, second) => rimOffset(second / rimSteps * hairValue1));
-      const items3 = items2.map(([item36, item37]) => apply3(item36, item37));
+      const items3 = items2.map(([item35, item36]) => apply3(item35, item36));
       const callback = featuresHelper44(1, 1, isRound ? 2 : 3.4);
       if (isGoggles) {
         this.cup(items3, items2, apply3, frameColor, raisedGoggles ? .16 : .3, centerX);
@@ -3692,7 +3692,7 @@ class HeadwearBuilder {
       if (!isRound) {
         mesh.tint(value4, (x, y, z, w) => proportionsHelper5(.8, 1.08, proportionsHelper6(-.5, .75, mesh.nrm[w * 3 + 1] * .7 + mesh.nrm[w * 3 + 2] * .5)));
       }
-      this.pane(item32, items2, apply3, isShades && colorBrightness(lensColor) > .6 ? shadeColor(frameColor, .62) : lensColor, isGoggles ? .86 : isShades ? .95 : tinted ? .52 : .07, isShades ? "#150d24" : tinted ? shadeColor(lensColor, .55) : null);
+      this.pane(item31, items2, apply3, isShades && colorBrightness(lensColor) > .6 ? shadeColor(frameColor, .62) : lensColor, isGoggles ? .86 : isShades ? .95 : tinted ? .52 : .07, isShades ? "#150d24" : tinted ? shadeColor(lensColor, .55) : null);
       if (isGoggles) {
         continue;
       }
@@ -3702,7 +3702,7 @@ class HeadwearBuilder {
       const apply4 = (first, second) => this.side(first, second) + .2;
       const value9 = isShades ? .5 : isRound ? .13 : .4;
       const value10 = isRound ? .13 : .17;
-      const items4 = [item32 * Math.max(Math.abs(value7[0]) + .35, apply4(centerY, 5.2) + .15), value7[1] + .05, value7[2] - 1];
+      const items4 = [item31 * Math.max(Math.abs(value7[0]) + .35, apply4(centerY, 5.2) + .15), value7[1] + .05, value7[2] - 1];
       dyeFrame();
       if (isRound) {
         mesh.sweep([apply3(value5 - .1, value6, 0), apply3(value5 + .3, value6, -.05), items4], () => [.15, .15], sectionSteps, {
@@ -3720,26 +3720,26 @@ class HeadwearBuilder {
           z[1] *= proportionsHelper5(.62, value9, x);
         });
         this.dye("#e9edf0", .9, .85, 0, proportionsSettings2.metal);
-        for (const item33 of [-.24, .12]) {
-          mesh.disc(apply3(value5 + item33 - .1, value6, rimDepth + .045), featuresHelper17([item32 * .12, 0, 1]), .12, .12, this.n(5, 5));
+        for (const item32 of [-.24, .12]) {
+          mesh.disc(apply3(value5 + item32 - .1, value6, rimDepth + .045), featuresHelper17([item31 * .12, 0, 1]), .12, .12, this.n(5, 5));
         }
       }
       dyeFrame();
-      const value11 = skeletonHelper8([items4, [item32 * apply4(proportionsHelper5(value7[1], value8, .4), 3.2), proportionsHelper5(value7[1], value8, .4), 3.2], [item32 * (apply4(value8, .4) + .05), value8, .2], [item32 * (apply4(value8 - .4, -1.8) + .12), value8 - .35, -1.8], [item32 * apply4(10.4, -3.2), 10.3, -3.1]], this.n(6, 5));
+      const value11 = skeletonHelper8([items4, [item31 * apply4(proportionsHelper5(value7[1], value8, .4), 3.2), proportionsHelper5(value7[1], value8, .4), 3.2], [item31 * (apply4(value8, .4) + .05), value8, .2], [item31 * (apply4(value8 - .4, -1.8) + .12), value8 - .35, -1.8], [item31 * apply4(10.4, -3.2), 10.3, -3.1]], this.n(6, 5));
       featuresHelper43(mesh, value11, [[0, 1, 0]], sectionSteps, (x, y, z) => {
         callback(y, z);
         z[0] *= value10;
         z[1] *= isRound ? value9 : proportionsHelper5(value9, .26, proportionsHelper6(0, .75, x)) * proportionsHelper5(1, 1.35, proportionsHelper6(.8, 1, x));
       });
       if (isRound) {
-        mesh.sweep([apply3(-2.2, .35), apply3(-2.45, -.1, -.7), [item32 * 1.02, centerY - .5, head.z(1.02, centerY - .5) + .35]], () => [.075, .075], 4, {
+        mesh.sweep([apply3(-2.2, .35), apply3(-2.45, -.1, -.7), [item31 * 1.02, centerY - .5, head.z(1.02, centerY - .5) + .35]], () => [.075, .075], 4, {
           up: [0, 1, 0]
         });
         this.dye("#f0dccb", .4, .8, .35, proportionsSettings2.rubber);
         const value12 = centerY - .5;
         const apply5 = value15 => head.z(1, value15) + .16;
-        mesh.sweep([[item32 * 1.05, value12 + .42, apply5(value12 + .42)], [item32 * 1.12, value12 - .42, apply5(value12 - .42)]], () => [.26, .13], this.n(4, 4), {
-          up: featuresHelper17([-item32 * .6, 0, 1]),
+        mesh.sweep([[item31 * 1.05, value12 + .42, apply5(value12 + .42)], [item31 * 1.12, value12 - .42, apply5(value12 - .42)]], () => [.26, .13], this.n(4, 4), {
+          up: featuresHelper17([-item31 * .6, 0, 1]),
           round: true
         });
       }
@@ -3767,10 +3767,10 @@ class HeadwearBuilder {
       z[0] *= isRound ? .15 : rimWidth * .95;
       z[1] *= isRound ? .15 : rimDepth * .9;
     });
-    if (item29.kind === "taped") {
+    if (item28.kind === "taped") {
       this.dye("#fbf7ee", 0, .3, .5, proportionsSettings2.tape);
-      for (const [item34, item35] of [[-.24, 1], [.05, 1.1], [.32, .96]]) {
-        mesh.sweep([[item34 - .2, bridgeY + archHeight * .84 + item34 * .1, lensDepth(0, bridgeY) + .1], [item34 + .2, bridgeY + archHeight * .84 - item34 * .12, lensDepth(0, bridgeY) + .1]], () => [.32 * item35, .32 * item35], this.n(6, 5), {
+      for (const [item33, item34] of [[-.24, 1], [.05, 1.1], [.32, .96]]) {
+        mesh.sweep([[item33 - .2, bridgeY + archHeight * .84 + item33 * .1, lensDepth(0, bridgeY) + .1], [item33 + .2, bridgeY + archHeight * .84 - item33 * .12, lensDepth(0, bridgeY) + .1]], () => [.32 * item34, .32 * item34], this.n(6, 5), {
           up: [0, 1, 0]
         });
       }
@@ -3785,13 +3785,13 @@ class HeadwearBuilder {
     const columns = rim.length;
     const rows = this.n(3, 2);
     this.dye(shadeColor(color, .62), .05, .35, .7, proportionsSettings2.rubber);
-    const innerRim = rim.map((item29, index16) => {
+    const innerRim = rim.map((item28, index16) => {
       const value4 = project(outline[index16][0] * .9, outline[index16][1] * .86);
-      let result2 = item29[2];
+      let result2 = item28[2];
       for (let index17 = 0; index17 < 6; index17++) {
         result2 -= (head.cran(value4[0], value4[1], result2) - clearance) * .8;
       }
-      return [value4[0], value4[1], Math.min(result2, item29[2] - .3)];
+      return [value4[0], value4[1], Math.min(result2, item28[2] - .3)];
     });
     const gasket = mesh.grid(rows, columns, (x, y, z) => {
       const value4 = side > 0 ? y % columns : (columns - y) % columns;
@@ -3806,7 +3806,7 @@ class HeadwearBuilder {
     });
     mesh.gridNormals(gasket, rows, columns, true);
     this.dye(color, .1, .5, .7, proportionsSettings2.rubber);
-    const [outerX, tabY] = [Math.max(...outline.map(item29 => item29[0])), 0];
+    const [outerX, tabY] = [Math.max(...outline.map(item28 => item28[0])), 0];
     featuresHelper43(mesh, [project(outerX - .1, tabY, -.1), project(outerX + .55, tabY, -.35), project(outerX + .95, tabY, -.8)], [[0, 1, 0]], 6, (x, y, z) => {
       featuresHelper44(.22, .62, 4)(y, z);
     });
@@ -3818,8 +3818,8 @@ class HeadwearBuilder {
     const upperTint = new Color(topColor ?? color);
     const white = new Color("#ffffff");
     const centerIndex = lens.p.length / 3;
-    const top = Math.max(...outline.map(item46 => item46[1]));
-    const bottom = Math.min(...outline.map(item46 => item46[1]));
+    const top = Math.max(...outline.map(item45 => item45[1]));
+    const bottom = Math.min(...outline.map(item45 => item45[1]));
     const strongTint = opacity > .5;
     const addVertex = (value17, value18, value19, color2, value20, value21 = 1) => {
       lens.p.push(...project(value17, value18, value19));
@@ -3842,20 +3842,20 @@ class HeadwearBuilder {
       }
     };
     addPaneVertex(0, (top + bottom) * .5, .14);
-    for (const [item29, item30] of outline) {
-      addPaneVertex(item29 * .96, item30 * .96, 0);
+    for (const [item28, item29] of outline) {
+      addPaneVertex(item28 * .96, item29 * .96, 0);
     }
     for (let index16 = 0; index16 < count; index16++) {
       addTriangle(centerIndex, centerIndex + 1 + index16, centerIndex + 1 + (index16 + 1) % count);
     }
     if (!strongTint) {
-      for (const [item31, item32, item33, item34] of [[2.42, .62, .86, .66], [1.52, .13, .85, .71]]) {
+      for (const [item30, item31, item32, item33] of [[2.42, .62, .86, .66], [1.52, .13, .85, .71]]) {
         const ratio = lens.p.length / 3;
         for (let index17 = 0; index17 <= 7; index17++) {
           const value4 = index17 / 7 * 2 - 1;
-          const value5 = item31 + value4 * item32;
+          const value5 = item30 + value4 * item31;
           const value6 = side < 0 ? value5 : Math.PI - value5;
-          const value7 = item32 < .3 ? 1 : Math.sqrt(1 - value4 * value4 * .97);
+          const value7 = item31 < .3 ? 1 : Math.sqrt(1 - value4 * value4 * .97);
           let result2 = 9;
           for (let index18 = 0; index18 < count; index18++) {
             const value8 = outline[index18];
@@ -3874,27 +3874,27 @@ class HeadwearBuilder {
               }
             }
           }
-          for (const item35 of [item33, proportionsHelper5(item33, item34, value7)]) {
-            addVertex(Math.cos(value6) * result2 * item35, Math.sin(value6) * result2 * item35, .2, white, .78);
+          for (const item34 of [item32, proportionsHelper5(item32, item33, value7)]) {
+            addVertex(Math.cos(value6) * result2 * item34, Math.sin(value6) * result2 * item34, .2, white, .78);
           }
         }
         for (let index19 = 0; index19 < 7; index19++) {
           const value16 = ratio + index19 * 2;
-          for (const [item36, item37, item38] of [[value16, value16 + 1, value16 + 3], [value16, value16 + 3, value16 + 2]]) {
-            lens.i.push(item36, item37, item38);
+          for (const [item35, item36, item37] of [[value16, value16 + 1, value16 + 3], [value16, value16 + 3, value16 + 2]]) {
+            lens.i.push(item35, item36, item37);
           }
         }
       }
       return;
     }
-    const inset = outline.map(([item46, item47]) => [item46 * .86, item47 * .84]);
+    const inset = outline.map(([item45, item46]) => [item45 * .86, item46 * .84]);
     const reflectionAxis = [.86, -.5];
-    for (const [item39, item40, item41] of topColor ? [[-1.7, -.7, .92], [-.44, -.22, .92]] : [[-1.95, -1.05, .7], [-.8, -.58, .56]]) {
+    for (const [item38, item39, item40] of topColor ? [[-1.7, -.7, .92], [-.44, -.22, .92]] : [[-1.95, -1.05, .7], [-.8, -.58, .56]]) {
       let values2 = inset;
-      for (const [item42, item43] of [[1, item39], [-1, -item40]]) {
+      for (const [item41, item42] of [[1, item38], [-1, -item39]]) {
         values2 = values2.flatMap((first, second) => {
           const value17 = values2[(second + 1) % values2.length];
-          const apply3 = value20 => item42 * (value20[0] * side * reflectionAxis[0] + value20[1] * reflectionAxis[1]) - item43;
+          const apply3 = value20 => item41 * (value20[0] * side * reflectionAxis[0] + value20[1] * reflectionAxis[1]) - item42;
           const value18 = apply3(first);
           const value19 = apply3(value17);
           const items = value18 >= 0 ? [first] : [];
@@ -3909,28 +3909,28 @@ class HeadwearBuilder {
         continue;
       }
       const ratio4 = lens.p.length / 3;
-      for (const [item44, item45] of values2) {
-        addVertex(item44, item45, .2, white, item41 * proportionsHelper5(topColor ? 0 : .12, 1, proportionsHelper6(-top * .7, top * .8, item45)));
+      for (const [item43, item44] of values2) {
+        addVertex(item43, item44, .2, white, item40 * proportionsHelper5(topColor ? 0 : .12, 1, proportionsHelper6(-top * .7, top * .8, item44)));
       }
       for (let index20 = 1; index20 + 1 < values2.length; index20++) {
         addTriangle(ratio4, ratio4 + index20, ratio4 + index20 + 1);
       }
     }
   }
-  strapped(item29, raised) {
+  strapped(item28, raised) {
     const {
       g: mesh
     } = this;
-    const strapColor = item29.color2 ?? shadeColor(item29.color, .6);
+    const strapColor = item28.color2 ?? shadeColor(item28.color, .6);
     const bandHeight = raised ? headwearHeightByType.goggles_up : headwearHeightByType.goggles;
     const startAngle = raised ? .66 : .72;
-    for (const item30 of [1, -1]) {
+    for (const item29 of [1, -1]) {
       this.dye(strapColor, .05, .4, .75, proportionsSettings2.rubber);
-      const apply3 = value7 => bandHeight(value7) + item30 * proportionsHelper5(.32, 1.15, proportionsHelper6(1.3, 2.7, Math.abs(Math.abs(value7) > Math.PI ? hairValue1 - Math.abs(value7) : value7)));
+      const apply3 = value7 => bandHeight(value7) + item29 * proportionsHelper5(.32, 1.15, proportionsHelper6(1.3, 2.7, Math.abs(Math.abs(value7) > Math.PI ? hairValue1 - Math.abs(value7) : value7)));
       const value4 = .42;
       this.roll(apply3, value4, .1, .42, (drawing, y, drawing2) => {
         proportionsHelper1(drawing, y, strapColor);
-        drawing.fillStyle = item29.color;
+        drawing.fillStyle = item28.color;
         drawing.fillRect(-1, y.h * .4, y.w + 2, y.h * .2);
         drawing2.fillStyle = proportionsHelper23(-.8);
         drawing2.fillRect(-1, y.h * .36, y.w + 2, y.h * .28);
@@ -3949,18 +3949,18 @@ class HeadwearBuilder {
         k: .4
       });
     }
-    this.dye(colorBrightness(strapColor) > .5 ? shadeColor(item29.color, .85) : shadeColor(strapColor, 1.6), .25, .6, .6, proportionsSettings2.plain);
-    for (const item31 of [1.28, -1.28]) {
-      const value5 = bandHeight(item31);
-      const value6 = this.rad(item31, value5) + .5;
-      const items = [Math.cos(item31), 0, -Math.sin(item31)];
-      const items2 = [Math.sin(item31) * value6, value5, Math.cos(item31) * value6 - .8];
+    this.dye(colorBrightness(strapColor) > .5 ? shadeColor(item28.color, .85) : shadeColor(strapColor, 1.6), .25, .6, .6, proportionsSettings2.plain);
+    for (const item30 of [1.28, -1.28]) {
+      const value5 = bandHeight(item30);
+      const value6 = this.rad(item30, value5) + .5;
+      const items = [Math.cos(item30), 0, -Math.sin(item30)];
+      const items2 = [Math.sin(item30) * value6, value5, Math.cos(item30) * value6 - .8];
       featuresHelper43(mesh, [featuresHelper21(items2, items, -.42), featuresHelper21(items2, items, .42)], [[0, 1, 0]], 6, (x, y, z) => {
         featuresHelper44(.2, .95, 4)(y, z);
       });
     }
   }
-  mask(item29) {
+  mask(item28) {
     const {
       g: mesh,
       H: head
@@ -3968,8 +3968,8 @@ class HeadwearBuilder {
     const columns = this.n(24, 16);
     const rows = this.n(10, 8);
     const center = [0, 5.6, .4];
-    const panelColor = item29.color2 ?? shadeColor(item29.color, .7);
-    const seamColor = shadeColor(item29.color, .52);
+    const panelColor = item28.color2 ?? shadeColor(item28.color, .7);
+    const seamColor = shadeColor(item28.color, .52);
     const foldColor = shadeColor(panelColor, .55);
     const upperEdge = value5 => proportionsHelper5(9.9, 8.3, proportionsHelper6(.12, .5, value5)) + proportionsHelper5(0, 1.6, proportionsHelper6(.6, 1.35, value5));
     const lowerEdge = value5 => proportionsHelper5(-1.6, 1.3, proportionsHelper6(.45, 1.3, value5));
@@ -4020,25 +4020,25 @@ class HeadwearBuilder {
         value6.bezierCurveTo(ratio + value5 * 3.4, 3.2, ratio + value5 * 3.4, 8, ratio + value5 * 5.6, y.h + .5);
       };
       proportionsHelper1(drawing, y, panelColor);
-      drawing.fillStyle = item29.color;
-      for (const item34 of [-1, 1]) {
+      drawing.fillStyle = item28.color;
+      for (const item33 of [-1, 1]) {
         drawing.beginPath();
-        apply4(item34)(drawing);
-        drawing.lineTo(ratio + item34 * 15, y.h + 1);
-        drawing.lineTo(ratio + item34 * 15, -1);
+        apply4(item33)(drawing);
+        drawing.lineTo(ratio + item33 * 15, y.h + 1);
+        drawing.lineTo(ratio + item33 * 15, -1);
         drawing.fill();
       }
-      for (const item35 of [-1, 1]) {
-        proportionsHelper29(drawing, drawing2, apply4(item35), {
+      for (const item34 of [-1, 1]) {
+        proportionsHelper29(drawing, drawing2, apply4(item34), {
           deep: 2,
           wide: .34,
           shade: seamColor
         });
         drawing.save();
-        drawing.translate(item35 * .42, 0);
+        drawing.translate(item34 * .42, 0);
         drawing2.save();
-        drawing2.translate(item35 * .42, 0);
-        proportionsHelper30(drawing, drawing2, apply4(item35), seamColor, {
+        drawing2.translate(item34 * .42, 0);
+        proportionsHelper30(drawing, drawing2, apply4(item34), seamColor, {
           long: .32,
           gap: .14,
           wide: .09
@@ -4046,10 +4046,10 @@ class HeadwearBuilder {
         drawing.restore();
         drawing2.restore();
       }
-      for (const [item36, item37] of [[4.4, .7], [6.6, .9], [8.8, .6]]) {
+      for (const [item35, item36] of [[4.4, .7], [6.6, .9], [8.8, .6]]) {
         const apply5 = value5 => {
-          value5.moveTo(ratio - 4, item36 - item37);
-          value5.quadraticCurveTo(ratio, item36 + item37, ratio + 4, item36 - item37);
+          value5.moveTo(ratio - 4, item35 - item36);
+          value5.quadraticCurveTo(ratio, item35 + item36, ratio + 4, item35 - item36);
         };
         proportionsHelper27(drawing2, y, apply5, .7, 1.7);
         drawing.save();
@@ -4066,15 +4066,15 @@ class HeadwearBuilder {
         wide: .36,
         shade: foldColor
       });
-      for (const item38 of [-1, 1]) {
-        for (const [item39, item40] of [[6.4, 6.3], [7.4, 5.9], [6.9, 7.3], [7.9, 6.9], [8.6, 6.2]]) {
+      for (const item37 of [-1, 1]) {
+        for (const [item38, item39] of [[6.4, 6.3], [7.4, 5.9], [6.9, 7.3], [7.9, 6.9], [8.6, 6.2]]) {
           drawing.fillStyle = seamColor;
           drawing.beginPath();
-          drawing.arc(ratio + item38 * item39, item40, .25, 0, hairValue1);
+          drawing.arc(ratio + item37 * item38, item39, .25, 0, hairValue1);
           drawing.fill();
           drawing2.fillStyle = proportionsHelper23(-2);
           drawing2.beginPath();
-          drawing2.arc(ratio + item38 * item39, item40, .25, 0, hairValue1);
+          drawing2.arc(ratio + item37 * item38, item39, .25, 0, hairValue1);
           drawing2.fill();
         }
       }
@@ -4084,7 +4084,7 @@ class HeadwearBuilder {
       drawing.fillStyle = linearGradient;
       drawing.fillRect(-1, y.h - 3.4, y.w + 2, 4);
     });
-    this.dye(item29.color, .06, .4, .7);
+    this.dye(item28.color, .06, .4, .7);
     const panel = mesh.grid(rows, columns, (x, y, z) => {
       sampleRay(x, y, ray);
       const value5 = Math.abs((y / columns - .5) * 3.3);
@@ -4094,9 +4094,9 @@ class HeadwearBuilder {
       z[2] = ray[2] + ray[5] * value6;
     });
     mesh.gridNormals(panel, rows, columns, false);
-    mesh.map(panel, patch, (item34, index25, item35, item36, item37) => {
-      item37[0] = proportionsHelper3(14 + skeletonHelper14(index25, item36) * 8.4, .05, 27.95);
-      item37[1] = proportionsHelper3(item35 + 2, .05, 12.95);
+    mesh.map(panel, patch, (item33, index25, item34, item35, item36) => {
+      item36[0] = proportionsHelper3(14 + skeletonHelper14(index25, item35) * 8.4, .05, 27.95);
+      item36[1] = proportionsHelper3(item34 + 2, .05, 12.95);
     });
     const boundary = mesh.clip(panel, (x, y, z) => {
       const value5 = Math.abs(skeletonHelper14(x, z));
@@ -4118,7 +4118,7 @@ class HeadwearBuilder {
       length: edgeSteps + 1
     }, (first, second) => edgePoint(proportionsHelper5(-1.36, 1.36, second / edgeSteps)));
     mesh.sweep(edgePath, () => [.17, .24], 5, {
-      ups: edgePath.map(item34 => featuresHelper17([item34[0], 0, item34[2]]))
+      ups: edgePath.map(item33 => featuresHelper17([item33[0], 0, item33[2]]))
     });
     this.dye(shadeColor(panelColor, .82), .05, .4, .3);
     const noseSteps = this.n(7, 5);
@@ -4126,24 +4126,24 @@ class HeadwearBuilder {
       length: noseSteps + 1
     }, (first, second) => featuresHelper21(edgePoint(proportionsHelper5(-.34, .34, second / noseSteps)), [0, -.66, -.06]));
     mesh.sweep(nosePath, value5 => [.3 * Math.sqrt(Math.max(.05, 1 - (value5 * 2 - 1) ** 4)), .16], 5, {
-      ups: nosePath.map(item34 => featuresHelper17([item34[0], .2, item34[2]])),
+      ups: nosePath.map(item33 => featuresHelper17([item33[0], .2, item33[2]])),
       round: true
     });
     this.dye(shadeColor(panelColor, 1.25), 0, .3, .45);
-    for (const item30 of [1, -1]) {
-      const apply3 = (first, second) => item30 * (this.side(first, second) + .12);
-      for (const [item31, item32, item33] of [[9.7, 12.2, 12.9], [3, 5.6, 7.2]]) {
-        mesh.sweep(skeletonHelper8([[apply3(item31, 2.2) + item30 * .2, item31, 2], [apply3(item32, .4), item32, .3], [apply3(item33, -1.6) + item30 * .25, item33, -1.6], [apply3(10, -3), item33 > 10 ? 11 : 8.6, -2.9]], this.n(5, 4)), () => [.13, .13], 5, {
+    for (const item29 of [1, -1]) {
+      const apply3 = (first, second) => item29 * (this.side(first, second) + .12);
+      for (const [item30, item31, item32] of [[9.7, 12.2, 12.9], [3, 5.6, 7.2]]) {
+        mesh.sweep(skeletonHelper8([[apply3(item30, 2.2) + item29 * .2, item30, 2], [apply3(item31, .4), item31, .3], [apply3(item32, -1.6) + item29 * .25, item32, -1.6], [apply3(10, -3), item32 > 10 ? 11 : 8.6, -2.9]], this.n(5, 4)), () => [.13, .13], 5, {
           up: [0, 1, 0]
         });
       }
     }
   }
-  phones(item29, hatSpan) {
+  phones(item28, hatSpan) {
     const {
       g: mesh
     } = this;
-    const trim = item29.color2 ?? shadeColor(item29.color, .6);
+    const trim = item28.color2 ?? shadeColor(item28.color, .6);
     const archSteps = this.n(13, 9);
     const archZ = -1.5;
     const metal = "#c9d1dc";
@@ -4177,7 +4177,7 @@ class HeadwearBuilder {
     let archHeight = requiredRadii[samples >> 1] + .35;
     let exponent = 2;
     const radiusAt = value14 => Math.pow((Math.abs(Math.cos(value14)) / halfWidth) ** exponent + (Math.abs(Math.sin(value14)) / archHeight) ** exponent, -1 / exponent);
-    for (let index19 = 0; index19 < 14 && requiredRadii.some((item32, index20) => index20 > 1 && index20 < samples - 2 && radiusAt(index20 / (samples - 1) * Math.PI) < item32 + .25); index19++) {
+    for (let index19 = 0; index19 < 14 && requiredRadii.some((item31, index20) => index20 > 1 && index20 < samples - 2 && radiusAt(index20 / (samples - 1) * Math.PI) < item31 + .25); index19++) {
       exponent += .1;
       archHeight += .05;
     }
@@ -4190,12 +4190,12 @@ class HeadwearBuilder {
       const value15 = radiusAt(value14);
       return [Math.cos(value14) * value15, 11.4 + Math.sin(value14) * value15, archZ];
     });
-    const normals = arch.map((item32, index20) => {
+    const normals = arch.map((item31, index20) => {
       const value14 = arch[Math.max(0, index20 - 1)];
       const value15 = arch[Math.min(archSteps, index20 + 1)];
       return featuresHelper17([value15[1] - value14[1], value14[0] - value15[0], 0]);
     });
-    this.dye(item29.color, .35, .65, .85, proportionsSettings2.plain);
+    this.dye(item28.color, .35, .65, .85, proportionsSettings2.plain);
     featuresHelper43(mesh, arch, normals, sectionSteps + 2, (x, y, z) => {
       featuresHelper44(1.45 - .45 * Math.abs(x * 2 - 1) ** 2.4, .3, 3.4)(y, z);
     });
@@ -4212,7 +4212,7 @@ class HeadwearBuilder {
     });
     this.dye(trim, .06, .35, .8, proportionsSettings2.leather);
     const padInset = Math.round(archSteps * .12);
-    const padPath = arch.slice(padInset, archSteps - padInset + 1).map((item32, index20) => featuresHelper21(item32, normals[index20 + padInset], -.5));
+    const padPath = arch.slice(padInset, archSteps - padInset + 1).map((item31, index20) => featuresHelper21(item31, normals[index20 + padInset], -.5));
     featuresHelper43(mesh, padPath, normals.slice(padInset, archSteps - padInset + 1), sectionSteps, (x, y, z) => {
       featuresHelper44(1.18, .34 + .1 * Math.abs(Math.sin(x * Math.PI * 9)) ** .5, 2.6)(y, z);
     }, {
@@ -4225,8 +4225,8 @@ class HeadwearBuilder {
       }
     });
     const badgePatch = this.atlas.rect(5, 5, 15, (x, y, z) => {
-      proportionsHelper1(x, y, item29.color);
-      x.strokeStyle = shadeColor(item29.color, .72);
+      proportionsHelper1(x, y, item28.color);
+      x.strokeStyle = shadeColor(item28.color, .72);
       x.lineWidth = .12;
       x.beginPath();
       x.arc(2.5, 2.5, 1.95, 0, hairValue1);
@@ -4238,13 +4238,13 @@ class HeadwearBuilder {
       x.fill("evenodd");
       proportionsHelper28(z, y, callback, 1.2, .05);
     });
-    for (const item30 of [1, -1]) {
+    for (const item29 of [1, -1]) {
       const value7 = this.rad(Math.PI / 2, 10) + .35;
-      const items = [item30 * value7, 9.95, -1.05];
-      const up = featuresHelper17([item30, .03, .05]);
+      const items = [item29 * value7, 9.95, -1.05];
+      const up = featuresHelper17([item29, .03, .05]);
       const up2 = [0, 1, 0];
-      const value8 = arch[item30 > 0 ? 0 : archSteps];
-      const apply3 = items2 => mesh.sweep(items2.map(([, item32]) => featuresHelper21(items, up, item32)), (first, second) => [2.95 * items2[second][0], 3.4 * items2[second][0]], cupSteps, {
+      const value8 = arch[item29 > 0 ? 0 : archSteps];
+      const apply3 = items2 => mesh.sweep(items2.map(([, item31]) => featuresHelper21(items, up, item31)), (first, second) => [2.95 * items2[second][0], 3.4 * items2[second][0]], cupSteps, {
         up: up2
       });
       this.dye(metal, .85, .8, .6, proportionsSettings2.metal);
@@ -4252,7 +4252,7 @@ class HeadwearBuilder {
         up: [1, 0, 0],
         sq: .8
       });
-      this.dye(item29.color, .35, .65, .8, proportionsSettings2.plain);
+      this.dye(item28.color, .35, .65, .8, proportionsSettings2.plain);
       const value9 = this.n(6, 5);
       const value10 = Array.from({
         length: value9 + 1
@@ -4274,20 +4274,20 @@ class HeadwearBuilder {
         closed: true,
         up
       }), (x, y, z, w) => proportionsHelper5(.74, 1.04, proportionsHelper6(-.7, .4, mesh.nrm[w * 3 + 1])));
-      this.dye(item29.color, .4, .7, .85, proportionsSettings2.plain);
+      this.dye(item28.color, .4, .7, .85, proportionsSettings2.plain);
       apply3([[.96, .75], [1.05, .95], [1.06, 1.5], [1, 1.85], [.86, 2], [.82, 2.01]]);
       this.dye(shadeColor(trim, 1.25), 0, .2, .3, proportionsSettings2.plain);
       apply3([[.83, 1.96], [.8, 2.08], [.72, 2.1]]);
-      this.dye(item29.color, .4, .7, .5, proportionsSettings2.plain);
+      this.dye(item28.color, .4, .7, .5, proportionsSettings2.plain);
       apply3([[.72, 2], [.71, 2.3], [.66, 2.42]]);
       const value12 = mesh.disc(featuresHelper21(items, up, 2.42), up, 2.95 * .66, 3.4 * .66, cupSteps);
-      mesh.map(value12, badgePatch, (item32, index20, item33, item34, item35) => {
-        item35[0] = 2.5 - item30 * (item34 - items[2]) * 1.05;
-        item35[1] = 2.5 + (item33 - items[1]) * 1.05;
+      mesh.map(value12, badgePatch, (item31, index20, item32, item33, item34) => {
+        item34[0] = 2.5 - item29 * (item33 - items[2]) * 1.05;
+        item34[1] = 2.5 + (item32 - items[1]) * 1.05;
       });
       this.dye(metal, .85, .8, .5, proportionsSettings2.metal);
-      for (const item31 of [-1.75, 1.75]) {
-        const value13 = featuresHelper21([items[0], items[1] + Math.cos(item31) * 3.95, items[2] + Math.sin(item31) * 3.4], up, 1.62);
+      for (const item30 of [-1.75, 1.75]) {
+        const value13 = featuresHelper21([items[0], items[1] + Math.cos(item30) * 3.95, items[2] + Math.sin(item30) * 3.4], up, 1.62);
         mesh.sweep([value13, featuresHelper21(value13, up, .16)], () => [.4, .4], this.n(6, 5), {
           up: up2,
           round: "end"
@@ -4299,7 +4299,7 @@ class HeadwearBuilder {
       damp: 6.5,
       most: .011
     }, () => 1);
-    if (item29.kind !== "aerial") {
+    if (item28.kind !== "aerial") {
       return;
     }
     const antennaX = -(this.rad(Math.PI / 2, 10) + 2.1);
@@ -4349,13 +4349,13 @@ class HeadwearBuilder {
     }
     return [side * (this.rad(Math.PI / 2, 7.4) + .6), 7.3, -.6];
   }
-  rings(item29, vertexLimit) {
+  rings(item28, vertexLimit) {
     const {
       g: mesh,
       H: head
     } = this;
-    const kind = item29.kind ?? (head.fem > .4 ? "big" : featuresHelper57(this.def.id, 2) ? "hoop" : "stud");
-    const dyeMetal = () => this.dye(item29.color, .92, .88, .5, proportionsSettings2.metal);
+    const kind = item28.kind ?? (head.fem > .4 ? "big" : featuresHelper57(this.def.id, 2) ? "hoop" : "stud");
+    const dyeMetal = () => this.dye(item28.color, .92, .88, .5, proportionsSettings2.metal);
     const hoopSteps = this.n(13, 8);
     const tubeSteps = this.n(4, 4);
     const addHoop = (value13, value14, value15, value16, value17, value18) => {
@@ -4380,32 +4380,32 @@ class HeadwearBuilder {
       round: true,
       up: [0, 1, 0]
     });
-    for (const item30 of [1, -1]) {
-      const value4 = this.lobe(item30, vertexLimit);
-      const value5 = featuresHelper17([item30, 0, .25]);
+    for (const item29 of [1, -1]) {
+      const value4 = this.lobe(item29, vertexLimit);
+      const value5 = featuresHelper17([item29, 0, .25]);
       const value6 = featuresHelper21(value4, value5, .3);
-      const apply3 = value13 => featuresHelper21(value6, [item30 * .05, -value13, 0]);
+      const apply3 = value13 => featuresHelper21(value6, [item29 * .05, -value13, 0]);
       dyeMetal();
       if (kind === "big") {
-        addHoop(value4, item30, 1.95, .32, .18, `ear${item30}`);
+        addHoop(value4, item29, 1.95, .32, .18, `ear${item29}`);
       } else if (kind === "hoop") {
-        addHoop(value4, item30, 1.1, .28, .2, `ear${item30}`);
+        addHoop(value4, item29, 1.1, .28, .2, `ear${item29}`);
       } else if (kind === "cuff") {
-        addHoop(value4, item30, 1, .22, .17, `ear${item30}`);
-        for (const [item31, item32] of [[3.1, -1.55], [3.75, -1.45]]) {
-          featuresHelper45(mesh, [value4[0] + item30 * .32, value4[1] + item31, value4[2] + item32], featuresHelper17([item30 * .9, 0, -.45]), [0, .45, 1].map(item35 => item35 / 1.1), .36, .28, .12, 1, 7, 4);
+        addHoop(value4, item29, 1, .22, .17, `ear${item29}`);
+        for (const [item30, item31] of [[3.1, -1.55], [3.75, -1.45]]) {
+          featuresHelper45(mesh, [value4[0] + item29 * .32, value4[1] + item30, value4[2] + item31], featuresHelper17([item29 * .9, 0, -.45]), [0, .45, 1].map(item34 => item34 / 1.1), .36, .28, .12, 1, 7, 4);
         }
       } else if (kind === "stud") {
         addStud(value6, value5, .42, 1);
-        this.dye(shadeColor(item29.color, 1.6), .6, .9, 0, proportionsSettings2.metal);
+        this.dye(shadeColor(item28.color, 1.6), .6, .9, 0, proportionsSettings2.metal);
         mesh.disc(featuresHelper21(value6, value5, .47), value5, .2, .2, 6);
       } else {
         addStud(value6, value5, .24, 1);
         const value7 = mesh.begin();
         const value8 = apply3(.75);
-        const value9 = featuresHelper17([-item30 * .25, 0, item30]);
+        const value9 = featuresHelper17([-item29 * .25, 0, item29]);
         const items = [0, 1, 0];
-        mesh.sweep([value6, featuresHelper21(value6, [item30 * .05, -.4, 0]), value8], () => [.07, .07], 4, {
+        mesh.sweep([value6, featuresHelper21(value6, [item29 * .05, -.4, 0]), value8], () => [.07, .07], 4, {
           up: [0, 0, 1]
         });
         if (kind === "moon") {
@@ -4442,16 +4442,16 @@ class HeadwearBuilder {
             round: "end"
           });
         } else if (kind === "leaf") {
-          for (const [item33, item34] of [[1.75, 1], [3.05, .74]]) {
-            featuresHelper58(mesh, apply3(item33), value9, items, [[0, 1], [.34, .45], [.42, -.1], [.24, -.65], [0, -1], [-.24, -.65], [-.42, -.1], [-.34, .45]].map(([item35, item36]) => [item35 * item34, item36 * item34]), .13, .12);
+          for (const [item32, item33] of [[1.75, 1], [3.05, .74]]) {
+            featuresHelper58(mesh, apply3(item32), value9, items, [[0, 1], [.34, .45], [.42, -.1], [.24, -.65], [0, -1], [-.24, -.65], [-.42, -.1], [-.34, .45]].map(([item34, item35]) => [item34 * item33, item35 * item33]), .13, .12);
           }
         } else {
           for (let index18 = 0; index18 < 3; index18++) {
-            featuresHelper45(mesh, apply3(.95 + index18 * .42), items, index18 % 2 ? value9 : featuresHelper17([item30, 0, .25]), .28, .16, .06, 1, 7, 4);
+            featuresHelper45(mesh, apply3(.95 + index18 * .42), items, index18 % 2 ? value9 : featuresHelper17([item29, 0, .25]), .28, .16, .06, 1, 7, 4);
           }
           featuresHelper58(mesh, apply3(2.95), value9, items, [[-.15, -.95], [.15, -.95], [.15, .85], [0, 1], [-.15, .85]], .13, .05);
         }
-        this.sway(`ear${item30}`, mesh.end(value7), value6, apply3(2.4), 140);
+        this.sway(`ear${item29}`, mesh.end(value7), value6, apply3(2.4), 140);
       }
     }
   }
@@ -4489,54 +4489,54 @@ class HeadwearBuilder {
     const envelope = makeCard(7.6, 5.4, drawing => {
       for (let index16 = 0; index16 < 9; index16++) {
         drawing.fillStyle = index16 % 2 ? "#e6262f" : "#224a84";
-        for (const item38 of [0, 4.7]) {
+        for (const item37 of [0, 4.7]) {
           drawing.beginPath();
-          drawing.moveTo(index16 * .95, item38);
-          drawing.lineTo(index16 * .95 + .55, item38);
-          drawing.lineTo(index16 * .95 + .9, item38 + .7);
-          drawing.lineTo(index16 * .95 + .35, item38 + .7);
+          drawing.moveTo(index16 * .95, item37);
+          drawing.lineTo(index16 * .95 + .55, item37);
+          drawing.lineTo(index16 * .95 + .9, item37 + .7);
+          drawing.lineTo(index16 * .95 + .35, item37 + .7);
           drawing.fill();
         }
       }
       drawing.fillStyle = "#f73c85";
       drawing.fillRect(5.2, 1.2, 1.5, 1.8);
       drawing.fillStyle = "#224a84";
-      for (const item39 of [2.2, 3.1]) {
-        drawing.fillRect(1, item39, 3.2, .32);
+      for (const item38 of [2.2, 3.1]) {
+        drawing.fillRect(1, item38, 3.2, .32);
       }
     });
     const corners = [[-3.6, -2.7], [3.6, -2.7], [3.8, -2.5], [3.8, 2.5], [3.6, 2.7], [-3.6, 2.7], [-3.8, 2.5], [-3.8, -2.5]];
-    for (const [item29, item30, item31, item32, item33] of [[-.98, 19.7, .34, 1, envelope], [-.72, 19.9, -.12, 1.55, postcard]]) {
-      const value4 = this.rad(item29, item30 - 2) + item32;
-      const value5 = featuresHelper17([Math.sin(item29), .1, Math.cos(item29)]);
+    for (const [item28, item29, item30, item31, item32] of [[-.98, 19.7, .34, 1, envelope], [-.72, 19.9, -.12, 1.55, postcard]]) {
+      const value4 = this.rad(item28, item29 - 2) + item31;
+      const value5 = featuresHelper17([Math.sin(item28), .1, Math.cos(item28)]);
       const value6 = featuresHelper17(featuresHelper18([0, 1, 0], value5));
       const value7 = featuresHelper18(value5, value6);
-      const cosine = Math.cos(item31);
-      const sine = Math.sin(item31);
+      const cosine = Math.cos(item30);
+      const sine = Math.sin(item30);
       this.dye("#fff9ea", .1, .4, .8, proportionsSettings2.plain);
       const {
-        h: item332
-      } = item33;
-      const value8 = featuresHelper58(mesh, [Math.sin(item29) * value4, item30, Math.cos(item29) * value4 - .8], featuresHelper21(featuresHelper21([0, 0, 0], value6, cosine), value7, sine), featuresHelper21(featuresHelper21([0, 0, 0], value6, -sine), value7, cosine), corners, .09, .05);
-      mesh.map(value8, item33, (item38, index16, item39, item40, item41) => {
-        const items = [index16 - Math.sin(item29) * value4, item39 - item30, item40 - Math.cos(item29) * value4 + .8];
+        h: item322
+      } = item32;
+      const value8 = featuresHelper58(mesh, [Math.sin(item28) * value4, item29, Math.cos(item28) * value4 - .8], featuresHelper21(featuresHelper21([0, 0, 0], value6, cosine), value7, sine), featuresHelper21(featuresHelper21([0, 0, 0], value6, -sine), value7, cosine), corners, .09, .05);
+      mesh.map(value8, item32, (item37, index16, item38, item39, item40) => {
+        const items = [index16 - Math.sin(item28) * value4, item38 - item29, item39 - Math.cos(item28) * value4 + .8];
         const value11 = items[0] * value6[0] + items[1] * value6[1] + items[2] * value6[2];
         const value12 = items[0] * value7[0] + items[1] * value7[1] + items[2] * value7[2];
-        item41[0] = proportionsHelper3(3.8 + value11 * cosine + value12 * sine, .02, 7.58);
-        item41[1] = proportionsHelper3(item332 / 2 - value11 * sine + value12 * cosine, .02, item332 - .02);
+        item40[0] = proportionsHelper3(3.8 + value11 * cosine + value12 * sine, .02, 7.58);
+        item40[1] = proportionsHelper3(item322 / 2 - value11 * sine + value12 * cosine, .02, item322 - .02);
       });
     }
     const ribbonSteps = this.n(9, 6);
     const ribbonSides = this.n(4, 4);
     const section = featuresHelper44(1, 1, 3);
-    for (const [item34, [item35, item36, item37]] of [[1, 33, "#f73c85"], [-1, 29, "#ffd21f"], [.25, 37, "#1b9fe4"]].entries()) {
-      const value9 = hairBuilder.fall([item35 * 1.6, 23.4, -8.4], featuresHelper17([item35 * .7, .75, -.9]), item36, ribbonSteps, {
+    for (const [item33, [item34, item35, item36]] of [[1, 33, "#f73c85"], [-1, 29, "#ffd21f"], [.25, 37, "#1b9fe4"]].entries()) {
+      const value9 = hairBuilder.fall([item34 * 1.6, 23.4, -8.4], featuresHelper17([item34 * .7, .75, -.9]), item35, ribbonSteps, {
         g: .17,
         off: 3.4,
         body: true
       });
-      const wave = featuresHelper17([item35 * .4, .3, -1]);
-      const value10 = hairBuilder.chain(`ribbon${item34}`, [0, .25, .5, .75, 1].map(item38 => value9[Math.round(item38 * ribbonSteps)]), {
+      const wave = featuresHelper17([item34 * .4, .3, -1]);
+      const value10 = hairBuilder.chain(`ribbon${item33}`, [0, .25, .5, .75, 1].map(item37 => value9[Math.round(item37 * ribbonSteps)]), {
         stiff: 26,
         drag: 1.7,
         air: 3.2,
@@ -4544,11 +4544,11 @@ class HeadwearBuilder {
         limit: 1.4,
         wave
       });
-      this.dye(item37, .15, .5, .9, proportionsSettings2.satin);
+      this.dye(item36, .15, .5, .9, proportionsSettings2.satin);
       this.follow(featuresHelper43(mesh, value9, [wave], ribbonSides, (x, y, z) => {
         section(y, z);
         z[0] *= 1.25 * proportionsHelper5(.5, 1, proportionsHelper6(0, .1, x));
-        z[1] = z[1] * .1 + .35 * Math.sin(x * 11 + item34 * 2) * z[0];
+        z[1] = z[1] * .1 + .35 * Math.sin(x * 11 + item33 * 2) * z[0];
       }), value10, ribbonSteps, ribbonSides);
     }
   }
@@ -4576,11 +4576,11 @@ class HeadwearBuilder {
     }), chain, value4 => {
       let result2 = 0;
       let result3 = 1e9;
-      for (const [item29, item30] of cord.entries()) {
-        const value5 = Math.abs(item30[1] - mesh.pos[value4 * 3 + 1]) + Math.abs(item30[0] - mesh.pos[value4 * 3]);
+      for (const [item28, item29] of cord.entries()) {
+        const value5 = Math.abs(item29[1] - mesh.pos[value4 * 3 + 1]) + Math.abs(item29[0] - mesh.pos[value4 * 3]);
         if (value5 < result3) {
           result3 = value5;
-          result2 = item29;
+          result2 = item28;
         }
       }
       return result2 / (cord.length - 1) * length;
@@ -4596,10 +4596,10 @@ class HeadwearBuilder {
       drawing.fill();
       drawing.strokeStyle = "#fff6e2";
       drawing.lineWidth = .2;
-      for (const item29 of [-.42, 0, .42]) {
+      for (const item28 of [-.42, 0, .42]) {
         drawing.beginPath();
-        drawing.moveTo(2 + item29, 2.05);
-        drawing.bezierCurveTo(1.75 + item29, 1.75, 2.25 + item29, 1.5, 2 + item29, 1.15);
+        drawing.moveTo(2 + item28, 2.05);
+        drawing.bezierCurveTo(1.75 + item28, 1.75, 2.25 + item28, 1.5, 2 + item28, 1.15);
         drawing.stroke();
       }
       drawing.fillStyle = "#fff6e2";
@@ -4646,36 +4646,36 @@ class HeadwearBuilder {
       this.dye("#7b41f0", .3, .7, .9, proportionsSettings2.rubber);
       addTube([callback2(0), callback2(.09)], () => .72, 7, true);
       this.dye("#e6edf4", .95, .9, .8, proportionsSettings2.metal);
-      for (const [item29, item30, item31] of [[.08, .34, .46], [.33, .58, .37], [.57, .8, .29], [.79, .97, .21]]) {
-        addTube([callback2(item29), callback2(item30)], () => item31, 5);
+      for (const [item28, item29, item30] of [[.08, .34, .46], [.33, .58, .37], [.57, .8, .29], [.79, .97, .21]]) {
+        addTube([callback2(item28), callback2(item29)], () => item30, 5);
       }
       this.dye("#ff62a8", .5, .9, .9, proportionsSettings2.plain);
       addTube([callback2(.985), callback2(1)], () => .72, 7, true);
     } else if (pin === "feathers") {
-      for (const [item32, item33, item34, item35, item36, item37, item38] of [[[-4.2, 19.8, -2.2], [-.8, .62, .12], [-.3, -.55, .1], 13.5, 1.9, "#36a9e0", "#1d3f8f"], [[-3.4, 20.9, -1.6], [-.5, .92, .2], [-.5, -.1, .1], 11.5, 1.7, "#fff0d2", "#a0522d"]]) {
+      for (const [item31, item32, item33, item34, item35, item36, item37] of [[[-4.2, 19.8, -2.2], [-.8, .62, .12], [-.3, -.55, .1], 13.5, 1.9, "#36a9e0", "#1d3f8f"], [[-3.4, 20.9, -1.6], [-.5, .92, .2], [-.5, -.1, .1], 11.5, 1.7, "#fff0d2", "#a0522d"]]) {
         const value5 = this.n(6, 5);
         const callback3 = featuresHelper44(1, 1, 6);
-        const rect = this.atlas.rect(item36 * 2, item35, 14, (drawing, second) => {
-          proportionsHelper1(drawing, second, item37);
+        const rect = this.atlas.rect(item35 * 2, item34, 14, (drawing, second) => {
+          proportionsHelper1(drawing, second, item36);
           const ratio = second.w / 2;
-          drawing.fillStyle = item38;
-          for (const [item39, item40] of [[-.6, 3.4], [4.3, 1.1], [6.9, 1.1], [9.5, 1.1]]) {
+          drawing.fillStyle = item37;
+          for (const [item38, item39] of [[-.6, 3.4], [4.3, 1.1], [6.9, 1.1], [9.5, 1.1]]) {
             drawing.beginPath();
-            drawing.moveTo(-.1, item39 - 1.1);
-            drawing.lineTo(ratio, item39);
-            drawing.lineTo(second.w + .1, item39 - 1.1);
-            drawing.lineTo(second.w + .1, item39 - 1.1 + item40);
-            drawing.lineTo(ratio, item39 + item40);
-            drawing.lineTo(-.1, item39 - 1.1 + item40);
+            drawing.moveTo(-.1, item38 - 1.1);
+            drawing.lineTo(ratio, item38);
+            drawing.lineTo(second.w + .1, item38 - 1.1);
+            drawing.lineTo(second.w + .1, item38 - 1.1 + item39);
+            drawing.lineTo(ratio, item38 + item39);
+            drawing.lineTo(-.1, item38 - 1.1 + item39);
             drawing.fill();
           }
-          drawing.strokeStyle = shadeColor(item37, .62);
+          drawing.strokeStyle = shadeColor(item36, .62);
           drawing.lineWidth = .1;
           for (let index17 = .4; index17 < second.h; index17 += .62) {
-            for (const item41 of [-1, 1]) {
+            for (const item40 of [-1, 1]) {
               drawing.beginPath();
               drawing.moveTo(ratio, index17 + 1);
-              drawing.lineTo(ratio + item41 * item36, index17);
+              drawing.lineTo(ratio + item40 * item35, index17);
               drawing.stroke();
             }
           }
@@ -4687,37 +4687,37 @@ class HeadwearBuilder {
           drawing.lineTo(ratio - .2, second.h);
           drawing.fill();
         });
-        this.dye(item37, .1, .4, .8, proportionsSettings2.plain);
+        this.dye(item36, .1, .4, .8, proportionsSettings2.plain);
         featuresHelper43(mesh, Array.from({
           length: value5 + 1
         }, (first, second) => {
           const ratio = second / value5;
-          return featuresHelper21(featuresHelper21(item32, item33, item35 * ratio), item34, item35 * .42 * ratio * ratio);
+          return featuresHelper21(featuresHelper21(item31, item32, item34 * ratio), item33, item34 * .42 * ratio * ratio);
         }), [featuresHelper17([-.25, .1, 1])], this.n(4, 4), (x, y, z) => {
           callback3(y, z);
-          const value6 = item36 * proportionsHelper5(.12, 1, proportionsHelper6(.08, .32, x)) * Math.sqrt(1 - proportionsHelper6(.62, 1.02, x));
+          const value6 = item35 * proportionsHelper5(.12, 1, proportionsHelper6(.08, .32, x)) * Math.sqrt(1 - proportionsHelper6(.62, 1.02, x));
           z[0] *= value6;
           z[1] = z[1] * .1 + .16 * Math.abs(z[0]);
         }, {
           skin: {
             rect,
             uv: (x, y, z) => {
-              z[0] = item36 * (1 + .97 * Math.cos(y * hairValue1));
-              z[1] = item35 * proportionsHelper5(.01, .99, x);
+              z[0] = item35 * (1 + .97 * Math.cos(y * hairValue1));
+              z[1] = item34 * proportionsHelper5(.01, .99, x);
             }
           }
         });
       }
     }
   }
-  flower(item29, vertexLimit) {
+  flower(item28, vertexLimit) {
     const {
       g: mesh
     } = this;
     const {
       color: petalColor,
       color2: accent = "#ffd766"
-    } = item29;
+    } = item28;
     const normal = featuresHelper17([-.44, .5, .75]);
     const tangent = featuresHelper17(featuresHelper18(normal, [0, 1, 0]));
     const up = featuresHelper18(tangent, normal);
@@ -4803,8 +4803,8 @@ class HeadwearBuilder {
       x.stroke();
       proportionsHelper27(z, y, callback, .4, -2);
       for (let index17 = 0; index17 < 7; index17++) {
-        for (const item33 of [-1, 1]) {
-          featuresHelper46(x, z, 1.8, 3.4 - index17 * .46, 1.8 + item33 * 1.6, 2.9 - index17 * .46, .12, "#1f6b38", -1);
+        for (const item32 of [-1, 1]) {
+          featuresHelper46(x, z, 1.8, 3.4 - index17 * .46, 1.8 + item32 * 1.6, 2.9 - index17 * .46, .12, "#1f6b38", -1);
         }
       }
     });
@@ -4814,15 +4814,15 @@ class HeadwearBuilder {
     const lightPatch = makePetalPatch(shadeColor(petalColor, 1.18), shadeColor(petalColor, .7), shadeColor(petalColor, 1.4));
     const mainPatch = makePetalPatch(petalColor, accent, shadeColor(petalColor, 1.32));
     const darkPatch = makePetalPatch(shadeColor(petalColor, .62), accent, shadeColor(petalColor, .8));
-    for (const item30 of [1.57, -2.3, -.84]) {
-      addPetal(center, item30, 3.1, .98, 0, .16, .36, lightPatch, .88);
+    for (const item29 of [1.57, -2.3, -.84]) {
+      addPetal(center, item29, 3.1, .98, 0, .16, .36, lightPatch, .88);
     }
-    for (const item31 of [.32, Math.PI - .32]) {
-      addPetal(center, item31, 3.2, 1.85, .28, .13, .3, mainPatch, .8);
+    for (const item30 of [.32, Math.PI - .32]) {
+      addPetal(center, item30, 3.2, 1.85, .28, .13, .3, mainPatch, .8);
     }
     addPetal(center, -1.57, 2.2, 1.05, .55, -.5, .62, darkPatch, .72);
-    for (const item32 of [-1, 1]) {
-      addPetal(center, -1.57 + item32 * .95, 1.15, .6, .6, .7, -.1, darkPatch, .8);
+    for (const item31 of [-1, 1]) {
+      addPetal(center, -1.57 + item31 * .95, 1.15, .6, .6, .7, -.1, darkPatch, .8);
     }
     this.dye(accent, .15, .5, .5, proportionsSettings2.plain);
     mesh.sweep([featuresHelper21(featuresHelper21(center, up, .4), normal, .6), featuresHelper21(featuresHelper21(center, up, .12), normal, 1.45), featuresHelper21(featuresHelper21(center, up, -.3), normal, 1.7)], value5 => [.42 - .08 * value5, .45 - .08 * value5], this.n(6, 5), {

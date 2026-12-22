@@ -84,7 +84,7 @@ class WallPrints {
     const {
       sheets
     } = this;
-    const value4 = sheets.find(item29 => item29.at < 0) ?? sheets.reduce((first, second) => first.at < second.at ? first : second);
+    const value4 = sheets.find(item28 => item28.at < 0) ?? sheets.reduce((first, second) => first.at < second.at ? first : second);
     const ratio = posterAspect / y.camera.aspect;
     const ratio2 = Math.max(0, ratio - (point.y - point.x) - .09) / 2;
     const ratio3 = (point.x + point.y) / 2;
@@ -94,7 +94,7 @@ class WallPrints {
     }
     value4.at = -1;
     value4.side = y.side;
-    value4.place = Math.max(0, printPositions.findIndex((item29, index16) => !sheets.some(item30 => item30.at >= 0 && item30.side === y.side && item30.place === index16)));
+    value4.place = Math.max(0, printPositions.findIndex((item28, index16) => !sheets.some(item29 => item29.at >= 0 && item29.side === y.side && item29.place === index16)));
     value4.at = context.view.time + printDelay;
     value4.seed = this.no++ * 5.37 % 40;
     value4.mesh.visible = false;

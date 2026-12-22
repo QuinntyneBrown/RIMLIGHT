@@ -1,6 +1,6 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useState } from 'preact/hooks'
 import { opposingLineup, swapStarter } from './challenge.js'
 import { crewForAthlete } from '../../ui/shared/ratings.js'
@@ -28,7 +28,7 @@ function BlockChallenge(props) {
   const blockStorie = blockStories[props.court];
   const hot = circuit.active.map(item => app.character(item));
   const cold = away.map(item => app.character(item));
-  focusHelper11("select", {
+  useMenuStage("select", {
     hot,
     cold,
     cast: [...hot, ...cold],

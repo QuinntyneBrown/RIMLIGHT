@@ -63,12 +63,12 @@ class MusicSelector {
     }
     const avoidOnResults = this.choice === null ? songIdsByCue[this.there] ?? [] : [this.choice];
     const cueSongIds = songIdsByCue[cueId] ?? [];
-    const songs = (cueId === "results" ? [cueSongIds.find(item29 => !avoidOnResults.includes(item29)) ?? cueSongIds[0]] : cueSongIds).map(findSongById).filter(item29 => item29 !== null);
+    const songs = (cueId === "results" ? [cueSongIds.find(item28 => !avoidOnResults.includes(item28)) ?? cueSongIds[0]] : cueSongIds).map(findSongById).filter(item28 => item28 !== null);
     const rotationOffset = Math.max(0, (this.matches.get(cueId) ?? 0) - (previewNextMatch ? 0 : 1));
     return {
       id: cueId,
       house: isNonCourtCue,
-      songs: songs.map((item29, index16) => songs[(index16 + rotationOffset) % songs.length]),
+      songs: songs.map((item28, index16) => songs[(index16 + rotationOffset) % songs.length]),
       point: isNonCourtCue ? null : findSongById(gamePointTrack)
     };
   }

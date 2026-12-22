@@ -73,8 +73,8 @@ class MatchHighlights {
     this.dark = null;
     this.front = null;
     this.running = [null, null];
-    for (const item29 of this.from) {
-      item29.at = item29.air = -9;
+    for (const item28 of this.from) {
+      item28.at = item28.air = -9;
     }
     this.leader = Math.sign(context.view.score[0] - context.view.score[1]);
     this.down[0] = this.down[1] = 0;
@@ -223,7 +223,7 @@ class MatchHighlights {
     this.bestRun[value4] = Math.max(this.bestRun[value4], view.run[value4]);
     if (view.winner >= 0 || view.score[value4] >= context.cfg.rules.target) {
       const iterator = matches ? headlinePhrases.lastDunk : value5 > courtDimensions.arcR ? headlinePhrases.lastDeep : headlinePhrases.last;
-      const index16 = this.moments.findIndex(item29 => item29.kind === "last");
+      const index16 = this.moments.findIndex(item28 => item28.kind === "last");
       if (index16 >= 0) {
         this.moments.splice(index16, 1);
       }
@@ -281,12 +281,12 @@ class MatchHighlights {
       });
     }
     const values2 = [];
-    for (const item29 of items.sort((left, right) => right.w - left.w)) {
+    for (const item28 of items.sort((left, right) => right.w - left.w)) {
       if (values2.length >= second) {
         break;
       }
-      if (!values2.some(item30 => item30.kind === item29.kind)) {
-        values2.push(item29);
+      if (!values2.some(item29 => item29.kind === item28.kind)) {
+        values2.push(item28);
       }
     }
     return values2.sort((left, right) => left.t - right.t);
@@ -311,12 +311,12 @@ class MatchHighlights {
       });
     }
     const items2 = [["wins", "wins", [10, 25, 50, 100, 250, 500]], ["dunks", "dunks", [25, 100, 250, 500, 1e3]], ["ankles", second ? "people floored" : "broken ankles", [10, 50, 100, 250, 500]], ["points", "points", [100, 500, 1e3, 2500, 5e3, 1e4]], ["lightsOut", "specials fired", [10, 50, 100, 250]], ["games", "games", [10, 50, 100, 250, 500]]];
-    for (const [item29, item30, item31] of items2) {
-      const value4 = [...item31].reverse().find(item32 => before[item29] < item32 && records[item29] >= item32);
+    for (const [item28, item29, item30] of items2) {
+      const value4 = [...item30].reverse().find(item31 => before[item28] < item31 && records[item28] >= item31);
       if (value4) {
         items.push({
           big: value4.toLocaleString("en"),
-          text: `${item30}, all told.`
+          text: `${item29}, all told.`
         });
       }
     }

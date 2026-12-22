@@ -79,9 +79,9 @@ class ChalkMarks {
     const {
       marks
     } = this;
-    const value4 = marks.find(item29 => item29.who === who);
-    const value5 = marks.find(item29 => item29.who >= 0 && Math.hypot(item29.mesh.position.x - y, item29.mesh.position.z - z) < 1.7);
-    const point = value4 ?? value5 ?? marks.find(item29 => item29.who < 0) ?? marks.reduce((first, second) => first.at < second.at ? first : second);
+    const value4 = marks.find(item28 => item28.who === who);
+    const value5 = marks.find(item28 => item28.who >= 0 && Math.hypot(item28.mesh.position.x - y, item28.mesh.position.z - z) < 1.7);
+    const point = value4 ?? value5 ?? marks.find(item28 => item28.who < 0) ?? marks.reduce((first, second) => first.at < second.at ? first : second);
     point.who = who;
     point.at = context.view.time + chalkDelay;
     point.x = y;
@@ -215,7 +215,7 @@ class ChalkMarks {
       }
       if (!result2) {
         minValue2 = minValue;
-        result2 = items.map(item32 => (item32 - items[values2.length] / 2) * minValue2);
+        result2 = items.map(item31 => (item31 - items[values2.length] / 2) * minValue2);
       }
       drawing.save();
       drawing.translate(0, y);
@@ -255,11 +255,11 @@ class ChalkMarks {
     drawing.beginPath();
     drawing.arc(0, 0, centerR, 0, 7);
     drawing.stroke();
-    for (const item29 of [-1, 1]) {
-      drawing.strokeRect(item29 > 0 ? halfLength - keyLength : -halfLength, -keyHalfW, keyLength, keyHalfW * 2);
-      for (const [item30, item31] of [[hoopX, arcR], [halfLength - keyLength, ftR], [hoopX, 1.25]]) {
+    for (const item28 of [-1, 1]) {
+      drawing.strokeRect(item28 > 0 ? halfLength - keyLength : -halfLength, -keyHalfW, keyLength, keyHalfW * 2);
+      for (const [item29, item30] of [[hoopX, arcR], [halfLength - keyLength, ftR], [hoopX, 1.25]]) {
         drawing.beginPath();
-        drawing.arc(item29 * item30, 0, item31, 0, 7);
+        drawing.arc(item28 * item29, 0, item30, 0, 7);
         drawing.stroke();
       }
     }

@@ -1,6 +1,6 @@
 // Draft order, duplicate guards, auto-fill and team comparison. See issues 099.
 
-import { MenuFocusLayer, focusHelper11, menuFocus, useGameApp, useGameUiContext } from '../../../ui/navigation/focus.js'
+import { MenuFocusLayer, menuFocus, useGameApp, useGameUiContext, useMenuStage } from '../../../ui/navigation/focus.js'
 import { teamLabels } from '../../../presentation/teams.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { draftOrder, lineupForTeam, nextDraftTeam, nextDrafter, pickAtTurn, pickedBy, picksForTeam } from './order.js'
@@ -12,10 +12,10 @@ import { jsx } from 'preact/jsx-runtime'
 import { TeamComparison } from './compare.js'
 import { classNames, cssVariables } from '../../../ui/shared/styles.js'
 import { MenuSlab } from '../../../ui/shared/slab.js'
-import { FittedMenuText } from '../../../ui/loading.js'
+import { FittedMenuText } from '../../../ui/shared/fitted.js'
 import { AthletePortrait } from '../../../ui/shared/athletes.js'
 import { InputGlyph, MenuButton } from '../../../ui/shared/controls.js'
-import { iconsHelper1 } from '../../../ui/icons.js'
+import { MenuIcon } from '../../../ui/shared/icons.js'
 import { AthleteSheet, NicknameCard } from '../../../ui/shared/player.js'
 
 const positionChoices = [{
@@ -253,7 +253,7 @@ function DraftScreen() {
     setValue2(value11 => positionChoices[(positionChoices.findIndex(item => item.v === value11) + 1) % positionChoices.length].v);
   };
   const items3 = value3.picks.map(record2 => apply(record2.id)).filter(item => !!item);
-  focusHelper11("select", matches2 ? {
+  useMenuStage("select", matches2 ? {
     focus: null,
     hot: picksForTeam(value3, 0).map(item => apply(item) ?? null),
     cold: picksForTeam(value3, 1).map(item => apply(item) ?? null),
@@ -428,7 +428,7 @@ function DraftScreen() {
             more: true
           });
         },
-        children: [jsx(iconsHelper1, {
+        children: [jsx(MenuIcon, {
           n: "plus"
         }), "Second player"]
       })]

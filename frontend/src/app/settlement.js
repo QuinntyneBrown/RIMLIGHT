@@ -7,7 +7,7 @@ function recordResult(app, match) {
     return;
   }
   const view = match.session.view;
-  const seen = new Set(match.session.localSlots.map(item30 => match.session.cfg.slots[item30].team));
+  const seen = new Set(match.session.localSlots.map(item29 => match.session.cfg.slots[item29].team));
   const records = {
     ...app.profile.records
   };
@@ -15,16 +15,16 @@ function recordResult(app, match) {
   if (seen.has(view.winner) && seen.size === 1) {
     records.wins++;
   }
-  view.stats.forEach((item30, index16) => {
+  view.stats.forEach((item29, index16) => {
     if (seen.has(teamOf(index16))) {
-      records.points += item30.pts;
-      records.dunks += item30.dunks;
-      records.ankles += item30.ankles;
+      records.points += item29.pts;
+      records.dunks += item29.dunks;
+      records.ankles += item29.ankles;
     }
   });
-  for (const item29 of seen) {
-    records.lightsOut += match.view.tally.lightsOut[item29];
-    records.bestRun = Math.max(records.bestRun, match.view.tally.bestRun[item29]);
+  for (const item28 of seen) {
+    records.lightsOut += match.view.tally.lightsOut[item28];
+    records.bestRun = Math.max(records.bestRun, match.view.tally.bestRun[item28]);
   }
   app.updateProfile({
     records

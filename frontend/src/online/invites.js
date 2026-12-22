@@ -3,7 +3,7 @@
 import { createElement } from 'preact'
 import { classNames } from '../ui/shared/styles.js'
 import { jsx } from 'preact/jsx-runtime'
-import { iconsHelper1 } from '../ui/icons.js'
+import { MenuIcon } from '../ui/shared/icons.js'
 
 // Read the page's rimlight:home metadata as supplied and return null for a missing or empty value.
 const siteUrl = () => document.querySelector('meta[name="rimlight:home"]')?.content || null;
@@ -24,7 +24,7 @@ const ShareButton = props => createElement("claude-share", {
 }, jsx("button", {
   type: "button",
   tabIndex: -1,
-  children: [jsx(iconsHelper1, {
+  children: [jsx(MenuIcon, {
     n: "plus"
   }), props.text]
 }));

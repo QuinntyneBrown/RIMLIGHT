@@ -128,7 +128,7 @@ class ProceduralScoreDeck {
       mid: [this.tone]
     };
     this.strips = compiledTrack.parts.map(({
-      name: item29,
+      name: item28,
       def
     }) => {
       const to = [...outputsByStem[def.stem]];
@@ -144,7 +144,7 @@ class ProceduralScoreDeck {
         to,
         gain: decibelsToGain(def.db + (score.mix?.[def.stem] ?? 0) + (def.stem === "drum" ? 1.5 : 0)),
         last: -1,
-        group: def.choke ?? (def.kind === "chop" ? item29 : null)
+        group: def.choke ?? (def.kind === "chop" ? item28 : null)
       };
     });
   }
@@ -357,8 +357,8 @@ class ProceduralScoreDeck {
       def: score
     } = this.track;
     let effectiveLevel = 0;
-    intensityThresholds.forEach((item29, index16) => {
-      if (this.energy >= item29 - (this.level > index16 ? intensityHysteresis : 0)) {
+    intensityThresholds.forEach((item28, index16) => {
+      if (this.energy >= item28 - (this.level > index16 ? intensityHysteresis : 0)) {
         effectiveLevel = index16 + 1;
       }
     });
@@ -372,8 +372,8 @@ class ProceduralScoreDeck {
       smoothParameter(this.tone.frequency, cutoffHz, this.t, .03);
     }
     let barCues = section.cues[barIndex];
-    if (this.mode === "play" && (barCues = barCues.filter(item29 => {
-      const def = this.strips[item29.part].def;
+    if (this.mode === "play" && (barCues = barCues.filter(item28 => {
+      const def = this.strips[item28.part].def;
       return effectiveLevel >= (def.min ?? 0) && effectiveLevel <= (def.max ?? 9);
     }), fills.length && section.bars >= 4 && barIndex === section.bars - 1 && !sparseSections.test(section.name))) {
       let lastFill = Math.floor(Math.random() * fills.length);
@@ -385,7 +385,7 @@ class ProceduralScoreDeck {
         parts,
         stop: at
       } = fills[lastFill];
-      barCues = barCues.filter(item29 => !parts[item29.part] && item29.at < at).concat(...parts.filter(item29 => item29));
+      barCues = barCues.filter(item28 => !parts[item28.part] && item28.at < at).concat(...parts.filter(item28 => item28));
       if (at < 16) {
         barCues.push({
           at,
@@ -400,11 +400,11 @@ class ProceduralScoreDeck {
       barCues.sort((left, right) => left.at - right.at || left.part - right.part);
     }
     for (this.strips.forEach(({
-      def: item29,
-      group: item30
+      def: item28,
+      group: item29
     }, index16) => {
-      if (item29.kind === "chop" && !barCues.some(item31 => item31.part === index16 && item31.at === 0)) {
-        this.shut(item30, this.t, chokeFadeSeconds);
+      if (item28.kind === "chop" && !barCues.some(item30 => item30.part === index16 && item30.at === 0)) {
+        this.shut(item29, this.t, chokeFadeSeconds);
       }
     }), this.queue = barCues, this.qi = 0; this.qi < barCues.length && barCues[this.qi].at < this.s;) {
       this.qi++;
@@ -575,7 +575,7 @@ class ProceduralScoreDeck {
     const cutTime = now + .008;
     const stepsPerBeat = track.def.half ? 8 : 4;
     const isEligibleBeat = (first, second) => first % stepsPerBeat === 0 && second >= cutTime + spinDownReleaseSeconds;
-    for (; !this.marks.some(item29 => isEligibleBeat(item29.step, item29.t)) && !isEligibleBeat(this.s, this.t);) {
+    for (; !this.marks.some(item28 => isEligibleBeat(item28.step, item28.t)) && !isEligibleBeat(this.s, this.t);) {
       const value4 = this.span(this.s);
       this.mark(this.t, value4, this.s, this.count, this.bar);
       this.t += value4;
@@ -585,8 +585,8 @@ class ProceduralScoreDeck {
         this.bar++;
       }
     }
-    const returnTime = this.marks.find(item29 => isEligibleBeat(item29.step, item29.t))?.t ?? this.t;
-    const retainedMarks = this.marks.filter(item29 => item29.t < returnTime);
+    const returnTime = this.marks.find(item28 => isEligibleBeat(item28.step, item28.t))?.t ?? this.t;
+    const retainedMarks = this.marks.filter(item28 => item28.t < returnTime);
     if (brakeVoices) {
       for (const voice of this.voices) {
         if (voice.from < cutTime && voice.end > cutTime) {
@@ -630,7 +630,7 @@ class ProceduralScoreDeck {
         this.sound(value5, y, decibelsToGain(z), w);
       }
     };
-    slamKeys.forEach((item29, index16) => playResponse(item29, returnTime, slamResponseDb[index16]));
+    slamKeys.forEach((item28, index16) => playResponse(item28, returnTime, slamResponseDb[index16]));
     const responseRoll = Math.random();
     const scratch = scratchOptions[returnTime - cutTime > 5 * track.step + .25 ? 1 : 0];
     if (brakeVoices && responseRoll < .7) {
@@ -654,10 +654,10 @@ class ProceduralScoreDeck {
     this.cut(cutTime, .01);
     this.dust.gain.cancelScheduledValues(cutTime);
     this.dust.gain.setTargetAtTime(skipToHard ? this.dusty : 0, cutTime, gainSlewSeconds);
-    for (const item29 of [this.echoOut, ...this.feedback]) {
-      item29.gain.cancelScheduledValues(cutTime);
-      item29.gain.setTargetAtTime(0, cutTime, .01);
-      item29.gain.setTargetAtTime(item29 === this.echoOut ? 1 : this.track.def.echo.fb, cutTime + .8, .05);
+    for (const item28 of [this.echoOut, ...this.feedback]) {
+      item28.gain.cancelScheduledValues(cutTime);
+      item28.gain.setTargetAtTime(0, cutTime, .01);
+      item28.gain.setTargetAtTime(item28 === this.echoOut ? 1 : this.track.def.echo.fb, cutTime + .8, .05);
     }
     this.leaving = false;
     this.back = -1;
@@ -670,7 +670,7 @@ class ProceduralScoreDeck {
     if (this.mode !== "dark" && this.mode !== "hard") {
       return;
     }
-    const exitMark = this.marks.find(item29 => item29.t > now + .03 && item29.step <= lastEarlyStep);
+    const exitMark = this.marks.find(item28 => item28.t > now + .03 && item28.step <= lastEarlyStep);
     if (exitMark) {
       this.recall(exitMark.t - .012);
       this.t = exitMark.t;
@@ -706,7 +706,7 @@ class ProceduralScoreDeck {
     if (!this.started || now < this.back) {
       return;
     }
-    const nextMark = this.marks.find(item29 => item29.t >= now + .012);
+    const nextMark = this.marks.find(item28 => item28.t >= now + .012);
     const stepTime = nextMark?.t ?? this.t;
     const stabBuffer = this.bank.get(this.track.stabKey(nextMark?.chord ?? this.chord()));
     if (!stabBuffer) {
@@ -743,8 +743,8 @@ class ProceduralScoreDeck {
       return;
     }
     this.dead = Math.min(this.dead, startTime + fadeSeconds);
-    for (const item29 of [this.out.gain, this.verb.gain]) {
-      item29.setTargetAtTime(0, startTime, fadeSeconds / 4);
+    for (const item28 of [this.out.gain, this.verb.gain]) {
+      item28.setTargetAtTime(0, startTime, fadeSeconds / 4);
     }
   }
   get over() {
@@ -756,8 +756,8 @@ class ProceduralScoreDeck {
       voice.g.disconnect();
     }
     this.needle?.stop();
-    for (const item29 of this.feedback) {
-      item29.disconnect();
+    for (const item28 of this.feedback) {
+      item28.disconnect();
     }
     this.out.disconnect();
     this.verb.disconnect();
@@ -778,7 +778,7 @@ class MusicDeckController {
       piece: value4
     }, second) => {
       const recordEffectJobs = createRecordEffectJobs(record, value4, second);
-      if (recordEffectJobs.some(item29 => !sampleBank.has(item29.key))) {
+      if (recordEffectJobs.some(item28 => !sampleBank.has(item28.key))) {
         sampleBank.keep("move", `${record.id}|${value4}`, recordEffectJobs, 50, 10);
       }
     };
@@ -831,9 +831,9 @@ class MusicDeckController {
       return;
     }
     if (musicSelection && !musicSelection.house) {
-      for (const item29 of new Set([...musicSelection.songs, musicSelection.point ?? musicSelection.songs[0]])) {
-        if (item29) {
-          this.bank.keep("rig", item29.id, getSongAccompaniment(item29).jobs, 55, 5);
+      for (const item28 of new Set([...musicSelection.songs, musicSelection.point ?? musicSelection.songs[0]])) {
+        if (item28) {
+          this.bank.keep("rig", item28.id, getSongAccompaniment(item28).jobs, 55, 5);
         }
       }
     }
@@ -883,17 +883,17 @@ class MusicDeckController {
     const upcomingTrack = firstSong ? null : scoreForCue(musicSelection.id);
     const currentTrack = this.bill && scoreForCue(this.bill.id);
     if (upcomingTrack) {
-      for (const item29 of [upcomingTrack, currentTrack]) {
-        if (item29) {
-          preloadScore(this.bank, item29, 60);
+      for (const item28 of [upcomingTrack, currentTrack]) {
+        if (item28) {
+          preloadScore(this.bank, item28, 60);
         }
       }
     }
     this.fetch(this.ctx.currentTime);
   }
   forget() {
-    for (const item29 of this.decks.splice(0)) {
-      item29.dispose();
+    for (const item28 of this.decks.splice(0)) {
+      item28.dispose();
     }
   }
   tick(now, lookAheadSeconds) {

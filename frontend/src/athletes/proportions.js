@@ -98,16 +98,16 @@ class AthleteAtlas {
   *finish(meshBuilders) {
     const swatchRows = Math.ceil(this.sw.size / Math.floor(this.W / atlasPadding)) || 1;
     const packingBottomPx = this.H - swatchRows * atlasPadding - atlasGap;
-    const patchesByPixelHeight = this.parts.map(item30 => item30.r).sort((left, right) => right.h * right.dens - left.h * left.dens);
+    const patchesByPixelHeight = this.parts.map(item29 => item29.r).sort((left, right) => right.h * right.dens - left.h * left.dens);
     for (let index16 = this.finer;; index16 *= .95) {
       let atlasGap2 = atlasGap;
       let atlasGap3 = atlasGap;
       let result2 = 0;
       let enabled2 = true;
-      for (const item29 of patchesByPixelHeight) {
-        item29.k = item29.dens * index16;
-        const value4 = Math.ceil(item29.w * item29.k);
-        const value5 = Math.ceil(item29.h * item29.k);
+      for (const item28 of patchesByPixelHeight) {
+        item28.k = item28.dens * index16;
+        const value4 = Math.ceil(item28.w * item28.k);
+        const value5 = Math.ceil(item28.h * item28.k);
         if (atlasGap2 + value4 + atlasGap > this.W) {
           atlasGap2 = atlasGap;
           atlasGap3 += result2 + atlasGap * 2;
@@ -117,8 +117,8 @@ class AthleteAtlas {
           enabled2 = false;
           break;
         }
-        item29.x = atlasGap2;
-        item29.y = atlasGap3;
+        item28.x = atlasGap2;
+        item28.y = atlasGap3;
         atlasGap2 += value4 + atlasGap * 2;
         result2 = Math.max(result2, value5);
       }
@@ -147,7 +147,7 @@ class AthleteAtlas {
     if (typeof document !== "undefined" && document.fonts && !document.fonts.check(fontSpec)) {
       document.fonts.load(fontSpec).then(values2 => {
         if (values2.length && !this.dead) {
-          for (const item30 of this.paint()) {
+          for (const item29 of this.paint()) {
             ;
           }
         }
@@ -159,21 +159,21 @@ class AthleteAtlas {
     const reliefContext = this.height.open();
     reliefContext.fillStyle = "#808080";
     reliefContext.fillRect(0, 0, this.W, this.H);
-    for (const [item29, item30] of this.sw) {
-      const [value4, value5] = this.cell(item30);
-      colorContext.fillStyle = item29;
+    for (const [item28, item29] of this.sw) {
+      const [value4, value5] = this.cell(item29);
+      colorContext.fillStyle = item28;
       colorContext.fillRect(value4, value5, atlasPadding, atlasPadding);
     }
     for (const {
       r: part,
       paint
     } of this.parts) {
-      for (const item31 of [colorContext, reliefContext]) {
-        item31.save();
-        item31.beginPath();
-        item31.rect(part.x - atlasGap, part.y - atlasGap, part.w * part.k + atlasGap * 2, part.h * part.k + atlasGap * 2);
-        item31.clip();
-        item31.setTransform(part.k, 0, 0, part.k, part.x, part.y);
+      for (const item30 of [colorContext, reliefContext]) {
+        item30.save();
+        item30.beginPath();
+        item30.rect(part.x - atlasGap, part.y - atlasGap, part.w * part.k + atlasGap * 2, part.h * part.k + atlasGap * 2);
+        item30.clip();
+        item30.setTransform(part.k, 0, 0, part.k, part.x, part.y);
       }
       const value6 = paint(colorContext, part, reliefContext);
       if (value6) {

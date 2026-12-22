@@ -6,7 +6,7 @@ import { newColor } from '../../presentation/focus.js'
 import { courtDimensions } from '../../catalog/rules.js'
 import { appendChunk, latticeNoiseGLSL, latticeUniforms, modifyShader, paintCanvas } from '../../render/geometry.js'
 import { bakedLightRange, bakedLightScale, patchSurfaceShader } from './primitives.js'
-import { stageHelper1 } from '../../presentation/stage.js'
+import { createStageMaterial } from '../../presentation/studio-materials.js'
 
 // Define grain repeat size in meters, layout, roughness, relief, paint wear response and the height and albedo functions for each of the eleven surfaces.
 const surfacesFloorMaterials = {
@@ -909,7 +909,7 @@ class CourtFloor {
       ...spec.glsl?.uniforms
     };
     const hasMirror = !!this.mirror;
-    const floorMaterial = stageHelper1({
+    const floorMaterial = createStageMaterial({
       paint: 0,
       roughness: surface.rough
     });

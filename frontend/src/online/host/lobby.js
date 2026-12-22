@@ -94,7 +94,7 @@ class PageLobbyAuthority {
       this.returnToSeat(client);
     } else {
       const value4 = this.banned.get(origin);
-      if (origin && value4 !== undefined && value4 > nowMs && !this.connected().some(item29 => item29.origin === origin)) {
+      if (origin && value4 !== undefined && value4 > nowMs && !this.connected().some(item28 => item28.origin === origin)) {
         return this.refuse(port, "kicked", "The host does not want you in this game right now.");
       }
       if (this.connected().length >= roomLimits.clients) {
@@ -181,9 +181,9 @@ class PageLobbyAuthority {
       client.lostAt = this.o.now();
       client.pingAt = -1;
       this.runner?.leave(client.index);
-      for (const item29 of this.seatsOf(client)) {
-        item29.away = true;
-        item29.ping = 0;
+      for (const item28 of this.seatsOf(client)) {
+        item28.away = true;
+        item28.ping = 0;
         this.touch("seats");
       }
       client.missed = true;
@@ -221,9 +221,9 @@ class PageLobbyAuthority {
   close(notice) {
     if (!this.closed) {
       this.closed = true;
-      for (const item29 of this.clients.values()) {
-        if (item29.port) {
-          this.hangUp(item29.port, "closed", notice);
+      for (const item28 of this.clients.values()) {
+        if (item28.port) {
+          this.hangUp(item28.port, "closed", notice);
         }
       }
       this.clients.clear();
@@ -242,7 +242,7 @@ class PageLobbyAuthority {
   summary() {
     return {
       code: this.lobby.code,
-      players: this.lobby.seats.filter(item29 => item29.kind === "human").length,
+      players: this.lobby.seats.filter(item28 => item28.kind === "human").length,
       max: athleteCount,
       court: this.lobby.court,
       phase: this.lobby.phase,
@@ -250,7 +250,7 @@ class PageLobbyAuthority {
     };
   }
   get joinable() {
-    return !this.closed && this.connected().length < roomLimits.clients && this.lobby.seats.some(item29 => item29.kind !== "human") && (this.lobby.phase === "lobby" || this.lobby.phase === "results");
+    return !this.closed && this.connected().length < roomLimits.clients && this.lobby.seats.some(item28 => item28.kind !== "human") && (this.lobby.phase === "lobby" || this.lobby.phase === "results");
   }
   act(client, action, nowMs) {
     const lobby = this.lobby;
@@ -260,8 +260,8 @@ class PageLobbyAuthority {
       case "name":
         {
           client.name = this.uniqueName(action.name, client);
-          for (const item29 of this.seatsOf(client)) {
-            item29.name = this.seatName(client, item29.player);
+          for (const item28 of this.seatsOf(client)) {
+            item28.name = this.seatName(client, item28.player);
           }
           this.touch("seats");
           this.listWatchers();
@@ -277,7 +277,7 @@ class PageLobbyAuthority {
           if (lobby.phase === "match") {
             break;
           }
-          const value4 = this.seatsOf(client).find(item32 => item32.player === action.player);
+          const value4 = this.seatsOf(client).find(item31 => item31.player === action.player);
           if (!value4) {
             break;
           }
@@ -299,8 +299,8 @@ class PageLobbyAuthority {
           if (lobby.phase === "match") {
             break;
           }
-          for (const item30 of this.seatsOf(client)) {
-            item30.ready = action.ready;
+          for (const item29 of this.seatsOf(client)) {
+            item29.ready = action.ready;
           }
           this.touch("seats");
           if (action.ready) {
@@ -359,8 +359,8 @@ class PageLobbyAuthority {
           if (lobby.phase !== "results") {
             break;
           }
-          for (const item31 of this.seatsOf(client)) {
-            item31.ready = true;
+          for (const item30 of this.seatsOf(client)) {
+            item30.ready = true;
           }
           this.touch("seats");
           this.tryRematch(client);
@@ -408,7 +408,7 @@ class PageLobbyAuthority {
   sit(client, seatIndex, localPlayerIndex) {
     const targetSeat = this.lobby.seats[seatIndex];
     const ownedSeats = this.seatsOf(client);
-    const previousSeat = ownedSeats.find(item29 => item29.player === localPlayerIndex);
+    const previousSeat = ownedSeats.find(item28 => item28.player === localPlayerIndex);
     if (!(targetSeat.kind === "human" || !previousSeat && ownedSeats.length >= roomLimits.localPlayers)) {
       if (previousSeat) {
         [targetSeat.athlete, previousSeat.athlete] = [previousSeat.athlete, targetSeat.athlete];
@@ -447,8 +447,8 @@ class PageLobbyAuthority {
     const {
       seats
     } = this.lobby;
-    const shuffledSeats = seats.map(item29 => ({
-      ...item29
+    const shuffledSeats = seats.map(item28 => ({
+      ...item28
     }));
     for (let index16 = shuffledSeats.length - 1; index16 > 0; index16--) {
       const value4 = this.o.random() % (index16 + 1);
@@ -456,15 +456,15 @@ class PageLobbyAuthority {
     }
     shuffledSeats.sort((left, right) => +(right.kind === "human") - +(left.kind === "human"));
     const firstTeam = this.o.random() & 1;
-    shuffledSeats.forEach((item29, index17) => {
+    shuffledSeats.forEach((item28, index17) => {
       const seat2 = seats[(index17 + firstTeam) % 2 * teamSize + (index17 >> 1)];
-      const value5 = item29.peer ? this.clients.get(item29.peer) : null;
-      Object.assign(seat2, item29, {
+      const value5 = item28.peer ? this.clients.get(item28.peer) : null;
+      Object.assign(seat2, item28, {
         index: seat2.index,
         team: seat2.team,
-        ready: item29.kind === "cpu"
+        ready: item28.kind === "cpu"
       });
-      if (value5 && item29.player === 0) {
+      if (value5 && item28.player === 0) {
         value5.lastSeat = seat2.index;
       }
     });
@@ -478,8 +478,8 @@ class PageLobbyAuthority {
   }
   seatSomewhere(client) {
     const seats = this.lobby.seats;
-    const countHumans = value4 => seats.filter(item29 => item29.team === value4 && item29.kind === "human").length;
-    const findAvailableSeat = value4 => seats.find(item29 => item29.team === value4 && item29.kind === "open") ?? seats.find(item29 => item29.team === value4 && item29.kind === "cpu");
+    const countHumans = value4 => seats.filter(item28 => item28.team === value4 && item28.kind === "human").length;
+    const findAvailableSeat = value4 => seats.find(item28 => item28.team === value4 && item28.kind === "open") ?? seats.find(item28 => item28.team === value4 && item28.kind === "cpu");
     const preferredTeam = countHumans(1) < countHumans(0) ? 1 : 0;
     const seat = findAvailableSeat(preferredTeam) ?? findAvailableSeat(1 - preferredTeam);
     if (seat) {
@@ -506,14 +506,14 @@ class PageLobbyAuthority {
   pickAthlete(client, seatIndex, requestedId, customAthlete, isHost) {
     const targetSeat = this.lobby.seats[seatIndex];
     const ownsSeat = targetSeat.kind === "human" && targetSeat.peer === client.id;
-    const isNonhumanSeatOnOwnTeam = targetSeat.kind !== "human" && this.seatsOf(client).some(item29 => item29.team === targetSeat.team);
+    const isNonhumanSeatOnOwnTeam = targetSeat.kind !== "human" && this.seatsOf(client).some(item28 => item28.team === targetSeat.team);
     if (!ownsSeat && !(targetSeat.kind !== "human" && isHost) && !isNonhumanSeatOnOwnTeam) {
       return;
     }
     let resolvedId = requestedId;
     if (customAthlete) {
       const value4 = Object.hasOwn(this.lobby.customs, requestedId) ? this.lobby.customs[requestedId] : null;
-      if (value4 && JSON.stringify(value4) !== JSON.stringify(customAthlete) && this.lobby.seats.some(item29 => item29.athlete === requestedId && item29.peer !== client.id)) {
+      if (value4 && JSON.stringify(value4) !== JSON.stringify(customAthlete) && this.lobby.seats.some(item28 => item28.athlete === requestedId && item28.peer !== client.id)) {
         resolvedId = `custom-${client.id}-${hashRoomKey(JSON.stringify(customAthlete)).slice(0, 8)}`;
         customAthlete = {
           ...customAthlete,
@@ -529,7 +529,7 @@ class PageLobbyAuthority {
     if (!athlete) {
       return;
     }
-    const otherSeatWithAthlete = this.lobby.seats.find(item29 => item29 !== targetSeat && item29.athlete === resolvedId);
+    const otherSeatWithAthlete = this.lobby.seats.find(item28 => item28 !== targetSeat && item28.athlete === resolvedId);
     if (otherSeatWithAthlete?.kind === "human" && otherSeatWithAthlete.peer !== client.id) {
       this.whisper(client, `${athlete.nick} is taken`);
       return;
@@ -541,7 +541,7 @@ class PageLobbyAuthority {
     this.touch("seats");
   }
   waitingFor(excludedClient) {
-    return this.connected().filter(item29 => item29 !== excludedClient && this.seatsOf(item29).some(item30 => !item30.ready));
+    return this.connected().filter(item28 => item28 !== excludedClient && this.seatsOf(item28).some(item29 => !item29.ready));
   }
   tryRematch(client) {
     if (this.seatsOf(client).length && !this.waitingFor(null).length) {
@@ -549,11 +549,11 @@ class PageLobbyAuthority {
     }
   }
   goOnWithoutThem(nowMs) {
-    const seatedClients = [...this.clients.values()].filter(item29 => this.seatsOf(item29).length > 0);
-    if (seatedClients.some(item29 => (item29.port || nowMs - item29.lostAt < hostTransferMs) && this.seatsOf(item29).some(item30 => !item30.ready))) {
+    const seatedClients = [...this.clients.values()].filter(item28 => this.seatsOf(item28).length > 0);
+    if (seatedClients.some(item28 => (item28.port || nowMs - item28.lostAt < hostTransferMs) && this.seatsOf(item28).some(item29 => !item29.ready))) {
       return;
     }
-    const connectedPlayer = seatedClients.find(item29 => item29.port !== null);
+    const connectedPlayer = seatedClients.find(item28 => item28.port !== null);
     if (connectedPlayer) {
       this.tryRematch(connectedPlayer);
     }
@@ -566,8 +566,8 @@ class PageLobbyAuthority {
       return;
     }
     this.urgedAt = -1 / 0;
-    for (const item29 of this.seatsOf(host)) {
-      item29.ready = true;
+    for (const item28 of this.seatsOf(host)) {
+      item28.ready = true;
     }
     this.beginCountdown(this.lobby.phase === "results" ? rematchSeconds : countdownSeconds);
   }
@@ -605,7 +605,7 @@ class PageLobbyAuthority {
   }
   launch(nowMs) {
     const lobby = this.lobby;
-    const humanSeats = lobby.seats.filter(item29 => item29.kind === "human");
+    const humanSeats = lobby.seats.filter(item28 => item28.kind === "human");
     const startRecord = {
       no: ++this.matches,
       seed: this.o.random() >>> 0,
@@ -613,16 +613,16 @@ class PageLobbyAuthority {
       rules: {
         ...lobby.rules
       },
-      athletes: lobby.seats.map(item29 => item29.athlete),
+      athletes: lobby.seats.map(item28 => item28.athlete),
       slots: humanSeats.map(entry => ({
         team: entry.team,
         athlete: entry.index,
-        lock: humanSeats.filter(item29 => item29.team === entry.team).length > 1,
+        lock: humanSeats.filter(item28 => item28.team === entry.team).length > 1,
         name: entry.name
       })),
-      drivers: humanSeats.map(item29 => ({
-        peer: item29.peer,
-        player: item29.player
+      drivers: humanSeats.map(item28 => ({
+        peer: item28.peer,
+        player: item28.player
       }))
     };
     for (const seat of lobby.seats) {
@@ -657,14 +657,14 @@ class PageLobbyAuthority {
         if (this.o.broadcast) {
           this.o.broadcast.frame(value4);
         } else {
-          for (const item30 of this.clients.values()) {
-            item30.port?.frame(value4);
+          for (const item29 of this.clients.values()) {
+            item29.port?.frame(value4);
           }
         }
       }
     });
-    for (const item29 of this.connected()) {
-      this.enterMatch(item29, nowMs);
+    for (const item28 of this.connected()) {
+      this.enterMatch(item28, nowMs);
     }
   }
   enterMatch(client, nowMs) {
@@ -673,8 +673,8 @@ class PageLobbyAuthority {
       return;
     }
     const slotIndices = [];
-    runner.start.drivers.forEach((item29, index16) => {
-      if (item29.peer === client.id) {
+    runner.start.drivers.forEach((item28, index16) => {
+      if (item28.peer === client.id) {
         slotIndices.push(index16);
       }
     });
@@ -701,7 +701,7 @@ class PageLobbyAuthority {
     if (this.lobby.phase !== "match") {
       return;
     }
-    if (runner.start.drivers.length > 0 && !runner.start.drivers.some(item29 => this.clients.get(item29.peer)?.port)) {
+    if (runner.start.drivers.length > 0 && !runner.start.drivers.some(item28 => this.clients.get(item28.peer)?.port)) {
       if (this.desertedAt === 1 / 0) {
         this.desertedAt = nowMs;
       } else {
@@ -730,18 +730,18 @@ class PageLobbyAuthority {
     this.seatWaiting();
   }
   seatWaiting() {
-    for (const item29 of this.connected()) {
-      if (item29.wantsSeat && !this.seatsOf(item29).length) {
-        this.seatSomewhere(item29);
+    for (const item28 of this.connected()) {
+      if (item28.wantsSeat && !this.seatsOf(item28).length) {
+        this.seatSomewhere(item28);
       }
     }
     this.listWatchers();
   }
   connected() {
-    return [...this.clients.values()].filter(item29 => item29.port !== null).sort((left, right) => left.order - right.order);
+    return [...this.clients.values()].filter(item28 => item28.port !== null).sort((left, right) => left.order - right.order);
   }
   seatsOf(client) {
-    return this.lobby.seats.filter(item29 => item29.kind === "human" && item29.peer === client.id);
+    return this.lobby.seats.filter(item28 => item28.kind === "human" && item28.peer === client.id);
   }
   seatName(client, localPlayerIndex) {
     if (localPlayerIndex === 0) {
@@ -783,14 +783,14 @@ class PageLobbyAuthority {
     if (this.clients.size < maxRetainedClients) {
       return;
     }
-    const disconnectedOldestFirst = [...this.clients.values()].filter(item29 => !item29.port).sort((left, right) => left.lostAt - right.lostAt);
-    const clientToEvict = disconnectedOldestFirst.find(item29 => !this.seatsOf(item29).length) ?? disconnectedOldestFirst[0];
+    const disconnectedOldestFirst = [...this.clients.values()].filter(item28 => !item28.port).sort((left, right) => left.lostAt - right.lostAt);
+    const clientToEvict = disconnectedOldestFirst.find(item28 => !this.seatsOf(item28).length) ?? disconnectedOldestFirst[0];
     if (clientToEvict) {
       this.remove(clientToEvict, null);
     }
   }
   freeIndex() {
-    const usedIndices = new Set([...this.clients.values()].map(item29 => item29.index));
+    const usedIndices = new Set([...this.clients.values()].map(item28 => item28.index));
     let candidateIndex = 0;
     for (; usedIndices.has(candidateIndex);) {
       candidateIndex++;
@@ -798,7 +798,7 @@ class PageLobbyAuthority {
     return candidateIndex;
   }
   listWatchers() {
-    const watchers = this.connected().filter(item29 => !this.seatsOf(item29).length).map(record => ({
+    const watchers = this.connected().filter(item28 => !this.seatsOf(item28).length).map(record => ({
       id: record.id,
       name: record.name
     }));
@@ -807,13 +807,13 @@ class PageLobbyAuthority {
     }
   }
   forgetAbsent(nowMs) {
-    for (const item29 of [...this.clients.values()]) {
-      if (!item29.port) {
-        if (nowMs - item29.lostAt > roomLimits.resumeMs) {
-          this.remove(item29, null);
-        } else if (nowMs - item29.lostAt > seatReleaseMs && this.lobby.phase === "lobby") {
-          for (const item30 of this.seatsOf(item29)) {
-            this.freeSeat(item30);
+    for (const item28 of [...this.clients.values()]) {
+      if (!item28.port) {
+        if (nowMs - item28.lostAt > roomLimits.resumeMs) {
+          this.remove(item28, null);
+        } else if (nowMs - item28.lostAt > seatReleaseMs && this.lobby.phase === "lobby") {
+          for (const item29 of this.seatsOf(item28)) {
+            this.freeSeat(item29);
           }
         }
       }
@@ -859,7 +859,7 @@ class PageLobbyAuthority {
   }
   moveHost() {
     const connectedClients = this.connected();
-    const nextHost = connectedClients.find(item29 => this.seatsOf(item29).length > 0) ?? connectedClients[0];
+    const nextHost = connectedClients.find(item28 => this.seatsOf(item28).length > 0) ?? connectedClients[0];
     if (!(!nextHost || nextHost.id === this.lobby.hostId)) {
       this.set("hostId", nextHost.id);
       this.system(`${nextHost.name} runs this court now`);
@@ -883,8 +883,8 @@ class PageLobbyAuthority {
         this.dropUnusedCustoms();
       }
       const patch = {};
-      for (const item29 of this.dirty) {
-        patch[item29] = this.lobby[item29];
+      for (const item28 of this.dirty) {
+        patch[item28] = this.lobby[item28];
       }
       this.dirty.clear();
       this.send({
@@ -903,8 +903,8 @@ class PageLobbyAuthority {
     }
   }
   dropUnusedCustoms() {
-    const usedAthleteIds = new Set([...this.lobby.seats.map(item29 => item29.athlete), ...(this.runner?.start.athletes ?? [])]);
-    const retainedEntries = Object.entries(this.lobby.customs).filter(([item29]) => usedAthleteIds.has(item29));
+    const usedAthleteIds = new Set([...this.lobby.seats.map(item28 => item28.athlete), ...(this.runner?.start.athletes ?? [])]);
+    const retainedEntries = Object.entries(this.lobby.customs).filter(([item28]) => usedAthleteIds.has(item28));
     if (retainedEntries.length !== Object.keys(this.lobby.customs).length) {
       this.set("customs", Object.fromEntries(retainedEntries));
     }
@@ -914,9 +914,9 @@ class PageLobbyAuthority {
     if (this.o.broadcast) {
       this.o.broadcast.send(json);
     } else {
-      for (const item29 of this.clients.values()) {
-        if (item29.welcomed) {
-          item29.port?.send(json);
+      for (const item28 of this.clients.values()) {
+        if (item28.welcomed) {
+          item28.port?.send(json);
         }
       }
     }
@@ -981,8 +981,8 @@ class PageLobbyAuthority {
       }
       connectedClient.pingAt = nowMs;
       rttByPeer[connectedClient.id] = connectedClient.rtt;
-      for (const item29 of this.seatsOf(connectedClient)) {
-        item29.ping = connectedClient.rtt;
+      for (const item28 of this.seatsOf(connectedClient)) {
+        item28.ping = connectedClient.rtt;
       }
     }
     this.pingNo++;
@@ -1002,11 +1002,11 @@ class PageLobbyAuthority {
   }
   keys() {
     const clientsById = {};
-    for (const item29 of this.clients.values()) {
-      clientsById[item29.id] = {
-        key: item29.key,
-        index: item29.index,
-        order: item29.order
+    for (const item28 of this.clients.values()) {
+      clientsById[item28.id] = {
+        key: item28.key,
+        index: item28.index,
+        order: item28.order
       };
     }
     return {
@@ -1020,7 +1020,7 @@ class PageLobbyAuthority {
     const nowMs = this.o.now();
     const lobby = this.lobby;
     this.epoch = hostSnapshot.epoch;
-    const nextIdCandidates = [...lobby.seats.map(item31 => item31.peer), ...lobby.watchers.map(record => record.id), ...(hostSnapshot.start?.drivers.map(value6 => value6.peer) ?? [])].map(item31 => Number(/^p(\d{1,7})$/.exec(item31 ?? "")?.[1] ?? 0) + 1);
+    const nextIdCandidates = [...lobby.seats.map(item30 => item30.peer), ...lobby.watchers.map(record => record.id), ...(hostSnapshot.start?.drivers.map(value6 => value6.peer) ?? [])].map(item30 => Number(/^p(\d{1,7})$/.exec(item30 ?? "")?.[1] ?? 0) + 1);
     this.nextId = Math.max(hostSnapshot.keys.nextId, ...nextIdCandidates);
     this.nextChat = Math.max(hostSnapshot.keys.nextChat, (lobby.chat.at(-1)?.id ?? 0) + 1);
     this.matches = Math.max(hostSnapshot.keys.matches, hostSnapshot.start?.no ?? 0);
@@ -1030,14 +1030,14 @@ class PageLobbyAuthority {
         namesByPeer.set(seat.peer, seat.name);
       }
     }
-    for (const [item29, item30] of Object.entries(hostSnapshot.keys.clients)) {
-      const value4 = lobby.seats.find(item31 => item31.peer === item29);
-      const value5 = this.newClient(item29, item30.index, item30.order, namesByPeer.get(item29) ?? "PLAYER", item30.key, nowMs);
+    for (const [item28, item29] of Object.entries(hostSnapshot.keys.clients)) {
+      const value4 = lobby.seats.find(item30 => item30.peer === item28);
+      const value5 = this.newClient(item28, item29.index, item29.order, namesByPeer.get(item28) ?? "PLAYER", item29.key, nowMs);
       value5.wantsSeat = value4 !== undefined || lobby.phase !== "lobby";
       value5.lastSeat = value4?.index ?? -1;
-      this.clients.set(item29, value5);
+      this.clients.set(item28, value5);
     }
-    const expectedReturningPeers = new Set(lobby.seats.filter(item31 => item31.kind === "human" && !item31.away && item31.peer !== hostSnapshot.gone && this.clients.has(item31.peer)).map(item31 => item31.peer));
+    const expectedReturningPeers = new Set(lobby.seats.filter(item30 => item30.kind === "human" && !item30.away && item30.peer !== hostSnapshot.gone && this.clients.has(item30.peer)).map(item30 => item30.peer));
     for (const seat2 of lobby.seats) {
       if (seat2.kind === "human" && !this.clients.has(seat2.peer)) {
         this.freeSeat(seat2);
@@ -1046,7 +1046,7 @@ class PageLobbyAuthority {
         seat2.away = true;
       }
       if (!resolveRoomAthlete(seat2.athlete, lobby.customs)) {
-        seat2.athlete = roster.find(record => !lobby.seats.some(item31 => item31.athlete === record.id)).id;
+        seat2.athlete = roster.find(record => !lobby.seats.some(item30 => item30.athlete === record.id)).id;
       }
     }
     lobby.watchers = [];
@@ -1066,14 +1066,14 @@ class PageLobbyAuthority {
   freshSeats() {
     const firstCrewIndex = this.o.random() % crews.length;
     const secondCrewIndex = (firstCrewIndex + 1 + this.o.random() % (crews.length - 1)) % crews.length;
-    return [...crews[firstCrewIndex].members, ...crews[secondCrewIndex].members].map((item29, index16) => ({
+    return [...crews[firstCrewIndex].members, ...crews[secondCrewIndex].members].map((item28, index16) => ({
       team: teamOf(index16),
       index: index16,
       kind: "open",
       peer: null,
       player: 0,
       name: "",
-      athlete: roster.some(record => record.id === item29) ? item29 : roster[index16].id,
+      athlete: roster.some(record => record.id === item28) ? item28 : roster[index16].id,
       ready: false,
       ping: 0,
       away: false

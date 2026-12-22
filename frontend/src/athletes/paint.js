@@ -600,12 +600,12 @@ class SkinPainter {
     const {
       w: patchWidthM
     } = this.r;
-    const turns = points.map(item30 => item30[0]);
+    const turns = points.map(item29 => item29[0]);
     const minTurn = Math.min(...turns);
     const maxTurn = Math.max(...turns);
-    for (const item29 of [-1, 0, 1]) {
-      if (maxTurn + item29 > -.05 && minTurn + item29 < 1.05) {
-        drawCopy(points.map(([item30, item31]) => [(item30 + item29) * patchWidthM, this.top + item31]));
+    for (const item28 of [-1, 0, 1]) {
+      if (maxTurn + item28 > -.05 && minTurn + item28 < 1.05) {
+        drawCopy(points.map(([item29, item30]) => [(item29 + item28) * patchWidthM, this.top + item30]));
       }
     }
   }
@@ -614,9 +614,9 @@ class SkinPainter {
       return;
     }
     let previousTurn = points[0][0];
-    const unwrappedPoints = points.map(([item29, item30]) => {
-      previousTurn = item29 - Math.round(item29 - previousTurn);
-      return [options2.snap && this.f ? this.snap(previousTurn, item30) : previousTurn, item30];
+    const unwrappedPoints = points.map(([item28, item29]) => {
+      previousTurn = item28 - Math.round(item28 - previousTurn);
+      return [options2.snap && this.f ? this.snap(previousTurn, item29) : previousTurn, item29];
     });
     const smoothPoints = smoothMarkPath(unwrappedPoints, 5);
     const {
@@ -636,7 +636,7 @@ class SkinPainter {
       colorContext.globalAlpha = 1;
       if (options2.deep) {
         proportionsHelper27(reliefContext, patch, drawing => {
-          value4.forEach(([item29, item30], index16) => index16 ? drawing.lineTo(item29, item30) : drawing.moveTo(item29, item30));
+          value4.forEach(([item28, item29], index16) => index16 ? drawing.lineTo(item28, item29) : drawing.moveTo(item28, item29));
         }, widthM * 2.6, -.45 * options2.deep * proportionsHelper4(strength));
       }
     });
@@ -714,10 +714,10 @@ class SkinPainter {
     const widthM = .052 * scale;
     const heightM = .018 * scale;
     this.wrap([[turn, distanceM]], ([[value4, value5]]) => {
-      for (const item29 of [colorContext, reliefContext]) {
-        item29.save();
-        item29.translate(value4, value5);
-        item29.rotate(angleRad);
+      for (const item28 of [colorContext, reliefContext]) {
+        item28.save();
+        item28.translate(value4, value5);
+        item28.rotate(angleRad);
       }
       colorContext.fillStyle = this.t.soft;
       colorContext.globalAlpha = .7;
@@ -734,11 +734,11 @@ class SkinPainter {
       colorContext.roundRect(-widthM * .17, -heightM / 2, widthM * .34, heightM, .001);
       colorContext.fill();
       colorContext.fillStyle = shadeColor(color, .7);
-      for (const item30 of [-1, 1]) {
+      for (const item29 of [-1, 1]) {
         for (let index16 = 0; index16 < 3; index16++) {
           for (let index17 = -1; index17 < 2; index17++) {
             colorContext.beginPath();
-            colorContext.arc(item30 * widthM * (.25 + index16 * .065), index17 * heightM * .26, 9e-4 * scale, 0, 7);
+            colorContext.arc(item29 * widthM * (.25 + index16 * .065), index17 * heightM * .26, 9e-4 * scale, 0, 7);
             colorContext.fill();
           }
         }

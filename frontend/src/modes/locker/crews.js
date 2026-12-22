@@ -1,13 +1,13 @@
 // Locker tabs, close-up, copy and delete. See issues 102, 104.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useState } from 'preact/hooks'
 import { lockerSelection } from './selection.js'
 import { cycleSelection } from '../../ui/shared/tabs.js'
 import { jsx } from 'preact/jsx-runtime'
 import { cssVariables } from '../../ui/shared/styles.js'
 import { WordMenu } from '../../ui/shared/words.js'
-import { CourtPreviewImage } from '../../ui/loading.js'
+import { CourtPreviewImage } from '../../ui/shared/court-preview.js'
 
 function CrewsTab(props) {
   const {
@@ -19,7 +19,7 @@ function CrewsTab(props) {
   const entry = app.courts.find(record => record.id === value2.court);
   const items = value2.members.map(item => app.character(item));
   const soon = [1, -1].flatMap(value3 => cycleSelection(app.crews, value2, value3).members).map(item => app.character(item));
-  focusHelper11("podium", {
+  useMenuStage("podium", {
     winners: [items[1], items[0], items[2]],
     clip: "idle_cool",
     soon,

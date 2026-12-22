@@ -5,8 +5,8 @@ import { blendBallPath } from './ball.js'
 import { athleteActions, ballRadius, courtDimensions, matchPhases } from '../catalog/rules.js'
 import { carryStiffness, handCarrying, handFree, handLead, handOnBall, handOnRim, handReaching, releaseSprings } from './parameters.js'
 import { rimGrip } from './rim.js'
-import { styleHelper19 } from './style.js'
-import { gaitHelper5 } from './gait.js'
+import { handOnHip } from './rest.js'
+import { smoothPoseVector } from './inertia.js'
 
 function poseHands(animator, athlete, context, dt, move, time, mirror, hasBall, floorY, reset) {
   const solver = animator.solver;
@@ -168,7 +168,7 @@ function poseHands(animator, athlete, context, dt, move, time, mirror, hasBall, 
     }
     const value25 = animator.rest[index17];
     const matches = animator.def.hand === "L";
-    const value26 = move || hasBall ? 0 : styleHelper19(animator.m, animator.style, matches ? 1 - index17 : index17, value25);
+    const value26 = move || hasBall ? 0 : handOnHip(animator.m, animator.style, matches ? 1 - index17 : index17, value25);
     value25.w += (value26 - value25.w) * dampingFactor(9, dt);
     if (handFree2 === handFree && value25.w > .002) {
       solver.lay(index17, value25.spot, 0, matches, value25.w);
@@ -340,7 +340,7 @@ function followHand(animator, hand, dt, response, pull, weight, rolling = false)
       animator.armsSeen[hand]++;
     } else {
       const value6 = (rolling ? 1 : weight) * motionSmoothstep(rolling ? handLead.from : .12, rolling ? handLead.to : .45, Math.sqrt(arms[value4 + 6] * arms[value4 + 6] + arms[value4 + 7] * arms[value4 + 7] + arms[value4 + 8] * arms[value4 + 8]));
-      gaitHelper5(arms, value4, point.x, point.y, point.z, motionLerp(response, Math.max(response, rolling ? handLead.push : 220), value6), motionLerp(response > 300 ? 34 : response > 120 ? 24 : 19, 30, value6), dt);
+      smoothPoseVector(arms, value4, point.x, point.y, point.z, motionLerp(response, Math.max(response, rolling ? handLead.push : 220), value6), motionLerp(response > 300 ? 34 : response > 120 ? 24 : 19, 30, value6), dt);
     }
   }
   const value7 = motionSmoothstep(.05, .95, pull);
@@ -361,13 +361,13 @@ function rotateTargets(animator, deltaYaw) {
   const cosine = Math.cos(deltaYaw);
   const sine = Math.sin(deltaYaw);
   const value4 = animator.t;
-  for (const [item29, item30, item31] of animator.turning) {
-    for (let index16 = 0; index16 < item31; index16++) {
-      const value5 = index16 * item30;
-      const value6 = item29[value5];
-      const value7 = item29[value5 + 2];
-      item29[value5] = value6 * cosine - value7 * sine;
-      item29[value5 + 2] = value6 * sine + value7 * cosine;
+  for (const [item28, item29, item30] of animator.turning) {
+    for (let index16 = 0; index16 < item30; index16++) {
+      const value5 = index16 * item29;
+      const value6 = item28[value5];
+      const value7 = item28[value5 + 2];
+      item28[value5] = value6 * cosine - value7 * sine;
+      item28[value5 + 2] = value6 * sine + value7 * cosine;
     }
   }
   writeQuaternion(value4, 0, 0, -Math.sin(deltaYaw / 2), 0, Math.cos(deltaYaw / 2));
@@ -433,14 +433,14 @@ function rotateArmOffset(animator, palm, tag) {
       const ratio = (armWas[1] * value8 - armWas[2] * value7) / magnitude;
       const ratio2 = (armWas[2] * value6 - armWas[0] * value8) / magnitude;
       const ratio3 = (armWas[0] * value7 - armWas[1] * value6) / magnitude;
-      for (const item29 of [animator.ballOff, animator.ballOffV]) {
-        const ratio4 = (ratio * item29[0] + ratio2 * item29[1] + ratio3 * item29[2]) / (1 + value9);
-        const value10 = item29[0];
-        const value11 = item29[1];
-        const value12 = item29[2];
-        item29[0] = value10 * value9 + ratio2 * value12 - ratio3 * value11 + ratio * ratio4;
-        item29[1] = value11 * value9 + ratio3 * value10 - ratio * value12 + ratio2 * ratio4;
-        item29[2] = value12 * value9 + ratio * value11 - ratio2 * value10 + ratio3 * ratio4;
+      for (const item28 of [animator.ballOff, animator.ballOffV]) {
+        const ratio4 = (ratio * item28[0] + ratio2 * item28[1] + ratio3 * item28[2]) / (1 + value9);
+        const value10 = item28[0];
+        const value11 = item28[1];
+        const value12 = item28[2];
+        item28[0] = value10 * value9 + ratio2 * value12 - ratio3 * value11 + ratio * ratio4;
+        item28[1] = value11 * value9 + ratio3 * value10 - ratio * value12 + ratio2 * ratio4;
+        item28[2] = value12 * value9 + ratio * value11 - ratio2 * value10 + ratio3 * ratio4;
       }
     }
   }
@@ -482,8 +482,8 @@ function reachTarget(animator, athlete, context, dt, move, time, mirror, hasBall
   let result5 = 0;
   if (move) {
     if (move.reach) {
-      for (const item29 of move.reach) {
-        if ((mirror ? 1 - item29.k : item29.k) !== hand || time < item29.from || time > item29.to || item29.at === "ball" && context.phase !== matchPhases.Live) {
+      for (const item28 of move.reach) {
+        if ((mirror ? 1 - item28.k : item28.k) !== hand || time < item28.from || time > item28.to || item28.at === "ball" && context.phase !== matchPhases.Live) {
           continue;
         }
         const sine = Math.sin(athlete.yaw);
@@ -492,11 +492,11 @@ function reachTarget(animator, athlete, context, dt, move, time, mirror, hasBall
         let result7;
         let result8;
         let result9 = 0;
-        if (item29.at === "ball") {
+        if (item28.at === "ball") {
           result6 = context.ball.x - athlete.x;
           result7 = context.ball.y - athlete.y;
           result8 = context.ball.z - athlete.z;
-        } else if (item29.at === "life") {
+        } else if (item28.at === "life") {
           const point = animator.life.meet;
           result6 = point.x - athlete.x;
           result7 = point.y - athlete.y;
@@ -516,7 +516,7 @@ function reachTarget(animator, athlete, context, dt, move, time, mirror, hasBall
         const value10 = result7 - value5[value6 + 1];
         const value11 = value8 - value5[value6 + 2];
         const value12 = Math.hypot(value9, value10, value11) || 1;
-        result5 = motionSmoothstep(2.1, 1.1, value12 / (solver.armLen + solver.d.palm)) * motionSmoothstep(-.1, .25, value8) * item29.w;
+        result5 = motionSmoothstep(2.1, 1.1, value12 / (solver.armLen + solver.d.palm)) * motionSmoothstep(-.1, .25, value8) * item28.w;
         const ratio2 = motionClamp(value12 - solver.d.palm - solver.d.fingers * .55, solver.armLen * .42, solver.armLen) / value12;
         result2 = value9 * ratio2;
         result3 = value10 * ratio2;
@@ -593,13 +593,13 @@ function swingArm(animator, offset, x, y, z, stiffness, dt) {
   aim[offset + 2] += aimV[offset + 2] * dt;
 }
 function sampleTouch(animator, touch, time, mirror, hand) {
-  for (const item29 of touch) {
-    if ((mirror ? 1 - item29.k : item29.k) !== hand) {
+  for (const item28 of touch) {
+    if ((mirror ? 1 - item28.k : item28.k) !== hand) {
       continue;
     }
-    const value4 = motionSmoothstep(item29.from - (item29.ease ?? .12), item29.from, time) * (1 - motionSmoothstep(item29.to, item29.to + .13, time));
+    const value4 = motionSmoothstep(item28.from - (item28.ease ?? .12), item28.from, time) * (1 - motionSmoothstep(item28.to, item28.to + .13, time));
     if (value4 > 0) {
-      animator.solver.lay(hand, item29, motionUnit((time - item29.from) / (item29.to - item29.from)), mirror, value4);
+      animator.solver.lay(hand, item28, motionUnit((time - item28.from) / (item28.to - item28.from)), mirror, value4);
     }
   }
 }

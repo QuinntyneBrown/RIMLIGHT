@@ -1,6 +1,6 @@
 // Pause menu, settings and subpages. See issues 095, 019.
 
-import { focusHelper10, focusHelper2, focusSettings1, menuFocus, useChangeSubscription, useGameUiContext } from '../navigation/focus.js'
+import { menuActions, menuFocus, setFocusHandler, useChangeSubscription, useGameUiContext, useInputChanges } from '../navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
 import { actionGlyph } from '../hud/glyphs.js'
 import { classNames } from './styles.js'
@@ -9,7 +9,7 @@ function InputGlyph(props) {
   const {
     app
   } = useGameUiContext();
-  focusHelper10();
+  useInputChanges();
   return jsx("span", {
     class: "m-glyph",
     dangerouslySetInnerHTML: {
@@ -18,9 +18,9 @@ function InputGlyph(props) {
   });
 }
 function ActionHints() {
-  focusHelper10();
-  useChangeSubscription(focusSettings1.on);
-  const items = focusSettings1.top().filter(item => !item.quiet);
+  useInputChanges();
+  useChangeSubscription(menuActions.on);
+  const items = menuActions.top().filter(item => !item.quiet);
   const apply = value => jsx("button", {
     class: classNames("m-hint", !value.run && "is-label"),
     tabIndex: -1,
@@ -51,7 +51,7 @@ function ActionHints() {
 }
 function MenuButton(props) {
   return jsx("button", {
-    ref: value => focusHelper2(value, props.onNav ?? null),
+    ref: value => setFocusHandler(value, props.onNav ?? null),
     type: "button",
     tabIndex: -1,
     "data-f": props.id,

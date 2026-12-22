@@ -1,6 +1,6 @@
 // Frame counter and timing. See issues 041.
 
-const frameSettings1 = {
+const titleStageOrigin = {
   x: 4.4,
   z: 1.6
 };
@@ -43,4 +43,4 @@ class FrameRateCounter {
   }
 }
 
-export { FrameRateCounter, frameSettings1, waitForStageFrame }
+export { FrameRateCounter, titleStageOrigin, waitForStageFrame }

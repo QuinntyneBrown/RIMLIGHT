@@ -1,6 +1,6 @@
 // Rules, difficulty and court and athlete choices. See issues 100, 101, 105.
 
-import { MenuFocusLayer, focusHelper11, useGameApp } from '../navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useMenuStage } from '../navigation/focus.js'
 import { useMemo, useRef, useState } from 'preact/hooks'
 import { RosterWall, adjacentCrewMember, athleteFocusId, athleteIdFromFocus } from './roster-wall.js'
 import { jsx } from 'preact/jsx-runtime'
@@ -18,7 +18,7 @@ function AthletePicker(props) {
   const [focusedAthleteId, setFocusedAthleteId] = useState(initialAthlete.id);
   const menuHandleRef = useRef(null);
   const previewAthlete = athletes.find(record => record.id === focusedAthleteId) ?? initialAthlete;
-  focusHelper11("select", {
+  useMenuStage("select", {
     focus: previewAthlete,
     padL: 934,
     padR: 546,

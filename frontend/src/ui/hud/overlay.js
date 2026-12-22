@@ -1,6 +1,6 @@
 // Speech and HUD coordination. See issues 093, 092.
 
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { applyTeamPalette, defaultPalette, localSeatIds, seatColor } from './teams.js'
 import { MatchScoreboard } from './score.js'
 import { ClassFlag } from './dom.js'
@@ -24,8 +24,8 @@ import { menuFocus } from '../navigation/focus.js'
 
 const isReplaying = scene => scene.replaying === true;
 function createMatchHud(host, app) {
-  const root = iconsHelper5("hud", host);
-  const value = iconsHelper5("hs", host);
+  const root = htmlElement("hud", host);
+  const value = htmlElement("hs", host);
   const options2 = {
     app,
     root,
@@ -38,13 +38,13 @@ function createMatchHud(host, app) {
     left: 0,
     right: 0
   };
-  const value2 = iconsHelper5("hud-lane", root);
-  const value3 = iconsHelper5("hud-lane", root);
-  const value4 = iconsHelper5("hud-lane", root);
-  const value5 = iconsHelper5("hud-lane", root);
-  const value6 = iconsHelper5("hud-lane", root);
+  const value2 = htmlElement("hud-lane", root);
+  const value3 = htmlElement("hud-lane", root);
+  const value4 = htmlElement("hud-lane", root);
+  const value5 = htmlElement("hud-lane", root);
+  const value6 = htmlElement("hud-lane", root);
   const matchScoreboard = new MatchScoreboard(root, options2);
-  const element = iconsHelper5("nt", root, "div");
+  const element = htmlElement("nt", root, "div");
   element.hidden = true;
   let text = "";
   let result = 0;
@@ -78,9 +78,9 @@ function createMatchHud(host, app) {
   const matchIntroduction = new MatchIntroduction(root, options2);
   const callback = mountLessonPrompt(root, app);
   const matchHighlights = new MatchHighlights();
-  const liveBoxScore = new LiveBoxScore(iconsHelper5("hb-host", value), app);
-  const pauseController = new PauseController(iconsHelper5("", value), options2);
-  const resultsController = new ResultsController(iconsHelper5("", value), options2, matchHighlights);
+  const liveBoxScore = new LiveBoxScore(htmlElement("hb-host", value), app);
+  const pauseController = new PauseController(htmlElement("", value), options2);
+  const resultsController = new ResultsController(htmlElement("", value), options2, matchHighlights);
   const value7 = matchMedia("(prefers-reduced-motion: reduce)");
   let result3 = null;
   let result4 = null;

@@ -50,15 +50,15 @@ class MusicPieceCache {
   }
   get used() {
     let result2 = 0;
-    for (const item29 of this.items.values()) {
-      if (item29.cut) {
-        result2 += item29.cut.buffer.length * item29.cut.buffer.numberOfChannels * 4;
+    for (const item28 of this.items.values()) {
+      if (item28.cut) {
+        result2 += item28.cut.buffer.length * item28.cut.buffer.numberOfChannels * 4;
       }
     }
     return result2;
   }
   get idle() {
-    return this.shut || !this.list.some(item29 => item29.busy || this.open(item29));
+    return this.shut || !this.list.some(item28 => item28.busy || this.open(item28));
   }
   want(requests) {
     this.list = [];
@@ -81,9 +81,9 @@ class MusicPieceCache {
   }
   fits(entry) {
     let estimatedBytes = 0;
-    for (const [item29, item30] of this.list.entries()) {
-      if (estimatedBytes += item30.size, item30 === entry) {
-        return item29 < 2 || estimatedBytes <= decodedMusicBudgetBytes;
+    for (const [item28, item29] of this.list.entries()) {
+      if (estimatedBytes += item29.size, item29 === entry) {
+        return item28 < 2 || estimatedBytes <= decodedMusicBudgetBytes;
       }
     }
     return false;
@@ -92,28 +92,28 @@ class MusicPieceCache {
     if (this.shut || typeof OfflineAudioContext === "undefined") {
       return;
     }
-    const activeFetches = [...this.items.values()].filter(item31 => item31.busy === "line");
-    for (const item29 of this.list) {
-      if (this.open(item29)) {
-        if (item29.raw) {
-          this.decode(item29);
+    const activeFetches = [...this.items.values()].filter(item30 => item30.busy === "line");
+    for (const item28 of this.list) {
+      if (this.open(item28)) {
+        if (item28.raw) {
+          this.decode(item28);
           continue;
         }
         if (activeFetches.length >= concurrentPieceFetches) {
-          const value4 = activeFetches.find(item31 => !this.list.includes(item31));
+          const value4 = activeFetches.find(item30 => !this.list.includes(item30));
           if (!value4) {
             continue;
           }
           value4.stop?.();
           activeFetches.splice(activeFetches.indexOf(value4), 1);
         }
-        activeFetches.push(item29);
-        this.fetch(item29);
+        activeFetches.push(item28);
+        this.fetch(item28);
       }
     }
     if (this.idle) {
-      for (const item30 of this.waiting.splice(0)) {
-        item30();
+      for (const item29 of this.waiting.splice(0)) {
+        item29();
       }
     }
   }
@@ -193,11 +193,11 @@ class MusicPieceCache {
     const {
       list: requestedEntries
     } = this;
-    for (const item29 of [...[...this.items.values()].filter(item30 => !requestedEntries.includes(item30)), ...requestedEntries.filter(item30 => !this.fits(item30)).reverse()]) {
+    for (const item28 of [...[...this.items.values()].filter(item29 => !requestedEntries.includes(item29)), ...requestedEntries.filter(item29 => !this.fits(item29)).reverse()]) {
       if (this.used + requiredBytes <= decodedMusicBudgetBytes) {
         return;
       }
-      item29.cut = null;
+      item28.cut = null;
     }
   }
 }

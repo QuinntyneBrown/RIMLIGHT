@@ -1,10 +1,11 @@
 // Title activation. See issues 018.
 
-import { MenuFocusLayer, focusHelper11, useGameUiContext } from './navigation/focus.js'
+import { MenuFocusLayer, useGameUiContext, useMenuStage } from './navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { normalizeRoomCode } from '../online/protocol/fields.js'
 import { jsx } from 'preact/jsx-runtime'
-import { ProgressLamps, RimlightWordmark } from './loading.js'
+import { RimlightWordmark } from './shared/wordmark.js'
+import { ProgressLamps } from './loading/progress.js'
 
 // Prefer the unfinished room over the normalized URL fragment on first activation and wait 1350 ms before resetting the stack to title, menu and Online for a room or pushing menu alone.
 function TitleScreen() {
@@ -15,7 +16,7 @@ function TitleScreen() {
   } = useGameUiContext();
   const [isLit2, setLit] = useState(false);
   const activatedRef = useRef(false);
-  focusHelper11("title", {
+  useMenuStage("title", {
     lit: isLit2
   });
   const activateTitle = () => {

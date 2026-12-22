@@ -11,7 +11,7 @@ import { measureTogether, measuredWidth, removeProbe } from './typography.js'
 import { cloudCanvas } from './paint.js'
 import { teamSpecials } from '../../catalog/lookups.js'
 import { brokenAnkles, dunks, jumpShots, tricks } from '../../catalog/moves.js'
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { overlapArea } from './layout.js'
 import { eventSeed, hasBlade } from './lines.js'
 import { athleteActions, attackSign, courtDimensions, matchPhases, teamOf } from '../../catalog/rules.js'
@@ -65,7 +65,7 @@ class CalloutDirector {
     this.slip = apply3(new SlipCard(value4, env));
     this.dot = apply3(new DotCard(value4, env));
     this.tape = apply3(new TapeCard(value4, env));
-    this.stacks = calloutStyles.map(item29 => apply3(new PosterCard(value5, env, item29)));
+    this.stacks = calloutStyles.map(item28 => apply3(new PosterCard(value5, env, item28)));
     this.looks = new PhraseRotation(this.stacks);
     this.stack = this.stacks[0];
     this.sign = apply3(new SignCard(value5, env));
@@ -166,65 +166,65 @@ class CalloutDirector {
       resetPhrases();
     }
     measureTogether(() => this.lookUp(context));
-    for (const item29 of this.env.team) {
-      cloudCanvas(item29);
+    for (const item28 of this.env.team) {
+      cloudCanvas(item28);
     }
   }
   lookUp(value4) {
     const {
       cfg
     } = value4;
-    const items = cfg.athletes.map((item41, index17) => athleteCaption(cfg, index17));
-    for (const item29 of items) {
-      measuredWidth(item29, 62);
-      for (const item30 of calloutPhrases.block.all) {
-        if (item30.t.includes("{a}")) {
-          measuredWidth(fillCallout(item30.t, {
-            a: item29
+    const items = cfg.athletes.map((item40, index17) => athleteCaption(cfg, index17));
+    for (const item28 of items) {
+      measuredWidth(item28, 62);
+      for (const item29 of calloutPhrases.block.all) {
+        if (item29.t.includes("{a}")) {
+          measuredWidth(fillCallout(item29.t, {
+            a: item28
           }), 88);
         }
       }
     }
-    for (const item31 of calloutPhrases.block.all) {
-      if (!item31.t.includes("{")) {
-        measuredWidth(item31.t, 88);
+    for (const item30 of calloutPhrases.block.all) {
+      if (!item30.t.includes("{")) {
+        measuredWidth(item30.t, 88);
       }
     }
-    for (const item32 of ankleCaptions.all) {
-      measuredWidth(item32.top, 125);
-      measuredWidth(item32.mid, 100, 700);
+    for (const item31 of ankleCaptions.all) {
+      measuredWidth(item31.top, 125);
+      measuredWidth(item31.mid, 100, 700);
     }
-    for (const item33 of [...calloutPhrases.perfect.all, ...calloutPhrases.cash.all]) {
-      measuredWidth(item33, 118);
+    for (const item32 of [...calloutPhrases.perfect.all, ...calloutPhrases.cash.all]) {
+      measuredWidth(item32, 118);
     }
-    for (const item34 of calloutPhrases.winMain.all) {
-      measuredWidth(item34, 125);
+    for (const item33 of calloutPhrases.winMain.all) {
+      measuredWidth(item33, 125);
     }
-    for (const item35 of [...calloutPhrases.steal.all, ...calloutPhrases.intercept.all]) {
-      measuredWidth(item35, 112);
+    for (const item34 of [...calloutPhrases.steal.all, ...calloutPhrases.intercept.all]) {
+      measuredWidth(item34, 112);
     }
-    for (const item36 of [...teamSpecials.map(entry => entry.name), "LIGHTS ON", "EARLY", "LATE", ...this.crews, ...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...calloutPhrases.clock.all, ...calloutPhrases.powerBack.all, ...calloutPhrases.gamePoint.all]) {
-      measuredWidth(item36, 62);
+    for (const item35 of [...teamSpecials.map(entry => entry.name), "LIGHTS ON", "EARLY", "LATE", ...this.crews, ...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...calloutPhrases.clock.all, ...calloutPhrases.powerBack.all, ...calloutPhrases.gamePoint.all]) {
+      measuredWidth(item35, 62);
     }
-    for (const item37 of [0, 1]) {
+    for (const item36 of [0, 1]) {
       const options2 = {
-        c: this.crews[item37],
-        o: this.crews[1 - item37]
+        c: this.crews[item36],
+        o: this.crews[1 - item36]
       };
-      for (const item38 of calloutPhrases.lead.all) {
-        measuredWidth(fillCallout(item38.t, options2), 62);
+      for (const item37 of calloutPhrases.lead.all) {
+        measuredWidth(fillCallout(item37.t, options2), 62);
       }
-      for (const item39 of calloutPhrases.run.all) {
+      for (const item38 of calloutPhrases.run.all) {
         for (let index16 = 6; index16 < 22; index16++) {
-          measuredWidth(fillCallout(item39, {
+          measuredWidth(fillCallout(item38, {
             ...options2,
             n: String(index16)
           }), 62);
         }
       }
     }
-    for (const item40 of new Set([...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...Object.values(finishPhrases).flatMap(value5 => value5.lines), ...this.crews].join(""))) {
-      measuredWidth(item40 === " " ? " " : item40, 62);
+    for (const item39 of new Set([...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...Object.values(finishPhrases).flatMap(value5 => value5.lines), ...this.crews].join(""))) {
+      measuredWidth(item39 === " " ? " " : item39, 62);
     }
     for (const trick of tricks) {
       measuredWidth(trick.name, 62);
@@ -257,25 +257,25 @@ class CalloutDirector {
       h: env2
     } = this.env;
     let result2 = 0;
-    for (const [item29, {
-      pos: item30,
-      fade: item31
+    for (const [item28, {
+      pos: item29,
+      fade: item30
     }] of this.pos) {
-      item29.play(item29 === this.lampOn ? {
+      item28.play(item28 === this.lampOn ? {
         ...collection,
         main: "LIGHTS ON",
         size: 0
-      } : dark && item29 === this.ribbon ? {
+      } : dark && item28 === this.ribbon ? {
         ...collection,
         size: 0
       } : collection);
-      item30.set(result2 % 4 * env / 4, (result2++ >> 2) * env2 / 4);
-      item31.set(dark ? "0.5" : "1");
+      item29.set(result2 % 4 * env / 4, (result2++ >> 2) * env2 / 4);
+      item30.set(dark ? "0.5" : "1");
     }
     this.chain.rehearse();
     return () => {
-      for (const item32 of this.pos.keys()) {
-        item32.stop();
+      for (const item31 of this.pos.keys()) {
+        item31.stop();
       }
       this.chain.reset();
       this.heap?.classList.add("is-shut");
@@ -285,7 +285,7 @@ class CalloutDirector {
     const {
       cfg
     } = value4;
-    const items = cfg.athletes.map((item35, index16) => athleteCaption(cfg, index16));
+    const items = cfg.athletes.map((item34, index16) => athleteCaption(cfg, index16));
     const items2 = [];
     const apply3 = (x, y, z = {}) => {
       for (const main of y) {
@@ -306,27 +306,27 @@ class CalloutDirector {
       side: 0
     });
     apply3(this.dot, ["EARLY", "LATE"]);
-    apply3(this.sign, calloutPhrases.block.all.flatMap(value6 => value6.t.includes("{a}") ? items.map(item35 => fillCallout(value6.t, {
-      a: item35
+    apply3(this.sign, calloutPhrases.block.all.flatMap(value6 => value6.t.includes("{a}") ? items.map(item34 => fillCallout(value6.t, {
+      a: item34
     })) : value6.t));
-    for (const item29 of ankleCaptions.all) {
-      apply3(this.paste, [item29.top], {
-        sub: item29.mid
+    for (const item28 of ankleCaptions.all) {
+      apply3(this.paste, [item28.top], {
+        sub: item28.mid
       });
     }
-    for (const item30 of items) {
+    for (const item29 of items) {
       apply3(this.paste, [ankleCaptions.all[0].top], {
-        a: item30,
-        b: item30
+        a: item29,
+        b: item29
       });
       apply3(this.label, [""], {
-        a: item30,
-        b: item30
+        a: item29,
+        b: item29
       });
     }
-    for (const item31 of calloutPhrases.winMain.all) {
+    for (const item30 of calloutPhrases.winMain.all) {
       apply3(this.winner, this.crews, {
-        a: item31
+        a: item30
       });
     }
     for (const stack of this.stacks) {
@@ -336,26 +336,26 @@ class CalloutDirector {
           size: dunk.tier
         });
       }
-      for (const item32 of calloutPhrases.seven.all) {
+      for (const item31 of calloutPhrases.seven.all) {
         apply3(stack, [""], {
-          lines: item32.split(" "),
+          lines: item31.split(" "),
           size: 4
         });
       }
     }
     measureTogether(() => {
-      for (const [item35, item36] of items2) {
-        item35.write(item36);
+      for (const [item34, item35] of items2) {
+        item34.write(item35);
       }
     });
     this.heap?.remove();
-    const value5 = this.heap = iconsHelper5("hud hud-heap", this.env.root.parentElement);
+    const value5 = this.heap = htmlElement("hud hud-heap", this.env.root.parentElement);
     const apply4 = value6 => {
       value5.append(value6.cloneNode(true));
     };
-    for (const [item33, item34] of items2) {
-      item33.write(item34);
-      apply4(item33.root);
+    for (const [item32, item33] of items2) {
+      item32.write(item33);
+      apply4(item32.root);
     }
     this.chain.letter(value4, apply4);
     value5.offsetWidth;
@@ -390,7 +390,7 @@ class CalloutDirector {
     removeProbe();
   }
   get idle() {
-    return !this.chain.active && !this.inbox.length && !this.heard.length && !this.held.length && calloutLanes.every(item29 => !this.lanes[item29].now && !this.lanes[item29].next && !this.lanes[item29].queue.length);
+    return !this.chain.active && !this.inbox.length && !this.heard.length && !this.held.length && calloutLanes.every(item28 => !this.lanes[item28].now && !this.lanes[item28].next && !this.lanes[item28].queue.length);
   }
   get loud() {
     return this.hush > 0;
@@ -1132,24 +1132,24 @@ class CalloutDirector {
     let result2 = value7[0][0];
     let result3 = value6[0];
     let result4 = 1;
-    for (const [item29, [item30, item31]] of value7.entries()) {
-      for (const [item32, item33] of value6.entries()) {
+    for (const [item28, [item29, item30]] of value7.entries()) {
+      for (const [item31, item32] of value6.entries()) {
         const point2 = {
-          x: item30,
-          y: item33,
+          x: item29,
+          y: item32,
           w: point.w,
           h: point.h
         };
-        if (item33 < 110 * env3 || item33 + point.h > env2 - 20 * env3 || item30 < 0 || item30 + point.w > env) {
+        if (item32 < 110 * env3 || item32 + point.h > env2 - 20 * env3 || item29 < 0 || item29 + point.w > env) {
           continue;
         }
-        const value9 = Math.abs((item30 + point.w / 2) / env - value8);
-        const value10 = this.field.cost(point2) + 26 * this.over(point2, second.star) + 8 * this.over(point2, second.other) + this.taken(point2, "banner", second.kind !== "seven") + (this.rimAt(point2, item30, 0, 0) ? 24 : 0) + item32 * .55 + (item29 > 1 ? .6 : 0) + (value9 < .3 && !second.centre ? 2.2 : 0);
+        const value9 = Math.abs((item29 + point.w / 2) / env - value8);
+        const value10 = this.field.cost(point2) + 26 * this.over(point2, second.star) + 8 * this.over(point2, second.other) + this.taken(point2, "banner", second.kind !== "seven") + (this.rimAt(point2, item29, 0, 0) ? 24 : 0) + item31 * .55 + (item28 > 1 ? .6 : 0) + (value9 < .3 && !second.centre ? 2.2 : 0);
         if (value10 < ratio) {
           ratio = value10;
-          result2 = item30;
-          result3 = item33;
-          result4 = item31 || (value8 < .5 ? 1 : -1);
+          result2 = item29;
+          result3 = item32;
+          result4 = item30 || (value8 < .5 ? 1 : -1);
         }
       }
     }
@@ -1176,14 +1176,14 @@ class CalloutDirector {
     const apply3 = value10 => [value10 > 0 ? point2.x + point2.w - point.x + 14 * env : point2.x - point.x - box.w - 14 * env, point2.y + point2.h - point.y - box.h];
     const value8 = job.low ? [apply3(value7), apply3(-value7), [-box.w / 2, point2.y + point2.h - point.y + 10 * env], [-box.w / 2, point2.y - point.y - box.h - 30 * env]] : [[value6 * .42, -box.h * .2], [-value6 * .42 - box.w, -box.h * .2], [-box.w / 2, -box.h - value6 * .5], [value6 * .5, value6 * .7], [-value6 * .5 - box.w, value6 * .7]];
     let ratio = 1 / 0;
-    for (const [item29, [item30, item31]] of value8.entries()) {
+    for (const [item28, [item29, item30]] of value8.entries()) {
       const point3 = this.clamp({
-        x: point.x + item30,
-        y: point.y + item31,
+        x: point.x + item29,
+        y: point.y + item30,
         w: box.w,
         h: box.h
       });
-      const value9 = field.cost(point3) + this.taken(point3, "near") + (job.low ? 20 * this.over(point3, value5) + 6 * this.over(point3, job.other) : 0) + item29 * .5 + Math.hypot(point3.x - point.x - item30, point3.y - point.y - item31) / (60 * env);
+      const value9 = field.cost(point3) + this.taken(point3, "near") + (job.low ? 20 * this.over(point3, value5) + 6 * this.over(point3, job.other) : 0) + item28 * .5 + Math.hypot(point3.x - point.x - item29, point3.y - point.y - item30) / (60 * env);
       if (value9 < ratio) {
         ratio = value9;
         value4.dx = point3.x - point.x;
@@ -1318,8 +1318,8 @@ class CalloutDirector {
       }
     }
     if (inbox.length) {
-      const index17 = inbox.findIndex(item30 => item30.job.kind === "lightson");
-      if (index17 >= 0 && [...inbox, ...held, ...this.inbox].some(item30 => contactActions.has(item30.job.kind))) {
+      const index17 = inbox.findIndex(item29 => item29.job.kind === "lightson");
+      if (index17 >= 0 && [...inbox, ...held, ...this.inbox].some(item29 => contactActions.has(item29.job.kind))) {
         const {
           id,
           job
@@ -1340,8 +1340,8 @@ class CalloutDirector {
     for (const calloutLane2 of calloutLanes) {
       const iterator = this.lanes[calloutLane2];
       iterator.rest = Math.max(0, iterator.rest - dt);
-      for (const item29 of iterator.queue) {
-        item29.age += dt;
+      for (const item28 of iterator.queue) {
+        item28.age += dt;
       }
       const now = iterator.now;
       if (now) {

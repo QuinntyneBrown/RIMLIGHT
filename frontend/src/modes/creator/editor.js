@@ -1,6 +1,6 @@
 // Editor history, validation and save controls. See issues 103, 104.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { rollAthlete, rollSection } from './draft/roll.js'
 import { customPlayerId } from '../locker/customs.js'
@@ -25,8 +25,8 @@ import { dunks, emotes, tricks } from '../../catalog/moves.js'
 import { MenuButton } from '../../ui/shared/controls.js'
 import { perks } from '../../catalog/roster.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
-import { FittedMenuText } from '../../ui/loading.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { FittedMenuText } from '../../ui/shared/fitted.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
 import { PerkPicker } from './perks.js'
 import { TextEntryDialog } from '../../ui/shared/entry.js'
 import { ConfirmDialog } from '../../ui/shared/confirmation.js'
@@ -61,7 +61,7 @@ function CreatorScreen(props) {
     }
   } : draft, [draft, previewStyle]);
   const region = previewRegion(section, field);
-  focusHelper11("select", {
+  useMenuStage("select", {
     focus: preview,
     at: region,
     clip: region === "face" ? "idle_ready" : "idle_cool",
@@ -494,7 +494,7 @@ function CreatorScreen(props) {
           class: "m-btn creator-luck",
           "aria-label": "Surprise me",
           onClick: surprise,
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: "dice"
           }), jsx("span", {
             children: "Surprise me"

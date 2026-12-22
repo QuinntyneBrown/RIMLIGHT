@@ -1,6 +1,6 @@
 // Locker tabs, close-up, copy and delete. See issues 102, 104.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useRef, useState } from 'preact/hooks'
 import { lockerSelection, lockerTabs } from './selection.js'
 import { TabStrip, cycleSelection } from '../../ui/shared/tabs.js'
@@ -12,7 +12,7 @@ import { Fragment } from 'preact'
 import { RosterWall, athleteFocusId, athleteIdFromFocus } from '../../ui/shared/roster-wall.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { MenuButton } from '../../ui/shared/controls.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
 import { AthleteSheet, NicknameCard } from '../../ui/shared/player.js'
 import { cssVariables } from '../../ui/shared/styles.js'
 import { athleteAccent } from '../../ui/shared/ratings.js'
@@ -81,7 +81,7 @@ function PeopleTab(props) {
   const [value3, setValue3] = useState(false);
   const focus = values.find(record => record.id === value) ?? values[0];
   const ref = useRef(null);
-  focusHelper11("select", {
+  useMenuStage("select", {
     focus,
     padL: 934,
     padR: 546,
@@ -138,7 +138,7 @@ function PeopleTab(props) {
             name: "creator",
             id: null
           }),
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: "plus"
           }), jsx("span", {
             children: off ? "No room left" : "Somebody new"

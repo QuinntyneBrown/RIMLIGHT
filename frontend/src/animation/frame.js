@@ -2,18 +2,31 @@
 
 import { AthleteMoveCache, AthleteShowcase, dribbleHelper83, getActionPoseVariants } from './dribble.js'
 import { PoseSolver, newLimbTarget } from './constraints.js'
-import { AthleteDribbleMixer, AthleteGestureController, AthleteMotionMatcher, SeededActionVariation, StyleController1, composeAthleteBasePose, styleHelper20, styleHelper31, styleHelper39 } from './style.js'
-import { BodyContactResponse, GaitController1, GaitController2, GazeController, OffBallPoseController, SecondaryPoseMotion, gaitHelper14, gaitHelper29 } from './gait.js'
+import { SeededActionVariation } from './variation.js'
+import { SecondaryPoseMotion } from './secondary.js'
+import { LandingResponse } from './landing.js'
+import { BodyContactResponse } from './contact-response.js'
+import { GazeController } from './gaze.js'
 import { captureHz, dampingFactor, decaySpring, freeWeight, lookWeight, mirrorPose, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisYaw, poseSize, signedAngle, spineYaw, toDegrees } from '../motion/decoder.js'
 import { BlockContactClock, channelLatency, footworkSpeedThreshold, handFree, handReaching, hipTiltResponse, hipYawResponse, motionResponse, plantedTurnScale, releaseSprings } from './parameters.js'
+import { OffBallPoseController } from './off-ball.js'
+import { AthleteDribbleMixer } from './dribbling/mixer.js'
+import { AthleteGestureController } from './gestures.js'
+import { AthleteMotionMatcher, createMotionQuery } from './matcher.js'
 import { Quaternion, Vector3 } from 'three'
-import { FootPlacementController, createFootPlacementInput } from './contacts.js'
+import { FootPlacementController } from './contacts.js'
+import { ActionChooser } from './selection.js'
+import { createFootPlacementInput } from './steps.js'
+import { PoseInertia } from './inertia.js'
 import { BodyController1 } from './body.js'
+import { createAnimationState, createMotionState } from './state.js'
 import { athleteActions, ballModes, courtDimensions, matchPhases } from '../catalog/rules.js'
 import { newBallSample } from './poses.js'
 import { dunkDecisionTime, tricks } from '../catalog/moves.js'
 import { approachWeight, estimateVelocity, mirrorAction, requestStride, updateLean, updateLocomotion } from './locomotion.js'
+import { mirrorCatchKey } from './receptions.js'
 import { getMotion } from '../motion/load.js'
+import { composeAthleteBasePose, gaitPitch } from './locomotion-pose.js'
 import { applyLanding, blendAction, limitVelocity, settlePose, unwindTurns } from './blending.js'
 import { applyRimSwing, reachRim, stretchBody } from './rim.js'
 import { aimAtBoard, aimBall, publishBall } from './ball.js'
@@ -32,7 +45,7 @@ class AthleteAnimator {
     this.rep = new AthleteMoveCache(value4);
     this.vary = new SeededActionVariation(definition.id);
     this.flow = new SecondaryPoseMotion(value4);
-    this.impact = new GaitController1(value4);
+    this.impact = new LandingResponse(value4);
     this.jostle = new BodyContactResponse(this.solver, definition);
     this.eyes = new GazeController(value4);
     for (let index16 = 0; index16 < poseSize; index16++) {
@@ -62,7 +75,7 @@ class AthleteAnimator {
   style;
   solver;
   feet = new FootPlacementController();
-  cast = new StyleController1();
+  cast = new ActionChooser();
   guard;
   dribble;
   places = new Float64Array(8);
@@ -71,20 +84,20 @@ class AthleteAnimator {
   contacts;
   tape;
   forced = null;
-  ask = styleHelper20();
+  ask = createMotionQuery();
   wish = createFootPlacementInput();
   show;
   rep;
   vary;
   flow;
   impact;
-  weight = new GaitController2();
+  weight = new PoseInertia();
   halt = new BodyController1();
   jostle;
   loose = [true, true];
   eyes;
-  m = gaitHelper29();
-  now = styleHelper39();
+  m = createAnimationState();
+  now = createMotionState();
   steps = null;
   path = null;
   authored = null;
@@ -354,7 +367,7 @@ class AthleteAnimator {
     now.caught = athlete.sinceCatch;
     now.held = this.m.hold;
     now.to = athlete.act === athleteActions.Pass && context.mate && context.mate.dist < 99 ? context.ball.to === context.mate.id ? context.mate.dist : Math.max(context.mate.dist, 9) : 0;
-    now.met = athlete.act === athleteActions.Catch ? this.def.hand === "L" !== value5 ? gaitHelper14(this.guard.met) : this.guard.met : "";
+    now.met = athlete.act === athleteActions.Catch ? this.def.hand === "L" !== value5 ? mirrorCatchKey(this.guard.met) : this.guard.met : "";
     now.after = !this.fresh && athlete2.act !== athleteActions.None && athlete2.move ? athlete2.move.clip.name : "";
     now.chain = athlete.chain;
     now.tired = motionSmoothstep(.3, .05, athlete.turbo);
@@ -472,7 +485,7 @@ class AthleteAnimator {
     if (athlete2.on) {
       updateLean(this, value8 ? -1 : 1);
     }
-    const value22 = athlete2.on && !athlete2.acts ? Math.max(0, styleHelper31(value4.pace, this.style) - athlete2.bows) * value4.gait * motionLerp(.35, 1, motionSmoothstep(.3, .7, value4.alert)) * (1 - .55 * value4.back) * (1 - value4.stance) * (1 - .5 * value4.hype) * (1 - .3 * value4.down) : 0;
+    const value22 = athlete2.on && !athlete2.acts ? Math.max(0, gaitPitch(value4.pace, this.style) - athlete2.bows) * value4.gait * motionLerp(.35, 1, motionSmoothstep(.3, .7, value4.alert)) * (1 - .55 * value4.back) * (1 - value4.stance) * (1 - .5 * value4.hype) * (1 - .3 * value4.down) : 0;
     value4.lift = approachWeight(this, value4.lift, value22, 8, value52);
     value4.own = approachWeight(this, value4.own, athlete2.on && !athlete2.acts ? motionSmoothstep(3.2, 5.6, value4.pace) * (1 - value4.stance) * (1 - value4.back) : 0, 7, value52);
     composeAthleteBasePose(this.raw, value4, this.style, this);
@@ -685,9 +698,9 @@ class AthleteAnimator {
         return move.face;
       }
       let result2 = move.face[0][1];
-      for (const item29 of move.face) {
-        if (time >= item29[0]) {
-          result2 = item29[1];
+      for (const item28 of move.face) {
+        if (time >= item28[0]) {
+          result2 = item28[1];
         }
       }
       return result2;

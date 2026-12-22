@@ -389,7 +389,7 @@ class RumbleMixer {
     if (!vibrationSettings.enabled) {
       return this.stop(gamepad);
     }
-    this.effects = this.effects.filter(item29 => item29.until > nowMs + 4);
+    this.effects = this.effects.filter(item28 => item28.until > nowMs + 4);
     const mix = {
       strong: 0,
       weak: 0,
@@ -574,10 +574,10 @@ let DeviceState = class {
   users = new Map();
   bind(first, second) {
     this.users.clear();
-    this.combos = createActionState(value4 => first[value4].filter(item30 => !(isDirectional(value4) && stickDirections.includes(item30))).map(chordParts));
+    this.combos = createActionState(value4 => first[value4].filter(item29 => !(isDirectional(value4) && stickDirections.includes(item29))).map(chordParts));
     for (const bindingAction of bindingActions) {
-      for (const item29 of new Set(this.combos[bindingAction].flat())) {
-        this.users.set(item29, [...(this.users.get(item29) ?? noBindings), bindingAction]);
+      for (const item28 of new Set(this.combos[bindingAction].flat())) {
+        this.users.set(item28, [...(this.users.get(item28) ?? noBindings), bindingAction]);
       }
       this.latch[bindingAction].set(this.level(bindingAction), second);
     }
@@ -596,22 +596,22 @@ let DeviceState = class {
   }
   tap(first, second) {
     const value4 = this.users.get(first) ?? noBindings;
-    for (const item29 of value4) {
-      this.latch[item29].tap(second);
+    for (const item28 of value4) {
+      this.latch[item28].tap(second);
     }
     return value4;
   }
   unrelease(first, second) {
     this.held.set(first, false);
-    for (const item29 of this.users.get(first) ?? noBindings) {
-      if (this.level(item29) && !this.latch[item29].down) {
-        this.latch[item29].undo(second);
+    for (const item28 of this.users.get(first) ?? noBindings) {
+      if (this.level(item28) && !this.latch[item28].down) {
+        this.latch[item28].undo(second);
       }
     }
   }
   mute(value4) {
-    for (const item29 of this.held.keys()) {
-      this.held.set(item29, true);
+    for (const item28 of this.held.keys()) {
+      this.held.set(item28, true);
     }
     this.restart(value5 => continuousActions.has(value5) && this.level(value5), value4);
   }
@@ -629,16 +629,16 @@ let DeviceState = class {
   refresh(first, second) {
     const value4 = this.users.get(first);
     if (value4) {
-      return value4.filter(item29 => {
-        const down = this.latch[item29].down;
-        this.latch[item29].set(this.level(item29), second);
-        return !down && this.latch[item29].down;
+      return value4.filter(item28 => {
+        const down = this.latch[item28].down;
+        this.latch[item28].set(this.level(item28), second);
+        return !down && this.latch[item28].down;
       });
     }
     return noBindings;
   }
   level(value4) {
-    return this.combos[value4].some(item29 => item29.every(item30 => this.held.has(item30) && (continuousActions.has(value4) || !this.held.get(item30))));
+    return this.combos[value4].some(item28 => item28.every(item29 => this.held.has(item29) && (continuousActions.has(value4) || !this.held.get(item29))));
   }
 };
 const padCodes = [...Array.from({
@@ -717,7 +717,7 @@ class GamepadState extends DeviceState {
     super.bind(bindings, nowMs);
     this.sticks = stickRoles(bindings);
     for (const directionAction of directionActions) {
-      this.ways[directionAction] = bindings[directionAction].filter(item29 => stickDirections.includes(item29));
+      this.ways[directionAction] = bindings[directionAction].filter(item28 => stickDirections.includes(item28));
     }
   }
   mute(nowMs) {
@@ -728,8 +728,8 @@ class GamepadState extends DeviceState {
     super.clear(nowMs);
     this.still();
     this.frozen.L = this.frozen.R = true;
-    for (const item29 of [this.shaped.L, this.shaped.R, this.aim]) {
-      item29.x = item29.y = 0;
+    for (const item28 of [this.shaped.L, this.shaped.R, this.aim]) {
+      item28.x = item28.y = 0;
     }
   }
   still() {

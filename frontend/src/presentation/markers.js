@@ -258,7 +258,7 @@ class PlayerMarkers {
     this.geo.setAttribute("position", geometry.getAttribute("position"));
     this.buffer = new InstancedInterleavedBuffer(this.data, markerStride, 1);
     this.buffer.setUsage(DynamicDrawUsage);
-    ["iA", "iB", "iC", "iD", "iE"].forEach((item29, index17) => this.geo.setAttribute(item29, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    ["iA", "iB", "iC", "iD", "iE"].forEach((item28, index17) => this.geo.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geo.instanceCount = 0;
     this.mesh = new Mesh(this.geo, effectMaterial(markerVertex, markerFragment, {
       tLabels: {

@@ -1,6 +1,6 @@
 // Online entry, lobby and spectator controls. See issues 112, 115.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from '../../navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage, useRoomClient } from '../../navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
 import { getRoomReloadAction } from '../directory/screen.js'
@@ -9,10 +9,11 @@ import { canShareRoom, shareLink } from '../../../online/invites.js'
 import { roomLimits } from '../../../online/protocol/fields.js'
 import { classNames } from '../../shared/styles.js'
 import { AthletePortrait } from '../../shared/athletes.js'
-import { iconsHelper1 } from '../../icons.js'
-import { FittedMenuText, loadingHelper1, loadingHelper2 } from '../../loading.js'
+import { MenuIcon } from '../../shared/icons.js'
+import { FittedMenuText } from '../../shared/fitted.js'
 import { Fragment } from 'preact'
 import { teamLabels } from '../../../presentation/teams.js'
+import { CourtBackdrop, RandomCourtPreview } from '../../shared/court-preview.js'
 import { MenuSlab } from '../../shared/slab.js'
 import { RulesPanel, describeRules } from '../../../modes/pickup/rules-panel.js'
 import { AthletePicker } from '../../shared/picker.js'
@@ -45,7 +46,7 @@ function LobbyScreen() {
     lastRoomCodeRef.current = lobby.code;
   }
   const displayedCourt = app.courts.find(record => record.id === (lobby?.phase === "starting" ? lobby.nextCourt ?? lobby.court : lobby?.court)) ?? null;
-  focusHelper11("court", {
+  useMenuStage("court", {
     court: displayedCourt?.id ?? app.courts[0].id,
     cast: lobby?.seats.map(value2 => app.character(value2.athlete))
   });
@@ -338,7 +339,7 @@ function LobbyScreen() {
         c: lobbyAthlete
       }), jsx("span", {
         class: "plate-who",
-        children: [matches ? entry.name : entry.kind === "cpu" ? "CPU" : "Open spot", matches && entry.peer === lobby.hostId && jsx(iconsHelper1, {
+        children: [matches ? entry.name : entry.kind === "cpu" ? "CPU" : "Open spot", matches && entry.peer === lobby.hostId && jsx(MenuIcon, {
           n: "crown"
         }), matches && jsx("small", {
           children: entry.away ? "lost the line" : `${entry.ping} ms`
@@ -389,9 +390,9 @@ function LobbyScreen() {
       onBack: leaveRoom,
       onFocus: setFocusedId,
       raw: tryAddLocalDevice,
-      children: [displayedCourt ? jsx(loadingHelper1, {
+      children: [displayedCourt ? jsx(CourtBackdrop, {
         c: displayedCourt
-      }) : jsx(loadingHelper2, {}), jsx("div", {
+      }) : jsx(RandomCourtPreview, {}), jsx("div", {
         class: "lobby-shade"
       }), jsx(MenuSlab, {
         side: "l",
@@ -428,7 +429,7 @@ function LobbyScreen() {
             children: lobby.code
           }), jsx("span", {
             class: classNames("lobby-invite", inviteCopied && "did"),
-            children: [jsx(iconsHelper1, {
+            children: [jsx(MenuIcon, {
               n: inviteCopied ? "check" : "plus"
             }), inviteCopied ? "Link copied" : "Invite a friend"]
           })]
@@ -436,7 +437,7 @@ function LobbyScreen() {
           t: "public",
           on: !lobby.isPublic
         }), jsx(Fragment, {
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: lobby.isPublic ? "eye" : "lock"
           }), lobby.isPublic ? "Anybody can walk in" : canShareRoom(roomClient.backend) ? "Friends only. The link brings them here" : "Friends only. They need this page and the code"]
         })), countdownSeconds2 > 0 && jsx("strong", {
@@ -474,7 +475,7 @@ function LobbyScreen() {
           }, entry.id))
         }), lobby.watchers.length > 0 && jsx("p", {
           class: "lobby-watch",
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: "eye"
           }), formatSpectatorSummary(lobby.watchers.map(entry => entry.name))]
         }), jsx("div", {
@@ -593,7 +594,7 @@ function LobbyScreen() {
             onClick: () => setDialog({
               k: "type"
             }),
-            children: [jsx(iconsHelper1, {
+            children: [jsx(MenuIcon, {
               n: "keyboard"
             }), "Your own words"]
           })]

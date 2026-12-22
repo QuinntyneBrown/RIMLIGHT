@@ -6,11 +6,11 @@ import { inputButtons, matchPhases } from '../catalog/rules.js'
 import { actionGlyph } from '../ui/hud/glyphs.js'
 
 function advanceMatch(app, match, dt) {
-  for (const item29 of app.input.takeSystemEvents()) {
-    if (item29.action === "pause" && !match.paused && !match.reported) {
+  for (const item28 of app.input.takeSystemEvents()) {
+    if (item28.action === "pause" && !match.paused && !match.reported) {
       app.pause(true);
-    } else if (item29.action === "camera" && !match.paused) {
-      const cameraChoice = cameraChoices[(cameraChoices.findIndex(item32 => item32.v === app.profile.settings.camera) + 1) % cameraChoices.length];
+    } else if (item28.action === "camera" && !match.paused) {
+      const cameraChoice = cameraChoices[(cameraChoices.findIndex(item31 => item31.v === app.profile.settings.camera) + 1) % cameraChoices.length];
       app.updateSettings({
         camera: cameraChoice.v
       });
@@ -28,21 +28,21 @@ function advanceMatch(app, match, dt) {
   const value5 = match.view.replaying ? emptyEvents : value4;
   match.view.setLocal(app.localAthletes(match.session));
   const value6 = match.view.frame(match.paused && !match.session.online ? 0 : dt, app.time, match.session.view, value5, !match.session.online);
-  for (const item30 of value6) {
-    app.audio.onEvent(item30);
+  for (const item29 of value6) {
+    app.audio.onEvent(item29);
     if (!match.view.replaying) {
-      app.ui.onEvent(item30, match.view);
-      app.rumble(match, item30);
+      app.ui.onEvent(item29, match.view);
+      app.rumble(match, item29);
     }
   }
-  for (const item31 of match.view.beats.list) {
-    app.audio.onBeat?.(item31, match.view.localAthletes.includes(item31.a));
+  for (const item30 of match.view.beats.list) {
+    app.audio.onBeat?.(item30, match.view.localAthletes.includes(item30.a));
     if (!match.view.replaying) {
-      if (item31.type === "down") {
-        app.thud(match, item31.a, 1, .4, 170);
+      if (item30.type === "down") {
+        app.thud(match, item30.a, 1, .4, 170);
       } else {
-        if (item31.type === "dash") {
-          app.thud(match, item31.a, .1, .4 * item31.v, 70);
+        if (item30.type === "dash") {
+          app.thud(match, item30.a, .1, .4 * item30.v, 70);
         }
       }
     }
@@ -92,7 +92,7 @@ function showReplayLabel(app, visible) {
   }
 }
 function anySeatPressed(app, match, buttons) {
-  const value4 = match.session.localSlots.some((item29, index16) => {
+  const value4 = match.session.localSlots.some((item28, index16) => {
     app.ctx.cursor = null;
     app.ctx.ago = 0;
     return (app.input.sample(app.deviceFor(match, index16), app.ctx).buttons & buttons) !== 0;

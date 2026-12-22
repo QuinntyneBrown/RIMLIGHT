@@ -1,6 +1,6 @@
 // Imports, material and geometry utilities, batching and placement. See issues 042.
 
-import { stageHelper1, stageHelper2 } from '../../presentation/stage.js'
+import { createNeonMaterial, createStageMaterial } from '../../presentation/studio-materials.js'
 import { appendChunk, bumpMappingGLSL, latticeNoiseGLSL, latticeUniforms, modifyShader, prependChunk } from '../../render/geometry.js'
 import { sharedSceneUniforms } from '../../render/graphics.js'
 import { BackSide, Box3, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Euler, FrontSide, InstancedMesh, InterleavedBuffer, InterleavedBufferAttribute, Matrix3, Matrix4, Mesh, MeshDepthMaterial, Quaternion, ShaderLib, ShapeUtils, Sphere, Vector2, Vector3 } from 'three'
@@ -79,7 +79,7 @@ function patchSurfaceShader(shader, pattern) {
 }
 // Extend a standard material with shared lighting and surface uniforms, key the shader by enabled features and decode square-root lamp RGB and linear occlusion from aLamp when baked.
 function makeSurfaceMaterial(options = {}) {
-  const material = stageHelper1({
+  const material = createStageMaterial({
     paint: .35,
     vertexColors: options.baked ?? true,
     ...options
@@ -215,7 +215,7 @@ const glowModes = {
 // Force a single pass for additive glow and optionally read effect mode, phase, blackout survival and team tint from the four aFx components.
 function makeGlowMaterial(options = {}) {
   const useVertexEffects = options.fx ?? true;
-  const material = stageHelper2({
+  const material = createNeonMaterial({
     vertexColors: useVertexEffects,
     survives: 1,
     ...options

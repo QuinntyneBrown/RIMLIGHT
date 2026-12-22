@@ -1,6 +1,6 @@
 // HUD elements, team score and marker positions. See issues 092.
 
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 
 const scriptFace = "400 100px 'Sedgwick Ave Display'";
 const labelFace = "700 100px 'Archivo Variable'";
@@ -111,7 +111,7 @@ const styleProbe = (probe, [textContent, value, value2]) => {
   probe.textContent = textContent;
 };
 const makeProbe = () => {
-  const value = iconsHelper5("co-probe", document.body);
+  const value = htmlElement("co-probe", document.body);
   value.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none";
   return value;
 };
@@ -127,7 +127,7 @@ function measuredWidth(text, size, weight = 900, script = false) {
       measureBatch.set(text2, items);
       return 1;
     }
-    measureHost ??= iconsHelper5("", makeProbe());
+    measureHost ??= htmlElement("", makeProbe());
     styleProbe(measureHost, items);
     result = measureHost.offsetWidth / 100;
     labelCache.set(text2, result);
@@ -151,7 +151,7 @@ function measureTogether(measure) {
   }
   const probe = makeProbe();
   const items = [...lookup].map(([item3, item4]) => {
-    const value = iconsHelper5("", probe);
+    const value = htmlElement("", probe);
     styleProbe(value, item4);
     return [item3, value];
   });

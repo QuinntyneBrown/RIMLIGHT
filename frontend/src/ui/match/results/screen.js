@@ -259,13 +259,13 @@ class ResultsController {
       app
     } = this.env;
     const final = {
-      stats: finalState.stats.map(item29 => ({
-        ...item29
+      stats: finalState.stats.map(item28 => ({
+        ...item28
       })),
       score: [finalState.score[0], finalState.score[1]],
       winner: finalState.winner === 1 ? 1 : 0
     };
-    const seen = new Set(localSlots.map(item29 => cfg.slots[item29]?.team));
+    const seen = new Set(localSlots.map(item28 => cfg.slots[item28]?.team));
     const value4 = (cfg.seed ^ final.score[0] * 64 + final.score[1]) >>> 0;
     const value5 = hasBlade(cfg.athletes);
     const say = closingLine(seen.size !== 1 ? "even" : seen.has(final.winner) ? "won" : "lost", value4, value5);
@@ -313,13 +313,13 @@ class ResultsController {
     const {
       cfg
     } = scene;
-    const stats = scene.view.stats.map((item29, index16) => Object.fromEntries(Object.keys(item29).map((item30, index17) => [item30, 1 + (index16 + index17) % 5])));
-    const moments = [0, 1, 2].map(item29 => ({
-      kind: String(item29),
+    const stats = scene.view.stats.map((item28, index16) => Object.fromEntries(Object.keys(item28).map((item29, index17) => [item29, 1 + (index16 + index17) % 5])));
+    const moments = [0, 1, 2].map(item28 => ({
+      kind: String(item28),
       w: 0,
       team: winner,
       text: [{
-        name: athleteCaption(cfg, item29)
+        name: athleteCaption(cfg, item28)
       }, " ended it."],
       at: [9, 11],
       t: 1

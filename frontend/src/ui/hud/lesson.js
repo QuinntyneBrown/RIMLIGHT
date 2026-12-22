@@ -1,7 +1,7 @@
 // Speech and HUD coordination. See issues 093, 092.
 
 import { actionGlyph, moveGlyph } from './glyphs.js'
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 
 let tutorialApp = null;
 let tutorialRoot = null;
@@ -39,10 +39,10 @@ function showLessonPrompt(lesson) {
   if (!tutorialRoot) {
     return;
   }
-  if (!(tutorialCard && tutorialLesson2 && tutorialLesson2.title === lesson.title && tutorialLesson2.text === lesson.text) && (dismissLesson(), tutorialCard = iconsHelper5(`tk tk-${lesson.tone ?? "hot"}`, tutorialRoot), iconsHelper5("tk-title", tutorialCard, "div", lesson.title), lesson.text && iconsHelper5("tk-text", tutorialCard, "div", lesson.text), lesson.actions?.length && (iconsHelper5("tk-keys", tutorialCard).innerHTML = actionChords(lesson)), lesson.progress)) {
-    const value = iconsHelper5("tk-prog", tutorialCard);
+  if (!(tutorialCard && tutorialLesson2 && tutorialLesson2.title === lesson.title && tutorialLesson2.text === lesson.text) && (dismissLesson(), tutorialCard = htmlElement(`tk tk-${lesson.tone ?? "hot"}`, tutorialRoot), htmlElement("tk-title", tutorialCard, "div", lesson.title), lesson.text && htmlElement("tk-text", tutorialCard, "div", lesson.text), lesson.actions?.length && (htmlElement("tk-keys", tutorialCard).innerHTML = actionChords(lesson)), lesson.progress)) {
+    const value = htmlElement("tk-prog", tutorialCard);
     for (let index = 0; index < lesson.progress.total; index++) {
-      iconsHelper5("", value, "i");
+      htmlElement("", value, "i");
     }
   }
   const progress = lesson.progress;

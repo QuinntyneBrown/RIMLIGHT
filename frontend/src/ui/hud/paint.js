@@ -1,6 +1,6 @@
 // Callout templates, labels and scheduling. See issues 093.
 
-import { iconsHelper5, iconsHelper6 } from '../icons.js'
+import { htmlElement, svgElement } from '../shared/elements.js'
 import { measuredWidth } from './typography.js'
 
 const cloudWidth = 440;
@@ -48,7 +48,7 @@ class PaintCloud {
   node;
   color = "";
   constructor(value4) {
-    this.node = iconsHelper5("pt-cloud", value4, "canvas");
+    this.node = htmlElement("pt-cloud", value4, "canvas");
     this.node.width = cloudWidth;
     this.node.height = cloudHeight;
   }
@@ -104,20 +104,20 @@ class PaintDrips {
   count = 0;
   constructor(first, second = 5) {
     for (let index16 = 0; index16 < second; index16++) {
-      const node = iconsHelper5("pt-drip", first, "i");
+      const node = htmlElement("pt-drip", first, "i");
       this.all.push({
         node,
-        bar: iconsHelper5("", node, "b")
+        bar: htmlElement("", node, "b")
       });
     }
   }
   set(values2, value4, value5, value6, value7 = 0, value8 = 0) {
     const items = [];
     let result2 = 0;
-    for (const item29 of values2) {
-      const value9 = measuredWidth(item29 === " " ? " " : item29, value4);
-      for (const item30 of dripOffsets[item29] ?? []) {
-        items.push(result2 + value9 * item30);
+    for (const item28 of values2) {
+      const value9 = measuredWidth(item28 === " " ? " " : item28, value4);
+      for (const item29 of dripOffsets[item28] ?? []) {
+        items.push(result2 + value9 * item29);
       }
       result2 += value9;
     }
@@ -129,22 +129,22 @@ class PaintDrips {
     let result4 = -9;
     this.count = 0;
     const maxValue = Math.max(.24, result2 / (this.all.length + 1.5));
-    for (const item31 of items) {
+    for (const item30 of items) {
       if (this.count === this.all.length) {
         break;
       }
-      if (item31 - result4 < maxValue || item31 * value5 > value7 && item31 * value5 < value8 || apply3() < .2) {
+      if (item30 - result4 < maxValue || item30 * value5 > value7 && item30 * value5 < value8 || apply3() < .2) {
         continue;
       }
-      result4 = item31;
+      result4 = item30;
       const {
         node
       } = this.all[this.count++];
-      node.style.cssText = `left:${item31.toFixed(3)}em;--l:${(value6 * (.35 + apply3() * .65)).toFixed(1)};--b:${((.042 + apply3() * .03) * value5).toFixed(1)}`;
+      node.style.cssText = `left:${item30.toFixed(3)}em;--l:${(value6 * (.35 + apply3() * .65)).toFixed(1)};--b:${((.042 + apply3() * .03) * value5).toFixed(1)}`;
     }
-    this.all.forEach((item32, index16) => {
+    this.all.forEach((item31, index16) => {
       if (index16 >= this.count) {
-        item32.node.style.cssText = "display:none";
+        item31.node.style.cssText = "display:none";
       }
     });
   }
@@ -194,19 +194,19 @@ class BrushStroke {
   constructor(x, mark, z) {
     this.mark = mark;
     const brushStroke = brushStrokes[mark];
-    this.node = iconsHelper6("svg", {
+    this.node = svgElement("svg", {
       viewBox: `0 0 ${brushStroke.w} ${brushStroke.h}`,
       class: `pt-mark ${z}`,
       ...(mark === "under" || mark === "strike" || mark === "swoosh" ? {
         preserveAspectRatio: "none"
       } : {})
     }, x);
-    for (const item29 of ["pt-ink", "pt-ln"]) {
-      for (const item30 of brushStroke.d) {
-        this.lines.push(iconsHelper6("path", {
-          d: item30,
+    for (const item28 of ["pt-ink", "pt-ln"]) {
+      for (const item29 of brushStroke.d) {
+        this.lines.push(svgElement("path", {
+          d: item29,
           pathLength: 1,
-          class: item29
+          class: item28
         }, this.node));
       }
     }
@@ -215,7 +215,7 @@ class BrushStroke {
   lines = [];
   draw(callback, y, z = .12) {
     const ratio = this.lines.length / 2;
-    this.lines.forEach((item29, index16) => callback(item29, [{
+    this.lines.forEach((item28, index16) => callback(item28, [{
       strokeDashoffset: 1.02
     }, {
       strokeDashoffset: 0
@@ -232,7 +232,7 @@ function paintText(element, second) {
     element.textContent = "";
     second.split("~").forEach((item, index) => {
       if (item) {
-        element.append(index % 2 ? iconsHelper5("pt-no", null, "s", item) : item);
+        element.append(index % 2 ? htmlElement("pt-no", null, "s", item) : item);
       }
     });
   }

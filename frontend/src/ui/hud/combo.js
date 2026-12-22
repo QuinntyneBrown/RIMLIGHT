@@ -1,6 +1,6 @@
 // Callout templates, labels and scheduling. See issues 093.
 
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { ScreenTransform, Visibility } from './dom.js'
 import { perks } from '../../catalog/roster.js'
 import { tricks } from '../../catalog/moves.js'
@@ -20,17 +20,17 @@ class ComboCard {
   constructor(x, env, field) {
     this.env = env;
     this.field = field;
-    this.root = iconsHelper5("ch", x);
+    this.root = htmlElement("ch", x);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
-    this.mult = iconsHelper5("ch-mult rl-tag co-ink", this.root);
-    const value4 = iconsHelper5("ch-list", this.root);
+    this.mult = htmlElement("ch-mult rl-tag co-ink", this.root);
+    const value4 = htmlElement("ch-list", this.root);
     for (let index16 = 0; index16 < trickRows; index16++) {
-      const node = iconsHelper5("ch-row", value4);
+      const node = htmlElement("ch-row", value4);
       this.rows.push({
         node,
-        text: iconsHelper5("ch-name co-ink", node)
+        text: htmlElement("ch-name co-ink", node)
       });
     }
   }
@@ -76,9 +76,9 @@ class ComboCard {
   }
   letter(context, callback) {
     this.who = 0;
-    for (const item29 of new Set(context.cfg.athletes.map((item30, index16) => this.step(context, index16)))) {
+    for (const item28 of new Set(context.cfg.athletes.map((item29, index16) => this.step(context, index16)))) {
       for (this.links = 2; this.links <= longChain; this.links++) {
-        this.factor = Math.min(maximumMultiplier, 1 + item29 * (this.links - 1));
+        this.factor = Math.min(maximumMultiplier, 1 + item28 * (this.links - 1));
         this.write(true);
         callback(this.root);
       }
@@ -168,13 +168,13 @@ class ComboCard {
     this.root.style.setProperty("--c-soft", `var(--t${value5}-soft)`);
     this.root.style.setProperty("--k", chainScale(this.factor < 1 ? 1 : this.links).toFixed(3));
     this.root.style.setProperty("--n", String(this.loud ? maximumChainScale : 1));
-    this.rows.forEach((item29, index16) => {
+    this.rows.forEach((item28, index16) => {
       const value7 = this.names[index16] ?? "";
-      if (item29.text.dataset.t !== value7) {
-        item29.text.dataset.t = value7;
-        item29.text.textContent = value7;
+      if (item28.text.dataset.t !== value7) {
+        item28.text.dataset.t = value7;
+        item28.text.textContent = value7;
       }
-      item29.node.style.visibility = value7 ? "visible" : "hidden";
+      item28.node.style.visibility = value7 ? "visible" : "hidden";
     });
     const value6 = this.links >= 2 || this.factor < 1 ? `×${this.factor.toFixed(2).replace(/0$/, "").replace(/\.0?$/, "")}` : "";
     if (this.mult.dataset.t !== value6) {
@@ -193,7 +193,7 @@ class ComboCard {
         duration: 130,
         easing: "cubic-bezier(.12,.86,.24,1)"
       });
-      this.rows.slice(1).forEach(item29 => item29.node.animate([{
+      this.rows.slice(1).forEach(item28 => item28.node.animate([{
         transform: "translateY(70%)"
       }, {
         transform: "none"
@@ -218,7 +218,7 @@ class ComboCard {
     if (!(!this.active || this.gone > 0)) {
       this.gone = .24;
       if (!this.env.calm) {
-        this.root.firstElementChild.parentElement.querySelectorAll(".ch-list,.ch-mult").forEach(item29 => item29.animate(value4 ? [{
+        this.root.firstElementChild.parentElement.querySelectorAll(".ch-list,.ch-mult").forEach(item28 => item28.animate(value4 ? [{
           transform: "none"
         }, {
           transform: "translateY(-60%) scale(.7)"
@@ -245,7 +245,7 @@ class ComboCard {
       if (this.gone <= 0) {
         this.root.getAnimations({
           subtree: true
-        }).forEach(item29 => item29.cancel());
+        }).forEach(item28 => item28.cancel());
         this.vis.set(0);
         this.age = 9;
         this.fresh = true;
@@ -283,7 +283,7 @@ class ComboCard {
     } = this;
     const value7 = 62 * chainScale(this.links) * value5;
     const value8 = (loud ? maximumChainScale : 1) * value5;
-    const maxValue = Math.max(Math.max(...this.names.map(item29 => measuredWidth(item29, 62))) * 38 * (loud ? 1.1 : 1.42) * value8, loud ? value7 * 2.6 : 0);
+    const maxValue = Math.max(Math.max(...this.names.map(item28 => measuredWidth(item28, 62))) * 38 * (loud ? 1.1 : 1.42) * value8, loud ? value7 * 2.6 : 0);
     const value9 = y.view.athletes[who].slot >= 0 ? 136 * value5 : 92 * value5;
     const apply3 = (first, second) => second ? [point.x + first * value4 * .24, point.y - value4 * .46 - value9 - (value8 - value5) * 90] : loud ? [point.x + first * (value4 * 1.15 + 26 * value5), point.y + value4 * .5] : [point.x + first * (value4 * .52 + 12 * value5), point.y + value4 * .24];
     const value10 = Math.abs(value6) < .6 ? this.side : value6 >= 0 ? -1 : 1;

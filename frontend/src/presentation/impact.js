@@ -267,8 +267,8 @@ class ScreenImpact {
     }
   }
   clear() {
-    for (const item29 of [this.blur, this.split, this.white, this.lines, this.grey]) {
-      item29.v = 0;
+    for (const item28 of [this.blur, this.split, this.white, this.lines, this.grey]) {
+      item28.v = 0;
     }
     this.trauma = 0;
     this.planN = 0;

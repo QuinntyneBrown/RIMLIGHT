@@ -1,6 +1,6 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
 import { CityCanvas } from './map/canvas.js'
@@ -14,7 +14,7 @@ function CityEnding() {
   const app = useGameApp();
   const circuit = app.profile.circuit;
   const [value, setValue] = useState(0);
-  focusHelper11("none");
+  useMenuStage("none");
   const values = circuit.active.map(item => app.character(item).nick);
   const apply = () => {
     if (value < 2) {

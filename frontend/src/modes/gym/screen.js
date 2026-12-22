@@ -1,6 +1,6 @@
 // Moves guide and gym selectors. See issues 105.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useState } from 'preact/hooks'
 import { launchPractice, practiceTeams } from './practice.js'
 import { launchLesson, lessonCast } from './lesson.js'
@@ -9,7 +9,7 @@ import { jsx } from 'preact/jsx-runtime'
 import { Fragment } from 'preact'
 import { WordMenu } from '../../ui/shared/words.js'
 import { classNames, cssVariables } from '../../ui/shared/styles.js'
-import { loadingHelper1 } from '../../ui/loading.js'
+import { CourtBackdrop } from '../../ui/shared/court-preview.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { MenuButton } from '../../ui/shared/controls.js'
 import { athleteAccent } from '../../ui/shared/ratings.js'
@@ -40,7 +40,7 @@ function OpenGym() {
   const [value5, onChange] = useState("underline");
   const value6 = app.character(start);
   const cast = (value4 === "court" ? practiceTeams(app, start, value5).flat() : value3 === "lesson" ? lessonCast : []).map(item => app.character(item));
-  focusHelper11(value4 === "court" ? "court" : "title", value4 === "court" ? {
+  useMenuStage(value4 === "court" ? "court" : "title", value4 === "court" ? {
     court: value5,
     cast
   } : {
@@ -147,7 +147,7 @@ function OpenGym() {
         a: "confirm",
         label: "Select"
       }],
-      children: [jsx(loadingHelper1, {
+      children: [jsx(CourtBackdrop, {
         c: app.courts.find(record => record.id === value5)
       }), jsx("div", {
         class: "drawer-shade light",

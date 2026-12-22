@@ -1717,12 +1717,12 @@ const facesLimit1 = 41;
 const facesLimit2 = 14;
 const facesValue2 = facesLimit1 + facesLimit2 * 2;
 const facesTable3 = [];
-for (const item23 of boneOrder) {
-  facesTable3[facesValue1[item23]] = item23.endsWith("L") ? facesValue1[item23.slice(0, -1) + "R"] : item23.endsWith("R") ? facesValue1[item23.slice(0, -1) + "L"] : facesValue1[item23];
+for (const item22 of boneOrder) {
+  facesTable3[facesValue1[item22]] = item22.endsWith("L") ? facesValue1[item22.slice(0, -1) + "R"] : item22.endsWith("R") ? facesValue1[item22.slice(0, -1) + "L"] : facesValue1[item22];
 }
-for (const item24 of ["sho", "elb", "twi", "fi2", "hip", "kne", "gir", "spr"]) {
-  facesTable3[facesSettings3[`${item24}L`]] = facesSettings3[`${item24}R`];
-  facesTable3[facesSettings3[`${item24}R`]] = facesSettings3[`${item24}L`];
+for (const item23 of ["sho", "elb", "twi", "fi2", "hip", "kne", "gir", "spr"]) {
+  facesTable3[facesSettings3[`${item23}L`]] = facesSettings3[`${item23}R`];
+  facesTable3[facesSettings3[`${item23}R`]] = facesSettings3[`${item23}L`];
 }
 for (let index14 = 0; index14 < facesLimit2; index14++) {
   facesTable3[facesLimit1 + index14] = facesLimit1 + facesLimit2 + index14;

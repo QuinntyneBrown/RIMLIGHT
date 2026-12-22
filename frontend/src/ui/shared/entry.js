@@ -1,21 +1,21 @@
 // Shared layout and player components. See issues 017, 102.
 
 import { codeAlphabet, codeLength } from '../../online/protocol/fields.js'
-import { MenuFocusLayer, focusHelper10, menuFocus, useGameApp } from '../navigation/focus.js'
+import { MenuFocusLayer, menuFocus, useGameApp, useInputChanges } from '../navigation/focus.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { jsx } from 'preact/jsx-runtime'
 import { classNames } from './styles.js'
 import { Fragment } from 'preact'
 import { InputGlyph, MenuButton } from './controls.js'
 
-const entryTable1 = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM.-'"];
-const entrySettings1 = {
-  name: entryTable1,
-  line: [...entryTable1.slice(0, 3), "ZXCVBNM.,!?"],
+const keyboardRows = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM.-'"];
+const entryLayouts = {
+  name: keyboardRows,
+  line: [...keyboardRows.slice(0, 3), "ZXCVBNM.,!?"],
   code: [codeAlphabet.replace(/\d/g, "").slice(0, 9), codeAlphabet.replace(/\d/g, "").slice(9), codeAlphabet.replace(/\D/g, "")],
   number: ["123", "456", "789", "0"]
 };
-const entrySettings2 = {
+const entryCharacters = {
   name: /[\p{L}\p{N} .,'’!?&+#-]/u,
   line: /[\p{L}\p{N}\p{P} $€£+=°]/u,
   code: new RegExp(`[${codeAlphabet}]`),
@@ -24,7 +24,7 @@ const entrySettings2 = {
 // Filter typed and on-screen input by kind, require four valid symbols for room codes and pass trimmed text on confirmation or null on cancellation.
 function TextEntryDialog(props) {
   const app = useGameApp();
-  focusHelper10();
+  useInputChanges();
   const inputKind = props.kind ?? "name";
   const isRoomCode = inputKind === "code";
   const showSpaceKey = inputKind === "name" || inputKind === "line";
@@ -36,7 +36,7 @@ function TextEntryDialog(props) {
   currentTextRef.current = text;
   const [errorCount, setErrorCount] = useState(0);
   const inputRef = useRef(null);
-  const filterText = value => [...(forceUppercase ? value.toUpperCase() : value)].filter(item => entrySettings2[inputKind].test(item)).slice(0, maxCharacters).join("");
+  const filterText = value => [...(forceUppercase ? value.toUpperCase() : value)].filter(item => entryCharacters[inputKind].test(item)).slice(0, maxCharacters).join("");
   const applyText = value => {
     const value2 = filterText(value);
     currentTextRef.current = value2;
@@ -129,7 +129,7 @@ function TextEntryDialog(props) {
   }, (first, second) => text[second] ?? "");
   return jsx(MenuFocusLayer, {
     class: classNames("typing", `typing-${inputKind}`),
-    initial: app.input.active.kind === "pad" && !props.value ? `k:${entrySettings1[inputKind][1][Math.floor(entrySettings1[inputKind][1].length / 2)]}` : "ok",
+    initial: app.input.active.kind === "pad" && !props.value ? `k:${entryLayouts[inputKind][1][Math.floor(entryLayouts[inputKind][1].length / 2)]}` : "ok",
     onBack: () => currentTextRef.current && !props.value ? deleteLastCharacter() : cancel(),
     acts: inputActions,
     children: [jsx("input", {
@@ -179,7 +179,7 @@ function TextEntryDialog(props) {
       }, errorCount), jsx("div", {
         class: "typing-keys",
         "data-wrap": "xy",
-        children: [entrySettings1[inputKind].map((item, index) => jsx("div", {
+        children: [entryLayouts[inputKind].map((item, index) => jsx("div", {
           children: [[...item].map(children => jsx(MenuButton, {
             id: `k:${children}`,
             class: "key",

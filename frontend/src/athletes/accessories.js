@@ -199,26 +199,26 @@ varying vec3 vHead;`,
     } = this.H;
     adaptedExpression = preset.slice();
     if (preset === accessoriesResult7.neutral) {
-      accessoriesResult7[this.rest[0]].forEach((item34, index17) => {
-        adaptedExpression[index17] += (item34 - adaptedExpression[index17]) * this.rest[1];
+      accessoriesResult7[this.rest[0]].forEach((item33, index17) => {
+        adaptedExpression[index17] += (item33 - adaptedExpression[index17]) * this.rest[1];
       });
     }
     for (let index16 = 0; index16 < expressionCount; index16++) {
       adaptedExpression[index16] *= proportionsHelper5(1, design.act, index16 === accessoriesResult1 || index16 === accessoriesResult2 || index16 === accessoriesResult4 || index16 === accessoriesResult4 + 1 ? .4 : 1);
     }
     if (preset === accessoriesResult7.grin) {
-      for (const item29 of [accessoriesResult1, accessoriesResult2, accessoriesResult3]) {
-        adaptedExpression[item29] *= design.teeth;
+      for (const item28 of [accessoriesResult1, accessoriesResult2, accessoriesResult3]) {
+        adaptedExpression[item28] *= design.teeth;
       }
     }
     if (preset === accessoriesResult7.grin || preset === accessoriesResult7.shock || preset === accessoriesResult7.pain) {
-      for (const item30 of [accessoriesResult6, accessoriesResult6 + 1]) {
-        adaptedExpression[item30] += .6 * Math.max(0, design.bY - design.by - .4);
+      for (const item29 of [accessoriesResult6, accessoriesResult6 + 1]) {
+        adaptedExpression[item29] += .6 * Math.max(0, design.bY - design.by - .4);
       }
     }
     if (this.right) {
-      for (const [item31, item32] of accessoriesTable1) {
-        [adaptedExpression[item31], adaptedExpression[item32]] = [adaptedExpression[item32], adaptedExpression[item31]];
+      for (const [item30, item31] of accessoriesTable1) {
+        [adaptedExpression[item30], adaptedExpression[item31]] = [adaptedExpression[item31], adaptedExpression[item30]];
       }
     }
     adaptedExpression[expressionChannels.up] *= proportionsHelper5(design.open, 1, proportionsHelper6(1.02, 1.3, preset[expressionChannels.up]));
@@ -226,8 +226,8 @@ varying vec3 vHead;`,
     adaptedExpression[expressionChannels.brow] = Math.max(adaptedExpression[expressionChannels.brow] * Math.max(browLineScaleFloor, 1.2 * design.line), .85 * proportionsHelper6(.3, .9, this.H.age));
     adaptedExpression[expressionChannels.crow] = Math.max(adaptedExpression[expressionChannels.crow] * Math.max(.8 * browLineScaleFloor, 1.1 * design.line), design.crow);
     adaptedExpression[expressionChannels.frown] *= proportionsHelper5(.45, 1, design.line);
-    for (const item33 of [expressionChannels.foldL, expressionChannels.foldR]) {
-      adaptedExpression[item33] *= proportionsHelper5(.8, 1, design.line);
+    for (const item32 of [expressionChannels.foldL, expressionChannels.foldR]) {
+      adaptedExpression[item32] *= proportionsHelper5(.8, 1, design.line);
     }
     this.moods.set(preset, adaptedExpression);
     return adaptedExpression;
@@ -415,9 +415,9 @@ class FacialDeformation {
     const items2 = [];
     const uint8Array = new Uint8Array(count);
     const uint8Array2 = new Uint8Array(count);
-    for (const item29 of this.delta) {
-      for (const item30 of item29.at) {
-        uint8Array[item30 / 3] = 1;
+    for (const item28 of this.delta) {
+      for (const item29 of item28.at) {
+        uint8Array[item29 / 3] = 1;
       }
     }
     for (let index19 = 0; index19 < values2.length; index19 += 3) {
@@ -428,7 +428,7 @@ class FacialDeformation {
       }
     }
     this.tris = Uint32Array.from(items2);
-    this.live = Uint32Array.from([...uint8Array2.keys()].filter(item31 => uint8Array2[item31]), value6 => value6 * 3);
+    this.live = Uint32Array.from([...uint8Array2.keys()].filter(item30 => uint8Array2[item30]), value6 => value6 * 3);
     this.meshNormals(this.base, this.n0);
   }
   slide(values2, callback, z) {
@@ -529,10 +529,10 @@ class FacialDeformation {
         target2[value7 + 2] = value10 * ratio;
       }
     }
-    for (const item29 of [attribute, attribute2]) {
-      item29.clearUpdateRanges();
-      item29.addUpdateRange(0, this.count * 3);
-      item29.needsUpdate = true;
+    for (const item28 of [attribute, attribute2]) {
+      item28.clearUpdateRanges();
+      item28.addUpdateRange(0, this.count * 3);
+      item28.needsUpdate = true;
     }
   }
 }
@@ -1004,15 +1004,15 @@ class AccessoriesController1 {
     const value5 = this.h = value4.h;
     const value6 = value4.d.upperArm + value4.d.foreArm;
     const value7 = -value6 - value4.d.palm * .5;
-    const items = value4.hand.filter(item29 => !item29.thumb);
+    const items = value4.hand.filter(item28 => !item28.thumb);
     this.f = leg ? value4.leg : (x2, y, z) => {
       if (y > .03 * value5 - value6) {
         return value4.arm(x2, y, z);
       }
       let result2 = proportionsHelper8(value4.arm(x2, y, z), value4.palm(x2, y, z), .009 * value5);
       if (y < value7) {
-        for (const item29 of items) {
-          result2 = Math.min(result2, item29.arm(x2, y, z));
+        for (const item28 of items) {
+          result2 = Math.min(result2, item28.arm(x2, y, z));
         }
       }
       return result2;
@@ -1073,10 +1073,10 @@ class AccessoriesController1 {
       return proportionsHelper5(float32Array[minValue], float32Array[minValue + 1], value13 - minValue);
     };
     const value11 = atlas.rect(float32Array[value5], value42, value4.dens, (x, y, z) => value4.paint(x, y, z, apply4));
-    items.map(value8, value11, (item29, index17, item30, item31, item32) => {
-      const value12 = item29 - value8.v0;
-      item32[0] = float32Array[value12 % value6];
-      item32[1] = proportionsHelper3(apply3(Math.floor(value12 / value6)), .002, .998) * value42;
+    items.map(value8, value11, (item28, index17, item29, item30, item31) => {
+      const value12 = item28 - value8.v0;
+      item31[0] = float32Array[value12 % value6];
+      item31[1] = proportionsHelper3(apply3(Math.floor(value12 / value6)), .002, .998) * value42;
     });
     if (value4.edge) {
       items.rim(items.rowEdges(value8, value5, 0, false), value4.edge, .007, .7);
@@ -1157,11 +1157,11 @@ class AccessoriesController1 {
     }
     const value12 = value4.w * 2.24;
     const value13 = value4.d * 2.24;
-    items.map(value9, atlas.rect(value12, value13, value4.dens, value4.paint), (item29, index21, item30, item31, item32) => {
-      const value14 = item29 - value9.v0;
+    items.map(value9, atlas.rect(value12, value13, value4.dens, value4.paint), (item28, index21, item29, item30, item31) => {
+      const value14 = item28 - value9.v0;
       const [value15, value16] = apply3(Math.floor(value14 / value8), value14 % value8);
-      item32[0] = value12 / 2 + value15;
-      item32[1] = value13 / 2 + value16;
+      item31[0] = value12 / 2 + value15;
+      item31[1] = value13 / 2 + value16;
     });
     return value9;
   }
@@ -1173,11 +1173,11 @@ class AccessoriesController1 {
     } = this.t;
     const value4 = this.h;
     const value5 = .022 * value4;
-    const items3 = skeletonHelper8(items.map(([item29, item30]) => [item30 * value5, item29, 0]), w.cols).map(item29 => [item29[1], item29[0] / value5]);
+    const items3 = skeletonHelper8(items.map(([item28, item29]) => [item29 * value5, item28, 0]), w.cols).map(item28 => [item28[1], item28[0] / value5]);
     const values2 = detail > 2 ? [-1, -.86, -.3, .3, .86, 1] : [-1, -.84, .84, 1];
     const value6 = values2.length - 1;
     const value7 = w.cols + 1;
-    const items4 = items3.map(([item29, item30]) => this.r(item29, item30));
+    const items4 = items3.map(([item28, item29]) => this.r(item28, item29));
     const float32Array = new Float32Array(value7);
     for (let index16 = 1; index16 < value7; index16++) {
       float32Array[index16] = float32Array[index16 - 1] + Math.hypot((items3[index16][1] - items3[index16 - 1][1]) * items4[index16], items3[index16][0] - items3[index16 - 1][0]);
@@ -1196,10 +1196,10 @@ class AccessoriesController1 {
     });
     items2.gridNormals(value8, value6, w.cols, false);
     const value9 = y * 2;
-    items2.map(value8, atlas.rect(float32Array[w.cols], value9, w.dens, w.paint), (item29, index17, item30, item31, item32) => {
-      const value10 = item29 - value8.v0;
-      item32[0] = float32Array[value10 % value7];
-      item32[1] = proportionsHelper3(.5 + values2[Math.floor(value10 / value7)] * .5, .01, .99) * value9;
+    items2.map(value8, atlas.rect(float32Array[w.cols], value9, w.dens, w.paint), (item28, index17, item29, item30, item31) => {
+      const value10 = item28 - value8.v0;
+      item31[0] = float32Array[value10 % value7];
+      item31[1] = proportionsHelper3(.5 + values2[Math.floor(value10 / value7)] * .5, .01, .99) * value9;
     });
     return value8;
   }
@@ -2746,9 +2746,9 @@ class AccessoryPropBuilder {
     const {
       cm
     } = this;
-    this.t.g.map(range, patch, (item29, index16, item30, item31, item32) => {
-      item32[0] = index16 - originX * cm;
-      item32[1] = item30 - originY * cm;
+    this.t.g.map(range, patch, (item28, index16, item29, item30, item31) => {
+      item31[0] = index16 - originX * cm;
+      item31[1] = item29 - originY * cm;
     });
   }
   tube(path, radiusAt, sides = 5, roundCaps = true) {
@@ -2761,7 +2761,7 @@ class AccessoryPropBuilder {
     });
   }
   lathe(x, y, z, profile, sides = 8, aspect = 1) {
-    return this.t.g.sweep(profile.map(([item29]) => this.v(x, y - item29, z)), (first, second) => {
+    return this.t.g.sweep(profile.map(([item28]) => this.v(x, y - item28, z)), (first, second) => {
       const value4 = Math.max(profile[second][1], 1e-5) * this.cm;
       return [value4, value4 * aspect];
     }, this.t.n(sides, 6), {
@@ -2781,7 +2781,7 @@ class AccessoryPropBuilder {
     const {
       cm
     } = this;
-    return featuresHelper58(this.t.g, this.v(x, y, z), [Math.cos(rotation), Math.sin(rotation), 0], [-Math.sin(rotation), Math.cos(rotation), 0], outline.map(([item29, item30]) => [item29 * cm, item30 * cm]), halfDepth * cm, bevel * cm, patch);
+    return featuresHelper58(this.t.g, this.v(x, y, z), [Math.cos(rotation), Math.sin(rotation), 0], [-Math.sin(rotation), Math.cos(rotation), 0], outline.map(([item28, item29]) => [item28 * cm, item29 * cm]), halfDepth * cm, bevel * cm, patch);
   }
   loop(path, radius, sides = 4, up = [0, 0, 1]) {
     const tubeRadius = radius * this.cm;

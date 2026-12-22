@@ -4,7 +4,7 @@ import { athleteActions, athleteCount, attackSign, ballModes, courtDimensions, m
 import { specialActive } from '../../match/context.js'
 import { lengthXZ } from '../../match/math.js'
 import { tricks } from '../../catalog/moves.js'
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { ClassFlag, TextSlot } from './dom.js'
 import { localSeatIds, playerDevice, seatColor } from './teams.js'
 import { actionGlyph } from './glyphs.js'
@@ -236,10 +236,10 @@ let HintCard = class {
   seen = false;
   html = "";
   constructor(value4) {
-    this.root = iconsHelper5("hn", value4);
-    this.who = new TextSlot(iconsHelper5("hn-who", this.root));
-    this.keys = iconsHelper5("hn-keys", this.root);
-    this.text = new TextSlot(iconsHelper5("hn-text", this.root));
+    this.root = htmlElement("hn", value4);
+    this.who = new TextSlot(htmlElement("hn-who", this.root));
+    this.keys = htmlElement("hn-keys", this.root);
+    this.text = new TextSlot(htmlElement("hn-text", this.root));
     this.on = new ClassFlag(this.root, "on");
   }
   show(hint, second) {
@@ -301,7 +301,7 @@ class HintProgress {
 class TeachingPrompts {
   constructor(first, env) {
     this.env = env;
-    const value4 = iconsHelper5("hn-box", first);
+    const value4 = htmlElement("hn-box", first);
     this.pupils = Array.from({
       length: hintCapacity
     }, () => new HintProgress(new HintCard(value4), this.host));
@@ -326,7 +326,7 @@ class TeachingPrompts {
     this.save();
   }
   get idle() {
-    return this.pupils.every(item29 => !item29.slab.hint);
+    return this.pupils.every(item28 => !item28.slab.hint);
   }
   seat(context) {
     const {
@@ -369,9 +369,9 @@ class TeachingPrompts {
         continue;
       }
       const value5 = event.type === "switch" ? event.a : second.view.slots[pupil.slot].athlete;
-      for (const item29 of hintCatalog) {
-        if (item29.did?.(event, value5)) {
-          this.dirty = pupil.learn(item29) || this.dirty;
+      for (const item28 of hintCatalog) {
+        if (item28.did?.(event, value5)) {
+          this.dirty = pupil.learn(item28) || this.dirty;
         }
       }
     }
@@ -443,7 +443,7 @@ class TeachingPrompts {
     if (x.rest > 0 || state.phase === matchPhases.Intro || state.phase === matchPhases.GameOver) {
       return;
     }
-    const value5 = hintCatalog.find(item29 => x.open(item29) && item29.when(value4));
+    const value5 = hintCatalog.find(item28 => x.open(item28) && item28.when(value4));
     if (value5) {
       slab.show(value5, this.keys(value5, z, x.slot));
       slab.side = value4.theirs;
@@ -454,7 +454,7 @@ class TeachingPrompts {
   }
   keys(x, y, z) {
     const value4 = playerDevice(this.env.app, y, z);
-    return x.keys.map(item29 => actionGlyph(this.env.app, item29, value4)).join("<i>+</i>");
+    return x.keys.map(item28 => actionGlyph(this.env.app, item28, value4)).join("<i>+</i>");
   }
   look(context, me, z) {
     const state = context.view;
@@ -492,7 +492,7 @@ class TeachingPrompts {
       handler: matches && point2 ? lengthXZ(point2.x - me.x, point2.z - me.z) : 99,
       theirs: matches ? point2 !== null : pause,
       pause,
-      locked: (value5 => value5 === 1 ? context.cfg.slots[z.slot].lock : value5 >= teamSize)(context.cfg.slots.filter(item29 => item29.team === team).length)
+      locked: (value5 => value5 === 1 ? context.cfg.slots[z.slot].lock : value5 >= teamSize)(context.cfg.slots.filter(item28 => item28.team === team).length)
     };
   }
   save() {

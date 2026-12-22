@@ -211,7 +211,7 @@ class AttachmentDynamics {
         aim[index16 * 3 + index17] += value5[index17] * options2.gravity * accessoriesLimit3 / (index16 ? options2.stiff : options2.stiff * options2.root);
       }
     }
-    const bones = values2.map(item29 => this.bones[item29]);
+    const bones = values2.map(item28 => this.bones[item28]);
     this.laps ||= !!z.over;
     this.strands.push({
       bones,
@@ -252,7 +252,7 @@ class AttachmentDynamics {
     const options3 = {
       n: length,
       closed,
-      bones: items.map(item29 => this.bones[item29]),
+      bones: items.map(item28 => this.bones[item28]),
       o: options2,
       up: this.rings[value8] ?? null,
       W: apply3(4),
@@ -287,20 +287,20 @@ class AttachmentDynamics {
       v: apply3(3),
       d: apply3(3)
     };
-    values2.forEach((item29, index16) => {
-      const distance = Math.hypot(item29.tip[0] - item29.root[0], item29.tip[1] - item29.root[1], item29.tip[2] - item29.root[2]);
-      const ratio = (item29.root[1] - item29.tip[1]) / distance;
+    values2.forEach((item28, index16) => {
+      const distance = Math.hypot(item28.tip[0] - item28.root[0], item28.tip[1] - item28.root[1], item28.tip[2] - item28.root[2]);
+      const ratio = (item28.root[1] - item28.tip[1]) / distance;
       for (let index17 = 0; index17 < 3; index17++) {
-        options3.root[index16 * 3 + index17] = item29.root[index17];
-        options3.tip[index16 * 3 + index17] = item29.tip[index17];
-        options3.out[index16 * 3 + index17] = item29.out[index17];
-        const value10 = (index17 === 1 ? -1 : 0) - ratio * (item29.tip[index17] - item29.root[index17]) / distance;
-        options3.aim[index16 * 3 + index17] = item29.tip[index17] - value10 * accessoriesLimit3 / options2.stiff;
+        options3.root[index16 * 3 + index17] = item28.root[index17];
+        options3.tip[index16 * 3 + index17] = item28.tip[index17];
+        options3.out[index16 * 3 + index17] = item28.out[index17];
+        const value10 = (index17 === 1 ? -1 : 0) - ratio * (item28.tip[index17] - item28.root[index17]) / distance;
+        options3.aim[index16 * 3 + index17] = item28.tip[index17] - value10 * accessoriesLimit3 / options2.stiff;
       }
-      options3.flare[index16] = Math.min(1.45, options2.flare * (item29.flare ?? 1));
+      options3.flare[index16] = Math.min(1.45, options2.flare * (item28.flare ?? 1));
       options3.open[index16 * 2] = Math.cos(options3.flare[index16]);
       options3.open[index16 * 2 + 1] = Math.sin(options3.flare[index16]);
-      options3.give[index16] = options2.give * (item29.give ?? 1);
+      options3.give[index16] = options2.give * (item28.give ?? 1);
       const apply4 = (callback, value11, value12, value13, value14) => {
         callback(value11[0], value11[1], value11[2], float32Array);
         let result2 = 0;
@@ -312,12 +312,12 @@ class AttachmentDynamics {
           value13[value14 * 4 + index19] = float32Array[index19 * 2 + 1] / (result2 || 1);
         }
       };
-      apply4(value4, item29.root, options3.rk, options3.rw, index16);
-      apply4(value6, item29.tip, options3.tk, options3.tw, index16);
-      item29.mid?.forEach((first, second) => {
+      apply4(value4, item28.root, options3.rk, options3.rw, index16);
+      apply4(value6, item28.tip, options3.tk, options3.tw, index16);
+      item28.mid?.forEach((first, second) => {
         const value11 = index16 * ways + second;
         options3.mid.set(first, value11 * 3);
-        options3.lever[value11] = distance / Math.hypot(first[0] - item29.root[0], first[1] - item29.root[1], first[2] - item29.root[2]);
+        options3.lever[value11] = distance / Math.hypot(first[0] - item28.root[0], first[1] - item28.root[1], first[2] - item28.root[2]);
         apply4(value4, first, options3.mk, options3.mw, value11);
       });
     });
@@ -448,20 +448,20 @@ class AttachmentDynamics {
       } of rings) {
         if (sunk) {
           for (let index17 = 0; index17 < ring; index17++) {
-            thighs.forEach((item29, index23) => {
+            thighs.forEach((item28, index23) => {
               const value16 = index17 * 3;
               const value17 = (index17 ? index17 - 1 : ring - 1) * 3;
-              dynamicsTable1.forEach((item30, index25) => {
+              dynamicsTable1.forEach((item29, index25) => {
                 for (let index26 = 0; index26 < 3; index26++) {
-                  dynamicsObject5[index26] = proportionsHelper5(root[value16 + index26], tip[value16 + index26], item30);
+                  dynamicsObject5[index26] = proportionsHelper5(root[value16 + index26], tip[value16 + index26], item29);
                 }
-                dynamicsHelper5(item29);
+                dynamicsHelper5(item28);
                 sunk[(index25 * ring + index17) * 2 + index23] = dynamicsObject5[4];
               });
               for (let index24 = 0; index24 < 3; index24++) {
                 dynamicsObject5[index24] = (tip[value16 + index24] + tip[value17 + index24]) / 2;
               }
-              dynamicsHelper5(item29);
+              dynamicsHelper5(item28);
               sunk[(dynamicsTable1.length * ring + index17) * 2 + index23] = dynamicsObject5[4];
             });
           }

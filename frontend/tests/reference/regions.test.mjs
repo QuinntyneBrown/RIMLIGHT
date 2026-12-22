@@ -16,5 +16,5 @@ test('a court import resolves to a shared constructor without loading the game',
   assert.deepEqual(vector, {module:'index', symbol:'Ct', library:'three', name:'Vector3'})
   assert.equal(targetOf(declarations.find(d => d.module === 'index' && d.names.includes('uI'))), 'match/session.js')
   assert.equal(targetOf(declarations.find(d => d.module === 'index' && d.names.includes('Ftt'))), 'motion/load.js')
-  assert.equal(targetOf(declarations.find(d => d.module === 'index' && d.names.includes('f7'))), 'ui/pickup/sides.js')
+  assert.equal(targetOf(declarations.find(d => d.module === 'index' && d.names.includes('f7'))), 'modes/pickup/seats.js')
 })

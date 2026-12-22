@@ -1,6 +1,6 @@
 // Result story, statistics and rematch controls. See issues 096, 120.
 
-import { iconsHelper5, iconsHelper6 } from '../icons.js'
+import { htmlElement, svgElement } from '../shared/elements.js'
 import { ClassFlag, ScreenTransform, StyleProperty, TextSlot, Visibility } from './dom.js'
 import { announcerName } from './scripts.js'
 import { balanceLabel, labelWidth } from './typography.js'
@@ -51,46 +51,46 @@ let CommentaryBanner = class {
   constructor(host, env, field) {
     this.env = env;
     this.field = field;
-    this.root = iconsHelper5("mb", host);
+    this.root = htmlElement("mb", host);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
-    this.inner = iconsHelper5("mb-in", this.root);
-    const value4 = iconsHelper5("mb-stub", this.inner);
-    const value5 = iconsHelper5("mb-mic", value4);
-    const value6 = iconsHelper6("svg", {
+    this.inner = htmlElement("mb-in", this.root);
+    const value4 = htmlElement("mb-stub", this.inner);
+    const value5 = htmlElement("mb-mic", value4);
+    const value6 = svgElement("svg", {
       viewBox: microphoneIcon.box
     }, value5);
-    iconsHelper6("path", {
+    svgElement("path", {
       class: "mb-cap",
       d: microphoneIcon.cap
     }, value6);
-    iconsHelper6("path", {
+    svgElement("path", {
       class: "mb-grille",
       d: microphoneIcon.grille
     }, value6);
-    iconsHelper6("path", {
+    svgElement("path", {
       class: "mb-arm",
       d: microphoneIcon.arm
     }, value6);
-    const value7 = iconsHelper5("mb-waves", value5);
+    const value7 = htmlElement("mb-waves", value5);
     const options2 = {
       duration: 420,
       iterations: 1 / 0
     };
-    this.lips = [value5.animate(microphonePop, options2), iconsHelper5("", value7, "i").animate(microphoneBlink, options2), iconsHelper5("", value7, "i").animate(microphoneBlink, options2)];
+    this.lips = [value5.animate(microphonePop, options2), htmlElement("", value7, "i").animate(microphoneBlink, options2), htmlElement("", value7, "i").animate(microphoneBlink, options2)];
     for (const lip of this.lips) {
       lip.cancel();
     }
-    iconsHelper5("mb-name rl-tag", value4, "div", announcerName);
-    const value8 = iconsHelper5("mb-paper", this.inner);
+    htmlElement("mb-name rl-tag", value4, "div", announcerName);
+    const value8 = htmlElement("mb-paper", this.inner);
     this.rows = Array.from({
       length: maxCalloutLines
-    }, () => new TextSlot(iconsHelper5("mb-row", value8)));
-    this.item = new TextSlot(iconsHelper5("mb-item", value8));
-    iconsHelper6("path", {
+    }, () => new TextSlot(htmlElement("mb-row", value8)));
+    this.item = new TextSlot(htmlElement("mb-item", value8));
+    svgElement("path", {
       d: perforatedRule.d
-    }, iconsHelper6("svg", {
+    }, svgElement("svg", {
       viewBox: perforatedRule.box,
       preserveAspectRatio: "xMinYMin slice",
       class: "mb-torn"

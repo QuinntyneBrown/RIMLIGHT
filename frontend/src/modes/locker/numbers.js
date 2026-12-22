@@ -1,6 +1,6 @@
 // Locker tabs, close-up, copy and delete. See issues 102, 104.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { classNames } from '../../ui/shared/styles.js'
@@ -36,7 +36,7 @@ function CareerNumbers(props) {
     n: value,
     text: "of ten blocks lit in Afterhours."
   }];
-  focusHelper11("title", {
+  useMenuStage("title", {
     lit: true,
     padL: 1050
   });

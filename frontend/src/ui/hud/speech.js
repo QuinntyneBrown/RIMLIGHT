@@ -1,7 +1,7 @@
 // Commentary data, rivalries and introductions. See issues 093.
 
 import { balanceScript, liftDescenders, scriptWidth } from './typography.js'
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { ClassFlag, ScreenTransform, StyleProperty, TextSlot, Visibility } from './dom.js'
 import { teamOf } from '../../catalog/rules.js'
 import { clamp, damp, hashText } from '../../match/math.js'
@@ -38,16 +38,16 @@ class SpeechBubble {
     this.tags = tags;
     this.calls = calls;
     this.full = full;
-    this.root = iconsHelper5("tt", value4);
+    this.root = htmlElement("tt", value4);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
-    this.inner = iconsHelper5("tt-in", this.root);
-    this.name = new TextSlot(iconsHelper5("tt-name", this.inner));
-    const value5 = iconsHelper5("tt-text rl-tag", this.inner);
+    this.inner = htmlElement("tt-in", this.root);
+    this.name = new TextSlot(htmlElement("tt-name", this.inner));
+    const value5 = htmlElement("tt-text rl-tag", this.inner);
     this.size = new StyleProperty(value5, "--fs");
-    this.rows = [new TextSlot(iconsHelper5("", value5, "span")), new TextSlot(iconsHelper5("", value5, "span"))];
-    this.tail = new StyleProperty(iconsHelper5("tt-tail", this.inner, "i"), "transform");
+    this.rows = [new TextSlot(htmlElement("", value5, "span")), new TextSlot(htmlElement("", value5, "span"))];
+    this.tail = new StyleProperty(htmlElement("tt-tail", this.inner, "i"), "transform");
     this.cold = new ClassFlag(this.root, "is-cold");
     this.west = new ClassFlag(this.root, "to-left");
     this.east = new ClassFlag(this.root, "to-right");
@@ -487,8 +487,8 @@ class SpeechBubbles {
     this.ready = ready;
     this.written = 0;
     this.dark.set(this.night);
-    const items = this.all.filter(item29 => !item29.up && item29.wait <= 0);
-    this.cast = [...items.filter(item29 => !item29.flying), ...items.filter(item29 => item29.flying)].slice(0, ready.lines.length);
+    const items = this.all.filter(item28 => !item28.up && item28.wait <= 0);
+    this.cast = [...items.filter(item28 => !item28.flying), ...items.filter(item28 => item28.flying)].slice(0, ready.lines.length);
     this.write(ready);
   }
   write(value4) {
@@ -521,7 +521,7 @@ class SpeechBubbles {
     return cast.room();
   }
   other(x, y, z) {
-    return z.find(item29 => teamOf(item29.who) === teamOf(y.who) && x.owned(item29.who)) ?? null;
+    return z.find(item28 => teamOf(item28.who) === teamOf(y.who) && x.owned(item28.who)) ?? null;
   }
   recast(target, second) {
     if (target.owned(second.who)) {
@@ -559,69 +559,69 @@ class SpeechBubbles {
     }
   }
   hush(value4 = 1) {
-    for (const item29 of this.all) {
-      item29.wait = 0;
-      if (item29.up) {
-        item29.leave(value4 || (item29.box.x < this.env.w / 2 ? -1 : 1));
+    for (const item28 of this.all) {
+      item28.wait = 0;
+      if (item28.up) {
+        item28.leave(value4 || (item28.box.x < this.env.w / 2 ? -1 : 1));
       }
     }
   }
   mute() {
-    for (const item29 of this.all) {
-      item29.wait = 0;
+    for (const item28 of this.all) {
+      item28.wait = 0;
     }
   }
   clear() {
-    for (const item29 of this.all) {
-      item29.clear();
+    for (const item28 of this.all) {
+      item28.clear();
     }
     this.ready = null;
     this.second = null;
   }
   get talking() {
-    for (const item29 of this.all) {
-      if (item29.wait > 0 || item29.up && item29.t < item29.dur - .25) {
+    for (const item28 of this.all) {
+      if (item28.wait > 0 || item28.up && item28.t < item28.dur - .25) {
         return true;
       }
     }
     return false;
   }
   get idle() {
-    for (const item29 of this.all) {
-      if (item29.up || item29.wait > 0) {
+    for (const item28 of this.all) {
+      if (item28.up || item28.wait > 0) {
         return false;
       }
     }
     return true;
   }
   drop(value4) {
-    for (const item29 of this.all) {
-      if (item29.who === value4 && item29.up) {
-        item29.leave(item29.box.x < this.env.w / 2 ? -1 : 1);
+    for (const item28 of this.all) {
+      if (item28.who === value4 && item28.up) {
+        item28.leave(item28.box.x < this.env.w / 2 ? -1 : 1);
       }
     }
   }
   sweep(value4) {
-    for (const item29 of this.all) {
-      if (item29.up && overlapArea(item29.box, value4) > 0) {
-        item29.leave(item29.box.x + item29.box.w / 2 < this.env.w / 2 ? -1 : 1);
+    for (const item28 of this.all) {
+      if (item28.up && overlapArea(item28.box, value4) > 0) {
+        item28.leave(item28.box.x + item28.box.w / 2 < this.env.w / 2 ? -1 : 1);
       }
     }
   }
   get spot() {
     let result2 = null;
-    for (const item29 of this.all) {
-      if (item29.up && (!result2 || item29.t < result2.t)) {
-        result2 = item29;
+    for (const item28 of this.all) {
+      if (item28.up && (!result2 || item28.t < result2.t)) {
+        result2 = item28;
       }
     }
     return result2 && result2.box;
   }
   boxes() {
-    return this.all.filter(item29 => item29.up && item29.seen).map(item29 => ({
+    return this.all.filter(item28 => item28.up && item28.seen).map(item28 => ({
       kind: "say",
       box: {
-        ...item29.box
+        ...item28.box
       }
     }));
   }
@@ -631,8 +631,8 @@ class SpeechBubbles {
       volt,
       lightsTeam
     } = value4.view;
-    for (const item29 of this.all) {
-      item29.owner = ball.owner;
+    for (const item28 of this.all) {
+      item28.owner = ball.owner;
     }
     this.full[0] = lightsTeam < 0 && volt[0] >= .999;
     this.full[1] = lightsTeam < 0 && volt[1] >= .999;
@@ -646,28 +646,28 @@ class SpeechBubbles {
       this.write(this.ready);
     }
     this.own(y);
-    for (const item29 of this.all) {
-      if (item29.wait > 0 && (item29.wait -= wait, item29.wait <= 0)) {
-        item29.wait = 0;
+    for (const item28 of this.all) {
+      if (item28.wait > 0 && (item28.wait -= wait, item28.wait <= 0)) {
+        item28.wait = 0;
         if (this.second) {
           const second = this.second;
           this.second = null;
-          if (!this.recast(item29, second)) {
+          if (!this.recast(item28, second)) {
             continue;
           }
-          item29.dur = displaySeconds(item29.text);
+          item28.dur = displaySeconds(item28.text);
         }
-        const value4 = this.all.find(item30 => item30.up);
-        const value5 = value4 ? Math.sign(this.field.head[value4.who].x - this.field.head[item29.who].x) || 1 : 0;
-        item29.show(item29.dur, value5);
+        const value4 = this.all.find(item29 => item29.up);
+        const value5 = value4 ? Math.sign(this.field.head[value4.who].x - this.field.head[item28.who].x) || 1 : 0;
+        item28.show(item28.dur, value5);
         if (value4) {
           value4.dur = Math.min(value4.dur, value4.t + .34);
         }
       }
-      item29.update(wait);
-      if (item29.up && item29.t >= item29.dur) {
-        const value6 = this.all.find(item30 => item30 !== item29 && item30.up);
-        item29.leave(value6 ? value6.box.x > item29.box.x ? -1 : 1 : item29.box.x + item29.box.w / 2 < this.env.w / 2 ? -1 : 1);
+      item28.update(wait);
+      if (item28.up && item28.t >= item28.dur) {
+        const value6 = this.all.find(item29 => item29 !== item28 && item29.up);
+        item28.leave(value6 ? value6.box.x > item28.box.x ? -1 : 1 : item28.box.x + item28.box.w / 2 < this.env.w / 2 ? -1 : 1);
       }
     }
   }

@@ -197,8 +197,8 @@ class GameAudioEngine {
     this.music.bend(1 - slowdown * .38, now);
     this.voices.setBend(1 - slowdown * .45);
     const darknessOctaves = this.inMatch ? 0 : frame.lightsOut * 4;
-    for (const item29 of [this.mixer.music, this.mixer.records]) {
-      this.mixer.tone(item29, 2e4 * Math.pow(2, -5.2 * slowdown - darknessOctaves), .08);
+    for (const item28 of [this.mixer.music, this.mixer.records]) {
+      this.mixer.tone(item28, 2e4 * Math.pow(2, -5.2 * slowdown - darknessOctaves), .08);
     }
   }
   follow(deltaSeconds, state, pace, paused) {
@@ -249,9 +249,9 @@ class GameAudioEngine {
     const now = this.ctx.currentTime;
     this.voices.tick();
     this.music.tick(now, lookaheadSeconds);
-    for (const item29 of this.late.splice(0)) {
-      if (item29.until > now) {
-        this.ui(item29.id);
+    for (const item28 of this.late.splice(0)) {
+      if (item28.until > now) {
+        this.ui(item28.id);
       }
     }
   }

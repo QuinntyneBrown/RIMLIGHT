@@ -1,7 +1,7 @@
 // Indicators and teaching prompts. See issues 092.
 
 import { athleteActions, athleteCount, ballModes, matchPhases, teamOf } from '../../catalog/rules.js'
-import { iconsHelper5, iconsHelper6 } from '../icons.js'
+import { htmlElement, svgElement } from '../shared/elements.js'
 import { ClassFlag, ScreenTransform, StyleProperty, TextSlot, Visibility } from './dom.js'
 import { measuredWidth, scriptWidth } from './typography.js'
 import { athleteCaption, localSeatIds, playerDevice, seatColor } from './teams.js'
@@ -41,20 +41,20 @@ class PlayerTag {
   };
   w = 0;
   constructor(value4) {
-    this.root = iconsHelper5("tg", value4);
+    this.root = htmlElement("tg", value4);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
     this.color = new StyleProperty(this.root, "--p");
-    this.inner = iconsHelper5("tg-in", this.root);
-    const value5 = iconsHelper5("tg-row", this.inner);
-    this.chip = new TextSlot(iconsHelper5("tg-chip", value5));
-    this.key = iconsHelper5("tg-key", value5);
-    this.name = new TextSlot(iconsHelper5("tg-name", value5));
-    this.aka = new TextSlot(iconsHelper5("tg-aka rl-tag", value5));
-    const value6 = iconsHelper5("tg-tank", this.inner);
-    this.tank = new StyleProperty(iconsHelper5("", value6, "i"), "transform");
-    iconsHelper5("tg-point", this.inner);
+    this.inner = htmlElement("tg-in", this.root);
+    const value5 = htmlElement("tg-row", this.inner);
+    this.chip = new TextSlot(htmlElement("tg-chip", value5));
+    this.key = htmlElement("tg-key", value5);
+    this.name = new TextSlot(htmlElement("tg-name", value5));
+    this.aka = new TextSlot(htmlElement("tg-aka rl-tag", value5));
+    const value6 = htmlElement("tg-tank", this.inner);
+    this.tank = new StyleProperty(htmlElement("", value6, "i"), "transform");
+    htmlElement("tg-point", this.inner);
     this.dry = new ClassFlag(this.root, "is-dry");
     this.hot = new ClassFlag(this.root, "is-free");
     this.roles = [new ClassFlag(this.root, "is-mine"), new ClassFlag(this.root, "is-human"), new ClassFlag(this.root, "is-target")];
@@ -111,12 +111,12 @@ class PlayerShout {
   inner;
   t = 0;
   constructor(value4) {
-    this.root = iconsHelper5("sh", value4);
+    this.root = htmlElement("sh", value4);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
-    this.inner = iconsHelper5("sh-in", this.root);
-    this.text = new TextSlot(iconsHelper5("sh-text rl-tag", this.inner));
+    this.inner = htmlElement("sh-in", this.root);
+    this.text = new TextSlot(htmlElement("sh-text rl-tag", this.inner));
   }
   say(x, y, z) {
     this.text.set(x);
@@ -156,20 +156,20 @@ class DirectionArrow {
   label;
   color;
   constructor(first, second) {
-    this.root = iconsHelper5(`ar ${second ? "ar-ball" : ""}`, first);
+    this.root = htmlElement(`ar ${second ? "ar-ball" : ""}`, first);
     this.pos = new ScreenTransform(this.root);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
     this.color = new StyleProperty(this.root, "--p");
-    const value4 = iconsHelper6("svg", {
+    const value4 = svgElement("svg", {
       viewBox: "-30 -30 60 60",
       class: "ar-head"
     }, this.root);
-    iconsHelper6("path", {
+    svgElement("path", {
       d: "M14 -15 27 0 14 15 17 0Z"
     }, value4);
     this.head = new StyleProperty(value4, "transform");
-    this.label = new TextSlot(iconsHelper5("ar-label", this.root));
+    this.label = new TextSlot(htmlElement("ar-label", this.root));
     if (second) {
       this.root.insertAdjacentHTML("beforeend", '<svg class="ar-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8"/><path d="M8 1.2v13.6M1.2 8h13.6M3.4 3.2c2.6 2.6 2.6 7 0 9.6M12.6 3.2c-2.6 2.6-2.6 7 0 9.6"/></svg>');
     }
@@ -220,15 +220,15 @@ class PlayerIndicators {
   targetAge = 0;
   aka = new Array(athleteCount).fill("");
   begin(context) {
-    this.colors = context.cfg.slots.map((item29, index16) => seatColor(this.env, context.cfg, index16));
+    this.colors = context.cfg.slots.map((item28, index16) => seatColor(this.env, context.cfg, index16));
     this.clear();
   }
   clear() {
-    this.shouts.forEach(item29 => item29.stop());
-    this.tags.forEach(item29 => {
-      item29.vis.set(0);
-      item29.fresh = true;
-      item29.on = false;
+    this.shouts.forEach(item28 => item28.stop());
+    this.tags.forEach(item28 => {
+      item28.vis.set(0);
+      item28.fresh = true;
+      item28.on = false;
     });
     this.arrows.forEach(target => target.set(false));
     this.ball.set(false);
@@ -242,7 +242,7 @@ class PlayerIndicators {
     return this.colors[value4] ?? "#f4efe6";
   }
   get idle() {
-    return this.shouts.every(item29 => item29.t <= 0);
+    return this.shouts.every(item28 => item28.t <= 0);
   }
   lift(value4) {
     const tag = this.tags[value4];
@@ -257,7 +257,7 @@ class PlayerIndicators {
   onEvent(event, scene) {
     if (event.type === "switch" && scene.localAthletes.includes(event.a)) {
       this.tags[event.a].land(this.env.calm);
-    } else if (event.type === "callBall" && event.a >= 0 && scene.localAthletes.some(item29 => teamOf(item29) === teamOf(event.a))) {
+    } else if (event.type === "callBall" && event.a >= 0 && scene.localAthletes.some(item28 => teamOf(item28) === teamOf(event.a))) {
       const slot = scene.view.athletes[event.a].slot;
       this.shouts[event.a].say((event.k === 1 ? calloutPhrases.callLob : calloutPhrases.call).next(), slot >= 0 ? this.colorOf(slot) : this.env.team[teamOf(event.a)], this.env.calm);
     }
@@ -331,7 +331,7 @@ class PlayerIndicators {
     this.edges(dt, scene, values2, value4);
   }
   spread() {
-    const values2 = this.tags.filter(item29 => item29.on).sort((left, right) => right.y - left.y);
+    const values2 = this.tags.filter(item28 => item28.on).sort((left, right) => right.y - left.y);
     for (let index16 = 1; index16 < values2.length; index16++) {
       for (let index17 = 0; index17 < index16; index17++) {
         const value4 = values2[index16];
@@ -445,7 +445,7 @@ class PlayerIndicators {
       const matches = index16 > 1;
       const value4 = matches ? "x" : "y";
       const value5 = (matches ? 62 : 44) * env;
-      const values2 = this.marks.filter(item30 => item30.on && item30.flat === matches && item30.far === (index16 % 2 === 1)).sort((left2, right2) => left2[value4] - right2[value4]);
+      const values2 = this.marks.filter(item29 => item29.on && item29.flat === matches && item29.far === (index16 % 2 === 1)).sort((left2, right2) => left2[value4] - right2[value4]);
       if (values2.length < 2) {
         continue;
       }
@@ -457,8 +457,8 @@ class PlayerIndicators {
       const value7 = matches ? right - 20 * env : env2 - 64 * env;
       const ratio2 = (values2[values2.length - 1][value4] - values2[0][value4]) / 2;
       const value8 = Math.min(Math.max(ratio, value6 + ratio2), value7 - ratio2) - (values2[0][value4] + ratio2);
-      for (const item29 of values2) {
-        item29[value4] += value8;
+      for (const item28 of values2) {
+        item28[value4] += value8;
       }
     }
   }

@@ -1,569 +1,12 @@
 // Contact events, phase and footwork. See issues 066.
 
-import { athleteActions, athleteCount } from '../catalog/rules.js'
-import { brokenAnkles, knockedDown } from '../catalog/moves.js'
-import { lengthXZ, saturate, smoothstep } from '../match/math.js'
-import { captureHz, claviclePitch, clavicleRoll, decaySpring, footChannels, footForward, footHeight, footOffset, footPitch, footSideways, footYaw, hipY, keyframedClip, leftArm, lookWeight, makePose, makePoseMask, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisPitch, pelvisRoll, pelvisYaw, poseSize, recordedChannels, recordedPoseChannels, rightArm, rootVelocity, sampleKeyframes, sampleMotionFrame, shoulderPitch, shoulderSpread, signedAngle, toRadians } from '../motion/decoder.js'
-import { getMotion } from '../motion/load.js'
+import { computeStancePitch, estimateStanceProgress, estimateStoppingDistance, extraStopStep, facingWeight, heelCurve, kickEnvelope, kickPitch, kickTip, kneeCurve, newFootState, noStopStep, replantDistance, replantSeconds, stopStepPatterns } from './steps.js'
+import { decaySpring, footChannels, footForward, footHeight, footOffset, footPitch, footSideways, footYaw, motionClamp, motionLerp, motionSmoothstep, motionUnit, rootVelocity, signedAngle, toRadians } from '../motion/decoder.js'
+import { extendedLegRatio, foldedLegRatio, footClearance, footLiftAcceleration, footPitchAcceleration, horizontalStepGain, maxFootPitchRate, maxLiftRate, maxStepSpeed, minSwingSpeed, paceScale, reachRate, swingDeceleration, toePace, touchdownRate, verticalStepGain } from './foot-limits.js'
 
-const contactsLimit1 = 24;
-const contactsTable1 = [4.2, 9.5];
-const contactsSettings1 = {
-  from: 1.8,
-  again: 1.1
-};
-// Queue up to 24 beats per frame, checking down, dash, each foot left to right with any skid, then slap per athlete and keeping action and sprint history across clear() until reset().
-class AnimationBeatBuffer {
-  list = [];
-  pool = Array.from({
-    length: contactsLimit1
-  }, () => ({
-    type: "foot",
-    a: 0,
-    x: 0,
-    y: 0,
-    z: 0,
-    v: 0,
-    yaw: 0
-  }));
-  seq = new Int32Array(athleteCount).fill(-1);
-  t = new Float32Array(athleteCount);
-  runs = new Uint8Array(athleteCount);
-  went = new Float32Array(athleteCount).fill(-9);
-  clear() {
-    this.list.length = 0;
-  }
-  reset() {
-    this.seq.fill(-1);
-    this.runs.fill(1);
-    this.went.fill(-9);
-    this.clear();
-  }
-  add(type, athleteId, worldX, worldY, worldZ, intensity2, yaw = 0) {
-    const beat = this.pool[this.list.length];
-    if (beat) {
-      beat.type = type;
-      beat.a = athleteId;
-      beat.x = worldX;
-      beat.y = worldY;
-      beat.z = worldZ;
-      beat.v = intensity2;
-      beat.yaw = yaw;
-      this.list.push(beat);
-    }
-  }
-  note(athlete, contacts, hipPosition, timeSeconds) {
-    const athleteId = athlete.id;
-    const fallTime = athlete.act === athleteActions.Knocked ? knockedDown.downAt : athlete.act === athleteActions.Ankles ? brokenAnkles.downAt : 1 / 0;
-    if (this.seq[athleteId] === athlete.actSeq && this.t[athleteId] < fallTime && athlete.actT >= fallTime) {
-      this.add("down", athleteId, hipPosition.x, 0, hipPosition.z, athlete.act === athleteActions.Knocked ? 1 : .75, athlete.yaw);
-    }
-    this.seq[athleteId] = athlete.actSeq;
-    this.t[athleteId] = athlete.actT;
-    const speed = lengthXZ(athlete.vx, athlete.vz);
-    const heading = speed > .4 ? Math.atan2(athlete.vx, athlete.vz) : athlete.yaw;
-    if (athlete.sprinting) {
-      if (!this.runs[athleteId] && speed > contactsSettings1.from && athlete.y < .05) {
-        this.runs[athleteId] = 1;
-        if (timeSeconds - this.went[athleteId] > contactsSettings1.again || timeSeconds < this.went[athleteId]) {
-          this.went[athleteId] = timeSeconds;
-          this.add("dash", athleteId, athlete.x, 0, athlete.z, 1 - .55 * smoothstep(3.5, 7.5, speed), heading);
-        }
-      }
-    } else {
-      this.runs[athleteId] = 0;
-    }
-    if (!!contacts) {
-      for (let index16 = 0; index16 < 2; index16++) {
-        if (contacts.down[index16] < 0) {
-          continue;
-        }
-        const point = contacts.at[index16];
-        this.add("foot", athleteId, point.x, 0, point.z, saturate(.06 + .075 * speed + .2 * contacts.down[index16]), heading);
-        const value4 = smoothstep(contactsTable1[0], contactsTable1[1], contacts.slid[index16]) * (.5 + .5 * Math.abs(Math.sin(point.yaw - heading)));
-        if (value4 > .1) {
-          this.add("skid", athleteId, point.x, 0, point.z, value4, heading);
-        }
-      }
-      if (contacts.clap > 0) {
-        this.add("slap", athleteId, contacts.hands.x, contacts.hands.y, contacts.hands.z, contacts.clap, athlete.yaw);
-      }
-    }
-  }
-}
-function contactsHelper1(id, values, mirror = false) {
-  const length = values.length;
-  const items = values.map(item => item[0]);
-  const items2 = values.map(item => item[1]);
-  const float64Array = new Float64Array(length);
-  for (let index = 1; index < length; index++) {
-    if (items[index] <= items[index - 1] || items2[index] <= items2[index - 1]) {
-      throw new Error(`take ${id}: moments out of order at ${items2[index]}`);
-    }
-  }
-  const apply = value7 => (items[value7 + 1] - items[value7]) / (items2[value7 + 1] - items2[value7]);
-  for (let index2 = 0; index2 < length; index2++) {
-    if (length < 2) {
-      float64Array[index2] = 1;
-    } else if (!index2) {
-      float64Array[index2] = apply(0);
-    } else if (index2 === length - 1) {
-      float64Array[index2] = apply(length - 2);
-    } else {
-      const value = apply(index2 - 1);
-      const value2 = apply(index2);
-      const value3 = items2[index2] - items2[index2 - 1];
-      const value4 = items2[index2 + 1] - items2[index2];
-      const value5 = 2 * value4 + value3;
-      const value6 = value4 + 2 * value3;
-      float64Array[index2] = (value5 + value6) / (value5 / value + value6 / value2);
-    }
-  }
-  const apply2 = value7 => {
-    let result = 0;
-    for (; result < length - 2 && value7 >= items2[result + 1];) {
-      result++;
-    }
-    return result;
-  };
-  return {
-    id,
-    mirror,
-    at: value7 => {
-      if (length < 2 || value7 <= items2[0]) {
-        return items[0] + (value7 - items2[0]) * float64Array[0];
-      }
-      if (value7 >= items2[length - 1]) {
-        return items[length - 1] + (value7 - items2[length - 1]) * float64Array[length - 1];
-      }
-      const value8 = apply2(value7);
-      const value9 = items2[value8 + 1] - items2[value8];
-      const ratio = (value7 - items2[value8]) / value9;
-      const value10 = ratio * ratio;
-      const value11 = value10 * ratio;
-      return (2 * value11 - 3 * value10 + 1) * items[value8] + (value11 - 2 * value10 + ratio) * value9 * float64Array[value8] + (3 * value10 - 2 * value11) * items[value8 + 1] + (value11 - value10) * value9 * float64Array[value8 + 1];
-    },
-    rate: value7 => {
-      if (length < 2 || value7 <= items2[0]) {
-        return float64Array[0];
-      }
-      if (value7 >= items2[length - 1]) {
-        return float64Array[length - 1];
-      }
-      const value8 = apply2(value7);
-      const value9 = items2[value8 + 1] - items2[value8];
-      const ratio = (value7 - items2[value8]) / value9;
-      const value10 = ratio * ratio;
-      return (6 * value10 - 6 * ratio) * items[value8] / value9 + (3 * value10 - 4 * ratio + 1) * float64Array[value8] + (6 * ratio - 6 * value10) * items[value8 + 1] / value9 + (3 * value10 - 2 * ratio) * float64Array[value8 + 1];
-    }
-  };
-}
-const contactsLimit2 = 9.81;
-const contactsResult1 = Array.from({
-  length: poseSize
-}, (first, second) => second).filter(item => !recordedPoseChannels.includes(item));
-function contactsHelper2(name, dur, record, w = {}) {
-  let result = null;
-  let result2 = null;
-  const apply = () => result ?? (getMotion()?.acts.has(record.id) ? result = contactsHelper4(name, dur, record, w) : result2 ??= contactsHelper3(w.base));
-  return {
-    name,
-    dur,
-    loop: false,
-    lag: 0,
-    mask: makePoseMask(w.mask),
-    get times() {
-      return apply().times;
-    },
-    get val() {
-      return apply().val;
-    },
-    get inn() {
-      return apply().inn;
-    },
-    get out() {
-      return apply().out;
-    },
-    get mean() {
-      return apply().mean;
-    },
-    get span() {
-      return apply().span;
-    }
-  };
-}
-function contactsHelper3(value) {
-  const pose = makePose(value ?? {});
-  const float64Array = new Float64Array(poseSize);
-  return {
-    times: new Float64Array(1),
-    val: pose,
-    inn: float64Array,
-    out: float64Array,
-    mean: pose,
-    span: float64Array
-  };
-}
-function contactsHelper4(x, y, record, w) {
-  const value = getMotion().acts.get(record.id);
-  const float64Array = new Float64Array(recordedChannels);
-  const float64Array2 = new Float64Array(recordedChannels);
-  const float64Array3 = new Float64Array(poseSize);
-  const value2 = record.at(0);
-  const value3 = record.at(y);
-  if (value2 < value.from - .05 || value3 > value.from + (value.n - 1) / captureHz + .05) {
-    console.warn(`${x}: ${record.id} has only ${value.from.toFixed(2)} to ${(value.from + (value.n - 1) / captureHz).toFixed(2)} s, wanted ${value2.toFixed(2)} to ${value3.toFixed(2)}`);
-  }
-  const items = [0];
-  for (let index = 0; index < y - .012;) {
-    index = Math.min(y, index + motionClamp(1 / (captureHz * Math.max(.1, record.rate(index))), 1 / 60, 1 / 30));
-    if (y - index < .012) {
-      index = y;
-    }
-    items.push(index);
-  }
-  const value4 = w.flight?.filter(value15 => value15 > 0 && value15 < y) ?? [];
-  const apply = value15 => {
-    let result3 = 0;
-    for (let index7 = 1; index7 < items.length; index7++) {
-      if (Math.abs(items[index7] - value15) < Math.abs(items[result3] - value15)) {
-        result3 = index7;
-      }
-    }
-    if (result3 > 0 && result3 < items.length - 1 && Math.abs(items[result3] - value15) < .012) {
-      items[result3] = value15;
-    } else {
-      items.splice(items.findIndex(item => item > value15), 0, value15);
-    }
-  };
-  value4.forEach(apply);
-  if (w.anew !== undefined && w.anew > .02 && w.anew < y - .02) {
-    apply(w.anew);
-    items.splice(items.indexOf(w.anew), 0, w.anew);
-  }
-  const length = items.length;
-  const times = Float64Array.from(items);
-  const val = new Float64Array(length * poseSize);
-  const inn = new Float64Array(length * poseSize);
-  const out = new Float64Array(length * poseSize);
-  const value5 = keyframedClip(x, y, w.keys?.length ? w.keys : [{
-    t: 0,
-    pose: {},
-    ease: "flow"
-  }], {
-    base: w.base ?? {}
-  });
-  const float64Array4 = new Float64Array(poseSize);
-  const value6 = w.over ? makePoseMask({
-    hips: 0,
-    torso: 0,
-    head: 0,
-    L: 0,
-    R: 0,
-    legs: 0,
-    ...w.over.mask
-  }) : null;
-  if (value6) {
-    value6[poseSize - 1] = 0;
-  }
-  if (value6) {
-    value6[lookWeight] = w.over.mask.head ?? 0;
-  }
-  const items2 = [...contactsResult1, ...(w.own ?? [])];
-  const mix = w.mix;
-  const value7 = mix && getMotion().acts.get(mix.take.id);
-  const value8 = mix?.mask ? makePoseMask({
-    hips: 0,
-    torso: 0,
-    head: 0,
-    L: 0,
-    R: 0,
-    legs: 0,
-    ...mix.mask
-  }) : null;
-  if (mix && !value7) {
-    console.warn(`${x}: no recording ${mix.take.id}`);
-  }
-  const [value9, value10] = w.flight ? [record.at(w.flight[0]), record.at(w.flight[1])] : [0, 0];
-  const ratio = contactsLimit2 / value.unit;
-  const apply2 = (x2, target, z) => {
-    const value15 = record.at(x2);
-    sampleMotionFrame(value, Math.min(value.n - 1, Math.max(0, (value15 - value.from) * captureHz)), record.mirror, float64Array, float64Array2);
-    for (let index7 = 0; index7 < recordedPoseChannels.length; index7++) {
-      float64Array3[recordedPoseChannels[index7]] = float64Array[index7];
-    }
-    sampleKeyframes(value5, x2, float64Array4);
-    for (const item of items2) {
-      float64Array3[item] = float64Array4[item];
-    }
-    if (value15 > value9 && value15 < value10) {
-      float64Array3[hipY] -= .5 * ratio * (value15 - value9) * (value10 - value15);
-    }
-    if (mix && value7 && x2 > mix.from) {
-      const value16 = motionSmoothstep(mix.from, mix.to, x2);
-      const value17 = mix.take.at(x2);
-      const value18 = mix.flight ?? w.flight;
-      sampleMotionFrame(value7, Math.min(value7.n - 1, Math.max(0, (value17 - value7.from) * captureHz)), mix.take.mirror, float64Array, float64Array2);
-      for (let index8 = 0; index8 < recordedPoseChannels.length; index8++) {
-        const recordedPoseChannel = recordedPoseChannels[index8];
-        let result3 = float64Array[index8];
-        if (recordedPoseChannel === hipY && value18 && value17 > mix.take.at(value18[0]) && value17 < mix.take.at(value18[1])) {
-          result3 -= .5 * contactsLimit2 / value7.unit * (value17 - mix.take.at(value18[0])) * (mix.take.at(value18[1]) - value17);
-        }
-        if (recordedPoseChannel === pelvisYaw || recordedPoseChannel === pelvisRoll || recordedPoseChannel === pelvisPitch) {
-          result3 -= 360 * Math.round((result3 - float64Array3[recordedPoseChannel]) / 360);
-        }
-        float64Array3[recordedPoseChannel] += (result3 - float64Array3[recordedPoseChannel]) * value16 * (value8 ? value8[recordedPoseChannel] : 1);
-      }
-    }
-    for (const item2 of [leftArm, rightArm]) {
-      const value19 = float64Array3[item2 + shoulderPitch];
-      const distance = Math.hypot(value19, float64Array3[item2 + shoulderSpread]);
-      float64Array3[item2 + clavicleRoll] += motionClamp(value19 * .05, -7, 8);
-      float64Array3[item2 + claviclePitch] += Math.max(0, distance - 40) * .09;
-    }
-    if (value6) {
-      sampleKeyframes(w.over.clip, x2, float64Array4);
-      for (let index9 = 0; index9 < poseSize; index9++) {
-        if (value6[index9]) {
-          float64Array3[index9] += (float64Array4[index9] - float64Array3[index9]) * value6[index9];
-        }
-      }
-    }
-    w.shape?.(float64Array3, x2);
-    target.set(float64Array3, z);
-  };
-  for (let index2 = 0; index2 < length; index2++) {
-    apply2(times[index2] + (index2 > 0 && times[index2 - 1] === times[index2] ? 1e-7 : 0), val, index2 * poseSize);
-  }
-  const value11 = .004;
-  const float64Array5 = new Float64Array(poseSize);
-  const float64Array6 = new Float64Array(poseSize);
-  for (let index3 = 0; index3 < length; index3++) {
-    const time = times[index3];
-    const value12 = index3 * poseSize;
-    const value13 = value4.includes(time);
-    const maxValue = Math.max(0, time - value11);
-    const minValue = Math.min(y, time + value11);
-    apply2(maxValue, float64Array5, 0);
-    apply2(minValue, float64Array6, 0);
-    for (let index4 = 0; index4 < poseSize; index4++) {
-      inn[value12 + index4] = out[value12 + index4] = (float64Array6[index4] - float64Array5[index4]) / (minValue - maxValue);
-      if (value13) {
-        inn[value12 + index4] = (val[value12 + index4] - float64Array5[index4]) / (time - maxValue);
-        out[value12 + index4] = (float64Array6[index4] - val[value12 + index4]) / (minValue - time);
-      } else {
-        if (times[index3 + 1] === time) {
-          inn[value12 + index4] = out[value12 + index4] = (val[value12 + index4] - float64Array5[index4]) / (time - maxValue);
-        } else {
-          if (index3 > 0 && times[index3 - 1] === time) {
-            inn[value12 + index4] = out[value12 + index4] = (float64Array6[index4] - val[value12 + index4]) / (minValue - time);
-          }
-        }
-      }
-    }
-  }
-  const mean = new Float64Array(poseSize);
-  const span = new Float64Array(poseSize);
-  for (let index5 = 0; index5 < poseSize; index5++) {
-    let result = val[index5];
-    let result2 = val[index5];
-    for (let index6 = 1; index6 < length; index6++) {
-      const value14 = val[index6 * poseSize + index5];
-      result = Math.min(result, value14);
-      result2 = Math.max(result2, value14);
-      mean[index5] += (value14 + val[(index6 - 1) * poseSize + index5]) / 2 * ((times[index6] - times[index6 - 1]) / y);
-    }
-    span[index5] = result2 - result;
-  }
-  return {
-    times,
-    val,
-    inn,
-    out,
-    mean,
-    span
-  };
-}
-const contactsLimit3 = 7.5;
-const contactsLimit4 = 30;
-const contactsLimit5 = 850;
-const contactsLimit6 = 9.5;
-const contactsLimit7 = 18;
-const contactsLimit8 = 12;
-const contactsLimit9 = 24;
-const contactsLimit10 = 300;
-const contactsLimit11 = 2.5;
-const contactsLimit12 = .07;
-const contactsLimit13 = .97;
-const contactsLimit14 = 140;
-const contactsLimit15 = 1.35;
-const contactsTable2 = [3.2, 1.45];
-const contactsLimit16 = 4.6;
-const contactsLimit17 = 6;
-// Describe a swing in clip seconds with angles in degrees and distances in hundredths of rig height, leaving foot selection, lateral offset and turn direction to be mirrored at playback.
-const createScriptedStep = (foot, startSeconds, endSeconds, offsetX, offsetZ, yawDegrees = 0, liftHeight = 5, heelDegrees = 34, forwardArc = 0, turnDirection = 0, endPitchDegrees = 0) => ({
-  f: foot,
-  t0: startSeconds,
-  t1: endSeconds,
-  x: offsetX,
-  z: offsetZ,
-  yaw: yawDegrees,
-  h: liftHeight,
-  heel: heelDegrees,
-  out: forwardArc,
-  way: turnDirection,
-  up: endPitchDegrees
-});
-const contactsHelper5 = () => ({
-  x: 0,
-  z: 0,
-  yaw: 0,
-  pitch: 0,
-  lift: 0,
-  down: true,
-  sx: 0,
-  sz: 0,
-  syaw: 0,
-  spitch: 0,
-  slift: 0,
-  turn: 0,
-  u: 1,
-  dur: .2,
-  h: .05,
-  since: 1,
-  late: false,
-  from: 0,
-  pace: 0,
-  gx: 0,
-  gz: 0,
-  job: -1,
-  t0: 0,
-  t1: 0,
-  tug: false,
-  pivot: false,
-  bend: .3,
-  fold: 0,
-  want: .3,
-  tip: 0,
-  was: 0,
-  hang: 0,
-  droop: 0,
-  shown: 0,
-  more: 0,
-  moreV: 0,
-  moreTip: 0,
-  wx: 0,
-  wy: 0,
-  wz: 0,
-  px: 0,
-  py: 0,
-  pz: 0,
-  ex: 0,
-  ey: 0,
-  ez: 0
-});
-// Allocate per-athlete inputs for world motion, local stance targets in left/right order, cadence in cycles per second, contact fraction and leg reach limits.
-const createFootPlacementInput = () => ({
-  x: 0,
-  z: 0,
-  yaw: 0,
-  vx: 0,
-  vz: 0,
-  speed: 0,
-  ax: 0,
-  az: 0,
-  dt: 0,
-  nx: [.12, -.12],
-  nz: [0, 0],
-  nyaw: [.1, -.1],
-  nheel: [0, 0],
-  pelvis: 0,
-  facing: 0,
-  spin: 0,
-  cadence: 1,
-  duty: .6,
-  ahead: .5,
-  offset: .5,
-  reach: .4,
-  trail: .6,
-  leg: .88,
-  tight: 1,
-  width: .09,
-  toeOut: .08,
-  heel: [.05, .05],
-  knee: [.03, .03],
-  kickPitch: .8,
-  offPitch: .7,
-  strike: -.3,
-  leanX: 0,
-  leanZ: 0,
-  plant: 0,
-  outside: 0,
-  propX: 0,
-  propZ: 0,
-  slide: 0,
-  thigh: 108,
-  cross: false,
-  stop: "stride",
-  brake: 30,
-  load: 0,
-  patience: .12,
-  quick: 1,
-  tape: null,
-  scale: .0195,
-  toe: .16,
-  kick: 0,
-  knees: 1,
-  heels: 1,
-  offX: 0,
-  offZ: 0,
-  hip: .95,
-  jx: [0, 0],
-  jz: [0, 0],
-  jy: [.9, .9]
-});
-const contactsLimit18 = 14;
-const contactsLimit19 = .6;
-const contactsHelper6 = value => {
-  const value2 = Math.pow(value, .7);
-  const value3 = 4 * value2 * (1 - value2);
-  return value3 * value3;
-};
-// Estimate how far a plant has progressed from travel along the stride and remaining trailing reach, returning zero for stance travel of 0.3 court units or less and capping the result at one.
-const estimateStanceProgress = (foot, input, directionX, directionZ, stanceTravel, plantLead) => {
-  if (stanceTravel <= .3) {
-    return 0;
-  }
-  const alongTrack = (input.x - foot.x) * directionX + (input.z - foot.z) * directionZ;
-  const signedTrail = alongTrack > 0 ? Math.hypot(input.x - foot.x, input.z - foot.z) : alongTrack;
-  return Math.min(1, Math.max((alongTrack + plantLead) / stanceTravel - .12, 1 + (signedTrail - input.trail) / .28));
-};
-const contactsLimit20 = 12;
-// Predict stopping distance in court units as speed times 1/12 second until speed exceeds deceleration / 12, then use a quadratic curve with matching slope.
-const estimateStoppingDistance = (speed, deceleration) => speed > deceleration / contactsLimit20 ? speed * speed / (2 * deceleration) + deceleration / (2 * contactsLimit20 * contactsLimit20) : speed / contactsLimit20;
-// Blend strike pitch toward a speed-dependent midstance angle in radians, then roll toward the direction-scaled toe-off pitch starting at 40% of stance.
-const computeStancePitch = (input, stanceProgress, toeOffScale) => {
-  const midstancePitch = .6 * Math.max(0, input.strike) * motionSmoothstep(3, 6, input.speed);
-  return motionLerp(input.strike, midstancePitch, motionSmoothstep(0, input.strike > 0 ? .32 : .16, stanceProgress)) + (input.offPitch * toeOffScale - midstancePitch) * Math.pow(motionSmoothstep(.4, 1.02, stanceProgress), 1.25);
-};
-const contactsHelper7 = (x, y, z) => motionUnit(.3 + y * Math.sin(x.yaw) + z * Math.cos(x.yaw));
-const contactsHelper8 = value => 5.26 * Math.pow(value, 1.02) * Math.pow(1 - value, 1.42);
-const contactsHelper9 = value => 14.8 * value * value * value * Math.pow(1 - value, 1.35);
-const contactsLimit21 = -2;
-const contactsLimit22 = -1;
-const contactsLimit23 = .32;
-const contactsLimit24 = .5;
-// List each braking step as forward offset, half-width, yaw in radians, lift and minimum duration in seconds, with all three distances scaled by leg length.
-const stopStepPatterns = {
-  stride: [[.27, .13, .08, .05, .075], [-.12, .2, .5, .06, .13]],
-  jump: [[.17, .22, .14, .13, .14], [.11, .22, .2, .13, .14]],
-  slide: [[.5, .1, -.4, .05, .085], [-.27, .2, .75, .04, .14]],
-  chop: [[.16, .15, .1, .045, .055], [.22, .16, .15, .045, .07], [.03, .18, .2, .055, .085], [.07, .19, .24, .055, .095]]
-};
 // Track world-space feet across stand, gait, halt, script, tape and air modes, reporting pre-contact downward speed only on new landings and suppressing strikes after reset or when dt < 0.0001 seconds.
 class FootPlacementController {
-  f = [contactsHelper5(), contactsHelper5()];
+  f = [newFootState(), newFootState()];
   phase = 0;
   mode = "stand";
   began = false;
@@ -577,7 +20,7 @@ class FootPlacementController {
   hx = 0;
   hz = 1;
   hv = 0;
-  last = [contactsLimit21, contactsLimit21];
+  last = [noStopStep, noStopStep];
   waits = 0;
   outer = -1;
   spent = false;
@@ -656,7 +99,7 @@ class FootPlacementController {
       targetX += reachOffsets[base];
       targetZ += reachOffsets[base + 1];
     }
-    const speedLimit = Math.min(Math.max(contactsLimit8, 1.5 * input.speed), contactsLimit9 * (.95 * input.leg - foot.lift));
+    const speedLimit = Math.min(Math.max(minSwingSpeed, 1.5 * input.speed), horizontalStepGain * (.95 * input.leg - foot.lift));
     const velocityScale = Math.min(1, 1.4 * speedLimit / Math.max(.001, Math.hypot(foot.wx - input.vx, foot.wz - input.vz)));
     const initialVx = input.vx + (foot.wx - input.vx) * velocityScale;
     const initialVz = input.vz + (foot.wz - input.vz) * velocityScale;
@@ -665,7 +108,7 @@ class FootPlacementController {
     const errorX = targetX - targetVx * deltaSeconds - foot.x;
     const errorZ = targetZ - targetVz * deltaSeconds - foot.z;
     const distance = Math.hypot(errorX, errorZ);
-    const correctionRate = distance > 1e-6 ? Math.min(1 / deltaSeconds, Math.sqrt(2 * contactsLimit10 / distance)) : 0;
+    const correctionRate = distance > 1e-6 ? Math.min(1 / deltaSeconds, Math.sqrt(2 * swingDeceleration / distance)) : 0;
     let nextVx = targetVx + errorX * correctionRate;
     let nextVz = targetVz + errorZ * correctionRate;
     const relativeVx = nextVx - input.vx;
@@ -682,13 +125,13 @@ class FootPlacementController {
       const value6 = foot.x + Math.sin(foot.yaw) * value5 - input.jx[footIndex];
       const value7 = foot.z + Math.cos(foot.yaw) * value5 - input.jz[footIndex];
       const value8 = input.jy[footIndex] - foot.lift - .09 * input.leg * cosine - input.toe * sine;
-      const magnitude = Math.sqrt(Math.max(.01, (motionLerp(contactsLimit15, contactsLimit13, motionSmoothstep(.1, .5, foot.u)) * input.leg) ** 2 - value8 * value8));
+      const magnitude = Math.sqrt(Math.max(.01, (motionLerp(foldedLegRatio, extendedLegRatio, motionSmoothstep(.1, .5, foot.u)) * input.leg) ** 2 - value8 * value8));
       const value9 = Math.hypot(value6, value7) || 1e-6;
       const value10 = magnitude - value9;
       const ratio = ((nextVx - input.vx) * value6 + (nextVz - input.vz) * value7) / value9;
-      const value11 = value10 > 0 ? Math.sqrt(2 * contactsLimit14 * value10) : value10 * 22;
+      const value11 = value10 > 0 ? Math.sqrt(2 * footLiftAcceleration * value10) : value10 * 22;
       if (ratio > value11) {
-        const ratio2 = Math.min(ratio - value11, contactsLimit10 * deltaSeconds) / value9;
+        const ratio2 = Math.min(ratio - value11, swingDeceleration * deltaSeconds) / value9;
         nextVx -= ratio2 * value6;
         nextVz -= ratio2 * value7;
         reachOffsets[base] -= ratio2 * value6 * deltaSeconds;
@@ -700,7 +143,7 @@ class FootPlacementController {
     const deltaVx = nextVx - initialVx;
     const deltaVz = nextVz - initialVz;
     const velocityChange = Math.hypot(deltaVx, deltaVz);
-    const maxChange = contactsLimit10 * deltaSeconds;
+    const maxChange = swingDeceleration * deltaSeconds;
     if (velocityChange > maxChange) {
       nextVx = initialVx + deltaVx * maxChange / velocityChange;
       nextVz = initialVz + deltaVz * maxChange / velocityChange;
@@ -716,7 +159,7 @@ class FootPlacementController {
     const carriedZ = foot.z + input.vz * input.dt;
     const errorX = targetX - carriedX;
     const errorZ = targetZ - carriedZ;
-    const speedLimit = Math.min(contactsLimit6, contactsLimit7 * (.95 * input.leg - foot.lift));
+    const speedLimit = Math.min(maxStepSpeed, verticalStepGain * (.95 * input.leg - foot.lift));
     const correctionWeight = Math.min(1, speedLimit * input.dt / Math.max(1e-6, Math.hypot(errorX, errorZ)));
     foot.x = carriedX + errorX * correctionWeight;
     foot.z = carriedZ + errorZ * correctionWeight;
@@ -725,8 +168,8 @@ class FootPlacementController {
     if (deltaSeconds < 1e-4) {
       return;
     }
-    const targetRate = motionClamp((targetPitch - foot.pitch) / deltaSeconds, -contactsLimit4, contactsLimit4);
-    const maxRateChange = contactsLimit5 * deltaSeconds;
+    const targetRate = motionClamp((targetPitch - foot.pitch) / deltaSeconds, -maxFootPitchRate, maxFootPitchRate);
+    const maxRateChange = footPitchAcceleration * deltaSeconds;
     foot.pitch += (foot.tip === foot.tip ? motionClamp(targetRate, foot.tip - maxRateChange, foot.tip + maxRateChange) : targetRate) * deltaSeconds;
   }
   aims = new Float64Array(2);
@@ -737,12 +180,12 @@ class FootPlacementController {
       return;
     }
     const accelerationLimit = 620;
-    const targetRate = resetRate ? 0 : motionClamp((targetPitch - this.aims[footIndex]) / deltaSeconds, -contactsLimit4, contactsLimit4);
+    const targetRate = resetRate ? 0 : motionClamp((targetPitch - this.aims[footIndex]) / deltaSeconds, -maxFootPitchRate, maxFootPitchRate);
     const pitchError = targetPitch - foot.pitch;
     const brakingRate = Math.sqrt(2 * accelerationLimit * Math.abs(pitchError - targetRate * deltaSeconds));
     const previousRate = foot.tip === foot.tip ? foot.tip : targetRate;
     const rate = motionClamp(motionClamp(pitchError / deltaSeconds, targetRate - brakingRate, targetRate + brakingRate), previousRate - accelerationLimit * deltaSeconds, previousRate + accelerationLimit * deltaSeconds);
-    foot.pitch += motionClamp(rate, -contactsLimit4, contactsLimit4) * deltaSeconds;
+    foot.pitch += motionClamp(rate, -maxFootPitchRate, maxFootPitchRate) * deltaSeconds;
     this.aims[footIndex] = targetPitch;
   }
   plant(footIndex) {
@@ -818,16 +261,16 @@ class FootPlacementController {
         }
         const value4 = input2 - input.x;
         const value5 = input3 - input.z;
-        for (const item29 of this.f) {
-          item29.x += value4;
-          item29.sx += value4;
-          item29.gx += value4;
-          item29.px = item29.x;
-          item29.z += value5;
-          item29.sz += value5;
-          item29.gz += value5;
-          item29.pz = item29.z;
-          item29.py = item29.lift;
+        for (const item28 of this.f) {
+          item28.x += value4;
+          item28.sx += value4;
+          item28.gx += value4;
+          item28.px = item28.x;
+          item28.z += value5;
+          item28.sz += value5;
+          item28.gz += value5;
+          item28.pz = item28.z;
+          item28.py = item28.lift;
         }
         input.x = input2;
         input.z = input3;
@@ -850,20 +293,20 @@ class FootPlacementController {
       }
     }
     if (this.mode === "air") {
-      for (const item30 of this.f) {
-        this.clock(item30, input.dt);
+      for (const item29 of this.f) {
+        this.clock(item29, input.dt);
       }
     }
     if (mode === "air") {
       this.mode = mode;
       this.asks = 0;
-      for (const item31 of this.f) {
-        item31.tip = (item31.pitch - item31.was) / Math.max(input.dt, .001);
-        item31.was = item31.pitch;
-        item31.down = false;
-        item31.u = 1;
-        item31.since = 0;
-        item31.job = -1;
+      for (const item30 of this.f) {
+        item30.tip = (item30.pitch - item30.was) / Math.max(input.dt, .001);
+        item30.was = item30.pitch;
+        item30.down = false;
+        item30.u = 1;
+        item30.since = 0;
+        item30.job = -1;
       }
       return;
     }
@@ -875,14 +318,14 @@ class FootPlacementController {
       this.caught = -1;
       this.steps = steps;
       this.at = clipSeconds;
-      for (const item32 of this.f) {
-        item32.since += input.dt;
-        item32.tip = (item32.pitch - item32.was) / Math.max(input.dt, .001);
-        item32.was = item32.pitch;
+      for (const item31 of this.f) {
+        item31.since += input.dt;
+        item31.tip = (item31.pitch - item31.was) / Math.max(input.dt, .001);
+        item31.was = item31.pitch;
       }
       this.play(input, input.tape, previousMode !== "tape", false);
-      for (const item33 of this.f) {
-        this.clock(item33, input.dt);
+      for (const item32 of this.f) {
+        this.clock(item32, input.dt);
       }
       return;
     }
@@ -913,10 +356,10 @@ class FootPlacementController {
     if (mode !== "stand") {
       this.asks = 0;
     }
-    for (const item34 of this.f) {
-      item34.since += input.dt;
-      item34.tip = (item34.pitch - item34.was) / Math.max(input.dt, .001);
-      item34.was = item34.pitch;
+    for (const item33 of this.f) {
+      item33.since += input.dt;
+      item33.tip = (item33.pitch - item33.was) / Math.max(input.dt, .001);
+      item33.was = item33.pitch;
     }
     if (mode === "gait") {
       this.caught = -1;
@@ -941,8 +384,8 @@ class FootPlacementController {
         }
       }
     }
-    for (const item35 of this.f) {
-      this.clock(item35, input.dt);
+    for (const item34 of this.f) {
+      this.clock(item34, input.dt);
     }
   }
   clock(foot, deltaSeconds) {
@@ -1107,7 +550,7 @@ class FootPlacementController {
           const value23 = result3 - goes[value22];
           const value24 = result4 - goes[value22 + 1];
           const distance = Math.hypot(value23, value24);
-          const value25 = distance - contactsLimit11 * input.dt;
+          const value25 = distance - reachRate * input.dt;
           if (value25 > 0) {
             glide[value22] -= value23 * value25 / distance;
             glide[value22 + 1] -= value24 * value25 / distance;
@@ -1128,10 +571,10 @@ class FootPlacementController {
       const maxValue2 = Math.max(.05, tape.since[index16] + tape.left[index16]);
       if (extraKick > .01 && !value6 && !value26 && !tape.acts) {
         const value31 = motionUnit(tape.since[index16] / maxValue2);
-        const value32 = contactsHelper6(value31);
-        point.more = contactsLimit18 * extraKick * value32 * sampleScale;
-        point.moreV = contactsLimit18 * extraKick * (contactsHelper6(Math.min(1, value31 + .02)) - value32) * sampleScale / (.02 * maxValue2);
-        point.moreTip = contactsLimit19 * extraKick * value32;
+        const value32 = kickEnvelope(value31);
+        point.more = kickPitch * extraKick * value32 * sampleScale;
+        point.moreV = kickPitch * extraKick * (kickEnvelope(Math.min(1, value31 + .02)) - value32) * sampleScale / (.02 * maxValue2);
+        point.moreTip = kickTip * extraKick * value32;
         maxValue += point.moreTip;
       }
       const value33 = sampleScale * motionLerp(input.heels, input.knees, motionSmoothstep(-14, 10, sample[value4 + footSideways] * directionX + sample[value4 + footForward] * directionZ));
@@ -1181,7 +624,7 @@ class FootPlacementController {
         this.age[index16] = 0;
         this.anew[index16] = this.leapt[index16] = true;
         const distance2 = Math.hypot(value5[0], value5[1]);
-        const value41 = input.dt > 0 && !value6 ? Math.hypot(input.x + value18 * (tape.left[index16] + value17) + value20 * cosFacing + value21 * sinFacing + input.offX - point.x - Math.sin(point.yaw) * input.toe, input.z + value19 * (tape.left[index16] + value17) - value20 * sinFacing + value21 * cosFacing + input.offZ - point.z - Math.cos(point.yaw) * input.toe) / (contactsTable2[0] + contactsTable2[1] * input.speed) : 0;
+        const value41 = input.dt > 0 && !value6 ? Math.hypot(input.x + value18 * (tape.left[index16] + value17) + value20 * cosFacing + value21 * sinFacing + input.offX - point.x - Math.sin(point.yaw) * input.toe, input.z + value19 * (tape.left[index16] + value17) - value20 * sinFacing + value21 * cosFacing + input.offZ - point.z - Math.cos(point.yaw) * input.toe) / (toePace[0] + toePace[1] * input.speed) : 0;
         this.mend[index16] = matches ? Math.min(.075, .035 + .07 * distance2) : value6 && distance2 > .12 ? Math.max(0, Math.min(.08, .16 * distance2) - point.lift * .5) : 0;
         this.due[index16] = matches ? motionClamp(.17 + .3 * distance2, .19, .34) : value6 ? motionClamp(distance2 / 4 + point.lift * .4, .05, .24) : Math.max(.17, value26 ? tape.leaps : Math.max(Math.min(value41, tape.left[index16] + .09), motionLerp(tape.left[index16], Math.min(tape.left[index16], .13), speedWeight)));
         if (point.down) {
@@ -1234,7 +677,7 @@ class FootPlacementController {
       {
         const value50 = input.dt > 1e-4 ? Math.hypot(point.x - point.px, point.z - point.pz) / input.dt : 0;
         const value51 = motionSmoothstep(.03, .2, Math.hypot(point.x - value45, point.z - value46));
-        const value52 = contactsLimit12 * motionSmoothstep(1.2, 6, value50) * Math.max(value51 * (value6 ? motionSmoothstep(1, .55, value42) : 1), value6 ? 0 : motionSmoothstep(.01, .07, tape.left[index16]));
+        const value52 = footClearance * motionSmoothstep(1.2, 6, value50) * Math.max(value51 * (value6 ? motionSmoothstep(1, .55, value42) : 1), value6 ? 0 : motionSmoothstep(.01, .07, tape.left[index16]));
         const skim = this.skim;
         skim[index16] += motionClamp(value52 - skim[index16], -1.7 * input.dt, 1.7 * input.dt);
         if (entering) {
@@ -1374,10 +817,10 @@ class FootPlacementController {
         const value14 = Math.abs((input.x - point3.x) * directionX + (input.z - point3.z) * directionZ + value12 - stanceTravel * ratio);
         if (ratio < .7 && value14 > .42 && value9 < .3 && point3.since > .12) {
           this.lift(index17, .2, 0);
-          point3.pace = 1 / motionClamp(value14 / contactsLimit3, .11, .2);
+          point3.pace = 1 / motionClamp(value14 / paceScale, .11, .2);
           point3.late = true;
         } else {
-          point3.pitch = motionClamp(computeStancePitch(input, Math.max(ratio, estimateStanceProgress(point3, input, directionX, directionZ, stanceTravel, plantLead)), contactsHelper7(point3, directionX, directionZ)), point3.pitch - 11 * input.dt, point3.pitch + motionClamp((point3.tip || 0) + 600 * input.dt, 9, 24) * input.dt);
+          point3.pitch = motionClamp(computeStancePitch(input, Math.max(ratio, estimateStanceProgress(point3, input, directionX, directionZ, stanceTravel, plantLead)), facingWeight(point3, directionX, directionZ)), point3.pitch - 11 * input.dt, point3.pitch + motionClamp((point3.tip || 0) + 600 * input.dt, 9, 24) * input.dt);
         }
         continue;
       }
@@ -1399,7 +842,7 @@ class FootPlacementController {
       point3.pace = point3.pace ? point3.pace + Math.min(0, ratio2 - point3.pace) * (1 - Math.exp(-10 * input.dt)) : ratio2;
       let result5;
       let result6;
-      const maxValue = Math.max(3, contactsLimit17 * (1 - point3.u) / Math.max(point3.lift, .01));
+      const maxValue = Math.max(3, touchdownRate * (1 - point3.u) / Math.max(point3.lift, .01));
       if (value13) {
         point3.late = true;
         const minValue = Math.min(motionClamp(1.5 * point3.pace, 6, 10), maxValue);
@@ -1433,9 +876,9 @@ class FootPlacementController {
       this.carry(point3, input, motionLerp(point3.sx, point3.gx, value25) + point3.ex * value26, motionLerp(point3.sz, point3.gz, value25) + point3.ez * value26);
       this.head(point3, pelvisYaw2 + value8 * input.toeOut + motionClamp(input.spin * (result5 + .06), -1.1, 1.1), motionSmoothstep(0, .8, value16));
       const value27 = 1 - Math.max(.55 * value9, .4 * input.plant);
-      point3.lift = Math.max(0, Math.min(point3.slift * (1 - value16) * (1 - value16) + (input.heel[index17] * contactsHelper8(value16) + input.knee[index17] * contactsHelper9(value16)) * value27, point3.lift + contactsLimit16 * input.dt));
+      point3.lift = Math.max(0, Math.min(point3.slift * (1 - value16) * (1 - value16) + (input.heel[index17] * heelCurve(value16) + input.knee[index17] * kneeCurve(value16)) * value27, point3.lift + maxLiftRate * input.dt));
       const value28 = .27;
-      const value29 = input.kickPitch * contactsHelper7(point3, directionX, directionZ);
+      const value29 = input.kickPitch * facingWeight(point3, directionX, directionZ);
       const value30 = value16 < value28 ? motionLerp(point3.spitch, value29, value16 / value28 * (2 - value16 / value28)) : motionLerp(value29, input.strike, motionSmoothstep(value28, .93, value16));
       this.pitch(point3, value30, input.dt);
       if (value16 >= 1) {
@@ -1466,7 +909,7 @@ class FootPlacementController {
       this.count = 0;
       this.done = false;
       this.caught = -1;
-      this.last[0] = this.last[1] = contactsLimit21;
+      this.last[0] = this.last[1] = noStopStep;
     }
     const {
       hx: directionX,
@@ -1482,17 +925,17 @@ class FootPlacementController {
       const point3 = this.f[first];
       const value7 = this.f[1 - first];
       const value8 = input.stop === "jump" && this.count === 1;
-      const matches = this.last[first] === contactsLimit21;
-      if (!matches && !point3.down || !value8 && !(matches && !point3.down) && this.last[1 - first] !== contactsLimit21 && !point3.tug && !(value7.down && value7.since > (input.stop === "chop" || this.last[1 - first] === contactsLimit22 ? .01 : .03))) {
+      const matches = this.last[first] === noStopStep;
+      if (!matches && !point3.down || !value8 && !(matches && !point3.down) && this.last[1 - first] !== noStopStep && !point3.tug && !(value7.down && value7.since > (input.stop === "chop" || this.last[1 - first] === extraStopStep ? .01 : .03))) {
         break;
       }
       let count = this.count;
       let result2 = this.aim(first, count, input, stopDistance, sideX, sideZ, lateralFraction, movingBackward);
       if (count === 0 && this.over > .13 * input.leg) {
-        result2 = this.aim(first, count = contactsLimit22, input, stopDistance, sideX, sideZ, lateralFraction, movingBackward);
+        result2 = this.aim(first, count = extraStopStep, input, stopDistance, sideX, sideZ, lateralFraction, movingBackward);
       }
       this.next = 1 - first;
-      if (count !== contactsLimit22) {
+      if (count !== extraStopStep) {
         this.count++;
       }
       if (count > 0 && count === stepCount - 1 && point3.down && !point3.tug && Math.hypot(this.gx - point3.x, this.gz - point3.z) < .17 * input.leg) {
@@ -1502,7 +945,7 @@ class FootPlacementController {
       if (count <= 0) {
         this.first = first;
       }
-      this.lift(first, Math.max(result2, point3.down ? 0 : .05 + Math.max(0, (point3.bend - .6) / 18, point3.lift * .35), this.last[1 - first] !== contactsLimit21 && !value7.down ? (1 - value7.u) * value7.dur + (value8 ? .02 : .05) : 0), (count === contactsLimit22 ? .05 : pattern[count][3]) * input.leg);
+      this.lift(first, Math.max(result2, point3.down ? 0 : .05 + Math.max(0, (point3.bend - .6) / 18, point3.lift * .35), this.last[1 - first] !== noStopStep && !value7.down ? (1 - value7.u) * value7.dur + (value8 ? .02 : .05) : 0), (count === extraStopStep ? .05 : pattern[count][3]) * input.leg);
       this.last[first] = count;
     }
     for (let index17 = 0; index17 < 2; index17++) {
@@ -1517,8 +960,8 @@ class FootPlacementController {
         }
         continue;
       }
-      if (value10 === contactsLimit21) {
-        this.last[index17] = this.count ? Math.min(stepCount - 1, 1) : contactsLimit22;
+      if (value10 === noStopStep) {
+        this.last[index17] = this.count ? Math.min(stepCount - 1, 1) : extraStopStep;
         continue;
       }
       value9.u = Math.min(1, value9.u + input.dt / value9.dur);
@@ -1528,7 +971,7 @@ class FootPlacementController {
       const value14 = value11 * (1 - value11) * (1 - value11) * value9.dur;
       this.goal(index17, value10, input, value13, stopDistance, sideX, sideZ, lateralFraction, movingBackward);
       this.carry(value9, input, motionLerp(value9.sx, this.gx, value12) + value9.ex * value14, motionLerp(value9.sz, this.gz, value12) + value9.ez * value14);
-      this.head(value9, input.yaw + input.pelvis + (index17 ? -1 : 1) * (value10 === contactsLimit22 ? .06 : pattern[value10][2]) * (1 - Math.abs(lateralFraction)), motionSmoothstep(0, .9, value11));
+      this.head(value9, input.yaw + input.pelvis + (index17 ? -1 : 1) * (value10 === extraStopStep ? .06 : pattern[value10][2]) * (1 - Math.abs(lateralFraction)), motionSmoothstep(0, .9, value11));
       value9.lift = Math.max(0, value9.slift * (1 - value11) * (1 - value11) + value9.ey * value14 + value9.h * 4 * value11 * (1 - value11));
       const value15 = value10 <= 0 && input.stop !== "jump" && !movingBackward ? -.3 : .04;
       this.pitch(value9, motionLerp(value9.spitch, value15, motionSmoothstep(0, .7, value11)), input.dt);
@@ -1547,7 +990,7 @@ class FootPlacementController {
     const foot = this.f[footIndex];
     const [forwardOffset,,,, minDuration] = stopStepPatterns[input.stop][Math.max(stepIndex, 0)];
     this.goal(footIndex, stepIndex, input, .15, stopDistance, sideX, sideZ, lateralFraction, movingBackward);
-    let duration = motionClamp(Math.hypot(this.gx - foot.x, this.gz - foot.z) / (6.5 + speed * .55), (stepIndex === contactsLimit22 ? .08 : minDuration) * (speed < 2.2 ? 1.6 : 1), .24);
+    let duration = motionClamp(Math.hypot(this.gx - foot.x, this.gz - foot.z) / (6.5 + speed * .55), (stepIndex === extraStopStep ? .08 : minDuration) * (speed < 2.2 ? 1.6 : 1), .24);
     if (input.stop === "jump" && stepIndex >= 0) {
       const value4 = speed * speed - 2 * deceleration * (stopDistance + (forwardOffset - .3) * input.leg);
       duration = motionClamp(value4 > 0 ? (speed - Math.sqrt(value4)) / deceleration : .3, minDuration, .3);
@@ -1563,7 +1006,7 @@ class FootPlacementController {
       hx: directionX,
       hz: directionZ
     } = this;
-    const extraStep = stepIndex === contactsLimit22;
+    const extraStep = stepIndex === extraStopStep;
     const [forwardOffset, halfWidth] = stopStepPatterns[input.stop][extraStep ? 0 : stepIndex];
     const sideSign = footIndex ? -1 : 1;
     const brakingSeconds = Math.min(secondsLeft, input.speed / input.brake);
@@ -1611,11 +1054,11 @@ class FootPlacementController {
       const value8 = value4 - point.x;
       const value9 = value5 - point.z;
       const distance = Math.hypot(value8, value9);
-      const value10 = 1 - Math.exp(-(distance > contactsLimit23 ? 40 : 5) * input.dt);
+      const value10 = 1 - Math.exp(-(distance > replantDistance ? 40 : 5) * input.dt);
       const value11 = index16 * 2;
       filteredErrors[value11] += (value8 - filteredErrors[value11]) * value10;
       filteredErrors[value11 + 1] += (value9 - filteredErrors[value11 + 1]) * value10;
-      if (point.since < contactsLimit24 && distance < contactsLimit23 && Math.abs(value7) < 1) {
+      if (point.since < replantSeconds && distance < replantDistance && Math.abs(value7) < 1) {
         continue;
       }
       const maxValue2 = Math.max(Math.hypot(filteredErrors[value11], filteredErrors[value11 + 1]) / input.patience, Math.abs(value7) / .75);
@@ -1632,7 +1075,7 @@ class FootPlacementController {
     const footLoad = input.load * (stepFoot ? -1 : 1);
     this.waits += input.dt;
     this.asks = stepFoot ? -1 : 1;
-    if (!(stepDistance < contactsLimit23 && this.waits < (footLoad > .12 ? .3 : .14) / input.quick)) {
+    if (!(stepDistance < replantDistance && this.waits < (footLoad > .12 ? .3 : .14) / input.quick)) {
       this.waits = 0;
       filteredErrors[stepFoot * 2] = filteredErrors[stepFoot * 2 + 1] = 0;
       this.lift(stepFoot, motionClamp(.2 + stepDistance * .35, .2, .34) / input.quick, motionClamp(.022 + stepDistance * .14, .025, .12));
@@ -1700,7 +1143,7 @@ class FootPlacementController {
           if (point.down && distance < (value9 ? .11 : .02) && value10 < (value9 ? .35 : .09)) {
             continue;
           }
-          result4 = Math.max(result4, .085, distance / contactsLimit3);
+          result4 = Math.max(result4, .085, distance / paceScale);
           this.lift(index16, result4, point2.h * rigScale);
           point.job = point2.t0;
           point.t0 = clipSeconds - input.dt;
@@ -1748,4 +1191,4 @@ class FootPlacementController {
   }
 }
 
-export { AnimationBeatBuffer, FootPlacementController, contactsHelper1, contactsHelper2, createFootPlacementInput, createScriptedStep }
+export { FootPlacementController }

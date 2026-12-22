@@ -169,7 +169,7 @@ class MatchEffects {
     const value4 = this.light[teamOf(athlete)];
     const value5 = z >= 3 ? 0 : 2;
     for (let index16 = value5; index16 < 4; index16++) {
-      const athlete3 = this.limbs.find(item29 => !item29.ribbon);
+      const athlete3 = this.limbs.find(item28 => !item28.ribbon);
       const value6 = athlete3 && this.ribbons.open(ribbonKinds.Line, value4, .024 + z * .0055, .26 + z * .055, (.9 + z * .27) * (x.view.lightsTeam === teamOf(athlete) ? .62 : 1));
       if (!athlete3 || !value6) {
         return;
@@ -1099,9 +1099,9 @@ class MatchEffects {
     }
   }
   wires(value4) {
-    for (const item29 of this.bolts.list) {
-      if (item29.athlete >= 0 && item29.until > effectClock.uT.value) {
-        value4.bone(item29.athlete, item29.bone, item29.from);
+    for (const item28 of this.bolts.list) {
+      if (item28.athlete >= 0 && item28.until > effectClock.uT.value) {
+        value4.bone(item28.athlete, item28.bone, item28.from);
       }
     }
   }
@@ -1149,9 +1149,9 @@ class MatchEffects {
     this.flyer = -1;
     this.veil = this.spot = sharedSceneUniforms.uFlight.value = 0;
     this.lampBack();
-    for (const item29 of this.felled) {
-      item29.k = .4;
-      item29.team = -1;
+    for (const item28 of this.felled) {
+      item28.k = .4;
+      item28.team = -1;
     }
   }
   dispose() {

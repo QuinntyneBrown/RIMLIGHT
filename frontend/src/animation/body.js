@@ -3,9 +3,10 @@
 import { armChannels, blendPose, headPitch, hipY, hipZ, keyframe, keyframedClip, lazyClip, leftArm, leftLeg, lookWeight, mirrorPose, mirroredKeys, motionClamp, motionLerp, motionSmoothstep, pelvisPitch, pelvisYaw, poseSize, rightArm, rightLeg, sampleKeyframes, shoulderSpread, signedAngle, spinePitch, spineRoll, spineYaw, unchangedChannel, wristPitch, wristRoll, wristYaw } from '../motion/decoder.js'
 import { ballArcKey, ballKey, compileBallPath, createChannelClip, heldBallKey, offGlassKey } from './poses.js'
 import { brokenAnkles, catchWindow, diveWindow, fumbleWindow, knockedDown, landingWindow, pickupWindow, skyBlock, standingBlock, stealWindow, stuffedWindow, stumbleWindow } from '../catalog/moves.js'
-import { contactsHelper1, contactsHelper2, createScriptedStep } from './contacts.js'
-import { styleHelper42, styleSettings9 } from './style.js'
-import { gaitHelper17, gaitResult7 } from './gait.js'
+import { recordedClip, retimeTake } from './recorded.js'
+import { bounceLoop, playingArmPose } from './dribbling/patterns.js'
+import { createScriptedStep } from './steps.js'
+import { lowCatchVariants, receptionClips } from './receptions.js'
 import { measureAthlete } from '../match/state.js'
 import { tuningAir } from '../match/attributes.js'
 import { courtDimensions, gravityMetersPerSecondSquared } from '../catalog/rules.js'
@@ -2519,9 +2520,9 @@ const bodyHelper71 = value => motionSmoothstep(1.06, 1.2, value) * (1 - motionSm
 // Mirror the jump when its source side differs from the requested side, layer the authored arms, torso and legs in separate windows, and time the strike at 0.42 s with a default shout 0.05 s later.
 function buildSkyBlockMove(variant, recipe, overrides) {
   const jumpMarkers = recipe.jump;
-  const jumpTake = contactsHelper1(jumpMarkers.id, [[jumpMarkers.from, 0], [jumpMarkers.up, bodyValue1], [jumpMarkers.top, bodyValue2], [jumpMarkers.down, bodyValue3], [jumpMarkers.to, bodyValue5]], !!jumpMarkers.mirror != !!recipe.left);
+  const jumpTake = retimeTake(jumpMarkers.id, [[jumpMarkers.from, 0], [jumpMarkers.up, bodyValue1], [jumpMarkers.top, bodyValue2], [jumpMarkers.down, bodyValue3], [jumpMarkers.to, bodyValue5]], !!jumpMarkers.mirror != !!recipe.left);
   const buildOverlayKeys = () => [...recipe.air(bodySettings27), ...recipe.legs(bodySettings27).filter(item => item.t < .46), ...recipe.then(bodySettings27), ...recipe.says];
-  const overlayClip = styleHelper42(`sky:${variant} own`, bodyValue6, buildOverlayKeys);
+  const overlayClip = bounceLoop(`sky:${variant} own`, bodyValue6, buildOverlayKeys);
   const sampleOrientedOverlay = value => {
     sampleKeyframes(overlayClip, value, bodyObject1);
     for (const item of [leftArm, rightArm]) {
@@ -2533,7 +2534,7 @@ function buildSkyBlockMove(variant, recipe, overrides) {
     }
     return bodyObject1;
   };
-  const blockClip = contactsHelper2(`block:sky ${variant}`, bodyValue5, jumpTake, {
+  const blockClip = recordedClip(`block:sky ${variant}`, bodyValue5, jumpTake, {
     flight: [bodyValue1, bodyValue3],
     shape: (first, second) => {
       const value = sampleOrientedOverlay(second);
@@ -2740,9 +2741,9 @@ const bodyResult6 = bodyHelper75("arms:tip", {
 const bodyObject3 = new Float64Array(poseSize);
 // Align the recording to block liftoff, apex and landing, preserve wrist channels 5 and 6 of each arm during optional arm blending, then apply the variant shape and keep 0.50 s of recovery.
 function buildRecordedBlockMove(variant, jumpMarkers, clipOptions, moveOverrides) {
-  const jumpTake = contactsHelper1(jumpMarkers.id, [[jumpMarkers.up - bodyLimit4, 0], [jumpMarkers.up, standingBlock.liftoff], [jumpMarkers.top, standingBlock.apex], [jumpMarkers.down, standingBlock.land], [jumpMarkers.to, bodyValue7]], jumpMarkers.mirror);
+  const jumpTake = retimeTake(jumpMarkers.id, [[jumpMarkers.up - bodyLimit4, 0], [jumpMarkers.up, standingBlock.liftoff], [jumpMarkers.top, standingBlock.apex], [jumpMarkers.down, standingBlock.land], [jumpMarkers.to, bodyValue7]], jumpMarkers.mirror);
   const armOverlay = clipOptions.arms;
-  const blockClip = contactsHelper2(`block:${variant}`, bodyValue7, jumpTake, {
+  const blockClip = recordedClip(`block:${variant}`, bodyValue7, jumpTake, {
     flight: [standingBlock.liftoff, standingBlock.land],
     own: [rightArm + wristYaw, rightArm + wristRoll, leftArm + wristYaw, leftArm + wristRoll],
     ...clipOptions,
@@ -3086,7 +3087,7 @@ function buildStealReachMove(variant, reachMarkers, handKeys, overrides) {
   let initialSpineYaw = 0;
   const [spinePitchOffset, spineYawOffset, spineRollOffset] = reachMarkers.bow;
   return {
-    clip: contactsHelper2(`steal:${variant}`, bodyLimit9, contactsHelper1(reachMarkers.id, [[reachMarkers.from, 0], [reachMarkers.there, bodyLimit7], [reachMarkers.off, bodyLimit8], [reachMarkers.over, stealWindow.dur], [reachMarkers.to, bodyLimit9]], reachMarkers.mirror), {
+    clip: recordedClip(`steal:${variant}`, bodyLimit9, retimeTake(reachMarkers.id, [[reachMarkers.from, 0], [reachMarkers.there, bodyLimit7], [reachMarkers.off, bodyLimit8], [reachMarkers.over, stealWindow.dur], [reachMarkers.to, bodyLimit9]], reachMarkers.mirror), {
       keys: handKeys,
       own: [rightArm + wristYaw, rightArm + wristRoll],
       mask: {
@@ -3225,7 +3226,7 @@ function buildShoveMove(variant, shoveMarkers, overrides) {
     lw: [10, 0, 0]
   })];
   return {
-    clip: contactsHelper2(`shove:${variant}`, bodyLimit13, contactsHelper1(shoveMarkers.id, [[shoveMarkers.from, 0], [shoveMarkers.there, bodyLimit10], [shoveMarkers.off, bodyLimit11], [shoveMarkers.over, bodyLimit12], [shoveMarkers.to, bodyLimit13]], shoveMarkers.mirror), {
+    clip: recordedClip(`shove:${variant}`, bodyLimit13, retimeTake(shoveMarkers.id, [[shoveMarkers.from, 0], [shoveMarkers.there, bodyLimit10], [shoveMarkers.off, bodyLimit11], [shoveMarkers.over, bodyLimit12], [shoveMarkers.to, bodyLimit13]], shoveMarkers.mirror), {
       keys: handKeys,
       own: [rightArm + wristPitch, rightArm + wristYaw, rightArm + wristRoll, ...(shoveMarkers.both ? [leftArm + wristPitch, leftArm + wristYaw, leftArm + wristRoll] : [])],
       mask: {
@@ -3808,8 +3809,8 @@ const bodyResult29 = bodyHelper100("swirl", {
 const bodyTable21 = [...bodyTable20.map(item => ({
   ...item,
   suits: (first, second) => .3 * (item.suits?.(first, second) ?? 1)
-})), ...gaitResult7];
-const bodyTable22 = [bodyResult20, bodyResult21, bodyResult22, bodyResult23, ...gaitHelper17(bodyResult22, 3), ...gaitHelper17(bodyResult21, 2.5)];
+})), ...receptionClips];
+const bodyTable22 = [bodyResult20, bodyResult21, bodyResult22, bodyResult23, ...lowCatchVariants(bodyResult22, 3), ...lowCatchVariants(bodyResult21, 2.5)];
 const bodyTable23 = [bodyResult24, bodyResult25, bodyResult26];
 const bodyTable24 = [bodyResult27, bodyResult28, bodyResult29];
 const bodyResult30 = new Float64Array(poseSize).fill(1, leftArm, leftArm + 2 * armChannels);
@@ -3875,7 +3876,7 @@ function buildDiveAndRollMove(clipName, rollMarkers, mirrorTake, scoreSuitabilit
   const rollThroughTime = grabTime + secondsAfterGrab * .58;
   const feetTime = grabTime + secondsAfterGrab * .7;
   const durationWithTail = actionDuration + bodyLimit15;
-  const rollTake = contactsHelper1(rollMarkers.id, [[rollMarkers.from, 0], [rollMarkers.hands, grabTime], [rollMarkers.back, backTime], [rollMarkers.back + .2, rollThroughTime], [rollMarkers.feet, feetTime], [rollMarkers.up, actionDuration], [rollMarkers.end, durationWithTail]], mirrorTake);
+  const rollTake = retimeTake(rollMarkers.id, [[rollMarkers.from, 0], [rollMarkers.hands, grabTime], [rollMarkers.back, backTime], [rollMarkers.back + .2, rollThroughTime], [rollMarkers.feet, feetTime], [rollMarkers.up, actionDuration], [rollMarkers.end, durationWithTail]], mirrorTake);
   const findActionTime = value => {
     let result = 0;
     for (; result < actionDuration && rollTake.at(result) < value;) {
@@ -3886,7 +3887,7 @@ function buildDiveAndRollMove(clipName, rollMarkers, mirrorTake, scoreSuitabilit
   const departureTime = findActionTime(rollMarkers.off);
   const landingTime = findActionTime(rollMarkers.down);
   return {
-    clip: Object.assign(contactsHelper2(clipName, durationWithTail, rollTake, {
+    clip: Object.assign(recordedClip(clipName, durationWithTail, rollTake, {
       base: {
         rf: [8, -26],
         lf: [8, -26],
@@ -3990,9 +3991,9 @@ function buildFallAndRecoveryMove(clipName, fallMarkers, actionTiming, mirrorTak
   } = fallMarkers;
   const impactTime = actionTiming.downAt;
   const feetTime = slowedActionTimes?.[2] ?? fallMarkers.feet;
-  const fallTake = contactsHelper1(fallMarkers.id, [[0, 0], ...(seatedSourceTimes && slowedActionTimes ? [[impactTime + .1, impactTime + .1], [seatedSourceTimes[0], slowedActionTimes[0]], [seatedSourceTimes[1], slowedActionTimes[1]], [fallMarkers.feet, feetTime]] : []), [recordingEnd, recordingEnd]], mirrorTake);
+  const fallTake = retimeTake(fallMarkers.id, [[0, 0], ...(seatedSourceTimes && slowedActionTimes ? [[impactTime + .1, impactTime + .1], [seatedSourceTimes[0], slowedActionTimes[0]], [seatedSourceTimes[1], slowedActionTimes[1]], [fallMarkers.feet, feetTime]] : []), [recordingEnd, recordingEnd]], mirrorTake);
   return {
-    clip: Object.assign(contactsHelper2(clipName, recordingEnd, fallTake, {
+    clip: Object.assign(recordedClip(clipName, recordingEnd, fallTake, {
       base: {
         rf: [14, -20],
         lf: [14, -20]
@@ -4141,9 +4142,9 @@ const bodyTable27 = [buildFallAndRecoveryMove("knocked:fold", {
 // Lower the hips from 0.04 to 0.24 s, ease the offset away from 0.36 to 0.80 s and keep 0.30 s of planted recovery beyond the stumble.
 function buildPlantedStumbleMove(variant, recordingId, hipDrop, overrides) {
   const durationWithTail = stumbleWindow.dur + .3;
-  const stumbleTake = contactsHelper1(recordingId, [[0, 0], [durationWithTail, durationWithTail]]);
+  const stumbleTake = retimeTake(recordingId, [[0, 0], [durationWithTail, durationWithTail]]);
   return {
-    clip: Object.assign(contactsHelper2(`stumble:${variant}`, durationWithTail, stumbleTake, {
+    clip: Object.assign(recordedClip(`stumble:${variant}`, durationWithTail, stumbleTake, {
       base: {
         rf: [8, -28],
         lf: [8, -28]
@@ -4193,9 +4194,9 @@ const bodyTable28 = [buildPlantedStumbleMove("back", "sA", 8, {
 // Fit 0.84 s of recorded motion into the 0.80 s stumble without planting the feet, easing the hip drop away by 0.74 s and allowing the variant to replace the face cues.
 function buildRunningStumbleMove(variant, recordingId, hipDrop, overrides) {
   const actionDuration = stumbleWindow.dur;
-  const stumbleTake = contactsHelper1(recordingId, [[0, 0], [actionDuration, actionDuration + .04]].map(([item, item2]) => [item2, item]));
+  const stumbleTake = retimeTake(recordingId, [[0, 0], [actionDuration, actionDuration + .04]].map(([item, item2]) => [item2, item]));
   return {
-    clip: contactsHelper2(`stumble:${variant}`, actionDuration, stumbleTake, {
+    clip: recordedClip(`stumble:${variant}`, actionDuration, stumbleTake, {
       base: {
         rf: [8, -28],
         lf: [8, -28]
@@ -4241,9 +4242,9 @@ const bodyTable29 = [buildRunningStumbleMove("pitch", "rA", 11, {
 // Match the blocked finisher’s pain cue to the 0.46 s beat, switch to grit at 0.90 s and preserve a planted 0.30 s tail after the 1.15 s reaction.
 function buildStuffedReactionMove(variant, recordingId, scoreSuitability) {
   const durationWithTail = stuffedWindow.dur + .3;
-  const reactionTake = contactsHelper1(recordingId, [[0, 0], [durationWithTail, durationWithTail]]);
+  const reactionTake = retimeTake(recordingId, [[0, 0], [durationWithTail, durationWithTail]]);
   return {
-    clip: Object.assign(contactsHelper2(`stuffed:${variant}`, durationWithTail, reactionTake, {
+    clip: Object.assign(recordedClip(`stuffed:${variant}`, durationWithTail, reactionTake, {
       base: {
         rf: [8, -28],
         lf: [8, -28]
@@ -5309,7 +5310,7 @@ const bodyHelper138 = () => [keyframe(0, {
   pel: [18, 8, 3],
   sp: [13, -9, -2],
   hd: [0, 0, 0],
-  ...styleSettings9
+  ...playingArmPose
 }), keyframe(.13, {
   pel: [22, 4, 0]
 }), keyframe(.15, {
@@ -5385,7 +5386,7 @@ const bodyHelper141 = () => [keyframe(0, {
   pel: [18, 8, 3],
   sp: [13, -9, -2],
   hd: [0, 0, 0],
-  ...styleSettings9
+  ...playingArmPose
 }), keyframe(.13, {
   pel: [26, -14, -2]
 }), keyframe(.15, {
@@ -6150,7 +6151,7 @@ function bodyHelper157(value) {
       const tail = ratio + item.rest - (first.dur - first.contact);
       let clip = lookup.get(text);
       if (!clip) {
-        lookup.set(text, clip = styleHelper42("miss", ratio + item.rest, item.keys(options2).map(item2 => item2.pose.pel ? {
+        lookup.set(text, clip = bounceLoop("miss", ratio + item.rest, item.keys(options2).map(item2 => item2.pose.pel ? {
           ...item2,
           pose: {
             ...item2.pose,

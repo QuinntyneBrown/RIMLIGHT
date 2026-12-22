@@ -22,11 +22,13 @@ import { useEffect } from 'preact/hooks'
 import { Fragment, options, render } from 'preact'
 import { ActionHints } from './shared/controls.js'
 import { NowPlaying } from './music/playback.js'
-import { iconsHelper1, iconsHelper4 } from './icons.js'
+import { installMenuTextures } from './shared/halftone.js'
+import { MenuIcon } from './shared/icons.js'
 import { MenuRouteStack } from './navigation/stack.js'
 import { createMenuFlow } from '../profile/options.js'
 import { normalizeRoomCode } from '../online/protocol/fields.js'
-import { LoadingOverlay, LoadingStore } from './loading.js'
+import { LoadingStore } from './loading/progress.js'
+import { LoadingOverlay } from './loading/screen.js'
 import { pauseActions } from './match/pause/actions.js'
 import { createMatchHud } from './hud/overlay.js'
 import { LessonController } from '../modes/gym/lesson.js'
@@ -127,7 +129,7 @@ options.debounceRendering = value => {
 // Mount the menu, HUD, overlay and rotation prompt hosts once per app, sharing navigation and flow across Preact providers and installing persistent input listeners for touch styling and audio unlock.
 function mountGameUi(uiRoot, app) {
   const mount = beginMount(uiRoot);
-  iconsHelper4();
+  installMenuTextures();
   uiRoot.querySelector(".splash")?.remove();
   uiRoot.classList.add("rl", "m-root");
   const appendHost = className => {
@@ -140,7 +142,7 @@ function mountGameUi(uiRoot, app) {
   const overlayHost = appendHost("m-over");
   const rotationPromptHost = appendHost("m-turn");
   render(jsx(Fragment, {
-    children: [jsx(iconsHelper1, {
+    children: [jsx(MenuIcon, {
       n: "turn"
     }), jsx("p", {
       children: "Turn the phone. Courts are wide."

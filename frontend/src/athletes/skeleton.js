@@ -20,27 +20,27 @@ class AthleteSkinSkeleton {
       group.add(bone2);
       this.bones.push(bone2);
     };
+    for (const item28 of ["L", "R"]) {
+      appendBone(`sho${item28}`, rigBones[`clav${item28}`], rigBones[`arm${item28}`].position);
+      appendBone(`elb${item28}`, rigBones[`arm${item28}`], rigBones[`fore${item28}`].position);
+      appendBone(`twi${item28}`, rigBones[`fore${item28}`], new Vector3(0, -dimensions.foreArm * .62, 0));
+      appendBone(`fi2${item28}`, rigBones[`fing${item28}`], new Vector3(0, -dimensions.fingers * .42, 0));
+      appendBone(`hip${item28}`, rigBones.hips, rigBones[`thigh${item28}`].position);
+      appendBone(`kne${item28}`, rigBones[`thigh${item28}`], rigBones[`shin${item28}`].position);
+    }
     for (const item29 of ["L", "R"]) {
-      appendBone(`sho${item29}`, rigBones[`clav${item29}`], rigBones[`arm${item29}`].position);
-      appendBone(`elb${item29}`, rigBones[`arm${item29}`], rigBones[`fore${item29}`].position);
-      appendBone(`twi${item29}`, rigBones[`fore${item29}`], new Vector3(0, -dimensions.foreArm * .62, 0));
-      appendBone(`fi2${item29}`, rigBones[`fing${item29}`], new Vector3(0, -dimensions.fingers * .42, 0));
-      appendBone(`hip${item29}`, rigBones.hips, rigBones[`thigh${item29}`].position);
-      appendBone(`kne${item29}`, rigBones[`thigh${item29}`], rigBones[`shin${item29}`].position);
+      appendBone(`gir${item29}`, rigBones[`clav${item29}`], rigBones[`arm${item29}`].position);
     }
     for (const item30 of ["L", "R"]) {
-      appendBone(`gir${item30}`, rigBones[`clav${item30}`], rigBones[`arm${item30}`].position);
+      appendBone(`spr${item30}`, rigBones[`shin${item30}`], rigBones[`foot${item30}`].position);
     }
     for (const item31 of ["L", "R"]) {
-      appendBone(`spr${item31}`, rigBones[`shin${item31}`], rigBones[`foot${item31}`].position);
-    }
-    for (const item32 of ["L", "R"]) {
       for (const joint of handPose.joints) {
-        let rigBone = rigBones[`hand${item32}`];
+        let rigBone = rigBones[`hand${item31}`];
         let vector3 = new Vector3(0, -dimensions.upperArm - dimensions.foreArm, 0);
-        for (const item33 of joint) {
-          const vector32 = new Vector3(...item33);
-          appendBone(`joint${item32}`, rigBone, vector32.clone().sub(vector3).multiply(new Vector3(item32 === "L" ? 1 : -1, 1, 1)));
+        for (const item32 of joint) {
+          const vector32 = new Vector3(...item32);
+          appendBone(`joint${item31}`, rigBone, vector32.clone().sub(vector3).multiply(new Vector3(item31 === "L" ? 1 : -1, 1, 1)));
           rigBone = this.bones[this.bones.length - 1];
           vector3 = vector32;
         }
@@ -76,7 +76,7 @@ class AthleteSkinSkeleton {
     return this.bones.length - 1;
   }
   finish() {
-    this.skeleton = new Skeleton(this.bones, this.bind.map(item29 => item29.clone().invert()));
+    this.skeleton = new Skeleton(this.bones, this.bind.map(item28 => item28.clone().invert()));
     resetRig(this.rig);
     this.drive();
     this.rig.root.updateMatrixWorld(true);
@@ -89,42 +89,42 @@ class AthleteSkinSkeleton {
     setHelperHalfRotation(bones[facesValue1.thighL].quaternion, -.42, 0, .9, bones[facesSettings3.hipL].quaternion);
     setHelperHalfRotation(bones[facesValue1.thighR].quaternion, -.42, 0, .9, bones[facesSettings3.hipR].quaternion);
     const dimensions = this.rig.dims;
-    for (const item29 of [0, 1]) {
-      const bone = bones[item29 ? facesValue1.armR : facesValue1.armL];
+    for (const item28 of [0, 1]) {
+      const bone = bones[item28 ? facesValue1.armR : facesValue1.armL];
       const point = bone.quaternion;
       const value4 = 1 - 2 * (point.x * point.x + point.z * point.z);
       const value5 = proportionsHelper6(.69, .95, value4);
       const value6 = proportionsHelper6(.2, -.8, value4);
-      const value7 = bone.position.x + (item29 ? 1 : -1) * .004 * (value5 + value6) * dimensions.H;
+      const value7 = bone.position.x + (item28 ? 1 : -1) * .004 * (value5 + value6) * dimensions.H;
       const value8 = bone.position.y + .01 * value6 * dimensions.H;
-      bones[item29 ? facesSettings3.shoR : facesSettings3.shoL].position.set(value7, value8 - .0185 * value5 * dimensions.H, bone.position.z);
-      bones[item29 ? facesSettings3.girR : facesSettings3.girL].position.set(value7, value8 - .0097 * value5 * dimensions.H, bone.position.z);
-      const bone2 = bones[item29 ? facesValue1.foreR : facesValue1.foreL];
-      const bone3 = bones[item29 ? facesSettings3.elbR : facesSettings3.elbL];
+      bones[item28 ? facesSettings3.shoR : facesSettings3.shoL].position.set(value7, value8 - .0185 * value5 * dimensions.H, bone.position.z);
+      bones[item28 ? facesSettings3.girR : facesSettings3.girL].position.set(value7, value8 - .0097 * value5 * dimensions.H, bone.position.z);
+      const bone2 = bones[item28 ? facesValue1.foreR : facesValue1.foreL];
+      const bone3 = bones[item28 ? facesSettings3.elbR : facesSettings3.elbL];
       setHelperHalfRotation(bone2.quaternion, -.5, 0, .7, bone3.quaternion);
       const minValue = Math.min(1, Math.abs(bone3.quaternion.x) * 1.5);
       bone3.position.set(0, -dimensions.upperArm - minValue * dimensions.upperArm * .02, -minValue * dimensions.upperArm * .05);
-      const bone4 = bones[item29 ? facesValue1.shinR : facesValue1.shinL];
-      const bone5 = bones[item29 ? facesSettings3.kneR : facesSettings3.kneL];
+      const bone4 = bones[item28 ? facesValue1.shinR : facesValue1.shinL];
+      const bone5 = bones[item28 ? facesSettings3.kneR : facesSettings3.kneL];
       setHelperHalfRotation(bone4.quaternion, .5, 0, .7, bone5.quaternion);
       const minValue2 = Math.min(1, Math.abs(bone5.quaternion.x) * 1.5);
       bone5.position.set(0, -dimensions.thigh + minValue2 * dimensions.thigh * .015, minValue2 * dimensions.thigh * .045);
-      const point2 = bones[item29 ? facesValue1.footR : facesValue1.footL].quaternion;
+      const point2 = bones[item28 ? facesValue1.footR : facesValue1.footL].quaternion;
       const value9 = -.85 * Math.max(0, Math.atan2(point2.x, Math.abs(point2.w)) * (point2.w < 0 ? -1 : 1));
-      bones[item29 ? facesSettings3.sprR : facesSettings3.sprL].quaternion.copy(point2).multiply(skeletonObject1.set(Math.sin(value9), 0, 0, Math.cos(value9)));
-      const point3 = bones[item29 ? facesValue1.handR : facesValue1.handL].quaternion;
-      const target = bones[item29 ? facesSettings3.twiR : facesSettings3.twiL].quaternion;
+      bones[item28 ? facesSettings3.sprR : facesSettings3.sprL].quaternion.copy(point2).multiply(skeletonObject1.set(Math.sin(value9), 0, 0, Math.cos(value9)));
+      const point3 = bones[item28 ? facesValue1.handR : facesValue1.handL].quaternion;
+      const target = bones[item28 ? facesSettings3.twiR : facesSettings3.twiL].quaternion;
       const value10 = Math.sqrt(point3.y * point3.y + point3.w * point3.w) || 1;
       const value11 = point3.y / value10 * (point3.w < 0 ? -1 : 1);
       const ratio = Math.abs(point3.w) / value10;
       const value12 = Math.sqrt(value11 * value11 + (ratio + 1) * (ratio + 1)) || 1;
       target.set(0, value11 / value12, 0, (ratio + 1) / value12);
-      const point4 = bones[item29 ? facesValue1.fingR : facesValue1.fingL].quaternion;
-      const target2 = bones[item29 ? facesSettings3.fi2R : facesSettings3.fi2L].quaternion;
+      const point4 = bones[item28 ? facesValue1.fingR : facesValue1.fingL].quaternion;
+      const target2 = bones[item28 ? facesSettings3.fi2R : facesSettings3.fi2L].quaternion;
       const value13 = 2 * Math.atan2(point4.w < 0 ? -point4.z : point4.z, Math.abs(point4.w));
       const value14 = value13 * .425;
       target2.set(0, 0, Math.sin(value14), Math.cos(value14));
-      this.close(item29, item29 ? value13 : -value13, bones[item29 ? facesValue1.thumbR : facesValue1.thumbL].quaternion);
+      this.close(item28, item28 ? value13 : -value13, bones[item28 ? facesValue1.thumbR : facesValue1.thumbL].quaternion);
     }
   }
   close(sideIndex, curlRadians, thumbRotation) {
@@ -411,20 +411,20 @@ function skeletonHelper4(x, y, z, w) {
 }
 const skeletonObject3 = new Uint8Array(128);
 const skeletonObject4 = new Float32Array(128);
-for (const [item25, item26, item27] of [["L", 1, facesLimit1], ["R", -1, facesLimit1 + facesLimit2]]) {
+for (const [item24, item25, item26] of [["L", 1, facesLimit1], ["R", -1, facesLimit1 + facesLimit2]]) {
   const apply2 = (x, y, z = 1) => {
     skeletonObject3[x] = y;
-    skeletonObject4[x] = z * item26;
+    skeletonObject4[x] = z * item25;
   };
-  apply2(facesValue1[`arm${item25}`], 1, .7);
-  apply2(facesSettings3[`elb${item25}`], 1);
-  apply2(facesValue1[`fore${item25}`], 1);
-  apply2(facesSettings3[`twi${item25}`], 2);
-  for (const item28 of [facesValue1[`hand${item25}`], facesValue1[`fing${item25}`], facesValue1[`thumb${item25}`], facesSettings3[`fi2${item25}`]]) {
-    apply2(item28, 3);
+  apply2(facesValue1[`arm${item24}`], 1, .7);
+  apply2(facesSettings3[`elb${item24}`], 1);
+  apply2(facesValue1[`fore${item24}`], 1);
+  apply2(facesSettings3[`twi${item24}`], 2);
+  for (const item27 of [facesValue1[`hand${item24}`], facesValue1[`fing${item24}`], facesValue1[`thumb${item24}`], facesSettings3[`fi2${item24}`]]) {
+    apply2(item27, 3);
   }
   for (let index15 = 0; index15 < facesLimit2; index15++) {
-    apply2(item27 + index15, 3);
+    apply2(item26 + index15, 3);
   }
 }
 // Pack aLie as four normalized signed bytes holding the depth offset divided by 0.12 m followed by arm, twist and hand influences, positive on the left and negative on the right.
@@ -703,11 +703,11 @@ class AthleteMeshBuilder {
       return;
     }
     const blendedFlex = [0, 0, 0, referenceFlex[3], 0, 0, 0, 0];
-    for (const [item29, item30] of [[startFlex, 1 - fraction], [endFlex, fraction]]) {
-      if (item29 && item29[3] === referenceFlex[3]) {
+    for (const [item28, item29] of [[startFlex, 1 - fraction], [endFlex, fraction]]) {
+      if (item28 && item28[3] === referenceFlex[3]) {
         for (let index16 = 0; index16 < 8; index16++) {
           if (index16 !== 3) {
-            blendedFlex[index16] += item30 * (item29[index16] ?? 0);
+            blendedFlex[index16] += item29 * (item28[index16] ?? 0);
           }
         }
       }
@@ -931,10 +931,10 @@ class AthleteMeshBuilder {
       const value13 = value8 * value12 - value9 * value11;
       const value14 = value9 * value10 - value7 * value12;
       const value15 = value7 * value11 - value8 * value10;
-      for (const item29 of [value4, value5, value6]) {
-        normals[item29] += value13;
-        normals[item29 + 1] += value14;
-        normals[item29 + 2] += value15;
+      for (const item28 of [value4, value5, value6]) {
+        normals[item28] += value13;
+        normals[item28 + 1] += value14;
+        normals[item28 + 2] += value15;
       }
     }
     for (let index17 = part.v0 * 3; index17 < part.v1 * 3; index17 += 3) {
@@ -962,17 +962,17 @@ class AthleteMeshBuilder {
       positions2[index16] = elements[0] * value4 + elements[4] * value5 + elements[8] * value6 + elements[12];
       positions2[index16 + 1] = elements[1] * value4 + elements[5] * value5 + elements[9] * value6 + elements[13];
       positions2[index16 + 2] = elements[2] * value4 + elements[6] * value5 + elements[10] * value6 + elements[14];
-      for (const item29 of [normals, smoothNormals]) {
-        const value7 = item29[index16];
-        const value8 = item29[index16 + 1];
-        const value9 = item29[index16 + 2];
+      for (const item28 of [normals, smoothNormals]) {
+        const value7 = item28[index16];
+        const value8 = item28[index16 + 1];
+        const value9 = item28[index16 + 2];
         const value10 = elements[0] * value7 + elements[4] * value8 + elements[8] * value9;
         const value11 = elements[1] * value7 + elements[5] * value8 + elements[9] * value9;
         const value12 = elements[2] * value7 + elements[6] * value8 + elements[10] * value9;
         const ratio = 1 / (Math.hypot(value10, value11, value12) || 1);
-        item29[index16] = value10 * ratio;
-        item29[index16 + 1] = value11 * ratio;
-        item29[index16 + 2] = value12 * ratio;
+        item28[index16] = value10 * ratio;
+        item28[index16 + 1] = value11 * ratio;
+        item28[index16 + 2] = value12 * ratio;
       }
     }
   }
@@ -986,7 +986,7 @@ class AthleteMeshBuilder {
       this.met[x * 3] = uv[0] * metricScale;
       this.met[x * 3 + 1] = uv[1] * metricScale;
     });
-    this.mapped = this.mapped.filter(item29 => item29.v0 < part.v0 || item29.v1 > part.v1);
+    this.mapped = this.mapped.filter(item28 => item28.v0 < part.v0 || item28.v1 > part.v1);
     this.mapped.push({
       v0: part.v0,
       v1: part.v1,
@@ -1007,7 +1007,7 @@ class AthleteMeshBuilder {
   mirror(sourcePart, mirrorBone, atlasOverride) {
     const mirroredPart = this.begin();
     const vertexOffset = this.nv - sourcePart.v0;
-    const overlappingMappings = this.mapped.filter(item29 => item29.v0 < sourcePart.v1 && item29.v1 > sourcePart.v0);
+    const overlappingMappings = this.mapped.filter(item28 => item28.v0 < sourcePart.v1 && item28.v1 > sourcePart.v0);
     for (let index16 = sourcePart.v0; index16 < sourcePart.v1; index16++) {
       const value4 = this.dup(index16);
       this.pos[value4 * 3] *= -1;
@@ -1091,19 +1091,19 @@ class AthleteMeshBuilder {
     const polygon = [];
     for (let index18 = 0; index18 < originalIndices.length; index18 += 3) {
       const items = [originalIndices[index18], originalIndices[index18 + 1], originalIndices[index18 + 2]];
-      const items2 = items.map(item31 => distances[item31 - part.v0]);
+      const items2 = items.map(item30 => distances[item30 - part.v0]);
       if (!(items2[0] === 0 && items2[1] === 0 && items2[2] === 0 ? originalDistances[items[0] - part.v0] + originalDistances[items[1] - part.v0] + originalDistances[items[2] - part.v0] >= 0 : items2[0] >= 0 && items2[1] >= 0 && items2[2] >= 0)) {
         polygon.length = 0;
         for (let index19 = 0; index19 < 3; index19++) {
-          const item29 = items[index19];
-          const item30 = items[(index19 + 1) % 3];
+          const item28 = items[index19];
+          const item29 = items[(index19 + 1) % 3];
           const value7 = items2[index19];
           const value8 = items2[(index19 + 1) % 3];
           if (value7 <= 0) {
-            polygon.push(item29);
+            polygon.push(item28);
           }
           if (value7 * value8 < 0) {
-            polygon.push(intersectionVertex(item29, item30));
+            polygon.push(intersectionVertex(item28, item29));
           }
         }
         for (let index20 = 1; index20 + 1 < polygon.length; index20++) {
@@ -1160,39 +1160,39 @@ class AthleteMeshBuilder {
       const value6 = positions2[value5] - positions2[value4];
       const value7 = positions2[value5 + 1] - positions2[value4 + 1];
       const value8 = positions2[value5 + 2] - positions2[value4 + 2];
-      for (const item29 of [value4, value5]) {
-        const value9 = directionsByOffset.get(item29) ?? [0, 0, 0];
-        value9[0] += value7 * normals[item29 + 2] - value8 * normals[item29 + 1];
-        value9[1] += value8 * normals[item29] - value6 * normals[item29 + 2];
-        value9[2] += value6 * normals[item29 + 1] - value7 * normals[item29];
-        directionsByOffset.set(item29, value9);
+      for (const item28 of [value4, value5]) {
+        const value9 = directionsByOffset.get(item28) ?? [0, 0, 0];
+        value9[0] += value7 * normals[item28 + 2] - value8 * normals[item28 + 1];
+        value9[1] += value8 * normals[item28] - value6 * normals[item28 + 2];
+        value9[2] += value6 * normals[item28 + 1] - value7 * normals[item28];
+        directionsByOffset.set(item28, value9);
       }
     }
     const directionsByPosition = new Map();
     const positionKey = value27 => `${Math.round(this.pos[value27] * 2e4)},${Math.round(this.pos[value27 + 1] * 2e4)},${Math.round(this.pos[value27 + 2] * 2e4)}`;
-    for (const [item30, item31] of directionsByOffset) {
-      const value10 = positionKey(item30);
+    for (const [item29, item30] of directionsByOffset) {
+      const value10 = positionKey(item29);
       const value11 = directionsByPosition.get(value10);
       if (value11) {
-        value11[0] += item31[0];
-        value11[1] += item31[1];
-        value11[2] += item31[2];
+        value11[0] += item30[0];
+        value11[1] += item30[1];
+        value11[2] += item30[2];
       } else {
-        directionsByPosition.set(value10, [item31[0], item31[1], item31[2]]);
+        directionsByPosition.set(value10, [item30[0], item30[1], item30[2]]);
       }
     }
     const rimVertices = new Map();
     const includeHull = this.hull;
-    for (const item32 of directionsByOffset.keys()) {
-      const value12 = directionsByPosition.get(positionKey(item32));
+    for (const item31 of directionsByOffset.keys()) {
+      const value12 = directionsByPosition.get(positionKey(item31));
       const ratio = 1 / (Math.hypot(value12[0], value12[1], value12[2]) || 1);
       const value13 = value12[0] * ratio;
       const value14 = value12[1] * ratio;
       const value15 = value12[2] * ratio;
-      const ratio2 = item32 / 3;
-      const value16 = this.nrm[item32];
-      const value17 = this.nrm[item32 + 1];
-      const value18 = this.nrm[item32 + 2];
+      const ratio2 = item31 / 3;
+      const value16 = this.nrm[item31];
+      const value17 = this.nrm[item31 + 1];
+      const value18 = this.nrm[item31 + 2];
       const value19 = this.dup(ratio2);
       const value20 = this.dup(ratio2);
       const pos = this.pos;
@@ -1210,10 +1210,10 @@ class AthleteMeshBuilder {
       apply3(ratio2, .7, .7);
       apply3(value19, .7, .7);
       apply3(value20, .7, -.7);
-      for (const item33 of [value19, value20]) {
-        nrm[item33 * 3] = value13;
-        nrm[item33 * 3 + 1] = value14;
-        nrm[item33 * 3 + 2] = value15;
+      for (const item32 of [value19, value20]) {
+        nrm[item32 * 3] = value13;
+        nrm[item32 * 3 + 1] = value14;
+        nrm[item32 * 3 + 2] = value15;
       }
       pos[value20 * 3] -= value16 * thickness;
       pos[value20 * 3 + 1] -= value17 * thickness;
@@ -1228,12 +1228,12 @@ class AthleteMeshBuilder {
       if (inset > 0) {
         result2 = this.dup(value20);
         result3 = this.dup(value20);
-        for (const item34 of [result2, result3]) {
-          this.nrm[item34 * 3] = -value16;
-          this.nrm[item34 * 3 + 1] = -value17;
-          this.nrm[item34 * 3 + 2] = -value18;
+        for (const item33 of [result2, result3]) {
+          this.nrm[item33 * 3] = -value16;
+          this.nrm[item33 * 3 + 1] = -value17;
+          this.nrm[item33 * 3 + 2] = -value18;
           for (let index18 = 0; index18 < 3; index18++) {
-            this.col[item34 * 3 + index18] *= item34 === result3 ? .35 : .6;
+            this.col[item33 * 3 + index18] *= item33 === result3 ? .35 : .6;
           }
         }
         const value21 = inset * .3;
@@ -1243,13 +1243,13 @@ class AthleteMeshBuilder {
       }
       const items = [];
       if (includeHull) {
-        for (const item35 of [0, .8]) {
+        for (const item34 of [0, .8]) {
           const value22 = this.dup(ratio2);
           for (let index19 = 0; index19 < 3; index19++) {
-            this.pos[value22 * 3 + index19] += this.nrm[item32 + index19] * .0012;
+            this.pos[value22 * 3 + index19] += this.nrm[item31 + index19] * .0012;
           }
           apply3(value22, .87, -.5);
-          this.ink[value22] *= item35;
+          this.ink[value22] *= item34;
           items.push(value22);
         }
       }
@@ -1272,7 +1272,7 @@ class AthleteMeshBuilder {
     }
     this.end(part);
     if (inheritMapping && edges.length) {
-      const value26 = this.mapped.find(item36 => edges[0] >= item36.v0 && edges[0] < item36.v1);
+      const value26 = this.mapped.find(item35 => edges[0] >= item35.v0 && edges[0] < item35.v1);
       if (value26) {
         this.mapped.push({
           v0: part.v0,
@@ -1444,10 +1444,10 @@ class AthleteMeshBuilder {
     const faceBases = [[[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]];
     for (const [faceBase, faceBase2, faceBase3] of faceBases) {
       const items = [];
-      for (const [item29, item30] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const value4 = faceBase[0] + faceBase2[0] * item29 + faceBase3[0] * item30;
-        const value5 = faceBase[1] + faceBase2[1] * item29 + faceBase3[1] * item30;
-        const value6 = faceBase[2] + faceBase2[2] * item29 + faceBase3[2] * item30;
+      for (const [item28, item29] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const value4 = faceBase[0] + faceBase2[0] * item28 + faceBase3[0] * item29;
+        const value5 = faceBase[1] + faceBase2[1] * item28 + faceBase3[1] * item29;
+        const value6 = faceBase[2] + faceBase2[2] * item28 + faceBase3[2] * item29;
         const value7 = value5 > 0 ? topScale : 1;
         const value8 = this.vtx(center[0] + value4 * halfSize[0] * value7, center[1] + value5 * halfSize[1], center[2] + value6 * halfSize[2] * value7, faceBase[0], faceBase[1], faceBase[2]);
         const ratio = 1 / Math.sqrt(3);
@@ -1526,8 +1526,8 @@ class AthleteMeshBuilder {
       if (values2.length === 3) {
         this.idx[index16 + 1] = this.idx[index16 + 2] = this.idx[index16];
       } else {
-        for (const item29 of values2) {
-          this.below.add(item29);
+        for (const item28 of values2) {
+          this.below.add(item28);
         }
       }
     }
@@ -1630,10 +1630,10 @@ class AthleteMeshBuilder {
     const surfaceIndices = collectIndices(value8 => value8 !== 2);
     const hullIndices = collectIndices(value8 => value8 === 0 || value8 === extraHullMode);
     let vertexCount = 0;
-    for (const item29 of [surfaceIndices, hullIndices]) {
-      for (const item30 of item29) {
-        if (remap[item30] < 0) {
-          remap[item30] = vertexCount++;
+    for (const item28 of [surfaceIndices, hullIndices]) {
+      for (const item29 of item28) {
+        if (remap[item29] < 0) {
+          remap[item29] = vertexCount++;
         }
       }
     }

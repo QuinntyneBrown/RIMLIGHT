@@ -1,6 +1,6 @@
 // Callout templates, labels and scheduling. See issues 093.
 
-import { iconsHelper5, iconsHelper6 } from '../icons.js'
+import { htmlElement, svgElement } from '../shared/elements.js'
 import { BrushStroke, PaintCloud, PaintDrips, cardEnter, cardExit, paintText, stripAccent } from './paint.js'
 import { fitLabel, labelSpacing, measuredWidth } from './typography.js'
 import { InkLetters } from './ink.js'
@@ -10,8 +10,8 @@ import { specialIcon } from './specials.js'
 class CalloutCard {
   constructor(x, env, z) {
     this.env = env;
-    this.root = iconsHelper5(`co ${z}`, x);
-    this.inner = iconsHelper5("co-in", this.root);
+    this.root = htmlElement(`co ${z}`, x);
+    this.inner = htmlElement("co-in", this.root);
   }
   root;
   inner;
@@ -60,8 +60,8 @@ class CalloutCard {
       const value6 = this.same(value5, value4);
       const value7 = this.moves.get(value6);
       if (value7) {
-        for (const item29 of value7) {
-          item29.play();
+        for (const item28 of value7) {
+          item28.play();
         }
         this.live.push(...value7);
       } else {
@@ -82,8 +82,8 @@ class CalloutCard {
     return .09;
   }
   stop() {
-    for (const item29 of this.live) {
-      item29.cancel();
+    for (const item28 of this.live) {
+      item28.cancel();
     }
     this.live.length = 0;
     this.root.classList.remove("on");
@@ -99,9 +99,9 @@ class CalloutCard {
   };
   enter(value4, value5, value6, value7 = 0, easing = cardEnter) {
     const options2 = {};
-    for (const item29 of Object.keys(value5)) {
-      if (item29 !== "easing" && item29 !== "offset") {
-        options2[item29] = item29 === "opacity" ? 1 : item29 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
+    for (const item28 of Object.keys(value5)) {
+      if (item28 !== "easing" && item28 !== "offset") {
+        options2[item28] = item28 === "opacity" ? 1 : item28 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
       }
     }
     const value8 = value4.animate([value5, options2], {
@@ -114,8 +114,8 @@ class CalloutCard {
   }
   leave(value4, value5, value6, value7, easing = "cubic-bezier(.6,0,1,.5)") {
     const options2 = {};
-    for (const item29 of Object.keys(value5)) {
-      options2[item29] = item29 === "opacity" ? 1 : item29 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
+    for (const item28 of Object.keys(value5)) {
+      options2[item28] = item28 === "opacity" ? 1 : item28 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
     }
     this.live.push(value4.animate([options2, value5], {
       duration: value7 * 1e3,
@@ -125,7 +125,7 @@ class CalloutCard {
     }));
   }
 }
-const inkNode = (root, className) => iconsHelper5(`co-ink ${className}`, root);
+const inkNode = (root, className) => htmlElement(`co-ink ${className}`, root);
 const calloutStyles = ["wood", "spray", "stencil", "tape", "marker"];
 const flourishes = {
   wood: "rays",
@@ -139,9 +139,9 @@ class PosterCard extends CalloutCard {
     super(x, y, `co-stack lk-${look}`);
     this.look = look;
     this.cloud = look === "spray" || look === "stencil" ? new PaintCloud(this.inner) : null;
-    const apply3 = () => look === "tape" ? iconsHelper5("st-row", iconsHelper5("st-strip", this.inner)) : inkNode(this.inner, look === "marker" ? "st-row rl-tag" : "st-row");
+    const apply3 = () => look === "tape" ? htmlElement("st-row", htmlElement("st-strip", this.inner)) : inkNode(this.inner, look === "marker" ? "st-row rl-tag" : "st-row");
     this.rows = [apply3(), apply3()];
-    this.drips = look === "spray" ? this.rows.map(item29 => new PaintDrips(item29)) : [];
+    this.drips = look === "spray" ? this.rows.map(item28 => new PaintDrips(item28)) : [];
     this.mark = new BrushStroke(this.inner, flourishes[look], `st-mark st-${flourishes[look]}`);
     this.say = inkNode(this.inner, "st-say rl-tag");
   }
@@ -151,7 +151,7 @@ class PosterCard extends CalloutCard {
   drips;
   mark;
   ready(values2) {
-    values2.forEach((item29, index16) => this.em(item29, index16, values2.length));
+    values2.forEach((item28, index16) => this.em(item28, index16, values2.length));
   }
   stretch(first, second) {
     if (second > 1 && first === 0) {
@@ -172,26 +172,26 @@ class PosterCard extends CalloutCard {
     const value5 = matches ? .8 : look === "tape" ? .94 : .745;
     const value6 = [0, 330, 430, 520, 610, 700][value4];
     const value7 = [0, 110, 170, 235, 275, 310][value4];
-    const items2 = items.map((item29, index16) => 1 / this.em(item29, index16, items.length));
+    const items2 = items.map((item28, index16) => 1 / this.em(item28, index16, items.length));
     const value8 = items2.reduce((first, second) => first + second * value5, 0);
     const minValue = Math.min(value6, value7 / value8);
     const value9 = collection.sub ?? "";
     const value10 = measuredWidth(stripAccent(value9), 100, 400, true) * 36 + 10;
     this.rows.forEach((element, index16) => {
-      const item29 = items[index16];
-      (look === "tape" ? element.parentElement : element).style.display = item29 ? "" : "none";
-      if (!item29) {
+      const item28 = items[index16];
+      (look === "tape" ? element.parentElement : element).style.display = item28 ? "" : "none";
+      if (!item28) {
         return;
       }
       const value11 = this.stretch(index16, items.length);
       const value12 = items.length > 1 && index16 === 0;
       const value13 = minValue * items2[index16];
-      if (element.dataset.t !== item29) {
-        element.dataset.t = item29;
+      if (element.dataset.t !== item28) {
+        element.dataset.t = item28;
         if (element.firstChild?.nodeType === 3) {
-          element.firstChild.nodeValue = item29;
+          element.firstChild.nodeValue = item28;
         } else {
-          element.prepend(item29);
+          element.prepend(item28);
         }
       }
       element.classList.toggle("is-lead", value12);
@@ -200,7 +200,7 @@ class PosterCard extends CalloutCard {
         element.style.fontStretch = `${value11}%`;
         element.style.wordSpacing = labelSpacing(value11);
       }
-      this.drips[index16]?.set(index16 === items.length - 1 ? item29 : "", value11, value13, 40 + value4 * 14);
+      this.drips[index16]?.set(index16 === items.length - 1 ? item28 : "", value11, value13, 40 + value4 * 14);
     });
     paintText(this.say, value9);
     this.cloud?.paint(this.env.team[collection.team]);
@@ -214,9 +214,9 @@ class PosterCard extends CalloutCard {
     const {
       look
     } = this;
-    this.rows.forEach((item29, index16) => {
+    this.rows.forEach((item28, index16) => {
       const value4 = index16 % 2 ? -side : side;
-      const value5 = look === "tape" ? item29.parentElement : item29;
+      const value5 = look === "tape" ? item28.parentElement : item28;
       if (look === "tape") {
         this.run(value5, [{
           clipPath: "inset(-20% 100% -20% 0)",
@@ -231,19 +231,19 @@ class PosterCard extends CalloutCard {
         }, second - .16, .16);
       } else {
         if (look === "wood" || look === "stencil") {
-          this.enter(item29, {
+          this.enter(item28, {
             transform: `translateX(${value4 * 70}%) skewX(${-value4 * 24}deg)`,
             opacity: 0
           }, .13, index16 * .05, cardExit);
-          this.leave(item29, {
+          this.leave(item28, {
             transform: `translateX(${-value4 * 26}%) skewX(${value4 * 18}deg)`,
             opacity: 0
           }, second - .15, .15);
         } else {
-          this.enter(item29, {
+          this.enter(item28, {
             clipPath: "inset(-40% 100% -90% -10%)"
           }, .16, index16 * .08, "cubic-bezier(.3,0,.6,1)");
-          this.leave(item29, {
+          this.leave(item28, {
             opacity: 0
           }, second - .13, .13);
         }
@@ -295,19 +295,19 @@ class SignCard extends CalloutCard {
   print;
   constructor(first, second) {
     super(first, second, "co-sign");
-    this.plate = iconsHelper5("sg-plate", this.inner);
-    this.print = iconsHelper6("svg", {
+    this.plate = htmlElement("sg-plate", this.inner);
+    this.print = svgElement("svg", {
       viewBox: "0 0 100 100",
       class: "sg-print"
     }, this.plate);
-    iconsHelper6("path", {
+    svgElement("path", {
       d: "M50 3a47 47 0 1 0 .1 0M50 3v94M3 50h94M17 16c18 18 18 50 0 68M83 16c-18 18-18 50 0 68"
     }, this.print);
-    for (const item29 of ["a", "b", "c", "d"]) {
-      iconsHelper5(`sg-bolt sg-${item29}`, this.plate);
+    for (const item28 of ["a", "b", "c", "d"]) {
+      htmlElement(`sg-bolt sg-${item28}`, this.plate);
     }
-    this.text = iconsHelper5("sg-text", this.plate);
-    this.note = iconsHelper5("sg-note rl-tag", this.inner);
+    this.text = htmlElement("sg-text", this.plate);
+    this.note = htmlElement("sg-note rl-tag", this.inner);
     this.arrow = new BrushStroke(this.inner, "arrow", "sg-arrow");
   }
   compose(value4) {
@@ -401,20 +401,20 @@ class PasteCard extends CalloutCard {
   wet;
   constructor(first, second) {
     super(first, second, "co-paste");
-    this.sheet = iconsHelper5("pp-sheet", this.inner);
-    this.top = iconsHelper5("pp-top", this.sheet);
-    const value4 = iconsHelper5("pp-art", this.sheet);
-    this.pic = iconsHelper5("pp-pic", value4, "img");
+    this.sheet = htmlElement("pp-sheet", this.inner);
+    this.top = htmlElement("pp-top", this.sheet);
+    const value4 = htmlElement("pp-art", this.sheet);
+    this.pic = htmlElement("pp-pic", value4, "img");
     this.pic.alt = "";
-    iconsHelper5("pp-dots", value4);
-    this.star = iconsHelper5("pp-star", this.sheet);
-    const value5 = iconsHelper5("pp-row", this.sheet);
-    this.mid = iconsHelper5("pp-mid", value5);
-    this.who = iconsHelper5("pp-who", value5);
-    this.foot = iconsHelper5("pp-foot", this.sheet);
-    this.wet = iconsHelper5("pp-wet", this.sheet);
-    iconsHelper5("pp-tape pp-t1", this.inner);
-    iconsHelper5("pp-tape pp-t2", this.inner);
+    htmlElement("pp-dots", value4);
+    this.star = htmlElement("pp-star", this.sheet);
+    const value5 = htmlElement("pp-row", this.sheet);
+    this.mid = htmlElement("pp-mid", value5);
+    this.who = htmlElement("pp-who", value5);
+    this.foot = htmlElement("pp-foot", this.sheet);
+    this.wet = htmlElement("pp-wet", this.sheet);
+    htmlElement("pp-tape pp-t1", this.inner);
+    htmlElement("pp-tape pp-t2", this.inner);
   }
   compose(value4) {
     paintText(this.top, value4.main);
@@ -478,20 +478,20 @@ class LabelCard extends CalloutCard {
   strike;
   constructor(first, second) {
     super(first, second, "co-label");
-    const value4 = iconsHelper5("lb-card", this.inner);
-    this.head = iconsHelper5("lb-head", value4);
-    const value5 = iconsHelper5("lb-body", value4);
-    this.old = iconsHelper5("lb-old", value5);
-    const value6 = iconsHelper6("svg", {
+    const value4 = htmlElement("lb-card", this.inner);
+    this.head = htmlElement("lb-head", value4);
+    const value5 = htmlElement("lb-body", value4);
+    this.old = htmlElement("lb-old", value5);
+    const value6 = svgElement("svg", {
       viewBox: "0 0 300 60",
       preserveAspectRatio: "none",
       class: "lb-cross"
     }, this.old);
-    this.strike = iconsHelper6("path", {
+    this.strike = svgElement("path", {
       d: "M4 38C60 30 118 34 170 26S268 24 296 14C250 30 190 34 128 40S40 52 14 50",
       pathLength: 1
     }, value6);
-    this.now = iconsHelper5("lb-now rl-tag", value5);
+    this.now = htmlElement("lb-now rl-tag", value5);
   }
   compose(value4) {
     paintText(this.head, value4.main);
@@ -558,12 +558,12 @@ class SlipCard extends CalloutCard {
   constructor(first, second) {
     super(first, second, "co-slip");
     this.line = new InkLetters(this.inner, "sl-line rl-tag");
-    const value4 = iconsHelper6("svg", {
+    const value4 = svgElement("svg", {
       viewBox: "0 0 400 20",
       preserveAspectRatio: "none",
       class: "sl-floor"
     }, this.inner);
-    this.floor = iconsHelper6("path", {
+    this.floor = svgElement("path", {
       d: "M3 12C70 6 150 13 226 8S360 9 397 5",
       pathLength: 1
     }, value4);
@@ -590,15 +590,15 @@ class SlipCard extends CalloutCard {
     }, {
       strokeDashoffset: 0
     }], .2, .06, "ease-out");
-    this.line.spans.slice(0, count).forEach((item29, index16) => {
-      if (index16 === 0 || item29.textContent === " ") {
+    this.line.spans.slice(0, count).forEach((item28, index16) => {
+      if (index16 === 0 || item28.textContent === " ") {
         return;
       }
       const value4 = first.side * (index16 * 7 % 3 === 0 ? -1 : 1);
       const value5 = .92 + index16 * .03;
       const value6 = value4 * (24 + index16 * 37 % 52);
       const apply3 = value7 => (value7 - value5) / (second - value5);
-      this.run(item29, [{
+      this.run(item28, [{
         transform: "none",
         offset: 0,
         easing: "cubic-bezier(.5,0,1,.6)"
@@ -637,7 +637,7 @@ class DotCard extends CalloutCard {
   text;
   constructor(first, second) {
     super(first, second, "co-dot");
-    this.ring = iconsHelper5("dt-ring", this.inner);
+    this.ring = htmlElement("dt-ring", this.inner);
     this.text = inkNode(this.inner, "dt-text");
   }
   compose(value4) {
@@ -680,8 +680,8 @@ class TapeCard extends CalloutCard {
   sub;
   constructor(first, second) {
     super(first, second, "co-tape");
-    this.blade = iconsHelper5("tm-blade", this.inner);
-    this.num = iconsHelper5("tm-num", this.blade);
+    this.blade = htmlElement("tm-blade", this.inner);
+    this.num = htmlElement("tm-num", this.blade);
     this.sub = inkNode(this.inner, "tm-sub rl-tag");
   }
   compose(value4) {
@@ -718,11 +718,11 @@ class ArcCard extends CalloutCard {
   path;
   constructor(first, second) {
     super(first, second, "co-arc");
-    const value4 = iconsHelper6("svg", {
+    const value4 = svgElement("svg", {
       viewBox: "0 0 560 210",
       class: "ar-path"
     }, this.inner);
-    this.path = iconsHelper6("path", {
+    this.path = svgElement("path", {
       d: "M12 204C110 30 420 6 548 128",
       pathLength: 1
     }, value4);
@@ -742,12 +742,12 @@ class ArcCard extends CalloutCard {
     const minValue = Math.min(104, 560 / measuredWidth(value4.main, 62));
     this.root.style.setProperty("--fs", minValue.toFixed(1));
     const value5 = 560;
-    const items2 = items.map(item29 => item29 === " " ? Math.max(24, measuredWidth(" ", 62) * minValue) : measuredWidth(item29, 62) * minValue * 1.03);
+    const items2 = items.map(item28 => item28 === " " ? Math.max(24, measuredWidth(" ", 62) * minValue) : measuredWidth(item28, 62) * minValue * 1.03);
     let ratio = -items2.reduce((first, second) => first + second, 0) / 2;
     const value6 = value4.side > 0 ? 1 : -1;
-    items2.forEach((item29, index16) => {
-      const ratio2 = (ratio + item29 / 2) / value5;
-      ratio += item29;
+    items2.forEach((item28, index16) => {
+      const ratio2 = (ratio + item28 / 2) / value5;
+      ratio += item28;
       const value7 = Math.sin(ratio2) * value5;
       const value8 = (1 - Math.cos(ratio2)) * value5;
       const text = `translate(calc(${(value7 * env).toFixed(1)}px - 50%), ${((value8 + value6 * value7 * .06) * env).toFixed(1)}px) rotate(${(ratio2 * 180 / Math.PI + value6 * 3.4).toFixed(2)}deg)`;
@@ -772,8 +772,8 @@ class ArcCard extends CalloutCard {
     }], .62, 0, "cubic-bezier(.3,.3,.4,1)");
     for (let index16 = 0; index16 < count; index16++) {
       const value4 = first.side > 0 ? index16 : count - 1 - index16;
-      for (const item29 of [this.back, this.line]) {
-        this.run(item29.spans[index16], [{
+      for (const item28 of [this.back, this.line]) {
+        this.run(item28.spans[index16], [{
           transform: `${this.at[index16]} translateY(46%) scale(.4)`,
           opacity: 0
         }, {
@@ -807,9 +807,9 @@ class LampCard extends CalloutCard {
     this.rim = new InkLetters(this.inner, "lm-line lm-rim");
     this.line = new InkLetters(this.inner, "lm-line lm-lit");
     this.sub = inkNode(this.inner, "lm-sub rl-tag");
-    this.lever = iconsHelper5("lm-lever", this.inner);
-    iconsHelper5("lm-slot", this.lever);
-    this.knob = iconsHelper5("lm-knob", this.lever);
+    this.lever = htmlElement("lm-lever", this.inner);
+    htmlElement("lm-slot", this.lever);
+    this.knob = htmlElement("lm-knob", this.lever);
   }
   compose(collection) {
     this.line.set(collection.main);
@@ -988,7 +988,7 @@ class PowerCard extends CalloutCard {
   sign;
   constructor(first, second) {
     super(first, second, "co-power");
-    this.sign = iconsHelper5("pw-sign", this.inner);
+    this.sign = htmlElement("pw-sign", this.inner);
     this.rim = new InkLetters(this.inner, "pw-line pw-rim");
     this.line = new InkLetters(this.inner, "pw-line pw-lit");
     this.sub = inkNode(this.inner, "pw-sub rl-tag");
@@ -1094,8 +1094,8 @@ class PowerCard extends CalloutCard {
       this.leave(this.sub, {
         opacity: 0
       }, second - .16, .16);
-      for (const item29 of items.concat(values2.slice(1))) {
-        this.leave(item29, {
+      for (const item28 of items.concat(values2.slice(1))) {
+        this.leave(item28, {
           opacity: 0
         }, second - .16, .16);
       }
@@ -1136,7 +1136,7 @@ class WinCard extends CalloutCard {
     this.name = inkNode(this.inner, "wn-name");
     this.name.append("");
     this.drips = new PaintDrips(this.name, 7);
-    this.what = iconsHelper5("wn-what", this.inner);
+    this.what = htmlElement("wn-what", this.inner);
     this.sub = inkNode(this.inner, "wn-sub rl-tag");
   }
   compose(value4) {
@@ -1184,9 +1184,9 @@ class RibbonCard extends CalloutCard {
   sub;
   constructor(first, second) {
     super(first, second, "co-ribbon");
-    this.bar = iconsHelper5("rb-bar", this.inner);
-    this.text = iconsHelper5("rb-text", this.bar);
-    this.sub = iconsHelper5("rb-sub rl-tag", this.bar);
+    this.bar = htmlElement("rb-bar", this.inner);
+    this.text = htmlElement("rb-text", this.bar);
+    this.sub = htmlElement("rb-sub rl-tag", this.bar);
   }
   compose(collection) {
     paintText(this.text, collection.main);

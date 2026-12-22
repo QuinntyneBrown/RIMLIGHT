@@ -441,8 +441,8 @@ class LicensedMusicDeck {
         }
       }
     }
-    for (const item29 of this.line) {
-      item29.voice = null;
+    for (const item28 of this.line) {
+      item28.voice = null;
     }
     for (const extra of this.extras) {
       extra.g.gain.setTargetAtTime(0, stopTime, .006);
@@ -482,7 +482,7 @@ class LicensedMusicDeck {
     effect.src = null;
   }
   slam(song, positionSeconds) {
-    getSongAccompaniment(song).slam.forEach((item29, index16) => this.add(item29, positionSeconds, dropSlamLevelsDb[index16]));
+    getSongAccompaniment(song).slam.forEach((item28, index16) => this.add(item28, positionSeconds, dropSlamLevelsDb[index16]));
   }
   fall(song, positionSeconds) {
     const {
@@ -496,7 +496,7 @@ class LicensedMusicDeck {
     } = this.deep;
     const startTime = this.tape.when(positionSeconds);
     const boostEndTime = startTime + boostBars * barSeconds;
-    slamKeys.forEach((item29, index16) => this.add(item29, positionSeconds, slamLevelsDb[index16]));
+    slamKeys.forEach((item28, index16) => this.add(item28, positionSeconds, slamLevelsDb[index16]));
     this.add(shoutKeys[Math.floor(Math.random() * shoutKeys.length)], positionSeconds + barSeconds / 2, -8);
     if (!this.sirens) {
       this.sirens += +this.add(sirenKey, positionSeconds, -17, -barSeconds);
@@ -513,7 +513,7 @@ class LicensedMusicDeck {
     if (this.tape.when(positionSeconds) - leadSeconds < this.ctx.currentTime + .01) {
       return 0;
     }
-    const playedIndex = keys.map((item29, index16) => (previousIndex + 1 + index16) % keys.length).find(item29 => this.add(keys[item29], positionSeconds, gainDb, leadSeconds));
+    const playedIndex = keys.map((item28, index16) => (previousIndex + 1 + index16) % keys.length).find(item28 => this.add(keys[item28], positionSeconds, gainDb, leadSeconds));
     if (playedIndex === undefined) {
       return 0;
     }
@@ -556,7 +556,7 @@ class LicensedMusicDeck {
         };
       }
     }
-    const previousCut = lastFormPosition >= 0 ? [...this.line].reverse().find(item29 => item29.cut && item29.pos === lastFormPosition)?.cut : null;
+    const previousCut = lastFormPosition >= 0 ? [...this.line].reverse().find(item28 => item28.cut && item28.pos === lastFormPosition)?.cut : null;
     if (previousCut) {
       return {
         pos: lastFormPosition,
@@ -798,9 +798,9 @@ class LicensedMusicDeck {
       return [...requests, ...preloadRequests];
     }
     const positionSeconds = this.tape.at(this.ctx.currentTime);
-    for (const item29 of this.line) {
-      if (item29.cut && item29.p + item29.long > positionSeconds) {
-        requestPosition(item29.song, item29.pos);
+    for (const item28 of this.line) {
+      if (item28.cut && item28.p + item28.long > positionSeconds) {
+        requestPosition(item28.song, item28.pos);
       }
     }
     if (this.silent) {
@@ -839,8 +839,8 @@ class LicensedMusicDeck {
       }
     }
     if (nextSong && this.dj.left(playback) < resultsLeadSeconds) {
-      for (const item30 of [0, 1 / 0]) {
-        requestPosition(nextSong, this.dj.start(nextSong, item30));
+      for (const item29 of [0, 1 / 0]) {
+        requestPosition(nextSong, this.dj.start(nextSong, item29));
       }
     }
     if (nextSong) {
@@ -861,16 +861,16 @@ class LicensedMusicDeck {
     return `${segment.song.id} ${segment.cut ? `${segment.song.pieces[pieceIndex].kind}${pieceIndex}` : "silence"}:${Math.floor(this.bars(segment, positionSeconds) + 1e-6) + 1}`;
   }
   get plan() {
-    return this.line.map(item29 => ({
-      at: this.tape.when(item29.p),
-      p: item29.p,
-      song: item29.song.id,
-      piece: item29.cut ? item29.song.form[item29.pos] : -1,
-      from: item29.from,
-      mode: item29.mode,
-      lean: item29.lean,
-      seam: item29.seam,
-      gap: item29.gap
+    return this.line.map(item28 => ({
+      at: this.tape.when(item28.p),
+      p: item28.p,
+      song: item28.song.id,
+      piece: item28.cut ? item28.song.form[item28.pos] : -1,
+      from: item28.from,
+      mode: item28.mode,
+      lean: item28.lean,
+      seam: item28.seam,
+      gap: item28.gap
     }));
   }
   tick(now, scheduleUntil) {
@@ -883,9 +883,9 @@ class LicensedMusicDeck {
     if (now > this.calms) {
       this.light(now);
     }
-    for (const item29 of [...this.voices]) {
-      if (item29.end < now) {
-        this.kill(item29);
+    for (const item28 of [...this.voices]) {
+      if (item28.end < now) {
+        this.kill(item28);
       }
     }
     for (let index16 = this.extras.length - 1; index16 >= 0; index16--) {
@@ -934,17 +934,17 @@ class LicensedMusicDeck {
   }
   nod(now, scheduleUntil) {
     const endPosition = this.tape.at(scheduleUntil);
-    for (const [item29, item30] of this.line.entries()) {
-      if (!item30.cut) {
+    for (const [item28, item29] of this.line.entries()) {
+      if (!item29.cut) {
         continue;
       }
-      const ratio = 60 / item30.song.bpm;
-      const value4 = item30.p - item30.from;
-      const value5 = Math.min(endPosition, this.line[item29 + 1]?.p ?? 1 / 0) - 1e-6;
-      for (let index16 = Math.ceil((Math.max(this.told, item30.p) - value4) / ratio - 1e-6); value4 + index16 * ratio < value5; index16++) {
+      const ratio = 60 / item29.song.bpm;
+      const value4 = item29.p - item29.from;
+      const value5 = Math.min(endPosition, this.line[item28 + 1]?.p ?? 1 / 0) - 1e-6;
+      for (let index16 = Math.ceil((Math.max(this.told, item29.p) - value4) / ratio - 1e-6); value4 + index16 * ratio < value5; index16++) {
         const value6 = this.tape.when(value4 + index16 * ratio);
         if (value6 > now - .02 && !this.silent) {
-          this.hooks.onBeat(value6, index16 & 3, item30.mode);
+          this.hooks.onBeat(value6, index16 & 3, item29.mode);
         }
       }
     }
@@ -995,14 +995,14 @@ class LicensedMusicDeck {
         clock.steer(voice.src.playbackRate, bendTime);
       }
     }
-    for (const item29 of this.line) {
-      if (item29.voice) {
-        if (item29.voice.at > bendTime) {
-          this.leave(item29);
-          this.enter(item29);
+    for (const item28 of this.line) {
+      if (item28.voice) {
+        if (item28.voice.at > bendTime) {
+          this.leave(item28);
+          this.enter(item28);
         } else {
-          if (item29.mode === "dark") {
-            this.rise(item29, bendTime);
+          if (item28.mode === "dark") {
+            this.rise(item28, bendTime);
           }
         }
       }
@@ -1203,7 +1203,7 @@ class LicensedMusicDeck {
       const value4 = now + .01;
       const value5 = this.tape.at(value4);
       const value6 = this.beat(this.tape.at(now + .12));
-      const value7 = this.line.find(item30 => item30.cut && Math.abs(item30.p - this.home) < 1e-6);
+      const value7 = this.line.find(item29 => item29.cut && Math.abs(item29.p - this.home) < 1e-6);
       if (!value7) {
         return;
       }
@@ -1232,14 +1232,14 @@ class LicensedMusicDeck {
       const value9 = this.tape.at(now + .05);
       const value10 = this.under(value9);
       const value11 = this.tape.when(value10.p - value10.from + Math.ceil(this.bars(value10, value9) - 1e-6) * 240 / value10.song.bpm);
-      for (const item29 of this.line) {
-        if (item29.mode === "hard") {
-          item29.mode = "play";
-          const voice = item29.voice;
+      for (const item28 of this.line) {
+        if (item28.mode === "hard") {
+          item28.mode = "play";
+          const voice = item28.voice;
           if (!voice || !voice.level || voice.end < 1 / 0) {
             continue;
           }
-          voice.level = decibelsToGain(item29.song.gain);
+          voice.level = decibelsToGain(item28.song.gain);
           voice.g.gain.setTargetAtTime(voice.level, Math.max(value11, voice.at + .03), .04);
         }
       }
@@ -1394,8 +1394,8 @@ class LicensedMusicDeck {
     return this.ctx.currentTime > this.dead + .4;
   }
   dispose() {
-    for (const item29 of [...this.voices]) {
-      this.kill(item29);
+    for (const item28 of [...this.voices]) {
+      this.kill(item28);
     }
     for (const extra of this.extras) {
       this.lift(extra);

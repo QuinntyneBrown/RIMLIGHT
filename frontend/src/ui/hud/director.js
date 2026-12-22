@@ -2,7 +2,7 @@
 
 import { athleteActions, courtDimensions, matchPhases } from '../../catalog/rules.js'
 import { SpeechBubbles } from './speech.js'
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { CommentaryBanner } from './commentary-banner.js'
 import { premeasureText, scriptFace } from './typography.js'
 import { CommentaryDirector, speechLevel } from './commentary.js'
@@ -27,8 +27,8 @@ class CommentaryOverlay {
     this.env = env;
     this.tags = tags;
     this.calls = calls;
-    this.stickers = new SpeechBubbles(iconsHelper5("tt-lane", value4), env, value6, tags, calls, value7 => this.nicks[value7], value7 => this.brain?.swap(value7));
-    this.bill = new CommentaryBanner(iconsHelper5("mb-lane", value5), env, value6);
+    this.stickers = new SpeechBubbles(htmlElement("tt-lane", value4), env, value6, tags, calls, value7 => this.nicks[value7], value7 => this.brain?.swap(value7));
+    this.bill = new CommentaryBanner(htmlElement("mb-lane", value5), env, value6);
     document.fonts.load(scriptFace).catch(() => {});
   }
   stickers;
@@ -83,7 +83,7 @@ class CommentaryOverlay {
     this.known = [];
     this.naming = this.again = "";
     this.tries = 0;
-    cfg.athletes.forEach((item29, index16) => {
+    cfg.athletes.forEach((item28, index16) => {
       this.nicks[index16] = athleteCaption(cfg, index16);
       this.tags.rename(index16, "");
     });
@@ -177,8 +177,8 @@ class CommentaryOverlay {
     }
     const value4 = this.online ? this.env.app.net.session : null;
     if (value4) {
-      for (const item29 of value4.news()) {
-        brain.event(item29, value4.official);
+      for (const item28 of value4.news()) {
+        brain.event(item28, value4.official);
       }
     }
     brain.update(value4 ? value4.official : state);

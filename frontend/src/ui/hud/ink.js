@@ -1,6 +1,6 @@
 // HUD elements, team score and marker positions. See issues 092.
 
-import { iconsHelper5 } from '../icons.js'
+import { htmlElement } from '../shared/elements.js'
 import { mixHex } from './palette.js'
 
 class InkLetters {
@@ -8,12 +8,12 @@ class InkLetters {
   spans = [];
   count = 0;
   constructor(first, second) {
-    this.node = iconsHelper5(second, first);
+    this.node = htmlElement(second, first);
   }
   set(value4) {
     const values2 = [...value4];
     for (; this.spans.length < values2.length;) {
-      this.spans.push(iconsHelper5("co-l", this.node, "span"));
+      this.spans.push(htmlElement("co-l", this.node, "span"));
     }
     this.count = values2.length;
     this.spans.forEach((element, index16) => {

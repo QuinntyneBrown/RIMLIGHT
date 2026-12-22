@@ -81,7 +81,7 @@ index	a4	zj	three	MeshDepthMaterial	base,deepend
 index	a5	Zyt	presentation/focus.js	blendColors	base,city,cloth,glasshouse,icebox,lantern,lights,mirage,morro,pier,underline,vehicles
 index	a6	lM	three	UniformsUtils	glasshouse
 index	a7	R0	three	UniformsLib	glasshouse
-index	a8	OK	presentation/stage.js	stageHelper2	base,glasshouse
+index	a8	OK	presentation/studio-materials.js	createNeonMaterial	base,glasshouse
 index	a9	Vrt	three	MeshStandardMaterial	glasshouse
 index	aA	Ij	three	MeshToonMaterial	base
 index	aB	ZYt	render/geometry.js	signAtlasSize	base
@@ -126,7 +126,7 @@ index	aq	V1	three	FloatType	base,nineclouds
 index	ar	GYt	render/geometry.js	TextureBaker	base,nineclouds
 index	as	ke	catalog/rules.js	teamOf	pier
 index	at	Lj	three	IcosahedronGeometry	props
-index	au	_E	presentation/stage.js	stageHelper1	base
+index	au	_E	presentation/studio-materials.js	createStageMaterial	base
 index	av	YYt	render/geometry.js	bumpMappingGLSL	base
 index	aw	ud	three	ShaderLib	base
 index	ax	y2	three	FrontSide	base

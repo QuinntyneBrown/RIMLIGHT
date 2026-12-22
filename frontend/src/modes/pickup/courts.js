@@ -1,6 +1,6 @@
 // Rules, difficulty and court and athlete choices. See issues 100, 101, 105.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useMemo, useState } from 'preact/hooks'
 import { activeRules } from './difficulty.js'
 import { launchSetup, resolveCourtChoice } from './setup.js'
@@ -11,8 +11,9 @@ import { RulesPanel, describeRules } from './rules-panel.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { crewForAthlete } from '../../ui/shared/ratings.js'
 import { classNames, cssVariables } from '../../ui/shared/styles.js'
-import { CourtPreviewImage, FittedMenuText } from '../../ui/loading.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { CourtPreviewImage } from '../../ui/shared/court-preview.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
+import { FittedMenuText } from '../../ui/shared/fitted.js'
 
 function CourtSelection() {
   const {
@@ -24,7 +25,7 @@ function CourtSelection() {
   const [rules, setValue2] = useState(() => activeRules(flow));
   const [value, setValue3] = useState(false);
   const court = app.courts.find(record => record.id === at) ?? null;
-  focusHelper11("court", {
+  useMenuStage("court", {
     court: court?.id ?? app.courts[0].id,
     cast: flow.teams?.flat().map(value2 => app.character(value2))
   });
@@ -164,7 +165,7 @@ function CourtStrip(props) {
           class: "slice-in",
           children: [record ? jsx(CourtPreviewImage, {
             c: record
-          }) : jsx(iconsHelper1, {
+          }) : jsx(MenuIcon, {
             n: "dice"
           }), jsx("b", {
             class: "slice-side",

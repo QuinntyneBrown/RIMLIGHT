@@ -3,7 +3,7 @@
 import { dampingFactor, motionClamp, motionSmoothstep, motionUnit, pelvisPitch, pelvisRoll, pelvisYaw, toRadians } from '../motion/decoder.js'
 import { courtDimensions } from '../catalog/rules.js'
 import { hangAccelerationLimit, hangResponse, sampleKeyCurve } from './parameters.js'
-import { gaitHelper5 } from './gait.js'
+import { smoothPoseVector } from './inertia.js'
 
 function hangWeight(animator, plan, time, athlete) {
   if (athlete.actK < 0) {
@@ -202,7 +202,7 @@ function stretchBody(animator, x, y, z, dt, stiffness, damping) {
     }
   }
   if (dt > 1e-4) {
-    gaitHelper5(pulled, 0, x, y, z, stiffness, damping, dt);
+    smoothPoseVector(pulled, 0, x, y, z, stiffness, damping, dt);
   }
   x = pulled[0] + pulled[6];
   y = pulled[1] + pulled[7];

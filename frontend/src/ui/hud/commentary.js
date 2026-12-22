@@ -53,17 +53,17 @@ class CommentaryDirector {
     this.heard = settings.heard ?? new Set();
     this.athletes = config.athletes;
     this.ids = config.athletes.map(record => record.id);
-    this.nick = config.athletes.map(item31 => item31.nick.toUpperCase());
+    this.nick = config.athletes.map(item30 => item30.nick.toUpperCase());
     this.blade = hasBlade(config.athletes);
     this.seed(24301);
     if (this.level === 0) {
       return;
     }
-    for (const item29 of this.ids) {
-      athleteLines(item29);
-      for (const item30 of this.ids) {
-        rivalryFor(item29, item30)?.lines();
-        friendshipFor(item29, item30)?.lines();
+    for (const item28 of this.ids) {
+      athleteLines(item28);
+      for (const item29 of this.ids) {
+        rivalryFor(item28, item29)?.lines();
+        friendshipFor(item28, item29)?.lines();
       }
     }
     const value4 = this.coin(.5) ? 0 : 1;
@@ -146,12 +146,12 @@ class CommentaryDirector {
   pick(choices, vars, includeRecent) {
     let result2 = null;
     let result3 = -1;
-    for (const item29 of choices ?? []) {
+    for (const item28 of choices ?? []) {
       const value4 = this.roll();
-      if (!(this.used.has(item29.id) || !includeRecent && this.heard.has(item29.id) || item29.text.includes("{b}") && !vars.b || item29.text.includes("{a}") && !vars.a || this.blade && refersToLegs(item29))) {
+      if (!(this.used.has(item28.id) || !includeRecent && this.heard.has(item28.id) || item28.text.includes("{b}") && !vars.b || item28.text.includes("{a}") && !vars.a || this.blade && refersToLegs(item28))) {
         if (value4 > result3) {
           result3 = value4;
-          result2 = item29;
+          result2 = item28;
         }
       }
     }
@@ -162,9 +162,9 @@ class CommentaryDirector {
       b: this.nick[other]
     } : {};
     const value5 = athleteLines(this.ids[who]);
-    for (const item29 of allowRecent ? [false, true] : [false]) {
+    for (const item28 of allowRecent ? [false, true] : [false]) {
       for (let index16 = category; index16; index16 = fallbackLines[index16]) {
-        const record = this.pick(value5[index16], value4, item29);
+        const record = this.pick(value5[index16], value4, item28);
         if (record) {
           if (!preview) {
             this.used.add(record.id);
@@ -207,7 +207,7 @@ class CommentaryDirector {
     return start >= this.free + lineCooldown(this.level, weight) * speechTicks;
   }
   stage(tick, phrases2, weight, start, lifetime) {
-    const values2 = phrases2.filter(item30 => item30 !== null);
+    const values2 = phrases2.filter(item29 => item29 !== null);
     if (!values2.length) {
       return false;
     }
@@ -221,8 +221,8 @@ class CommentaryDirector {
     this.soon = start;
     this.heavy = weight;
     this.words = values2;
-    for (const item29 of values2) {
-      this.nights[item29.who].said++;
+    for (const item28 of values2) {
+      this.nights[item28.who].said++;
     }
     this.free = start + (values2.length > 1 ? replyDelayTicks + phraseTicks(values2[1].text) : phraseTicks(values2[0].text));
     return true;
@@ -257,10 +257,10 @@ class CommentaryDirector {
     const value9 = this.roll();
     const value10 = this.coin(momentRule.back);
     const value11 = value9 < momentRule.first[2] ? [2, 0, 1] : value9 < momentRule.first[2] + momentRule.first[1] ? [1, 0, 2] : [0, 1, 2];
-    for (const item29 of momentRule.weight >= 70 ? [false, true] : [false]) {
-      for (const item30 of value11) {
-        const items = item30 === 2 ? this.aside(kind, star, other, item29) : item30 === 1 ? other < 0 ? [] : [this.say(other, momentRule.theirs, star, item29)] : [this.say(star, momentRule.own, other, item29)];
-        if (item30 === 0 && items[0] && other >= 0 && value10) {
+    for (const item28 of momentRule.weight >= 70 ? [false, true] : [false]) {
+      for (const item29 of value11) {
+        const items = item29 === 2 ? this.aside(kind, star, other, item28) : item29 === 1 ? other < 0 ? [] : [this.say(other, momentRule.theirs, star, item28)] : [this.say(star, momentRule.own, other, item28)];
+        if (item29 === 0 && items[0] && other >= 0 && value10) {
           items.push(momentRule.theirs !== "flat" && this.coin(.5) ? this.reply(other, momentRule.theirs, star) : this.say(other, momentRule.theirs, star));
         }
         if (this.stage(tick, items, momentRule.weight, value4, value5)) {
@@ -329,24 +329,24 @@ class CommentaryDirector {
     const six = [];
     const mc = [];
     const apply3 = (items, second = {}) => {
-      for (const item33 of Object.values(second).flat()) {
-        if (item33) {
-          items.push(item33.text, item33.back ?? "");
+      for (const item32 of Object.values(second).flat()) {
+        if (item32) {
+          items.push(item32.text, item32.back ?? "");
         }
       }
     };
-    for (const item29 of this.ids) {
-      apply3(six, athleteLines(item29));
-      for (const item30 of this.ids) {
-        apply3(six, rivalryFor(item29, item30)?.lines());
-        apply3(six, friendshipFor(item29, item30)?.lines());
+    for (const item28 of this.ids) {
+      apply3(six, athleteLines(item28));
+      for (const item29 of this.ids) {
+        apply3(six, rivalryFor(item28, item29)?.lines());
+        apply3(six, friendshipFor(item28, item29)?.lines());
       }
     }
     apply3(mc, announcerLines());
-    for (const item31 of this.nick) {
-      for (const item32 of ["", ",", ".", "!", "?", "’s"]) {
-        six.push(item31 + item32);
-        mc.push(item31 + item32);
+    for (const item30 of this.nick) {
+      for (const item31 of ["", ",", ".", "!", "?", "’s"]) {
+        six.push(item30 + item31);
+        mc.push(item30 + item31);
       }
     }
     return {
@@ -421,11 +421,11 @@ class CommentaryDirector {
     if (!z || x < 0 || this.names[x] || this.level === 0 || lastName - this.lastName < 40 * speechTicks || !this.due(lastName, 80)) {
       return false;
     }
-    const values2 = nicknames[y].filter(item29 => !this.names.includes(item29));
+    const values2 = nicknames[y].filter(item28 => !this.names.includes(item28));
     if (!values2.length) {
       return false;
     }
-    const values3 = values2.filter(item29 => !this.heard.has(lineId(item29)));
+    const values3 = values2.filter(item28 => !this.heard.has(lineId(item28)));
     const values4 = values3.length ? values3 : values2;
     const value4 = values4[Math.floor(this.roll() * values4.length)];
     if (this.tell(["name"], 88, lastName, 100, 7 * speechTicks, {
@@ -881,7 +881,7 @@ class CommentaryDirector {
     }
     const items = [];
     for (let index17 = 0; index17 < athleteCount; index17++) {
-      if (this.scene.lines.some(item29 => item29.who === index17)) {
+      if (this.scene.lines.some(item28 => item28.who === index17)) {
         continue;
       }
       const value10 = teamOf(index17) === value4 ? this.say(index17, "won", result2, true, true) : this.say(index17, "lost", value5, true, true);
@@ -911,7 +911,7 @@ class CommentaryDirector {
         return;
       }
       const crew = this.athletes[value6 * teamSize].crew;
-      const value8 = this.athletes.slice(value6 * teamSize, (value6 + 1) * teamSize).every(item29 => item29.crew === crew);
+      const value8 = this.athletes.slice(value6 * teamSize, (value6 + 1) * teamSize).every(item28 => item28.crew === crew);
       const values2 = [[`who.${this.ids[value7]}`], ["self"], ["rhyme"], [`court.${this.cfg.court}`], value8 ? [`crew.${crew}`] : ["self"], [`who.${this.ids[this.any(1 - value6)]}`], ["rhyme"]];
       const value9 = this.topics++ % values2.length;
       const value10 = values2[value9];

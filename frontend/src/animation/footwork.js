@@ -1,8 +1,8 @@
 // Athlete animation — footwork. See issues 071.
 
 import { blendQuaternion, copyQuaternion, dampingFactor, decaySpring, freeWeight, hipY, motionClamp, motionLerp, motionSmoothstep, motionUnit, multiplyQuaternion, pelvisPitch, pelvisYaw, rotateVector, signedAngle, smoothMax, toRadians, writeQuaternion } from '../motion/decoder.js'
-import { footBrake, footTurnRate, landingBlendTime, legExtensionLimit, legSlack, maxFootSpeed, sagCompression, sagRecovery, strideAtSpeed, strideProfile, walkingSag, wrapDegrees } from './parameters.js'
-import { gaitHelper5 } from './gait.js'
+import { footBrake, footTurnRate, landingBlendTime, legExtensionLimit, legSlack, maxFootSpeed, parametersWrapDegrees, sagCompression, sagRecovery, strideAtSpeed, strideProfile, walkingSag } from './parameters.js'
+import { smoothPoseVector } from './inertia.js'
 
 function poseLegs(animator, athlete, dt, mode, move, time, mirror, airborne, floorY) {
   const athlete2 = animator.wish;
@@ -546,7 +546,7 @@ function trackFootContact(animator, side, athlete, dt, planted) {
           tread[value4 + 5] *= maxFootSpeed / magnitude;
         }
       }
-      gaitHelper5(tread, value4, value5, value6, value7, planted ? 260 : 300, planted ? 60 : 24, dt);
+      smoothPoseVector(tread, value4, value5, value6, value7, planted ? 260 : 300, planted ? 60 : 24, dt);
     }
   }
   const value9 = tread[value4 + 6];
@@ -564,10 +564,10 @@ function pelvisSpin(animator, active, dt) {
     late[0] = 0;
     return 0;
   }
-  const value5 = wrapDegrees(animator.fin[pelvisYaw] - value4);
+  const value5 = parametersWrapDegrees(animator.fin[pelvisYaw] - value4);
   const value6 = tape.began || tape.jumped || late[2] === 0;
-  const value7 = value6 ? value5 : late[0] + wrapDegrees(value5 - late[0]);
-  const value8 = value6 || dt < 1e-4 ? 0 : Math.abs(wrapDegrees(value4 - late[3])) / dt;
+  const value7 = value6 ? value5 : late[0] + parametersWrapDegrees(value5 - late[0]);
+  const value8 = value6 || dt < 1e-4 ? 0 : Math.abs(parametersWrapDegrees(value4 - late[3])) / dt;
   if (dt > 1e-4 || value6) {
     const value9 = value6 ? motionSmoothstep(30, 60, Math.abs(value5)) : motionSmoothstep(250, 450, value8);
     late[1] = value6 ? value9 : value9 > late[1] ? late[1] + (value9 - late[1]) * dampingFactor(16, dt) : late[1] * Math.exp(-5 * dt);

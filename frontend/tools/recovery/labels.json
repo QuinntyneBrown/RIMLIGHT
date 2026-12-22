@@ -13228,10 +13228,49 @@
         },
         "advance": {
           "t": "deltaSeconds",
-          "s": "inputs"
+          "s": "sampleInput"
         },
         "fade": {
           "t": "deltaSeconds"
+        },
+        "wait": {
+          "t": "nowMs"
+        },
+        "play": {
+          "t": "deltaSeconds",
+          "s": "nowMs",
+          "n": "sampleInput"
+        },
+        "adopt": {
+          "t": "snapshot"
+        },
+        "replay": {
+          "t": "targetTick"
+        },
+        "run": {
+          "t": "targetTick",
+          "s": "sampleInput"
+        },
+        "record": {
+          "t": "tick",
+          "s": "ageTicks",
+          "n": "maxAge",
+          "i": "sampleInput"
+        },
+        "step": {
+          "t": "state",
+          "s": "tick",
+          "n": "events"
+        },
+        "tell": {
+          "t": "tick"
+        },
+        "show": {
+          "t": "events"
+        },
+        "absorb": {
+          "t": "predicted",
+          "s": "corrected"
         }
       }
     },
@@ -15186,9 +15225,9 @@
         "t": "options"
       }
     },
-    "Evt": "contactsLimit1",
-    "EG": "contactsTable1",
-    "CG": "contactsSettings1",
+    "Evt": "maxAnimationBeats",
+    "EG": "skidSpeedRange",
+    "CG": "runThresholds",
     "Cvt": {
       "name": "AnimationBeatBuffer",
       "purpose": "Queue up to 24 beats per frame, checking down, dash, each foot left to right with any skid, then slap per athlete and keeping action and sprint history across clear() until reset().",
@@ -15216,28 +15255,67 @@
         }
       }
     },
-    "Ri": "contactsHelper1",
-    "IG": "contactsLimit2",
-    "Ivt": "contactsResult1",
-    "Di": "contactsHelper2",
-    "Pvt": "contactsHelper3",
-    "zvt": "contactsHelper4",
-    "PG": "contactsLimit3",
-    "sm": "contactsLimit4",
-    "Dvt": "contactsLimit5",
-    "Ovt": "contactsLimit6",
-    "Nvt": "contactsLimit7",
-    "Fvt": "contactsLimit8",
-    "Bvt": "contactsLimit9",
-    "jT": "contactsLimit10",
-    "Uvt": "contactsLimit11",
-    "Hvt": "contactsLimit12",
-    "Gvt": "contactsLimit13",
-    "$vt": "contactsLimit14",
-    "Wvt": "contactsLimit15",
-    "zG": "contactsTable2",
-    "qvt": "contactsLimit16",
-    "Xvt": "contactsLimit17",
+    "Ri": {
+      "name": "retimeTake",
+      "locals": {
+        "e": "id",
+        "t": "moments",
+        "s": "mirror",
+        "n": "length",
+        "i": "sourceTimes",
+        "o": "clipTimes",
+        "a": "tangents"
+      }
+    },
+    "IG": "gravityMetresPerSecondSquared",
+    "Ivt": "unrecordedChannels",
+    "Di": {
+      "name": "recordedClip",
+      "locals": {
+        "e": "name",
+        "t": "duration",
+        "s": "take",
+        "n": "options",
+        "i": "track",
+        "o": "fallback",
+        "a": "resolveTrack"
+      }
+    },
+    "Pvt": {
+      "name": "stillPoseTrack",
+      "locals": {
+        "e": "basePose"
+      }
+    },
+    "zvt": {
+      "name": "bakeRecordedClip",
+      "locals": {
+        "e": "name",
+        "t": "duration",
+        "s": "take",
+        "n": "options",
+        "i": "recording",
+        "o": "sampled",
+        "a": "velocity",
+        "r": "pose"
+      }
+    },
+    "PG": "paceScale",
+    "sm": "maxFootPitchRate",
+    "Dvt": "footPitchAcceleration",
+    "Ovt": "maxStepSpeed",
+    "Nvt": "verticalStepGain",
+    "Fvt": "minSwingSpeed",
+    "Bvt": "horizontalStepGain",
+    "jT": "swingDeceleration",
+    "Uvt": "reachRate",
+    "Hvt": "footClearance",
+    "Gvt": "extendedLegRatio",
+    "$vt": "footLiftAcceleration",
+    "Wvt": "foldedLegRatio",
+    "zG": "toePace",
+    "qvt": "maxLiftRate",
+    "Xvt": "touchdownRate",
     "X": {
       "name": "createScriptedStep",
       "purpose": "Describe a swing in clip seconds with angles in degrees and distances in hundredths of rig height, leaving foot selection, lateral offset and turn direction to be mirrored at playback.",
@@ -15256,15 +15334,20 @@
         "c": "endPitchDegrees"
       }
     },
-    "DG": "contactsHelper5",
+    "DG": "newFootState",
     "Vvt": {
       "name": "createFootPlacementInput",
       "purpose": "Allocate per-athlete inputs for world motion, local stance targets in left/right order, cadence in cycles per second, contact fraction and leg reach limits.",
       "issue": 66
     },
-    "OG": "contactsLimit18",
-    "Yvt": "contactsLimit19",
-    "NG": "contactsHelper6",
+    "OG": "kickPitch",
+    "Yvt": "kickTip",
+    "NG": {
+      "name": "kickEnvelope",
+      "locals": {
+        "e": "phase"
+      }
+    },
     "FG": {
       "name": "estimateStanceProgress",
       "purpose": "Estimate how far a plant has progressed from travel along the stride and remaining trailing reach, returning zero for stance travel of 0.3 court units or less and capping the result at one.",
@@ -15280,7 +15363,7 @@
         "r": "signedTrail"
       }
     },
-    "zv": "contactsLimit20",
+    "zv": "stopResponse",
     "Kvt": {
       "name": "estimateStoppingDistance",
       "purpose": "Predict stopping distance in court units as speed times 1/12 second until speed exceeds deceleration / 12, then use a quadratic curve with matching slope.",
@@ -15301,13 +15384,30 @@
         "n": "midstancePitch"
       }
     },
-    "BG": "contactsHelper7",
-    "Zvt": "contactsHelper8",
-    "Jvt": "contactsHelper9",
-    "I4": "contactsLimit21",
-    "Yf": "contactsLimit22",
-    "ZT": "contactsLimit23",
-    "Qvt": "contactsLimit24",
+    "BG": {
+      "name": "facingWeight",
+      "locals": {
+        "e": "foot",
+        "t": "directionX",
+        "s": "directionZ"
+      }
+    },
+    "Zvt": {
+      "name": "heelCurve",
+      "locals": {
+        "e": "phase"
+      }
+    },
+    "Jvt": {
+      "name": "kneeCurve",
+      "locals": {
+        "e": "phase"
+      }
+    },
+    "I4": "noStopStep",
+    "Yf": "extraStopStep",
+    "ZT": "replantDistance",
+    "Qvt": "replantSeconds",
     "JT": {
       "name": "stopStepPatterns",
       "purpose": "List each braking step as forward offset, half-width, yaw in radians, lift and minimum duration in seconds, with all three distances scaled by leg length.",
@@ -16495,20 +16595,40 @@
         "u": "habitPool"
       }
     },
-    "pl": "styleHelper1",
-    "D9t": "styleHelper2",
-    "O9t": "styleSettings1",
-    "e$": "styleSettings2",
-    "N9t": "styleTable1",
-    "vc": "styleHelper3",
-    "xo": "styleSettings3",
-    "F9t": "styleTable2",
-    "n0t": "styleSettings4",
-    "B9t": "styleTable3",
-    "U9t": "styleTable4",
-    "H9t": "styleTable5",
-    "f5": "styleObject1",
-    "i0t": "styleObject2",
+    "pl": {
+      "name": "idlePose",
+      "locals": {
+        "e": "offsets",
+        "t": "armWeights"
+      }
+    },
+    "D9t": {
+      "name": "idleArmWeights",
+      "locals": {
+        "s": "left",
+        "n": "right"
+      }
+    },
+    "O9t": "idlePoses",
+    "e$": "idleSequences",
+    "N9t": "alertPoses",
+    "vc": {
+      "name": "idleWindow",
+      "locals": {
+        "e": "act",
+        "t": "from",
+        "s": "to",
+        "n": "rate"
+      }
+    },
+    "xo": "idleRecordings",
+    "F9t": "armWindows",
+    "n0t": "idleProfiles",
+    "B9t": "alertWindows",
+    "U9t": "relaxedArmAngles",
+    "H9t": "alertArmAngles",
+    "f5": "idleFrame",
+    "i0t": "idleVelocity",
     "o0t": {
       "name": "resolveIdleReel",
       "purpose": "Retry missing actions on later calls and cache the reel and both orientations’ channel means for the lifetime of the window, sampling at roughly 12 Hz including both endpoints.",
@@ -16519,11 +16639,30 @@
         "s": "intervalCount"
       }
     },
-    "a0t": "styleLimit1",
-    "G9t": "styleValue1",
-    "$9t": "styleHelper4",
-    "yl": "styleHelper5",
-    "r0t": "styleHelper6",
+    "a0t": "idleTurnSmoothing",
+    "G9t": "idleTurnAngle",
+    "$9t": {
+      "name": "idleReelTime",
+      "locals": {
+        "e": "windowInfo",
+        "t": "time"
+      }
+    },
+    "yl": {
+      "name": "idleRandom",
+      "locals": {
+        "e": "seed",
+        "t": "index"
+      }
+    },
+    "r0t": {
+      "name": "idleWindowIndex",
+      "locals": {
+        "e": "count",
+        "t": "seed",
+        "s": "cycle"
+      }
+    },
     "SI": {
       "name": "sampleIdleLayers",
       "purpose": "Crossfade the current and previous seeded windows into the requested channel range, centering only channels 0–11 and returning the weighted trunk pitch before centering.",
@@ -16545,9 +16684,26 @@
         "f": "weightedPitch"
       }
     },
-    "ka": "styleObject3",
-    "l0t": "styleHelper7",
-    "W9t": "styleHelper8",
+    "ka": "sampledIdle",
+    "l0t": {
+      "name": "addIdleTorso",
+      "locals": {
+        "e": "pose",
+        "t": "bodyWeight",
+        "s": "headWeight",
+        "n": "sign"
+      }
+    },
+    "W9t": {
+      "name": "addRecordedSway",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style",
+        "n": "weight",
+        "i": "sign"
+      }
+    },
     "q9t": {
       "name": "overlayRecordedIdle",
       "purpose": "Sample body and arms together for the alert layer or independently for relaxed arms, preserving each arm in proportion to its authored weight.",
@@ -16569,13 +16725,33 @@
         "f": "armBaseline"
       }
     },
-    "X9t": "styleTable6",
-    "R9": "styleHelper9",
-    "h0t": "styleObject4",
-    "Uv": "styleObject5",
-    "i_": "styleTable7",
-    "c0t": "styleHelper10",
-    "V9t": "styleHelper11",
+    "X9t": "idleChannelWeights",
+    "R9": {
+      "name": "chooseIdlePose",
+      "locals": {
+        "e": "poses",
+        "t": "seed",
+        "s": "cycle",
+        "n": "side"
+      }
+    },
+    "h0t": "posesByMood",
+    "Uv": "blendedIdle",
+    "i_": "idleArmOwnership",
+    "c0t": {
+      "name": "idlePeriod",
+      "locals": {
+        "e": "style"
+      }
+    },
+    "V9t": {
+      "name": "idleHandOwnership",
+      "locals": {
+        "e": "motion",
+        "t": "style",
+        "s": "side"
+      }
+    },
     "Y9t": {
       "name": "blendIdlePose",
       "purpose": "Blend relaxed and alert poses with staggered joint and shoe transitions, scaling alertness by 0.7 for stoic and 0.92 otherwise and reporting whether recorded overlays are available.",
@@ -16589,20 +16765,20 @@
         "o": "hasRecordedIdle"
       }
     },
-    "K9t": "styleLimit2",
-    "j9t": "styleLimit3",
-    "s$": "styleLimit4",
-    "n$": "styleLimit5",
-    "i$": "styleLimit6",
-    "Z9t": "styleLimit7",
-    "J9t": "styleLimit8",
-    "Q9t": "styleLimit9",
-    "tSt": "styleLimit10",
-    "eSt": "styleLimit11",
-    "o$": "styleLimit12",
-    "sSt": "styleLimit13",
-    "nSt": "styleLimit14",
-    "iSt": "styleLimit15",
+    "K9t": "variationStride",
+    "j9t": "maxChannelSpan",
+    "s$": "variationThreshold",
+    "n$": "spanAttenuation",
+    "i$": "bodyTrait",
+    "Z9t": "armTrait",
+    "J9t": "tiltTrait",
+    "Q9t": "twistTrait",
+    "tSt": "armPitchTrait",
+    "eSt": "armSpreadTrait",
+    "o$": "headTrait",
+    "sSt": "timingTrait",
+    "nSt": "driftTrait",
+    "iSt": "traitCount",
     "d0t": {
       "name": "SeededActionVariation",
       "purpose": "Seed pose, foot and ball variation from the identity key, action type and sequence, warping time between fixed markers cached in a WeakMap keyed by move.",
@@ -16682,15 +16858,37 @@
         }
       }
     },
-    "Hv": "styleHelper12",
-    "a$": "styleObject6",
-    "r$": "styleHelper13",
-    "oSt": "styleLimit16",
-    "Kf": "styleLimit17",
-    "l$": "styleLimit18",
-    "aSt": "styleLimit19",
-    "Oa": "styleHelper14",
-    "Gv": "styleHelper15",
+    "Hv": {
+      "name": "variationStrength",
+      "locals": {
+        "e": "move",
+        "t": "channel"
+      }
+    },
+    "a$": "anchorCache",
+    "r$": {
+      "name": "motionAnchors",
+      "locals": {
+        "e": "move"
+      }
+    },
+    "oSt": "habitPeriodSeconds",
+    "Kf": "habitSpeedLimit",
+    "l$": "habitBallDistance",
+    "aSt": "bigGestureThreshold",
+    "Oa": {
+      "name": "gestureRandom",
+      "locals": {
+        "e": "seed",
+        "t": "turn"
+      }
+    },
+    "Gv": {
+      "name": "gestureConflict",
+      "locals": {
+        "e": "motion"
+      }
+    },
     "rSt": {
       "name": "AthleteGestureController",
       "purpose": "Schedule idle habits, reactions and greetings while excluding the last two gestures from weighted picks and resolving mirroring from the ball hand or gesture side.",
@@ -16796,41 +16994,98 @@
         }
       }
     },
-    "gb": "styleTable8",
-    "Kc": "styleHelper16",
-    "h$": "styleHelper17",
-    "u0t": "styleHelper18",
-    "lSt": "styleResult1",
-    "hSt": "styleHelper19",
-    "cSt": "styleHelper20",
-    "A9": "styleObject7",
-    "ug": "styleResult2",
-    "dSt": "styleResult3",
-    "c$": "styleTable9",
-    "Iw": "styleResult4",
-    "o_": "styleResult5",
-    "RI": "styleHelper21",
-    "Pw": "styleSettings5",
-    "$v": "styleLimit20",
-    "d$": "styleLimit21",
-    "uSt": "styleLimit22",
-    "fSt": "styleLimit23",
-    "pSt": "styleLimit24",
-    "mSt": "styleLimit25",
-    "gSt": "styleLimit26",
-    "wSt": "styleLimit27",
-    "bSt": "styleLimit28",
-    "ySt": "styleLimit29",
-    "u$": "styleLimit30",
-    "f$": "styleLimit31",
-    "p$": "styleLimit32",
-    "m$": "styleLimit33",
-    "a_": "styleLimit34",
-    "xSt": "styleLimit35",
-    "Wv": "styleHelper22",
-    "nm": "styleHelper23",
-    "z4": "styleHelper24",
-    "qv": "styleHelper25",
+    "gb": "armStarts",
+    "Kc": {
+      "name": "swayNoise",
+      "locals": {
+        "e": "time",
+        "t": "period",
+        "s": "seed"
+      }
+    },
+    "h$": {
+      "name": "breathingPulse",
+      "locals": {
+        "e": "phase"
+      }
+    },
+    "u0t": {
+      "name": "addBreathing",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style",
+        "n": "weight",
+        "i": "strength"
+      }
+    },
+    "lSt": "hipRestTargets",
+    "hSt": {
+      "name": "handOnHip",
+      "locals": {
+        "e": "motion",
+        "t": "style",
+        "s": "side",
+        "n": "target"
+      }
+    },
+    "cSt": "createMotionQuery",
+    "A9": "matcherMirrorChannels",
+    "ug": "matcherMirrorSigns",
+    "dSt": "matchingDamping",
+    "c$": "centeredChannels",
+    "Iw": "limbSamples",
+    "o_": "midpointSamples",
+    "RI": {
+      "name": "wrapStyleAngle",
+      "locals": {
+        "e": "degrees"
+      }
+    },
+    "Pw": "midpointIndex",
+    "$v": "matchIntervalSeconds",
+    "d$": "minimumReelSeconds",
+    "uSt": "reelEndMarginSeconds",
+    "fSt": "transitionCostScale",
+    "pSt": "transitionCostBias",
+    "mSt": "maxStrayCost",
+    "gSt": "strayThreshold",
+    "wSt": "minPaceScale",
+    "bSt": "maxPaceScale",
+    "ySt": "pacePenaltyWeight",
+    "u$": "paceFloor",
+    "f$": "lagRatio",
+    "p$": "lagSpeedThreshold",
+    "m$": "restPenaltyWeight",
+    "a_": "recentReelCapacity",
+    "xSt": "lagDecayRate",
+    "Wv": {
+      "name": "matchRandom",
+      "locals": {
+        "e": "seed",
+        "t": "matchIndex"
+      }
+    },
+    "nm": {
+      "name": "targetSpeed",
+      "locals": {
+        "e": "query"
+      }
+    },
+    "z4": {
+      "name": "paceRatio",
+      "locals": {
+        "e": "targetPace",
+        "t": "recordedPace"
+      }
+    },
+    "qv": {
+      "name": "pacePenalty",
+      "locals": {
+        "e": "targetPace",
+        "t": "recordedPace"
+      }
+    },
     "vSt": {
       "name": "AthleteMotionMatcher",
       "purpose": "Score both reel orientations against movement and ball hand, keeping the cached library and reel preferences across matcher resets while clearing recent matches and transition offsets.",
@@ -17012,17 +17267,51 @@
         }
       }
     },
-    "rd": "styleHelper26",
-    "kSt": "styleTable10",
-    "MSt": "styleSettings6",
-    "Tc": "styleTable11",
-    "Ro": "styleHelper27",
-    "fr": "styleSettings7",
-    "p5": "styleSettings8",
-    "f0t": "styleHelper28",
-    "T9": "styleHelper29",
-    "_9": "styleHelper30",
-    "SSt": "styleHelper31",
+    "rd": {
+      "name": "drivePosePair",
+      "locals": {
+        "e": "pose"
+      }
+    },
+    "kSt": "bracePoses",
+    "MSt": "sitPoses",
+    "Tc": "gaitSpeeds",
+    "Ro": {
+      "name": "sampleGaitCurve",
+      "locals": {
+        "e": "speed",
+        "t": "samples"
+      }
+    },
+    "fr": "gaitOffsets",
+    "p5": "gaitPosture",
+    "f0t": {
+      "name": "sprintBlend",
+      "locals": {
+        "e": "speed"
+      }
+    },
+    "T9": {
+      "name": "dampBackwardLean",
+      "locals": {
+        "e": "tilt",
+        "t": "speed"
+      }
+    },
+    "_9": {
+      "name": "leanByPace",
+      "locals": {
+        "e": "style",
+        "t": "speed"
+      }
+    },
+    "SSt": {
+      "name": "gaitPitch",
+      "locals": {
+        "e": "speed",
+        "t": "style"
+      }
+    },
     "RSt": {
       "name": "composeAthleteBasePose",
       "purpose": "Layer recorded or procedural movement over idle, apply dribbling between the guard passes, then adjust mood and posture before the caller handles mirroring.",
@@ -17046,32 +17335,81 @@
         "g": "stylePitch"
       }
     },
-    "g$": "styleTable12",
-    "ASt": "styleLimit36",
-    "TSt": "styleHelper32",
-    "w$": "styleTable13",
-    "_St": "styleLimit37",
-    "LSt": "styleHelper33",
-    "ESt": "styleHelper34",
-    "zw": "styleObject8",
-    "b$": "styleObject9",
-    "CSt": "styleHelper35",
-    "ISt": "styleHelper36",
-    "PSt": "styleHelper37",
-    "zSt": "styleHelper38",
-    "DSt": "styleHelper39",
-    "y$": "styleTable14",
-    "OSt": "styleLimit38",
-    "NSt": "StyleController1",
-    "c6": "styleTable15",
-    "FSt": "styleTable16",
-    "D4": "styleLimit39",
-    "BSt": "styleLimit40",
-    "USt": "styleLimit41",
-    "Ia": "styleObject10",
-    "x$": "styleObject11",
-    "r_": "styleHelper40",
-    "l_": "styleLimit42",
+    "g$": "openStancePitch",
+    "ASt": "stanceCorrection",
+    "TSt": {
+      "name": "adjustReadyStance",
+      "locals": {
+        "e": "pose",
+        "t": "motion"
+      }
+    },
+    "w$": "stanceDepthRange",
+    "_St": "uprightTrunkPitch",
+    "LSt": {
+      "name": "limitTorsoDrop",
+      "locals": {
+        "e": "pose",
+        "t": "motion"
+      }
+    },
+    "ESt": {
+      "name": "applySprintPosture",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style"
+      }
+    },
+    "zw": "unmixedGait",
+    "b$": "mirroredGait",
+    "CSt": {
+      "name": "applyGaitOffsets",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style",
+        "n": "match"
+      }
+    },
+    "ISt": {
+      "name": "applyMatchedGait",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style",
+        "n": "match"
+      }
+    },
+    "PSt": {
+      "name": "applyProceduralGait",
+      "locals": {
+        "e": "pose",
+        "t": "motion",
+        "s": "style",
+        "n": "gait"
+      }
+    },
+    "zSt": {
+      "name": "applyDriveBrace",
+      "locals": {
+        "e": "pose",
+        "t": "motion"
+      }
+    },
+    "DSt": "createMotionState",
+    "y$": "repeatWeights",
+    "OSt": "moveHistorySize",
+    "NSt": "ActionChooser",
+    "c6": "bounceMarkers",
+    "FSt": "excludedPlayIntervals",
+    "D4": "dribbleHipScale",
+    "BSt": "handSpacingMin",
+    "USt": "handHeightDeltaMax",
+    "Ia": "playFrame",
+    "x$": "playVelocity",
+    "r_": "getPlayReel",
+    "l_": "endpointWidth",
     "v$": {
       "name": "RecordedDribbleSegment",
       "purpose": "Map bounces to the play recording and cache shoe placements, ball paths and endpoint measurements per oriented segment for the lifetime of the shared segment list.",
@@ -17127,30 +17465,74 @@
         }
       }
     },
-    "Dw": "styleValue2",
-    "HSt": "styleHelper41",
-    "bR": "styleSettings9",
-    "GSt": "styleSettings10",
-    "Gg": "styleHelper42",
-    "$St": "styleHelper43",
-    "p0t": "styleTable17",
-    "m0t": "styleHelper44",
-    "WSt": "styleHelper45",
-    "L9": "styleHelper46",
-    "g0t": "styleHelper47",
-    "E9": "styleHelper48",
-    "Q4": "styleSettings11",
-    "AI": "styleSettings12",
-    "k$": "styleSettings13",
-    "M$": "styleSettings14",
-    "w0t": "styleSettings15",
-    "qSt": "styleSettings16",
-    "h_": "styleSettings17",
-    "XSt": "styleSettings18",
-    "VSt": "styleSettings19",
-    "yR": "styleHelper49",
-    "c_": "styleTable18",
-    "O4": "styleTable19",
+    "Dw": "recordedCuts",
+    "HSt": "loadRecordedDribbles",
+    "bR": "playingArmPose",
+    "GSt": "dribbleHandles",
+    "Gg": "bounceLoop",
+    "$St": {
+      "name": "buildDribbleKeys",
+      "locals": {
+        "e": "frames"
+      }
+    },
+    "p0t": "standardDribbleFeet",
+    "m0t": {
+      "name": "sampleDribbleFeet",
+      "locals": {
+        "e": "steps",
+        "t": "position",
+        "s": "cycleLength",
+        "n": "feet"
+      }
+    },
+    "WSt": {
+      "name": "addPoseTriples",
+      "locals": {
+        "e": "a",
+        "t": "b"
+      }
+    },
+    "L9": {
+      "name": "poseOffsetter",
+      "locals": {
+        "e": "basePose"
+      }
+    },
+    "g0t": {
+      "name": "loopDribblePose",
+      "locals": {
+        "e": "name",
+        "t": "duration",
+        "s": "keys",
+        "n": "basePose",
+        "i": "layers"
+      }
+    },
+    "E9": {
+      "name": "makeDribblePattern",
+      "locals": {
+        "e": "basePose",
+        "t": "layers"
+      }
+    },
+    "Q4": "carryPose",
+    "AI": "dribbleBases",
+    "k$": "lowDribbleBase",
+    "M$": "backDribbleBase",
+    "w0t": "holdBase",
+    "qSt": "neutralDribbleBase",
+    "h_": "bentOffArm",
+    "XSt": "spreadOffArm",
+    "VSt": "relaxedOffArm",
+    "yR": {
+      "name": "dribbleWeights",
+      "locals": {
+        "e": "persona"
+      }
+    },
+    "c_": "poundRides",
+    "O4": "dryRides",
     "YSt": {
       "name": "buildStandingDribbles",
       "purpose": "Build 13 stationary dribbles from the idle stance, giving “pat” a larger weight for bigs than for other positions at the same handling rating below 60.",
@@ -17185,10 +17567,15 @@
         "_": "patWeight"
       }
     },
-    "KSt": "styleSettings20",
-    "jSt": "styleResult6",
-    "ZSt": "styleHelper50",
-    "im": "styleTable20",
+    "KSt": "defaultDribbleOffsets",
+    "jSt": "emptyBodyLoop",
+    "ZSt": {
+      "name": "standingRecordedPatterns",
+      "locals": {
+        "e": "persona"
+      }
+    },
+    "im": "runningRides",
     "JSt": {
       "name": "buildRunningDribbles",
       "purpose": "Build nine additive running dribbles whose selection weights respond to ratings, idle style, pace, sprint and nearby players.",
@@ -17213,7 +17600,7 @@
         "w": "hangWeight"
       }
     },
-    "jf": "styleTable21",
+    "jf": "backRides",
     "QSt": {
       "name": "buildShieldDribbles",
       "purpose": "Fade eight low dribbles by 1 − oppBack while weighting “knock” and “peek” by oppBack as the defender moves behind the athlete.",
@@ -17243,16 +17630,50 @@
         "k": "frontWeight"
       }
     },
-    "S$": "styleTable22",
-    "cl": "styleHelper51",
-    "Xv": "styleHelper52",
-    "tRt": "styleHelper53",
-    "Xm": "styleHelper54",
-    "eRt": "styleLimit43",
-    "R$": "styleResult7",
-    "sRt": "styleLimit44",
-    "A$": "styleHelper55",
-    "b0t": "styleTable23",
+    "S$": "holdBallCenter",
+    "cl": {
+      "name": "holdKey",
+      "locals": {
+        "e": "time",
+        "t": "center",
+        "s": "left",
+        "n": "right"
+      }
+    },
+    "Xv": {
+      "name": "holdPattern",
+      "locals": {
+        "e": "duration",
+        "t": "feet",
+        "s": "keyframes",
+        "n": "ballKeys",
+        "i": "fits",
+        "o": "later"
+      }
+    },
+    "tRt": {
+      "name": "buildHoldPatterns",
+      "locals": {
+        "e": "persona"
+      }
+    },
+    "Xm": {
+      "name": "dribbleRandom",
+      "locals": {
+        "e": "seed",
+        "t": "draw"
+      }
+    },
+    "eRt": "recordingProbability",
+    "R$": "poseBlendTimes",
+    "sRt": "defaultDribbleBlend",
+    "A$": {
+      "name": "bounceCount",
+      "locals": {
+        "e": "pattern"
+      }
+    },
+    "b0t": "dribbleOffsetChannels",
     "d_": {
       "name": "DribbleSequence",
       "purpose": "Choose recorded or authored patterns by seeded draw, keep three ball paths per sequence and overwrite the pose buffer on each sample while fading from the prior pattern on the first bounce.",
@@ -17324,9 +17745,9 @@
         }
       }
     },
-    "nRt": "styleTable24",
-    "iRt": "styleResult8",
-    "oRt": "styleResult9",
+    "nRt": "dribbleLegAngles",
+    "iRt": "runningBounce",
+    "oRt": "shieldingBounce",
     "aRt": {
       "name": "AthleteDribbleMixer",
       "purpose": "Advance standing, running and shielding sequences on forward phase wraps, suppressing duplicate advances after a rewind and blending pose and ball targets separately.",
@@ -17408,40 +17829,50 @@
         }
       }
     },
-    "TI": "styleTable25",
-    "rRt": "styleLimit45",
-    "lRt": "styleLimit46",
-    "hRt": "styleLimit47",
-    "cRt": "styleLimit48",
-    "dRt": "styleLimit49",
-    "uRt": "styleLimit50",
-    "fRt": "styleLimit51",
-    "pRt": "styleLimit52",
-    "_I": "styleValue3",
-    "mRt": "styleTable26",
-    "fg": "styleValue4",
-    "gRt": "styleValue5",
-    "wRt": "styleValue6",
-    "bRt": "styleValue7",
-    "yRt": "styleValue8",
-    "y0t": "styleTable27",
-    "Ow": "styleValue9",
-    "xRt": "styleResult10",
-    "vRt": "styleResult11",
-    "kRt": "styleResult12",
-    "T$": "styleResult13",
-    "_$": "styleTable28",
-    "LI": "styleTable29",
-    "om": "styleValue10",
-    "MRt": "styleHelper56",
-    "u_": "styleLimit53",
-    "L$": "styleLimit54",
-    "f_": "styleLimit55",
-    "E$": "styleLimit56",
-    "C$": "styleLimit57",
-    "I$": "styleLimit58",
-    "Nw": "styleLimit59",
-    "P$": "styleHelper57",
+    "TI": "armSprings",
+    "rRt": "lagShoulderPitch",
+    "lRt": "lagShoulderSpread",
+    "hRt": "lagElbow",
+    "cRt": "lagWristYaw",
+    "dRt": "lagWristRoll",
+    "uRt": "lagFingers",
+    "fRt": "lagClaviclePitch",
+    "pRt": "lagClavicleRoll",
+    "_I": "armSpringCount",
+    "mRt": "torsoSprings",
+    "fg": "lagSpinePitch",
+    "gRt": "lagSpineYaw",
+    "wRt": "lagSpineRoll",
+    "bRt": "lagHeadPitch",
+    "yRt": "lagHeadRoll",
+    "y0t": "poseSprings",
+    "Ow": "poseSpringCount",
+    "xRt": "springChannels",
+    "vRt": "springRates",
+    "kRt": "springDamping",
+    "T$": "springLimits",
+    "_$": "breathingChannels",
+    "LI": "followSprings",
+    "om": "followSpringCount",
+    "MRt": {
+      "name": "channelArm",
+      "locals": {
+        "e": "channel"
+      }
+    },
+    "u_": "torsoYawIndex",
+    "L$": "pelvisYawIndex",
+    "f_": "trunkPitchIndex",
+    "E$": "trunkRollIndex",
+    "C$": "armFlexIndex",
+    "I$": "armSpreadIndex",
+    "Nw": "rateChannelCount",
+    "P$": {
+      "name": "wrapDegrees",
+      "locals": {
+        "e": "angle"
+      }
+    },
     "SRt": {
       "name": "SecondaryPoseMotion",
       "purpose": "Drive damped upper-body offsets from pose rates and acceleration in substeps of at most 1/120 second, attenuating arm motion as each hand engages and reducing secondary motion during recorded playback.",
@@ -17495,24 +17926,24 @@
         }
       }
     },
-    "z$": "gaitLimit1",
-    "D$": "gaitLimit2",
-    "p_": "gaitLimit3",
-    "RRt": "gaitLimit4",
-    "m_": "gaitLimit5",
-    "O$": "gaitLimit6",
-    "N$": "gaitTable1",
-    "F$": "gaitTable2",
-    "ARt": "gaitTable3",
-    "g_": "gaitTable4",
-    "TRt": "gaitTable5",
-    "B$": "gaitTable6",
-    "U$": "gaitTable7",
-    "_Rt": "gaitTable8",
-    "LRt": "gaitTable9",
-    "H$": "gaitTable10",
-    "G$": "gaitTable11",
-    "ERt": "gaitValue1",
+    "z$": "lookAtBall",
+    "D$": "lookAtOpponent",
+    "p_": "lookAtTeammate",
+    "RRt": "lookAtHoop",
+    "m_": "lookAhead",
+    "O$": "lookAtFloor",
+    "N$": "shootingGaze",
+    "F$": "activeBallGaze",
+    "ARt": "dribblingGaze",
+    "g_": "carryingGaze",
+    "TRt": "holdingGaze",
+    "B$": "postGaze",
+    "U$": "attackingGaze",
+    "_Rt": "onBallGaze",
+    "LRt": "helpGaze",
+    "H$": "stoppageGaze",
+    "G$": "gazeTurnSpeed",
+    "ERt": "gazeLeadSeconds",
     "CRt": {
       "name": "GazeController",
       "purpose": "Pick a seeded gaze target from action, possession and nearby players, allow an explicit override, and lead rapid turns while smoothing head yaw and pitch in radians unless the frame is fresh.",
@@ -17571,26 +18002,53 @@
         }
       }
     },
-    "w_": "gaitLimit7",
-    "$$": "gaitLimit8",
-    "W$": "gaitHelper1",
-    "q$": "gaitTable12",
-    "X$": "gaitTable13",
-    "IRt": "GaitController1",
-    "PRt": "gaitTable14",
-    "zRt": "gaitTable15",
-    "DRt": "gaitTable16",
-    "ORt": "gaitTable17",
-    "V$": "gaitLimit9",
-    "Y$": "gaitLimit10",
-    "NRt": "gaitLimit11",
-    "K$": "gaitLimit12",
-    "FRt": "gaitLimit13",
-    "b_": "gaitLimit14",
-    "y_": "gaitLimit15",
-    "BRt": "gaitLimit16",
-    "j$": "gaitLimit17",
-    "URt": "gaitLimit18",
+    "w_": "impactKnee",
+    "$$": "impactRange",
+    "W$": {
+      "name": "softenImpact",
+      "locals": {
+        "e": "displacement"
+      }
+    },
+    "q$": "impactBraking",
+    "X$": "impactSpeedRange",
+    "IRt": {
+      "name": "LandingResponse",
+      "methods": {
+        "constructor": {
+          "t": "persona"
+        },
+        "hit": {
+          "t": "speed",
+          "s": "compression",
+          "n": "softness",
+          "i": "side",
+          "o": "twist"
+        },
+        "step": {
+          "t": "deltaSeconds",
+          "s": "fresh"
+        },
+        "apply": {
+          "t": "pose",
+          "s": "motion"
+        }
+      }
+    },
+    "PRt": "hipContactSpring",
+    "zRt": "chestContactSpring",
+    "DRt": "headContactSpring",
+    "ORt": "handContactSpring",
+    "V$": "maxBodyDisplacement",
+    "Y$": "maxHandDisplacement",
+    "NRt": "contactPadding",
+    "K$": "minImpactSpeed",
+    "FRt": "fullImpactSpeed",
+    "b_": "impactFadeStart",
+    "y_": "impactFadeEnd",
+    "BRt": "contactResetSeconds",
+    "j$": "headLagSeconds",
+    "URt": "contactLookaheadSeconds",
     "HRt": {
       "name": "BodyContactResponse",
       "purpose": "Use the two nearest bodies to resolve overlap and impact lean, shift one stance target for up to 0.6 seconds after a strong hit and keep hands and ball clear of neighboring torsos and heads.",
@@ -17703,147 +18161,348 @@
         }
       }
     },
-    "Z$": "gaitHelper2",
-    "k3": "gaitTable18",
-    "J$": "gaitLimit19",
-    "GRt": "gaitTable19",
-    "x_": "gaitValue2",
-    "Fw": "gaitResult1",
-    "$Rt": "gaitResult2",
-    "Q$": "gaitResult3",
-    "v_": "gaitResult4",
-    "k_": "gaitResult5",
-    "WRt": "gaitLimit20",
-    "x0t": "gaitHelper3",
-    "v0t": "gaitHelper4",
-    "Pp": "gaitHelper5",
-    "tW": "gaitTable20",
-    "M_": "gaitLimit21",
-    "qRt": "gaitLimit22",
-    "XRt": "gaitLimit23",
-    "VRt": "gaitHelper6",
-    "YRt": "GaitController2",
-    "EI": "gaitHelper7",
-    "wp": "gaitObject1",
-    "KRt": "gaitHelper8",
-    "eW": "gaitHelper9",
-    "sW": "gaitHelper10",
-    "nW": "gaitHelper11",
-    "z6": "gaitHelper12",
-    "S_": "gaitTable21",
-    "jRt": "gaitLimit24",
-    "R_": "gaitLimit25",
-    "ZRt": "gaitLimit26",
-    "Bw": "gaitObject2",
-    "iW": "gaitObject3",
-    "A_": "gaitObject4",
-    "JRt": "GaitController3",
-    "k0t": "gaitTable22",
-    "CI": "gaitSettings1",
-    "wb": "gaitSettings2",
-    "dO": "gaitTable23",
-    "oW": "gaitTable24",
-    "C9": "gaitHelper13",
-    "uO": "gaitTable25",
-    "T_": "gaitResult6",
-    "QRt": "gaitHelper14",
-    "tAt": "gaitLimit27",
-    "eAt": "gaitHelper15",
-    "sAt": "gaitHelper16",
-    "nAt": "gaitTable26",
-    "iAt": "gaitResult7",
-    "oAt": "gaitSettings3",
-    "aW": "gaitHelper17",
-    "aAt": "gaitResult8",
-    "rAt": "gaitResult9",
-    "rW": "gaitTable27",
-    "lAt": "GaitController4",
-    "hAt": "gaitLimit28",
-    "cAt": "gaitLimit29",
-    "dAt": "GaitController5",
-    "fc": "gaitTable28",
-    "i2": "gaitValue3",
-    "Al": "gaitHelper18",
-    "Wo": "gaitHelper19",
-    "t5": "gaitResult10",
-    "am": "gaitResult11",
-    "Vv": "gaitResult12",
-    "II": "gaitResult13",
-    "Vm": "gaitResult14",
-    "rm": "gaitResult15",
-    "lm": "gaitResult16",
-    "Dr": "gaitResult17",
-    "q2": "gaitResult18",
-    "Uw": "gaitResult19",
-    "e5": "gaitResult20",
-    "lW": "gaitResult21",
-    "Hw": "gaitResult22",
-    "__": "gaitResult23",
-    "Ym": "gaitResult24",
-    "hm": "gaitResult25",
-    "O1": "gaitResult26",
-    "ld": "gaitResult27",
-    "U1": "gaitResult28",
-    "Gw": "gaitResult29",
-    "uAt": "gaitResult30",
-    "Zh": "gaitResult31",
-    "I9": "gaitResult32",
-    "fAt": "gaitResult33",
-    "pAt": "gaitResult34",
-    "hW": "gaitSettings4",
-    "mAt": "gaitSettings5",
-    "gAt": "gaitSettings6",
-    "wAt": "gaitTable29",
-    "bAt": "gaitTable30",
-    "yAt": "gaitTable31",
-    "xAt": "gaitSettings7",
-    "vAt": "gaitResult35",
-    "kAt": "gaitResult36",
-    "MAt": "gaitResult37",
-    "SAt": "gaitLimit30",
-    "RAt": "gaitResult38",
-    "AAt": "gaitResult39",
-    "TAt": "gaitResult40",
-    "_At": "gaitResult41",
-    "LAt": "gaitResult42",
-    "$w": "gaitTable32",
-    "EAt": "gaitLimit31",
-    "CAt": "gaitLimit32",
-    "IAt": "gaitLimit33",
-    "PAt": "gaitLimit34",
-    "cW": "gaitLimit35",
-    "zAt": "gaitTable33",
-    "DAt": "gaitResult43",
-    "OAt": "gaitResult44",
-    "NAt": "gaitResult45",
-    "dW": "gaitResult46",
-    "X2": "gaitResult47",
-    "uW": "gaitResult48",
-    "sh": "gaitHelper20",
-    "Bi": "gaitHelper21",
-    "FAt": "gaitHelper22",
-    "Ww": "gaitHelper23",
-    "qw": "gaitHelper24",
-    "Yv": "gaitHelper25",
-    "N4": "gaitLimit36",
-    "Xw": "gaitLimit37",
-    "Zf": "gaitLimit38",
-    "Kv": "gaitLimit39",
-    "fW": "gaitLimit40",
-    "L_": "gaitLimit41",
-    "E_": "gaitLimit42",
-    "Vw": "gaitLimit43",
-    "jv": "gaitLimit44",
-    "Yw": "gaitLimit45",
-    "Kw": "gaitLimit46",
-    "Zv": "gaitLimit47",
-    "jw": "gaitLimit48",
-    "V2": "gaitLimit49",
-    "pW": "gaitLimit50",
-    "fO": "gaitResult49",
-    "M0t": "gaitResult50",
-    "BAt": "gaitLimit51",
-    "UAt": "gaitHelper26",
+    "Z$": {
+      "name": "separateContactPoint",
+      "locals": {
+        "e": "point",
+        "t": "x",
+        "s": "y",
+        "n": "z",
+        "i": "radius",
+        "o": "weight"
+      }
+    },
+    "k3": "inertiaChannels",
+    "J$": "trunkChannelCount",
+    "GRt": "trunkRateLimits",
+    "x_": "inertiaCount",
+    "Fw": "inertiaIndices",
+    "$Rt": "inertiaStiffness",
+    "Q$": "inertiaDamping",
+    "v_": "hipHeightIndex",
+    "k_": "pelvisTurnIndex",
+    "WRt": "landingStiffness",
+    "x0t": {
+      "name": "softenLimit",
+      "locals": {
+        "e": "offset",
+        "t": "limit"
+      }
+    },
+    "v0t": {
+      "name": "smoothPoseChannel",
+      "locals": {
+        "e": "state",
+        "t": "index",
+        "s": "target",
+        "n": "stiffness",
+        "i": "damping",
+        "o": "deltaSeconds",
+        "a": "inverseDt",
+        "r": "maxRate"
+      }
+    },
+    "Pp": {
+      "name": "smoothPoseVector",
+      "locals": {
+        "e": "state",
+        "t": "index",
+        "s": "x",
+        "n": "y",
+        "i": "z",
+        "o": "stiffness",
+        "a": "damping",
+        "r": "deltaSeconds"
+      }
+    },
+    "tW": "uprightSprings",
+    "M_": "maxUpOffset",
+    "qRt": "leanAttack",
+    "XRt": "leanRelease",
+    "VRt": {
+      "name": "easeLean",
+      "locals": {
+        "e": "values",
+        "t": "velocities",
+        "s": "index",
+        "n": "target",
+        "i": "frequency",
+        "o": "deltaSeconds"
+      }
+    },
+    "YRt": {
+      "name": "PoseInertia",
+      "methods": {
+        "apply": {
+          "t": "pose",
+          "s": "deltaSeconds",
+          "n": "fresh",
+          "i": "height",
+          "o": "yawDegrees",
+          "a": "bodyScale",
+          "r": "armScale",
+          "l": "grounded",
+          "h": "landing"
+        }
+      }
+    },
+    "EI": {
+      "name": "computeUpVectors",
+      "locals": {
+        "e": "pose",
+        "t": "yawDegrees",
+        "s": "out"
+      }
+    },
+    "wp": "referenceUp",
+    "KRt": {
+      "name": "blendUpVectors",
+      "locals": {
+        "e": "pose",
+        "t": "yawDegrees",
+        "s": "targets",
+        "n": "weight",
+        "i": "spineWeight"
+      }
+    },
+    "eW": {
+      "name": "tiltWeight",
+      "locals": {
+        "e": "angle"
+      }
+    },
+    "sW": {
+      "name": "normalizeUp",
+      "locals": {
+        "e": "values",
+        "t": "offset",
+        "s": "weight"
+      }
+    },
+    "nW": {
+      "name": "solveTilt",
+      "locals": {
+        "e": "pose",
+        "t": "rollIndex",
+        "s": "pitchIndex",
+        "n": "roll",
+        "i": "pitch"
+      }
+    },
+    "z6": {
+      "name": "shortestDegrees",
+      "locals": {
+        "e": "degrees"
+      }
+    },
+    "S_": "contestWindows",
+    "jRt": "simpleContestCount",
+    "R_": "maxContestRate",
+    "ZRt": "slowContestRate",
+    "Bw": "contestFrame",
+    "iW": "contestVelocity",
+    "A_": "contestStart",
+    "JRt": "ShotContest",
+    "k0t": "receptionMarkers",
+    "CI": "reachHands",
+    "wb": "catchHands",
+    "dO": "gripChannels",
+    "oW": "catchNormal",
+    "C9": {
+      "name": "catchKey",
+      "locals": {
+        "e": "id",
+        "t": "mirrored"
+      }
+    },
+    "uO": "catchSides",
+    "T_": "receptionOptions",
+    "QRt": {
+      "name": "mirrorCatchKey",
+      "locals": {
+        "e": "key"
+      }
+    },
+    "tAt": "catchHeightScale",
+    "eAt": "receptionWeight",
+    "sAt": {
+      "name": "makeReceptionClip",
+      "locals": {
+        "e": "marker",
+        "t": "mirrored",
+        "s": "height",
+        "n": "high"
+      }
+    },
+    "nAt": "catchHeightOffsets",
+    "iAt": "receptionClips",
+    "oAt": "lowCatchWindow",
+    "aW": "lowCatchVariants",
+    "aAt": "catchBodyMask",
+    "rAt": "catchArmMask",
+    "rW": "catchPriority",
+    "lAt": "CatchAnticipation",
+    "hAt": "stoopReach",
+    "cAt": "stoopLeadSeconds",
+    "dAt": {
+      "name": "LooseBallReach",
+      "methods": {
+        "step": {
+          "t": "deltaSeconds",
+          "s": "motion",
+          "n": "active"
+        },
+        "apply": {
+          "t": "pose",
+          "s": "motion"
+        }
+      }
+    },
+    "fc": "offBallArms",
+    "i2": "upperBodyChannels",
+    "Al": {
+      "name": "pairedPoses",
+      "locals": {
+        "e": "pose"
+      }
+    },
+    "Wo": {
+      "name": "armPosition",
+      "locals": {
+        "e": "pitch",
+        "t": "spread",
+        "s": "elbow",
+        "n": "twist",
+        "i": "wrist",
+        "o": "fingers",
+        "a": "clavicle"
+      }
+    },
+    "t5": "armRelaxed",
+    "am": "armForward",
+    "Vv": "armOpen",
+    "II": "armLoose",
+    "Vm": "armFolded",
+    "rm": "armRaised",
+    "lm": "armUp",
+    "Dr": "armLoaded",
+    "q2": "armExtended",
+    "Uw": "armWide",
+    "e5": "armReach",
+    "lW": "armOverhead",
+    "Hw": "armProtect",
+    "__": "armLow",
+    "Ym": "armInside",
+    "hm": "armSwipe",
+    "O1": "armHanging",
+    "ld": "armOut",
+    "U1": "armReady",
+    "Gw": "armDown",
+    "uAt": "armBehind",
+    "Zh": "armFront",
+    "I9": "armHighGuard",
+    "fAt": "armBentGuard",
+    "pAt": "armWideGuard",
+    "hW": "defensiveStances",
+    "mAt": "defenderStyles",
+    "gAt": "positionStyles",
+    "wAt": "closeGuardArms",
+    "bAt": "farGuardArms",
+    "yAt": "reboundArms",
+    "xAt": "waitingArms",
+    "vAt": "guardBase",
+    "kAt": "guardSet",
+    "MAt": "guardInAir",
+    "SAt": "guardHipLift",
+    "RAt": "sellFakePose",
+    "AAt": "coverPose",
+    "TAt": "boxLow",
+    "_At": "boxWide",
+    "LAt": "boxTurn",
+    "$w": "signalPoses",
+    "EAt": "signalRaise",
+    "CAt": "signalWave",
+    "IAt": "signalPulse",
+    "PAt": "signalAlternate",
+    "cW": "signalNone",
+    "zAt": "boxOutPoses",
+    "DAt": "alternateSignal",
+    "OAt": "highSignal",
+    "NAt": "shieldPose",
+    "dW": "receiveBase",
+    "X2": "guardMask",
+    "uW": "signalMask",
+    "sh": {
+      "name": "stanceRandom",
+      "locals": {
+        "e": "interval",
+        "t": "seed"
+      }
+    },
+    "Bi": {
+      "name": "stanceNoise",
+      "locals": {
+        "e": "time",
+        "t": "seed"
+      }
+    },
+    "FAt": {
+      "name": "chooseArmPosition",
+      "locals": {
+        "e": "choices",
+        "t": "time",
+        "s": "period",
+        "n": "seed"
+      }
+    },
+    "Ww": {
+      "name": "stanceDraw",
+      "locals": {
+        "e": "time",
+        "t": "period",
+        "s": "seed"
+      }
+    },
+    "qw": {
+      "name": "gesturePhase",
+      "locals": {
+        "e": "time",
+        "t": "period",
+        "s": "duration",
+        "n": "chance",
+        "i": "seed"
+      }
+    },
+    "Yv": {
+      "name": "jabEnvelope",
+      "locals": {
+        "e": "phase"
+      }
+    },
+    "N4": "guardAmount",
+    "Xw": "guardSide",
+    "Zf": "helpDefense",
+    "Kv": "opponentSideWeight",
+    "fW": "approachWeight",
+    "L_": "chaseWeight",
+    "E_": "fakeWeight",
+    "Vw": "denyWeight",
+    "jv": "screenWeight",
+    "Yw": "offenseWeight",
+    "Kw": "reboundWeight",
+    "Zv": "opponentTurn",
+    "jw": "reachAngle",
+    "V2": "receptionPosition",
+    "pW": "stanceChannels",
+    "fO": "responseRates",
+    "M0t": "responseWeights",
+    "BAt": "stanceDamping",
+    "UAt": {
+      "name": "releaseTimeLeft",
+      "locals": {
+        "e": "athlete"
+      }
+    },
     "HAt": {
       "name": "OffBallPoseController",
       "purpose": "Widen the stance and spring the body toward a mirrored guard pose using opponent proximity, relative lateral speed and the lock rating, then layer off-ball reaches, contests and catch preparation.",
@@ -17941,9 +18600,9 @@
         }
       }
     },
-    "P9": "gaitSettings8",
-    "mW": "gaitResult51",
-    "GAt": "gaitHelper27",
+    "P9": "defaultGait",
+    "mW": "gaitKeys",
+    "GAt": "createGait",
     "$At": {
       "name": "blendGaitStyles",
       "purpose": "Interpolate every default gait channel from walk to run into the existing output object using the caller’s blend weight.",
@@ -17955,20 +18614,25 @@
         "n": "runWeight"
       }
     },
-    "gW": "gaitSettings9",
+    "gW": "athleteStylePresets",
     "WAt": {
       "name": "athleteGaitOverrides",
       "purpose": "Store sparse running then walking overrides by athlete ID for cadence, ground contact, foot lift, trunk lean and arm motion, merged over the default gait channels before blending.",
       "issue": 66
     },
-    "qAt": "gaitSettings10",
-    "wW": "gaitTable34",
-    "XAt": "gaitSettings11",
-    "VAt": "gaitSettings12",
-    "YAt": "gaitHelper28",
-    "S0t": "gaitHelper29",
-    "bW": "gaitTable35",
-    "KAt": "gaitSettings13",
+    "qAt": "performanceProfiles",
+    "wW": "fallbackActors",
+    "XAt": "idleHabits",
+    "VAt": "idleRhythms",
+    "YAt": {
+      "name": "createAthleteStyle",
+      "locals": {
+        "e": "athlete"
+      }
+    },
+    "S0t": "createAnimationState",
+    "bW": "driftChannels",
+    "KAt": "restDurations",
     "jAt": {
       "name": "LocomotionDynamics",
       "purpose": "Blend walk and run by pace, alertness and stance, use filtered acceleration to drive launches and cuts, and enter a stop when allowed above 0.9 court units per second after two samples with along < -10 and |across| < 10.",
@@ -19865,7 +20529,7 @@
     "yk": "pelvisAngles",
     "p6": "armOffsets",
     "W4": {
-      "name": "wrapDegrees",
+      "name": "parametersWrapDegrees",
       "locals": {
         "e": "degrees"
       }
@@ -25044,11 +25708,32 @@
         }
       }
     },
-    "MGt": "focusHelper1",
-    "TP": "focusObject1",
-    "SGt": "focusHelper2",
-    "jL": "focusHelper3",
-    "PR": "focusHelper4",
+    "MGt": {
+      "name": "isFocusDirection",
+      "locals": {
+        "e": "action"
+      }
+    },
+    "TP": "focusHandlers",
+    "SGt": {
+      "name": "setFocusHandler",
+      "locals": {
+        "e": "element",
+        "t": "handler"
+      }
+    },
+    "jL": {
+      "name": "isTextControl",
+      "locals": {
+        "e": "element"
+      }
+    },
+    "PR": {
+      "name": "isHorizontalDirection",
+      "locals": {
+        "e": "direction"
+      }
+    },
     "RGt": {
       "name": "extendsInFocusDirection",
       "purpose": "Require a candidate's leading edge to advance by more than one CSS pixel and its trailing edge to advance or clear the starting rectangle.",
@@ -25059,10 +25744,38 @@
         "s": "candidateRect"
       }
     },
-    "tY": "focusHelper5",
-    "Rit": "focusHelper6",
-    "Ait": "focusHelper7",
-    "lS": "focusHelper8",
+    "tY": {
+      "name": "focusGap",
+      "locals": {
+        "e": "direction",
+        "t": "source",
+        "s": "target"
+      }
+    },
+    "Rit": {
+      "name": "focusStep",
+      "locals": {
+        "e": "direction",
+        "t": "source",
+        "s": "target"
+      }
+    },
+    "Ait": {
+      "name": "focusCrossDistance",
+      "locals": {
+        "e": "direction",
+        "t": "source",
+        "s": "target"
+      }
+    },
+    "lS": {
+      "name": "overlapsFocusBand",
+      "locals": {
+        "e": "direction",
+        "t": "source",
+        "s": "target"
+      }
+    },
     "AGt": {
       "name": "isTooFarOffAxis",
       "purpose": "Reject an unaligned candidate whose perpendicular center offset exceeds 2.5 times the forward edge advance, counting at least one pixel of advance.",
@@ -25192,7 +25905,13 @@
         }
       }
     },
-    "eY": "focusHelper9",
+    "eY": {
+      "name": "distanceToCenter",
+      "locals": {
+        "e": "rect",
+        "t": "candidate"
+      }
+    },
     "m1": {
       "name": "menuFocus",
       "purpose": "Share one focus manager across menu and overlay layers so screen remounts retain selection memory and reuse the same document and window handlers.",
@@ -25226,7 +25945,7 @@
         "e": "app"
       }
     },
-    "_3": "focusHelper10",
+    "_3": "useInputChanges",
     "fN": {
       "name": "useRoomClient",
       "purpose": "Subscribe the screen to changes on the menu application's room client and return that same client.",
@@ -25250,13 +25969,19 @@
         "s": "setViewport"
       }
     },
-    "S8": "focusTable1",
-    "or": "focusHelper11",
-    "b6": "focusTable2",
-    "_P": "focusObject2",
-    "sY": "focusSettings1",
-    "ZL": "focusHelper12",
-    "EGt": "focusLimit1",
+    "S8": "stageLayers",
+    "or": {
+      "name": "useMenuStage",
+      "locals": {
+        "e": "scene",
+        "t": "options"
+      }
+    },
+    "b6": "actionLists",
+    "_P": "actionListeners",
+    "sY": "menuActions",
+    "ZL": "publishMenuActions",
+    "EGt": "nextActionListId",
     "_n": {
       "name": "MenuFocusLayer",
       "purpose": "Register one focus layer and action list per mount, forward events through the latest props, center the spotlight on focus and remove both registrations on unmount.",
@@ -25510,8 +26235,13 @@
     },
     "mx": "blockStories",
     "YGt": "cityDifficultyHints",
-    "KGt": "iconsSettings1",
-    "Ll": "iconsHelper1",
+    "KGt": "iconPaths",
+    "Ll": {
+      "name": "MenuIcon",
+      "locals": {
+        "e": "props"
+      }
+    },
     "jGt": {
       "name": "getDeviceIconName",
       "purpose": "Identify the device on each seat strip with a pad, arrows for the second keyboard layout, or the default keyboard icon.",
@@ -25520,14 +26250,34 @@
         "e": "deviceKind"
       }
     },
-    "th": "iconsLimit1",
-    "ZGt": "iconsHelper2",
-    "JGt": "iconsHelper3",
-    "rY": "iconsLimit2",
-    "QGt": "iconsHelper4",
-    "pe": "iconsHelper5",
-    "t$t": "iconsText1",
-    "To": "iconsHelper6",
+    "th": "dotSpacing",
+    "ZGt": {
+      "name": "makeToneTexture",
+      "locals": {
+        "e": "direction"
+      }
+    },
+    "JGt": "makeDotTexture",
+    "rY": "texturesInstalled",
+    "QGt": "installMenuTextures",
+    "pe": {
+      "name": "htmlElement",
+      "locals": {
+        "e": "className",
+        "t": "parent",
+        "s": "tag",
+        "n": "text"
+      }
+    },
+    "t$t": "svgNamespace",
+    "To": {
+      "name": "svgElement",
+      "locals": {
+        "e": "tag",
+        "t": "attributes",
+        "s": "parent"
+      }
+    },
     "Pl": {
       "name": "TextSlot",
       "methods": {
@@ -26882,9 +27632,14 @@
         "t": "app"
       }
     },
-    "EN": "loadingHelper1",
-    "_qt": "loadingHelper2",
-    "Lqt": "loadingTable1",
+    "EN": {
+      "name": "CourtBackdrop",
+      "locals": {
+        "e": "props"
+      }
+    },
+    "_qt": "RandomCourtPreview",
+    "Lqt": "previewRows",
     "gx": {
       "name": "CourtPreviewImage",
       "purpose": "Layer the asynchronously decoded preview over a court-colored SVG and hide only the failed image so the illustration remains visible.",
@@ -26904,15 +27659,23 @@
         "s": "viewport"
       }
     },
-    "Eqt": "loadingSettings1",
-    "Kk": "loadingLimit1",
-    "jk": "loadingLimit2",
-    "bE": "loadingLimit3",
-    "Cqt": "loadingLimit4",
-    "yE": "loadingHelper3",
-    "Iqt": "loadingHelper4",
-    "Pqt": "loadingHelper5",
-    "zqt": "loadingValue1",
+    "Eqt": "logoGlyphs",
+    "Kk": "logoLampWidth",
+    "jk": "logoMargin",
+    "bE": "logoLetterGap",
+    "Cqt": "logoSkew",
+    "yE": "slantLogoPoint",
+    "Iqt": "buildLogoGeometry",
+    "Pqt": {
+      "name": "segmentIntersection",
+      "locals": {
+        "e": "a",
+        "t": "b",
+        "s": "c",
+        "n": "d"
+      }
+    },
+    "zqt": "cachedLogoGeometry",
     "HR": {
       "name": "RimlightWordmark",
       "purpose": "Reuse the cached logo paths to render an SVG labelled RIMLIGHT with independently adjustable hot and cold lighting.",
@@ -26923,13 +27686,13 @@
         "s": "style"
       }
     },
-    "Dqt": "loadingTable2",
-    "Oqt": "loadingTable3",
-    "Nqt": "loadingSettings2",
-    "Fqt": "loadingTable4",
-    "Bqt": "loadingTable5",
-    "Uqt": "loadingTable6",
-    "Hqt": "loadingTable7",
+    "Dqt": "posterOpeners",
+    "Oqt": "streetNotices",
+    "Nqt": "courtNotices",
+    "Fqt": "signatures",
+    "Bqt": "flyers",
+    "Uqt": "playingTips",
+    "Hqt": "badAdvice",
     "hot": {
       "name": "ProgressLamps",
       "purpose": "Round the progress fraction to the nearest tenth to choose how many of the ten decorative lamps to light.",
@@ -26952,8 +27715,13 @@
         }
       }
     },
-    "_u": "loadingSettings3",
-    "$qt": "loadingHelper6",
+    "_u": "noticeRotations",
+    "$qt": {
+      "name": "LoadingPosters",
+      "locals": {
+        "e": "props"
+      }
+    },
     "Wqt": {
       "name": "LoadingOverlay",
       "purpose": "Render the wordmark, lamps and label until the first load fades out, then show the court screen only when loading is active and a court ID is known.",
@@ -27262,9 +28030,9 @@
         "n": "available"
       }
     },
-    "aK": "entryTable1",
-    "xE": "entrySettings1",
-    "hXt": "entrySettings2",
+    "aK": "keyboardRows",
+    "xE": "entryLayouts",
+    "hXt": "entryCharacters",
     "Ay": {
       "name": "TextEntryDialog",
       "purpose": "Filter typed and on-screen input by kind, require four valid symbols for room codes and pass trimmed text on confirmation or null on cancellation.",
@@ -27297,13 +28065,13 @@
         "M": "codeCells"
       }
     },
-    "rK": "sharedTable1",
-    "lK": "sharedTable2",
-    "cXt": "sharedTable3",
-    "dXt": "sharedTable4",
-    "uXt": "sharedText1",
-    "fXt": "sharedText2",
-    "hK": "sharedLimit1",
+    "rK": "upperPadCenter",
+    "lK": "lowerPadCenter",
+    "cXt": "padButtons",
+    "dXt": "padShoulders",
+    "uXt": "padOutline",
+    "fXt": "dPadArm",
+    "hK": "stickTravel",
     "cK": {
       "name": "lastPad",
       "locals": {
@@ -28502,7 +29270,7 @@
         "s": "ui"
       }
     },
-    "zK": "stageSettings1",
+    "zK": "portraitSize",
     "DK": {
       "name": "rosterPortraitPath",
       "purpose": "Build the document-relative WebP path used to preload built-in portraits after stage preparation and to display them by athlete ID.",
@@ -28519,7 +29287,7 @@
         "e": "courtId"
       }
     },
-    "pYt": "stageSettings2",
+    "pYt": "previewLook",
     "mYt": {
       "name": "CourtPreviewBackdrop",
       "purpose": "Cache preview textures by court ID and start a sweep to the requested texture only once it is available and the previous transition has finished.",
@@ -28544,32 +29312,66 @@
         }
       }
     },
-    "Yot": "stageSource1",
-    "gYt": "stageValue1",
-    "_E": "stageHelper1",
-    "OK": "stageHelper2",
-    "NK": "stageHelper3",
-    "Q8": "stageSettings3",
-    "FK": "stageLimit1",
-    "BK": "stageLimit2",
-    "wYt": "StageController1",
-    "bYt": "stageObject1",
-    "UK": "stageLimit3",
-    "yYt": "stageLimit4",
-    "xYt": "stageLimit5",
-    "HK": "stageLimit6",
-    "GK": "stageLimit7",
-    "vYt": "stageLimit8",
-    "LE": "stageLimit9",
-    "kYt": "stageLimit10",
-    "$K": "stageLimit11",
-    "EE": "stageLimit12",
-    "MYt": "stageLimit13",
-    "WK": "stageTable1",
-    "SYt": "StageController2",
-    "qK": "stageObject2",
-    "wu": "stageHelper4",
-    "RYt": "stageHelper5",
+    "Yot": "studioNoiseGLSL",
+    "gYt": "stageNoiseGLSL",
+    "_E": {
+      "name": "createStageMaterial",
+      "locals": {
+        "e": "options"
+      }
+    },
+    "OK": {
+      "name": "createNeonMaterial",
+      "locals": {
+        "e": "options"
+      }
+    },
+    "NK": {
+      "name": "setStageGlow",
+      "locals": {
+        "e": "material",
+        "t": "intensity"
+      }
+    },
+    "Q8": "studioLook",
+    "FK": "ringHeight",
+    "BK": "ringRadius",
+    "wYt": {
+      "name": "PortraitStudio",
+      "methods": {
+        "constructor": {
+          "t": "shadows"
+        }
+      }
+    },
+    "bYt": "whiteLight",
+    "UK": "studioIntensity",
+    "yYt": "fullModelLimit",
+    "xYt": "quickModelLimit",
+    "HK": "nearbyBudgetMs",
+    "GK": "focusedBudgetMs",
+    "vYt": "visibleBudgetMs",
+    "LE": "stageLimitsBackgroundBudgetMs",
+    "kYt": "modelFadeSeconds",
+    "$K": "strikeSeconds",
+    "EE": "rosterStride",
+    "MYt": "maxWarmupSeconds",
+    "WK": "titleHeroes",
+    "SYt": "StageAthlete",
+    "qK": "stageKeys",
+    "wu": {
+      "name": "stageModelKey",
+      "locals": {
+        "e": "athlete"
+      }
+    },
+    "RYt": {
+      "name": "adjacentModels",
+      "locals": {
+        "e": "athlete",
+        "t": "focused"
+      }
+    },
     "AYt": {
       "name": "MenuStage",
       "purpose": "Prepare the title preview by building the featured athlete, loading The Underline during studio warmup and reporting progress up to 97 percent before the last frame wait.",
@@ -28595,7 +29397,7 @@
         }
       }
     },
-    "Hm": "frameSettings1",
+    "Hm": "titleStageOrigin",
     "P8": {
       "name": "waitForStageFrame",
       "purpose": "Yield until the next animation frame between stage preparation steps so the browser can display loading progress.",
@@ -31672,7 +32474,7 @@
     },
     "xe": "ringRadiusX",
     "re": "ringRadiusZ",
-    "n0": "ringHeight",
+    "n0": "crownRingHeight",
     "r0": "ringPitch",
     "wt": "ringBandHeight",
     "qe": "messageRepeats",
@@ -32564,15 +33366,25 @@
     },
     "dt": "shaftAxis",
     "v0": "sunAxis",
-    "Mo": "plantUniforms",
+    "Mo": {
+      "name": "plantUniforms",
+      "purpose": "Start each build with open shutters, ray intensity 1, no plant glow and two inactive waves so materials share updates without carrying hits across rebuilds.",
+      "issue": 59
+    },
     "Tt": {
       "name": "addFoliageWave",
+      "purpose": "Replace the older wave unless the trigger is less than 0.6 seconds from the newer wave, in which case keep the newer origin and start time and take the greater strength.",
+      "issue": 59,
       "locals": {
         "t": "uniforms",
         "o": "x",
         "e": "z",
         "s": "time",
-        "r": "strength"
+        "r": "strength",
+        "n": "firstWave",
+        "l": "secondWave",
+        "i": "olderWave",
+        "a": "newerWave"
       }
     },
     "ot": "leafMotionGLSL",
@@ -32657,14 +33469,21 @@
     },
     "Nt": {
       "name": "paintPalmHouse",
+      "purpose": "Fit the title between mirrored gold fronds, shrinking the ornaments on narrow boards so the same artwork fits the arch and entrance signs.",
+      "issue": 59,
       "locals": {
         "t": "ctx",
         "o": "width",
-        "e": "height"
+        "e": "height",
+        "s": "frondScale",
+        "r": "frondOffset",
+        "n": "innerFrondOffset"
       }
     },
     "Co": {
       "name": "paintGardens",
+      "purpose": "Center the garden name above the gold 28-degree motto on the green entrance board.",
+      "issue": 59,
       "locals": {
         "t": "ctx",
         "o": "width",
@@ -32723,9 +33542,12 @@
     },
     "Oo": {
       "name": "glassLeafMaterial",
+      "purpose": "Add wave-driven gusts to the wind animation, backlight swaying tips in sunlight and dim the pulsing glow near the playing area when the shutters close.",
+      "issue": 59,
       "locals": {
         "t": "court",
-        "o": "uniforms"
+        "o": "uniforms",
+        "e": "leafMaterial"
       }
     },
     "Eo": {
@@ -32737,9 +33559,12 @@
     },
     "Bo": {
       "name": "paneMaterial",
+      "purpose": "Shade both sides of the glass without depth writes, varying opacity with condensation and viewing angle as the shutters descend from the ridge in sequence along the X axis.",
+      "issue": 59,
       "locals": {
         "t": "court",
-        "o": "uniforms"
+        "o": "uniforms",
+        "e": "keyLight"
       }
     },
     "nt": "laceWidth",
@@ -32766,9 +33591,16 @@
     },
     "$o": {
       "name": "gardenMaterials",
+      "purpose": "Draw ornamental screens before glass panes and give the swaying foliage a detail factor of 0.6 with leaf shadows disabled at the lowest quality.",
+      "issue": 59,
       "locals": {
         "t": "court",
-        "o": "uniforms"
+        "o": "uniforms",
+        "e": "leafLayer",
+        "s": "bloomLayer",
+        "r": "fineLayer",
+        "n": "laceLayer",
+        "l": "paneLayer"
       }
     },
     "f0": {
@@ -32830,9 +33662,16 @@
     },
     "Ho": {
       "name": "buildGlassRoof",
+      "purpose": "Trim the roof glazing to the central arch on the negative Z side, fill the join with panes and group the ribs and braces in a part that casts no shadows.",
+      "issue": 59,
       "locals": {
         "t": "court",
-        "o": "materials"
+        "o": "materials",
+        "s": "archRadius",
+        "r": "archCenterY",
+        "n": "archHalfWidthAtHeight",
+        "l": "roofUvLength",
+        "i": "archSegments"
       }
     },
     "Qo": {
@@ -32914,11 +33753,37 @@
     },
     "Yo": {
       "name": "addButterflies",
+      "purpose": "Scale butterfly counts with density and blend two scatter origins, ignoring triggers for 9.5 seconds when the current strength is at least 80 percent of the requested strength.",
+      "issue": 59,
       "locals": {
         "t": "court",
         "o": "uniforms",
         "e": "zones",
-        "s": "detail"
+        "s": "detail",
+        "r": "butterflyRng",
+        "n": "geometry",
+        "l": "wingPositions",
+        "i": "wingIndices",
+        "a": "centersAndPhases",
+        "c": "flightParameters",
+        "h": "wingColors",
+        "f": "instanceAttribute",
+        "d": "scatterUniform",
+        "u": "hemisphereLight",
+        "m": "keyLight",
+        "b": "wingMaterial",
+        "v": "butterflyMesh"
+      },
+      "methods": {
+        "scatter": {
+          "p": "worldX",
+          "M": "worldZ",
+          "y": "strength",
+          "w": "timeSeconds",
+          "x": "currentScatter",
+          "k": "previousScatter",
+          "g": "elapsedSeconds"
+        }
       }
     },
     "Zo": {
@@ -32939,9 +33804,24 @@
     },
     "te": {
       "name": "addGardenMist",
+      "purpose": "Stagger five puffs per nozzle and allow another burst on one or both sides only after more than 7.5 seconds or a rewind past the previous start.",
+      "issue": 59,
       "locals": {
         "t": "court",
-        "o": "clouds"
+        "o": "clouds",
+        "s": "puffCount",
+        "r": "geometry",
+        "n": "positionsAndDelays",
+        "l": "mistRng",
+        "i": "burstUniform",
+        "a": "mistMesh"
+      },
+      "methods": {
+        "run": {
+          "c": "strength",
+          "h": "sideSign",
+          "f": "timeSeconds"
+        }
       }
     },
     "oe": {
@@ -32965,7 +33845,32 @@
         "o": "count"
       }
     },
-    "Mt": "cutLeaf",
+    "Mt": {
+      "name": "cutLeaf",
+      "purpose": "Mesh both sides of the curved midrib with increasing sway toward the tip and consume the random draws for skipped segments to preserve the seed sequence at lower detail.",
+      "issue": 59,
+      "locals": {
+        "t": "layers",
+        "o": "leafShape",
+        "e": "midrib",
+        "s": "halfWidth",
+        "r": "color",
+        "n": "rng",
+        "l": "options",
+        "i": "leafLayer",
+        "a": "fullSegmentCount",
+        "c": "segmentCount",
+        "h": "midribFrames",
+        "f": "widthProfile",
+        "d": "fold",
+        "u": "brightness",
+        "m": "baseSway",
+        "b": "vertexFraction",
+        "v": "sampleMidrib",
+        "p": "addLeafVertex",
+        "M": "edgeAdvance"
+      }
+    },
     "xt": {
       "name": "leafyPlant",
       "locals": {
@@ -33138,11 +34043,14 @@
     },
     "he": {
       "name": "gardenBoard",
+      "purpose": "Plant the beds and hanging baskets along the arches, scale wall foliage with density and place the trickle over the rocks, flower shelves, two Palm House signs and four botanical plates.",
+      "issue": 59,
       "locals": {
         "t": "court",
         "o": "at",
         "e": "yaw",
-        "s": "size"
+        "s": "size",
+        "r": "matteLayer"
       }
     },
     "It": {
@@ -33158,16 +34066,35 @@
     },
     "de": {
       "name": "labelExhibits",
+      "purpose": "Frame the planted entrances with Wrenfield Gardens on the negative X side and the Palm House on the positive side, then add the Nightshade banners, café tables and garden props.",
+      "issue": 59,
       "locals": {
         "t": "court",
         "o": "materials",
-        "e": "random"
+        "e": "random",
+        "s": "matteLayer"
       }
     },
     "pe": {
       "name": "addGardenNetting",
+      "purpose": "Stretch transparent netting 5 cm outside the rear and two end boundaries and alternate between two timed contact slots, capping each ripple's force at 0.9.",
+      "issue": 59,
       "locals": {
-        "t": "court"
+        "t": "court",
+        "o": "fenceHalfLength",
+        "e": "fenceHalfWidth",
+        "s": "fenceHeight",
+        "r": "positions",
+        "n": "uvs",
+        "l": "normals",
+        "i": "indices",
+        "a": "appendPanel",
+        "c": "geometry",
+        "h": "hitPositionsAndTimes",
+        "f": "forceUniform",
+        "d": "netMaterial",
+        "u": "netMesh",
+        "m": "nextHitSlot"
       }
     },
     "Lt": {
@@ -33219,9 +34146,29 @@
     "Te": "gardenHaze",
     "We": {
       "name": "buildGlasshouse",
+      "purpose": "Build Glasshouse with seed 605 and landmark [0, 6.2, -20], sharing the shutter and glow transitions across materials and routing scores, highlights and wins to the garden effects.",
+      "issue": 59,
       "locals": {
         "t": "context",
         "o": "uniforms"
+      },
+      "methods": {
+        "build": {
+          "e": "court",
+          "s": "layers",
+          "r": "pond",
+          "n": "stairRailPoints",
+          "l": "butterflies",
+          "i": "confetti",
+          "a": "mist",
+          "c": "shutterProgress",
+          "h": "bioluminescence",
+          "f": "wasPastGlowThreshold",
+          "d": "rayImpulse",
+          "u": "smoothedRayBoost",
+          "m": "nextMistTime",
+          "b": "triggerGardenImpact"
+        }
       }
     }
   },

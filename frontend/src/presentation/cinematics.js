@@ -86,7 +86,7 @@ function sampleSpline(rig, points, time, target) {
 }
 function smoothPath(rig, points, iterations) {
   for (let index16 = 0; index16 < iterations; index16++) {
-    points = points.map((item29, index17) => accumulateSpline(rig, points, accumulateSpline(rig, points, accumulateSpline(rig, points, new Vector3(), index17 - 1, .25), index17, .5), index17 + 1, .25));
+    points = points.map((item28, index17) => accumulateSpline(rig, points, accumulateSpline(rig, points, accumulateSpline(rig, points, new Vector3(), index17 - 1, .25), index17, .5), index17 + 1, .25));
   }
   return points;
 }
@@ -111,7 +111,7 @@ function planReplay(rig, star, config, {
   const value11 = value8 || lengthXZ(value10 - point.x, point.z) < 3.2;
   rig.trail = smoothPath(rig, values2.map(state => new Vector3(state.athletes[star].x, state.athletes[star].y, state.athletes[star].z)), 2);
   rig.heads = smoothPath(rig, value4, 2);
-  const items = values2.map((item29, index20) => sampleSpline(rig, rig.trail, index20 * cameraStep, new Vector3()));
+  const items = values2.map((item28, index20) => sampleSpline(rig, rig.trail, index20 * cameraStep, new Vector3()));
   const length2 = Math.ceil(length / 2);
   const maxValue = Math.max(1, length - 1);
   let result2 = 0;
@@ -207,11 +207,11 @@ function followReplay(rig, pose, scene, dt) {
     rig.hand.set(0);
     for (const {
       athletes: {
-        [value4]: item29
+        [value4]: item28
       }
     } of value5.states.slice(value5.face.length)) {
-      value5.head.push(new Vector3(item29.x, item29.y + scene.cfg.athletes[value4].body.height * .88, item29.z));
-      value5.face.push(new Vector3(Math.sin(item29.yaw), 0, Math.cos(item29.yaw)));
+      value5.head.push(new Vector3(item28.x, item28.y + scene.cfg.athletes[value4].body.height * .88, item28.z));
+      value5.face.push(new Vector3(Math.sin(item28.yaw), 0, Math.cos(item28.yaw)));
     }
     planReplay(rig, value4, scene.cfg, value5);
   }

@@ -66,7 +66,7 @@ const strideProfile = {
 };
 const pelvisAngles = [pelvisPitch, pelvisYaw, pelvisRoll];
 const armOffsets = [leftArm, rightArm];
-const wrapDegrees = degrees => degrees - 360 * Math.round(degrees / 360);
+const parametersWrapDegrees = degrees => degrees - 360 * Math.round(degrees / 360);
 function unwindShoulder(pose, offset, turns) {
   if (!turns) {
     return;
@@ -92,24 +92,24 @@ const fullRotations = degrees => Math.round(degrees / 360);
 const excessRotations = degrees => Math.abs(degrees) > 270 ? fullRotations(degrees) : 0;
 const channelLatency = new Float64Array(poseSize).fill(1);
 const channelResponse = new Float64Array(poseSize).fill(14);
-for (const [item12, item13, item14] of [[[hipX, hipY, hipZ], 1, 4], [[spinePitch, spineYaw, spineRoll], .88, 13], [[headPitch, headRoll], .8, 9], [[headYaw], 1.3, 9]]) {
-  for (const item15 of item12) {
-    channelLatency[item15] = item13;
-    channelResponse[item15] = item14;
+for (const [item11, item12, item13] of [[[hipX, hipY, hipZ], 1, 4], [[spinePitch, spineYaw, spineRoll], .88, 13], [[headPitch, headRoll], .8, 9], [[headYaw], 1.3, 9]]) {
+  for (const item14 of item11) {
+    channelLatency[item14] = item12;
+    channelResponse[item14] = item13;
   }
 }
-for (const [item16, item17, item18] of [[[claviclePitch, clavicleRoll], .84, 7], [[shoulderPitch, shoulderSpread, shoulderTwist], .78, 26], [[elbowBend], .66, 30], [[wristPitch, wristYaw, wristRoll], .56, 34], [[fingerCurl, thumbCurl], .48, 30]]) {
-  for (const item19 of item16) {
+for (const [item15, item16, item17] of [[[claviclePitch, clavicleRoll], .84, 7], [[shoulderPitch, shoulderSpread, shoulderTwist], .78, 26], [[elbowBend], .66, 30], [[wristPitch, wristYaw, wristRoll], .56, 34], [[fingerCurl, thumbCurl], .48, 30]]) {
+  for (const item18 of item15) {
     for (const armOffset of armOffsets) {
-      channelLatency[armOffset + item19] = item17;
-      channelResponse[armOffset + item19] = item18;
+      channelLatency[armOffset + item18] = item16;
+      channelResponse[armOffset + item18] = item17;
     }
   }
 }
 const channelAccelerationLimits = new Float64Array(poseSize).fill(4e4);
-for (const [item20, item21] of [[[hipX, hipY, hipZ], 2600], [[pelvisPitch, pelvisRoll, spinePitch, spineYaw, spineRoll], 13e3], [[headPitch, headYaw, headRoll], 2e4], [[pelvisYaw], 1 / 0]]) {
-  for (const item22 of item20) {
-    channelAccelerationLimits[item22] = item21;
+for (const [item19, item20] of [[[hipX, hipY, hipZ], 2600], [[pelvisPitch, pelvisRoll, spinePitch, spineYaw, spineRoll], 13e3], [[headPitch, headYaw, headRoll], 2e4], [[pelvisYaw], 1 / 0]]) {
+  for (const item21 of item19) {
+    channelAccelerationLimits[item21] = item20;
   }
 }
 for (const armOffset2 of armOffsets) {
@@ -169,4 +169,4 @@ const handOnBall = 2;
 const handOnRim = 3;
 const handReaching = 4;
 
-export { BlockContactClock, armOffsets, ballOffsetScratch, beatTolerance, boxOutSpring, brakeRate, callSpring, carryStiffness, channelAccelerationLimits, channelLatency, channelResponse, contestSpring, disappointmentSpring, excessRotations, footBrake, footTurnRate, footworkSpeedThreshold, fullRotations, gaitSpring, handCarrying, handFree, handLead, handOnBall, handOnRim, handReaching, hangAccelerationLimit, hangResponse, hardFallSpeed, hipTiltResponse, hipYawResponse, hypeSpring, landingBlendTime, landingDuration, legExtensionLimit, legSlack, maxFootSpeed, motionResponse, pelvisAngles, pelvisSpring, plantedTurnScale, receiveSpring, releaseSprings, sagCompression, sagRecovery, sampleKeyCurve, stanceSpring, strideAtSpeed, strideProfile, unwindShoulder, walkingSag, wrapDegrees }
+export { BlockContactClock, armOffsets, ballOffsetScratch, beatTolerance, boxOutSpring, brakeRate, callSpring, carryStiffness, channelAccelerationLimits, channelLatency, channelResponse, contestSpring, disappointmentSpring, excessRotations, footBrake, footTurnRate, footworkSpeedThreshold, fullRotations, gaitSpring, handCarrying, handFree, handLead, handOnBall, handOnRim, handReaching, hangAccelerationLimit, hangResponse, hardFallSpeed, hipTiltResponse, hipYawResponse, hypeSpring, landingBlendTime, landingDuration, legExtensionLimit, legSlack, maxFootSpeed, motionResponse, parametersWrapDegrees, pelvisAngles, pelvisSpring, plantedTurnScale, receiveSpring, releaseSprings, sagCompression, sagRecovery, sampleKeyCurve, stanceSpring, strideAtSpeed, strideProfile, unwindShoulder, walkingSag }

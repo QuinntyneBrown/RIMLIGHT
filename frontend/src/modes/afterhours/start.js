@@ -1,6 +1,6 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { canStartWith, newCircuit, startingCrews } from './squad.js'
 import { RosterWall, athleteFocusId, athleteIdFromFocus } from '../../ui/shared/roster-wall.js'
@@ -8,7 +8,7 @@ import { jsx } from 'preact/jsx-runtime'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { classNames, cssVariables } from '../../ui/shared/styles.js'
 import { MenuButton } from '../../ui/shared/controls.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
 import { OptionRow } from '../../ui/shared/options.js'
 import { cityDifficultyHints } from './stories.js'
 import { difficultyNames } from '../../catalog/rules.js'
@@ -33,7 +33,7 @@ function ChooseSquad() {
     }
   }, [value]);
   const focus = app.character(value2);
-  focusHelper11("select", {
+  useMenuStage("select", {
     focus,
     clip: value.at(-1) === value2 ? "picked" : undefined,
     padL: 934,
@@ -118,7 +118,7 @@ function ChooseSquad() {
           name: "creator",
           id: null
         }),
-        children: [jsx(iconsHelper1, {
+        children: [jsx(MenuIcon, {
           n: "plus"
         }), jsx("span", {
           children: "Somebody new"

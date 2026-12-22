@@ -65,7 +65,7 @@ class EffectPool {
     this.buffer.setUsage(DynamicDrawUsage);
     this.geometry.index = geometry.index;
     this.geometry.setAttribute("position", geometry.getAttribute("position"));
-    attributes.forEach((item29, index17) => this.geometry.setAttribute(item29, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    attributes.forEach((item28, index17) => this.geometry.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geometry.instanceCount = capacity;
     for (let index16 = 0; index16 < capacity; index16++) {
       this.data[index16 * stride + 3] = 1e9;

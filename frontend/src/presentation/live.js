@@ -7,7 +7,7 @@ import { FocusTracker, copyOpponent, createOpponent, createProximity, updateProx
 import { Color, Quaternion, Vector3 } from 'three'
 import { teamLabels, teamPalette } from './teams.js'
 import { HighlightDirector, replayPace } from './replay.js'
-import { AnimationBeatBuffer } from '../animation/contacts.js'
+import { AnimationBeatBuffer } from '../animation/beats.js'
 import { prepareSceneShaders, resetPostEffects, retainPrograms, warmUpScene } from './warmup.js'
 import { loadMotion } from '../motion/load.js'
 import { createBasketball } from './ball.js'
@@ -79,7 +79,7 @@ class LiveScene {
   errT = 1;
   errFor = 1;
   ballKey = "";
-  light = teamPalette(false).map(item29 => new Color(item29));
+  light = teamPalette(false).map(item28 => new Color(item28));
   ctx;
   desk = new HighlightDirector();
   tapeView;
@@ -225,7 +225,7 @@ class LiveScene {
     this.tapeView = copyState(view);
     this.setLocal(localAthletes);
     const facts = this.world.facts;
-    facts.names = [0, 1].map(item29 => this.crewName(item29));
+    facts.names = [0, 1].map(item28 => this.crewName(item28));
     facts.colors = [`#${this.light[0].getHexString()}`, `#${this.light[1].getHexString()}`];
     this.world.setDark(false, undefined, true);
     this.world.court?.glass?.("whole");
@@ -264,7 +264,7 @@ class LiveScene {
   }
   crewName(team) {
     const crew = this.cfg.athletes[team * 3].crew;
-    return this.cfg.athletes.slice(team * 3, team * 3 + 3).every(item29 => item29.crew === crew) && getCrew(crew)?.name || teamLabels(this.settings.colorblind)[team];
+    return this.cfg.athletes.slice(team * 3, team * 3 + 3).every(item28 => item28.crew === crew) && getCrew(crew)?.name || teamLabels(this.settings.colorblind)[team];
   }
   setLocal(athleteIds) {
     this.localAthletes.length = 0;
@@ -284,7 +284,7 @@ class LiveScene {
   applySettings(settings) {
     this.settings = settings;
     this.replays = settings.replays !== false;
-    teamPalette(settings.colorblind).forEach((item29, index16) => this.light[index16].set(item29));
+    teamPalette(settings.colorblind).forEach((item28, index16) => this.light[index16].set(item28));
     if (this.cam.mode !== settings.camera || this.cam.distance !== settings.cameraDistance) {
       this.show = 1.6;
     }
@@ -293,7 +293,7 @@ class LiveScene {
     if (this.vfx) {
       this.vfx.opts = this.vfxOptions();
     }
-    this.athletes.forEach((item29, index16) => item29.model.setTeamLight(this.light[teamOf(index16)], this.lit[teamOf(index16)]));
+    this.athletes.forEach((item28, index16) => item28.model.setTeamLight(this.light[teamOf(index16)], this.lit[teamOf(index16)]));
   }
   resize(aspect) {
     this.cam.resize(aspect);
@@ -348,9 +348,9 @@ class LiveScene {
     const value5 = this.play?.pace ?? (view.slow || 1);
     this.pose(dt * value5, view);
     const fx = this.gfx.fx;
-    for (const item29 of events2) {
-      this.world.onEvent(item29);
-      this.excite(item29, view);
+    for (const item28 of events2) {
+      this.world.onEvent(item28);
+      this.excite(item28, view);
     }
     const value6 = clamp(time - this.then, 0, .1);
     this.then = time;
@@ -381,8 +381,8 @@ class LiveScene {
       this.cam.onEvent(event, this);
       this.buzz.note(event, this.ctx.time);
     }
-    for (const item29 of this.beats.list) {
-      this.vfx.onBeat(item29, this);
+    for (const item28 of this.beats.list) {
+      this.vfx.onBeat(item28, this);
     }
     this.vfx.update(dt, this, effects);
     this.cam.update(cameraDt, this, this.vfx.kick);
@@ -454,8 +454,8 @@ class LiveScene {
       if (event.type === "lightsOut" || event.type === "special") {
         this.tally.lightsOut[event.k === 1 ? 1 : 0]++;
       }
-      for (const item29 of [0, 1]) {
-        this.tally.bestRun[item29] = Math.max(this.tally.bestRun[item29], state.run[item29]);
+      for (const item28 of [0, 1]) {
+        this.tally.bestRun[item28] = Math.max(this.tally.bestRun[item28], state.run[item28]);
       }
     }
   }
@@ -566,8 +566,8 @@ class LiveScene {
       const value4 = preview.t - preview.was;
       tape.sample(preview.t, state);
       preview.time += value4;
-      for (const item29 of tape.between(preview.was, preview.t, this.tapeEvents)) {
-        preview.buzz.note(item29, preview.time);
+      for (const item28 of tape.between(preview.was, preview.t, this.tapeEvents)) {
+        preview.buzz.note(item28, preview.time);
       }
       if (!matches) {
         this.around(state, star, value4);
@@ -774,8 +774,8 @@ class LiveScene {
   }
   dispose() {
     this.cam.setCinematic(null);
-    for (const item29 of this.athletes.splice(0)) {
-      this.green.give(item29);
+    for (const item28 of this.athletes.splice(0)) {
+      this.green.give(item28);
     }
     if (this.gfx.spec.detail < 2) {
       this.green.clear();

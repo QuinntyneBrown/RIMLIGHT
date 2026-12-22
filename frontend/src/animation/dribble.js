@@ -3,15 +3,17 @@
 import { elbowBend, headPitch, hipX, hipY, hipZ, keyframe, leftArm, makePose, mirroredKeys, motionClamp, motionLerp, motionSmoothstep, pelvisPitch, pelvisRoll, pelvisYaw, rightArm, sampleKeyframes, shoulderSpread, spinePitch, spineRoll, spineYaw, toRadians, wristRoll, wristYaw } from '../motion/decoder.js'
 import { finishesHelper150, finishesHelper151, finishesHelper152, finishesHelper153, finishesHelper154, finishesHelper155, finishesHelper156, finishesHelper157, finishesHelper158, finishesHelper159, finishesHelper160, finishesHelper50, finishesHelper51, finishesHelper52, finishesHelper53, finishesHelper59, finishesHelper81, finishesSettings46 } from './finishes.js'
 import { ballArcKey, ballBounceKey, ballKey, ballRollKey, beardTarget, beltTargets, bothHands, bothSides, browTarget, chestTarget, chinTarget, claspTargets, closedHands, compileBallPath, createSparsePoseClip, fingertipKey, foldedHandTargets, glassesTarget, headbandTargets, heldBallKey, highHipTargets, kneeTargets, lapelTargets, lowHipTargets, mirrorTouchTarget, offeringTargets, pairedArms, pocketRoutine, recordingKeys, relaxedArms, relaxedPose, shirtTargets, signatureCelebration, stanceSteps, templeTargets, touchWindow, weightLeft, weightRight, wristTarget } from './poses.js'
-import { contactsHelper1, contactsHelper2, createScriptedStep } from './contacts.js'
+import { createScriptedStep } from './steps.js'
 import { alleyOops, brokenAnkles, diveWindow, dunkDecisionTime, dunks, emoteIndex, jumpShots, knockedDown, layups, pickupWindow, shoveWindow, skyBlock, standingBlock, stealWindow, trickIndex, tricks } from '../catalog/moves.js'
+import { recordedClip, retimeTake } from './recorded.js'
 import { buildContactMovePools } from './body.js'
 import { athleteActions, ballModes, matchPhases } from '../catalog/rules.js'
-import { gaitHelper28, gaitHelper29 } from './gait.js'
+import { buildAthleteGesturePools, createAthleteStyle } from './style.js'
 import { hashText } from '../match/math.js'
 import { getMotion } from '../motion/load.js'
-import { buildAthleteGesturePools, styleHelper14 } from './style.js'
+import { createAnimationState } from './state.js'
 import { createOpponent } from '../presentation/focus.js'
+import { gestureRandom } from './gestures.js'
 import dribbleSettings19 from '../data/animation/dribble/dribbleSettings19.json' with {type:'json'}
 import dribbleSettings20 from '../data/animation/dribble/dribbleSettings20.json' with {type:'json'}
 
@@ -4229,7 +4231,7 @@ const dribbleResult15 = Object.fromEntries(tricks.map(record => [record.id, reco
 const dribbleTable18 = [rightArm + wristYaw, rightArm + wristRoll, leftArm + wristYaw, leftArm + wristRoll];
 const dribbleHelper57 = value => motionClamp(value * .42, .066, .1);
 const dribbleHelper58 = (record, second) => ({
-  ...contactsHelper1(record.id, second, !!record.flip),
+  ...retimeTake(record.id, second, !!record.flip),
   wide: record.wide
 });
 const dribbleHelper59 = (value, value2, value3, value4, value5) => {
@@ -4251,7 +4253,7 @@ function dribbleHelper60(value, value2, entry, take, value3, value4) {
     shape
   } = entry;
   return {
-    clip: contactsHelper2(`${value}${value2 < 0 ? "-" : ""}:${entry.name}`, value5.dur, take, {
+    clip: recordedClip(`${value}${value2 < 0 ? "-" : ""}:${entry.name}`, value5.dur, take, {
       own: dribbleTable18,
       shape: shape && ((first, second) => shape(first, was(second))),
       over: entry.over,
@@ -4340,7 +4342,7 @@ const dribbleHelper62 = (x, y, values, w) => {
   const value = values.length - 1;
   const [value2, value3] = values[value - 1];
   const [value4, value5] = values[value];
-  return contactsHelper1(y, values.map(([item, item2], index) => index < value ? [item, callback(item2)] : [value2 + (callback(value5) - callback(value3)) * motionClamp((value4 - value2) / (value5 - value3), .95, 1.1), callback(value5)]), !!w);
+  return retimeTake(y, values.map(([item, item2], index) => index < value ? [item, callback(item2)] : [value2 + (callback(value5) - callback(value3)) * motionClamp((value4 - value2) / (value5 - value3), .95, 1.1), callback(value5)]), !!w);
 };
 // Retime the recorded double cross, its two releases and the wrist keys together so the right hand recovers the ball at 0.350 seconds before the next dribble.
 function buildDoubleCrossFromTake(trickId, exitSign, variant) {
@@ -4399,7 +4401,7 @@ function buildTrickWithAuthoredArms(trickId, exitSign, variant) {
     shape: shapePose
   } = variant;
   return {
-    clip: contactsHelper2(`${trickId}${exitSign < 0 ? "-" : ""}:${variant.name}`, dribbleResult15[trickId].dur, take, {
+    clip: recordedClip(`${trickId}${exitSign < 0 ? "-" : ""}:${variant.name}`, dribbleResult15[trickId].dur, take, {
       base: {
         look: .8
       },
@@ -5322,8 +5324,8 @@ const dribbleSettings7 = {
 };
 const dribbleTable20 = [...Object.entries(dribbleSettings7.swap).map(([item, items]) => [item, items.map(item2 => value => buildHandSwapTrickFromTake(item, value, item2))]), ...Object.entries(dribbleSettings7.keep).map(([item, items]) => [item, items.map(item2 => value => dribbleHelper61(item, value, item2))]), ...Object.entries(dribbleSettings5).map(([item, items]) => [item, items.map(item2 => value => buildDoubleCrossFromTake(item, value, item2))]), ...Object.entries(dribbleSettings3).map(([item, items]) => [item, items.map(item2 => value => buildHandSwapTrickFromTake(item, value, item2))]), ...Object.entries(dribbleSettings4).map(([item, items]) => [item, items.map(item2 => value => dribbleHelper61(item, value, item2))]), ...Object.entries(dribbleSettings6).map(([item, items]) => [item, items.map(item2 => value => buildTrickWithAuthoredArms(item, value, item2))])];
 const dribbleSettings8 = {};
-for (const [item10, item11] of dribbleTable20) {
-  dribbleSettings8[item10] = [...(dribbleSettings8[item10] ?? []), ...item11];
+for (const [item9, item10] of dribbleTable20) {
+  dribbleSettings8[item9] = [...(dribbleSettings8[item9] ?? []), ...item10];
 }
 const dribbleSettings9 = {
   cross: dribbleTable1,
@@ -5471,7 +5473,7 @@ const dribbleSettings13 = {
   stoic: .75
 };
 const dribbleHelper83 = def => {
-  const style = gaitHelper28(def);
+  const style = createAthleteStyle(def);
   const quirk = value => hashText(`${def.id}/${value}`) % 10007 / 10007;
   return {
     def,
@@ -7299,7 +7301,7 @@ function ballPoseCarried(entry, second) {
     const {
       dur
     } = record;
-    const clip = contactsHelper2(`${entry.name} carried`, dur, contactsHelper1(record.id, [[record.from, 0], [record.to, dur]], value), {
+    const clip = recordedClip(`${entry.name} carried`, dur, retimeTake(record.id, [[record.from, 0], [record.to, dur]], value), {
       base: {
         lf: [30, 6],
         look: 1,
@@ -9812,7 +9814,7 @@ function buildAthleteShowcasePlan(mode, persona, athleteState, context) {
   const idleStyle = style.idle;
   const idleStance = ballPoseHome[idleStyle];
   const tempo = dribbleSettings21[idleStyle] * (.95 + .1 * persona.quirk("tempo"));
-  const neutralMotion = gaitHelper29();
+  const neutralMotion = createAnimationState();
   const gestures = buildAthleteGesturePools(persona);
   const tauntSuitability = value9 => value9.suits?.(dribbleSettings29, persona) ?? 1;
   const tauntOpenings = [...finishesHelper59()[emoteIndex(athleteDef.taunt)]].sort((left, right) => tauntSuitability(right) - tauntSuitability(left)).map(move => dribbleHelper98(() => [{
@@ -10135,7 +10137,7 @@ class AthleteShowcase {
         athleteState.dribble = 0;
       }
       const opening = show.openings[plan.visits++ % show.openings.length];
-      const index16 = show.bag.findIndex(item29 => item29.row === opening);
+      const index16 = show.bag.findIndex(item28 => item28.row === opening);
       if (index16 >= 0) {
         plan.past.push(index16);
       }
@@ -10163,8 +10165,8 @@ class AthleteShowcase {
     this.ball = !!step.ball;
     this.playing = !!step.dribble;
     this.since = wasInactive || hadBall === this.ball ? this.since + deltaSeconds : 0;
-    const targetSpeed = step.speed ?? 0;
-    athleteState.vz = isRestart ? targetSpeed : athleteState.vz + (targetSpeed - athleteState.vz) * (1 - Math.exp(-9 * deltaSeconds));
+    const targetSpeed2 = step.speed ?? 0;
+    athleteState.vz = isRestart ? targetSpeed2 : athleteState.vz + (targetSpeed2 - athleteState.vz) * (1 - Math.exp(-9 * deltaSeconds));
     athleteState.z += athleteState.vz * deltaSeconds;
     if (step.trick !== undefined) {
       this.trick(step.trick);
@@ -10199,8 +10201,8 @@ class AthleteShowcase {
       often: restProbability
     } = plan.show;
     const drawNumber = ++plan.n;
-    const restRoll = styleHelper14(this.seed, drawNumber * 2);
-    const choiceRoll = styleHelper14(this.seed, drawNumber * 2 + 1);
+    const restRoll = gestureRandom(this.seed, drawNumber * 2);
+    const choiceRoll = gestureRandom(this.seed, drawNumber * 2 + 1);
     if (!plan.rested && restRoll < restProbability) {
       plan.rested = true;
       return rests[Math.floor(choiceRoll * rests.length)]();
@@ -10222,7 +10224,7 @@ class AthleteShowcase {
     }
     return bag[chosenIndex].row();
   }
-  enter(plan, sequence, sideRoll = styleHelper14(this.seed + 7, plan.n)) {
+  enter(plan, sequence, sideRoll = gestureRandom(this.seed + 7, plan.n)) {
     this.row = sequence;
     this.t = 0;
     this.cut(0, sideRoll);
@@ -10248,10 +10250,10 @@ class AthleteShowcase {
     athleteState.act = athleteActions.Trick;
     athleteState.actVar = trickIndex2;
     athleteState.actDur = tricks[trickIndex2].dur;
-    athleteState.actDir = styleHelper14(this.seed, athleteState.actSeq) < .8 ? -athleteState.hand : athleteState.hand;
+    athleteState.actDir = gestureRandom(this.seed, athleteState.actSeq) < .8 ? -athleteState.hand : athleteState.hand;
     athleteState.lastTrick = trickIndex2;
     const variants = directionLists[athleteState.actDir === athleteState.hand ? 1 : 0];
-    this.move = variants[Math.floor(styleHelper14(this.seed + 3, athleteState.actSeq) * variants.length)];
+    this.move = variants[Math.floor(gestureRandom(this.seed + 3, athleteState.actSeq) * variants.length)];
   }
   trick(trickIndex2) {
     const trick = tricks[trickIndex2];

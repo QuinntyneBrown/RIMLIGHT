@@ -91,9 +91,9 @@ class HighlightArtist {
     ring.set(courtDimensions.hoopX * value10, courtDimensions.rimY, 0);
     const value12 = value8.y > 2 && Math.hypot(point.x - ring.x, point.z) < hoopProximity;
     if (value12) {
-      for (const item29 of [-1, 1]) {
-        pts[this.n++].set(ring.x - .26 * value10, ring.y - .3, .26 * item29);
-        pts[this.n++].set(courtDimensions.boardX * value10, courtDimensions.boardY0 + .7, .6 * item29);
+      for (const item28 of [-1, 1]) {
+        pts[this.n++].set(ring.x - .26 * value10, ring.y - .3, .26 * item28);
+        pts[this.n++].set(courtDimensions.boardX * value10, courtDimensions.boardY0 + .7, .6 * item28);
       }
     }
     const value13 = this.n;
@@ -221,9 +221,9 @@ class HighlightArtist {
     value4.hit.set(clamp(point8.x * .5 + .5, .1, .9), clamp(point8.y * .5 + .5, .1, .9));
     value4.rest.length = 0;
     const value27 = this.see(point4).z;
-    this.cast.forEach((item30, index20) => {
-      if (index20 !== value6 && index20 !== value7 && this.see(this.mid.copy(item30.position).setY(item30.position.y + 1)).z > value27 * .95) {
-        value4.rest.push(item30);
+    this.cast.forEach((item29, index20) => {
+      if (index20 !== value6 && index20 !== value7 && this.see(this.mid.copy(item29.position).setY(item29.position.y + 1)).z > value27 * .95) {
+        value4.rest.push(item29);
       }
     });
   }

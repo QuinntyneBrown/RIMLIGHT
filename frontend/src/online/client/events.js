@@ -13,8 +13,8 @@ class EventJournal {
     this.run++;
     this.base = base;
     if (this.entries.length && this.entries[0].tick < base - eventHistoryTicks) {
-      this.entries = this.entries.filter(item29 => item29.tick >= base - eventHistoryTicks);
-      this.byHash = new Map(this.entries.map(item29 => [item29.hash, item29]));
+      this.entries = this.entries.filter(item28 => item28.tick >= base - eventHistoryTicks);
+      this.byHash = new Map(this.entries.map(item28 => [item28.hash, item28]));
     }
   }
   claim(hash, event) {

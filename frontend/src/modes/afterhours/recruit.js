@@ -1,6 +1,6 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { availableResidents, recruitAthlete } from './challenge.js'
 import { useState } from 'preact/hooks'
 import { blockStories } from './stories.js'
@@ -21,7 +21,7 @@ function RecruitScreen(props) {
   const [value, onFocus] = useState(items[0] ?? "nobody");
   const focus = items.includes(value) ? app.character(value) : null;
   const value2 = focus ?? app.character(items[0]);
-  focusHelper11("select", {
+  useMenuStage("select", {
     focus,
     padL: 700,
     padR: 546

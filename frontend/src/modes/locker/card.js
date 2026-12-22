@@ -1,6 +1,6 @@
 // Locker tabs, close-up, copy and delete. See issues 102, 104.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../ui/navigation/focus.js'
 import { useState } from 'preact/hooks'
 import { customRosterCapacity, makeTwin } from './customs.js'
 import { lockerSelection } from './selection.js'
@@ -9,10 +9,10 @@ import { Fragment } from 'preact'
 import { cssVariables } from '../../ui/shared/styles.js'
 import { athleteAccent } from '../../ui/shared/ratings.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
-import { FittedMenuText } from '../../ui/loading.js'
+import { FittedMenuText } from '../../ui/shared/fitted.js'
 import { MenuButton } from '../../ui/shared/controls.js'
 import { launchPractice } from '../gym/practice.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
 import { AthleteSheet } from '../../ui/shared/player.js'
 import { ConfirmDialog } from '../../ui/shared/confirmation.js'
 
@@ -49,7 +49,7 @@ function PlayerCard(props) {
   const value = record.id.startsWith("custom-");
   const [value2, setValue] = useState(false);
   const [value3, setValue2] = useState(0);
-  focusHelper11("locker", {
+  useMenuStage("locker", {
     focus: record,
     clip: "idle_cool",
     padL: 820,
@@ -170,7 +170,7 @@ function PlayerCard(props) {
           id: "gym",
           snd: "start",
           onClick: () => launchPractice(app, flow, record.id, app.courts[0].id),
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: "ball"
           }), "Shoot around"]
         }), !value && jsx(MenuButton, {

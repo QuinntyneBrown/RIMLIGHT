@@ -350,22 +350,22 @@ function runWithInput(context, athlete, player, command, carrying) {
   const dt = context.dt;
   const strength = lengthXZ(command.mx, command.mz);
   const idle = strength < tuningInput.still;
-  const targetSpeed = idle ? 0 : topRunSpeed(context, athlete, player, ownsBall(context, athlete)) * Math.min(1, strength) * lerp(tuningGrip.least, 1, carrying);
-  const targetVx = idle ? 0 : command.mx / strength * targetSpeed;
-  const targetVz = idle ? 0 : command.mz / strength * targetSpeed;
+  const targetSpeed2 = idle ? 0 : topRunSpeed(context, athlete, player, ownsBall(context, athlete)) * Math.min(1, strength) * lerp(tuningGrip.least, 1, carrying);
+  const targetVx = idle ? 0 : command.mx / strength * targetSpeed2;
+  const targetVz = idle ? 0 : command.mz / strength * targetSpeed2;
   const initialSpeed = horizontalSpeed(athlete);
   const velocityErrorMagnitude = lengthXZ(targetVx - athlete.vx, targetVz - athlete.vz);
   const velocityDotTarget = targetVx * athlete.vx + targetVz * athlete.vz;
-  const coastWeight = targetSpeed < initialSpeed && velocityDotTarget > 0 ? smoothstep(.7, 1, strength) * smoothstep(.7, .95, velocityDotTarget / (initialSpeed * targetSpeed)) : 0;
+  const coastWeight = targetSpeed2 < initialSpeed && velocityDotTarget > 0 ? smoothstep(.7, 1, strength) * smoothstep(.7, .95, velocityDotTarget / (initialSpeed * targetSpeed2)) : 0;
   const isAssisted = context.soft[athlete.id] > 0;
-  const isSlowingWithoutReversing = targetSpeed < initialSpeed && velocityDotTarget >= 0;
+  const isSlowingWithoutReversing = targetSpeed2 < initialSpeed && velocityDotTarget >= 0;
   const brakeRate2 = isAssisted ? tuningBy(tuningMove.stops, massRatio(player)) : tuningMove.brake;
-  let acceleration = isSlowingWithoutReversing ? lerp(brakeRate2, tuningMove.coast, coastWeight) : tuningBy(tuningMove.accel, effectiveRating(context, athlete.id, "speed")) * (athlete.sprinting ? tuningMove.burst : 1) * lerp(1, tuningMove.cut, smoothstep(tuningMove.cutAt[0], tuningMove.cutAt[1], velocityErrorMagnitude / Math.max(targetSpeed, initialSpeed, 1)));
+  let acceleration = isSlowingWithoutReversing ? lerp(brakeRate2, tuningMove.coast, coastWeight) : tuningBy(tuningMove.accel, effectiveRating(context, athlete.id, "speed")) * (athlete.sprinting ? tuningMove.burst : 1) * lerp(1, tuningMove.cut, smoothstep(tuningMove.cutAt[0], tuningMove.cutAt[1], velocityErrorMagnitude / Math.max(targetSpeed2, initialSpeed, 1)));
   acceleration = Math.min(acceleration, velocityErrorMagnitude * (idle ? tuningMove.easeStop : tuningMove.ease));
   acceleration = isAssisted ? Math.min(acceleration * tuningMove.unled, context.soft[athlete.id] * (isSlowingWithoutReversing ? brakeRate2 / tuningMove.brake : 1)) : acceleration * tuningMove.led;
   accelerateToward(athlete, targetVx, targetVz, acceleration * context.cfg.mods.traction * carrying, dt);
   const finalSpeed = horizontalSpeed(athlete);
-  if (initialSpeed > tuningMove.squeakSpeed && finalSpeed <= tuningMove.squeakSpeed && athlete.y <= 0 && (idle || velocityDotTarget < initialSpeed * targetSpeed * Math.cos(tuningMove.squeakTurn))) {
+  if (initialSpeed > tuningMove.squeakSpeed && finalSpeed <= tuningMove.squeakSpeed && athlete.y <= 0 && (idle || velocityDotTarget < initialSpeed * targetSpeed2 * Math.cos(tuningMove.squeakTurn))) {
     emitAction(context, "squeak", athlete, -1, saturate(.35 + initialSpeed / 14), 0, `:${context.s.tick >> 4}`);
   }
 }

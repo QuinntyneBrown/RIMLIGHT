@@ -88,7 +88,7 @@ class Ribbons {
     this.geo.setAttribute("position", geometry.getAttribute("position"));
     this.buffer = new InstancedInterleavedBuffer(this.data, 12, 1);
     this.buffer.setUsage(DynamicDrawUsage);
-    ["iA", "iB", "iC"].forEach((item29, index17) => this.geo.setAttribute(item29, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    ["iA", "iB", "iC"].forEach((item28, index17) => this.geo.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geo.instanceCount = 0;
     this.mesh = new Mesh(this.geo, effectMaterial(ribbonVertex, ribbonFragment, {
       tPts: {

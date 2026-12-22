@@ -654,8 +654,8 @@ class ClothingBuilder {
     const frontNeck = cut.top(0);
     const upperRadius = value31 => {
       let result9 = 0;
-      for (const item29 of [.3, .38, .46, .54]) {
-        result9 = Math.max(result9, trunk.r(item29, value31));
+      for (const item28 of [.3, .38, .46, .54]) {
+        result9 = Math.max(result9, trunk.r(item28, value31));
       }
       return proportionsHelper5(result9, trunk.r(.4, value31), proportionsHelper6(.55, .85, Math.abs(Math.sin(value31))));
     };
@@ -820,7 +820,7 @@ class ClothingBuilder {
       second[0] = arc[first % stride];
       second[1] = vAt(levels[first]);
     };
-    mesh.map(shirt, rect, (item29, index24, item30, item31, item32) => writeUV(item29 - shirt.v0, item32));
+    mesh.map(shirt, rect, (item28, index24, item29, item30, item31) => writeUV(item28 - shirt.v0, item31));
     mesh.tint(shirt, (x, y, z, w) => proportionsHelper5(.9, 1.03, proportionsHelper6(-.05, .7, levels[w - shirt.v0])));
     yield;
     if (cut.arm) {
@@ -1068,28 +1068,28 @@ class ClothingBuilder {
       g: mesh,
       b: value4
     } = this;
-    const sleeveRing = this.ring(cutEdges, vertexOffset, side).map(item31 => item31[0]);
+    const sleeveRing = this.ring(cutEdges, vertexOffset, side).map(item30 => item30[0]);
     const sleeveCount = sleeveRing.length;
     if (sleeveCount < 3) {
       return;
     }
     let centerY = 0;
     let centerZ = 0;
-    for (const item29 of sleeveRing) {
-      centerY += mesh.pos[item29 * 3 + 1] / sleeveCount;
-      centerZ += mesh.pos[item29 * 3 + 2] / sleeveCount;
+    for (const item28 of sleeveRing) {
+      centerY += mesh.pos[item28 * 3 + 1] / sleeveCount;
+      centerZ += mesh.pos[item28 * 3 + 2] / sleeveCount;
     }
     const apply3 = value13 => mesh.pos[value13 * 3 + 1] - centerY;
     const apply4 = value13 => mesh.pos[value13 * 3 + 2] - centerZ;
     const apply5 = value13 => Math.atan2(Math.sin(value13), Math.cos(value13));
     const v0 = mesh.nv;
-    const armhole = this.armhole(shirt, sleeveRing.map(item31 => [Math.atan2(apply4(item31), apply3(item31)), Math.hypot(apply3(item31), apply4(item31)) + clothingLimit1 * value4.h, Math.abs(mesh.pos[item31 * 3])]), centerY, centerZ, side);
+    const armhole = this.armhole(shirt, sleeveRing.map(item30 => [Math.atan2(apply4(item30), apply3(item30)), Math.hypot(apply3(item30), apply4(item30)) + clothingLimit1 * value4.h, Math.abs(mesh.pos[item30 * 3])]), centerY, centerZ, side);
     const holeCount = armhole.length;
     if (holeCount < 3) {
       return;
     }
     const winding = values2 => Math.sign(values2.reduce((x, y, z) => x + apply3(y) * apply4(values2[(z + 1) % values2.length]) - apply3(values2[(z + 1) % values2.length]) * apply4(y), 0));
-    const value5 = winding(armhole.map(item31 => item31[0]));
+    const value5 = winding(armhole.map(item30 => item30[0]));
     const apply6 = value13 => value5 * Math.atan2(apply4(value13), apply3(value13));
     const value6 = apply6(armhole[0][0]);
     if (winding(sleeveRing) !== value5) {
@@ -1104,16 +1104,16 @@ class ClothingBuilder {
     const orderedSleeve = [...sleeveRing.slice(result2), ...sleeveRing.slice(0, result2)];
     const apply7 = value13 => {
       let value62 = value6;
-      return [...value13, value13[0]].map(item31 => value62 += apply5(apply6(item31) - value62));
+      return [...value13, value13[0]].map(item30 => value62 += apply5(apply6(item30) - value62));
     };
-    const holeAngles = apply7(armhole.map(item31 => item31[0]));
+    const holeAngles = apply7(armhole.map(item30 => item30[0]));
     const sleeveAngles = apply7(orderedSleeve);
-    const sleeveUV = orderedSleeve.map(item31 => {
-      const [value13, value14] = this.trunk.where(mesh.pos[item31 * 3], mesh.pos[item31 * 3 + 1], mesh.pos[item31 * 3 + 2]);
+    const sleeveUV = orderedSleeve.map(item30 => {
+      const [value13, value14] = this.trunk.where(mesh.pos[item30 * 3], mesh.pos[item30 * 3 + 1], mesh.pos[item30 * 3 + 2]);
       return [shirt.u(value14), proportionsHelper3(shirt.v(value13), 0, shirt.H)];
     });
-    for (const [item30] of sleeveUV) {
-      shirt.flank = Math.max(shirt.flank, side > 0 ? Math.abs(item30 - shirt.left) : Math.min(item30, shirt.W - item30));
+    for (const [item29] of sleeveUV) {
+      shirt.flank = Math.max(shirt.flank, side > 0 ? Math.abs(item29 - shirt.left) : Math.min(item29, shirt.W - item29));
     }
     const lookup2 = new Map();
     const seamVertex = (first, second) => {
@@ -1180,7 +1180,7 @@ class ClothingBuilder {
     profile.sort((left, right) => left[0] - right[0]);
     const cutField = (x, y, z) => {
       const angle = Math.atan2(z - centerZ, y - centerY);
-      const index18 = profile.findIndex(item31 => item31[0] > angle);
+      const index18 = profile.findIndex(item30 => item30[0] > angle);
       const value10 = profile[Math.max(0, index18)];
       const value11 = profile[index18 > 0 ? index18 - 1 : profile.length - 1];
       const ratio = (angle - value11[0] + clothingValue1) % clothingValue1 / ((value10[0] - value11[0] + clothingValue1) % clothingValue1 || 1);
@@ -1279,34 +1279,34 @@ class ClothingBuilder {
     for (let index16 = part.i0; index16 < part.i1; index16 += 3) {
       const items = [mesh.idx[index16], mesh.idx[index16 + 1], mesh.idx[index16 + 2]];
       const pos = mesh.pos;
-      if (items[0] === items[1] || Math.max(...items.map(item31 => pos[item31 * 3] * side)) < value5 || Math.min(...items.map(item31 => Math.abs(pos[item31 * 3 + 1] - centerY))) > value6) {
+      if (items[0] === items[1] || Math.max(...items.map(item30 => pos[item30 * 3] * side)) < value5 || Math.min(...items.map(item30 => Math.abs(pos[item30 * 3 + 1] - centerY))) > value6) {
         continue;
       }
-      const items2 = [0, 1, 2].map(item31 => {
-        const item32 = items[item31];
-        const item33 = items[(item31 + 1) % 3];
-        return !isInside(item32) && !isInside(item33) && apply3(item32, item33, .5) > 0;
+      const items2 = [0, 1, 2].map(item30 => {
+        const item31 = items[item30];
+        const item32 = items[(item30 + 1) % 3];
+        return !isInside(item31) && !isInside(item32) && apply3(item31, item32, .5) > 0;
       });
       const value7 = items.every(isInside);
-      if (!value7 && !items2.some(item31 => item31) && !items.some(isInside) || (mesh.idx[index16 + 1] = mesh.idx[index16 + 2] = mesh.idx[index16], value7)) {
+      if (!value7 && !items2.some(item30 => item30) && !items.some(isInside) || (mesh.idx[index16 + 1] = mesh.idx[index16 + 2] = mesh.idx[index16], value7)) {
         continue;
       }
-      if (!items2.some(item31 => item31)) {
+      if (!items2.some(item30 => item30)) {
         clipTriangle(items);
         continue;
       }
       const value8 = splitEdge(splitEdge(Math.min(items[0], items[1]), Math.max(items[0], items[1]), .5), items[2], 1 / 3);
       for (let index17 = 0; index17 < 3; index17++) {
-        const item29 = items[index17];
-        const item30 = items[(index17 + 1) % 3];
+        const item28 = items[index17];
+        const item29 = items[(index17 + 1) % 3];
         if (!items2[index17]) {
-          clipTriangle([item29, item30, value8]);
+          clipTriangle([item28, item29, value8]);
           continue;
         }
-        const value9 = splitEdge(Math.min(item29, item30), Math.max(item29, item30), .5);
+        const value9 = splitEdge(Math.min(item28, item29), Math.max(item28, item29), .5);
         insideCache.set(value9, true);
-        clipTriangle([item29, value9, value8]);
-        clipTriangle([value9, item30, value8]);
+        clipTriangle([item28, value9, value8]);
+        clipTriangle([value9, item29, value8]);
       }
     }
     return this.ring(boundary, 0, side);
@@ -1334,21 +1334,21 @@ class ClothingBuilder {
     }
     let items2 = [];
     let result2 = 0;
-    for (const [item29, item30] of lookup2) {
-      for (; item30.length;) {
+    for (const [item28, item29] of lookup2) {
+      for (; item29.length;) {
         const items3 = [];
-        let item292 = item29;
+        let item282 = item28;
         let result3 = 0;
         do {
-          const value7 = lookup2.get(item292)?.pop();
+          const value7 = lookup2.get(item282)?.pop();
           if (!value7) {
             break;
           }
           items3.push(value7);
-          item292 = this.name(value7[1]);
+          item282 = this.name(value7[1]);
           result3 += Math.hypot(pos[value7[1] * 3] - pos[value7[0] * 3], pos[value7[1] * 3 + 1] - pos[value7[0] * 3 + 1], pos[value7[1] * 3 + 2] - pos[value7[0] * 3 + 2]);
-        } while (item292 !== item29);
-        if (item292 === item29 && result3 > result2) {
+        } while (item282 !== item28);
+        if (item282 === item28 && result3 > result2) {
           items2 = items3;
           result2 = result3;
         }
@@ -1375,9 +1375,9 @@ class ClothingBuilder {
         }
       }
     }
-    for (const item29 of unpaired.keys()) {
-      const rounded = Math.floor(item29 / value4);
-      const value8 = item29 % value4;
+    for (const item28 of unpaired.keys()) {
+      const rounded = Math.floor(item28 / value4);
+      const value8 = item28 % value4;
       const value9 = mesh.uv[rounded * 2];
       const value10 = mesh.uv[value8 * 2];
       if (!(value9 < 1e-6 && value10 < 1e-6 || value9 > width - 1e-5 && value10 > width - 1e-5)) {
@@ -1414,14 +1414,14 @@ class ClothingBuilder {
         items.push(items3);
       }
     };
-    for (const [item29, item30] of outgoing) {
-      if (item30.length > (incoming.get(item29) ?? 0)) {
-        apply3(item29);
+    for (const [item28, item29] of outgoing) {
+      if (item29.length > (incoming.get(item28) ?? 0)) {
+        apply3(item28);
       }
     }
-    for (const [item31, item32] of outgoing) {
-      for (; item32.length;) {
-        apply3(item31);
+    for (const [item30, item31] of outgoing) {
+      for (; item31.length;) {
+        apply3(item30);
       }
     }
     return items;
@@ -1451,7 +1451,7 @@ class ClothingBuilder {
     const value7 = values2.length - 1;
     const uint8Array = new Uint8Array(value5 * (endRow + 1));
     const v0 = value4.nv;
-    const value8 = value4.mapped.find(item29 => part.v0 >= item29.v0 && part.v0 < item29.v1);
+    const value8 = value4.mapped.find(item28 => part.v0 >= item28.v0 && part.v0 < item28.v1);
     for (let index16 = part.i0; index16 < part.i1; index16++) {
       if (value4.idx[index16] - part.v0 < uint8Array.length) {
         uint8Array[value4.idx[index16] - part.v0] = 1;
@@ -1529,7 +1529,7 @@ class ClothingBuilder {
       result2 = value9;
     }
     if (!startRow) {
-      const values3 = result2.filter(item29 => item29 >= 0);
+      const values3 = result2.filter(item28 => item28 >= 0);
       const value12 = value4.dup(values3[0]);
       const value13 = value12 * 3;
       for (let index20 = 0; index20 < 3; index20++) {
@@ -1557,11 +1557,11 @@ class ClothingBuilder {
     const float64Array5 = new Float64Array(3);
     const float64Array6 = new Float64Array(3);
     const items = [];
-    const apply3 = (x, y, items2) => angles.map(item30 => {
-      sample(x, item30, float64Array2);
-      sample(y, item30, float64Array4);
-      sample(y, item30 - .2, float64Array5);
-      sample(y, item30 + .2, float64Array6);
+    const apply3 = (x, y, items2) => angles.map(item29 => {
+      sample(x, item29, float64Array2);
+      sample(y, item29, float64Array4);
+      sample(y, item29 - .2, float64Array5);
+      sample(y, item29 + .2, float64Array6);
       const items3 = [float64Array4[0] - float64Array2[0], float64Array4[1] - float64Array2[1], float64Array4[2] - float64Array2[2]];
       const items4 = [float64Array6[0] - float64Array5[0], float64Array6[1] - float64Array5[1], float64Array6[2] - float64Array5[2]];
       const items5 = [items3[1] * items4[2] - items3[2] * items4[1], items3[2] * items4[0] - items3[0] * items4[2], items3[0] * items4[1] - items3[1] * items4[0]];
@@ -1570,40 +1570,40 @@ class ClothingBuilder {
         root: [float64Array2[0], float64Array2[1], float64Array2[2]],
         tip: [float64Array4[0], float64Array4[1], float64Array4[2]],
         out: [items5[0] * ratio, items5[1] * ratio, items5[2] * ratio],
-        mid: items2.map(item31 => {
-          sample(proportionsHelper5(x, y, item31), item30, float64Array3);
+        mid: items2.map(item30 => {
+          sample(proportionsHelper5(x, y, item30), item29, float64Array3);
           return [float64Array3[0], float64Array3[1], float64Array3[2]];
         }),
-        ...shape?.(item30)
+        ...shape?.(item29)
       };
     });
     const value4 = bendAt < 1 ? [apply3(0, bendAt, sampleFractions), apply3(bendAt, 1, sampleFractions)] : [apply3(0, 1, sampleFractions)];
     const length = angles.length;
-    for (const item29 of sides ? [1, -1] : [1]) {
-      const apply4 = value5 => [value5[0] * item29, value5[1], value5[2]];
+    for (const item28 of sides ? [1, -1] : [1]) {
+      const apply4 = value5 => [value5[0] * item28, value5[1], value5[2]];
       let result2 = -1;
       value4.forEach((items2, index16) => {
-        const items3 = items2.map((item31, index17) => this.skel.loose(`${kind}${sides ? item29 > 0 ? "L" : "R" : ""}${index16 ? "b" : ""}${index17}`));
+        const items3 = items2.map((item30, index17) => this.skel.loose(`${kind}${sides ? item28 > 0 ? "L" : "R" : ""}${index16 ? "b" : ""}${index17}`));
         if (kind === "sleeve") {
-          for (const item30 of items3) {
-            this.g.hung[item30] = item29 > 0 ? facesSettings3.elbL : facesSettings3.elbR;
+          for (const item29 of items3) {
+            this.g.hung[item29] = item28 > 0 ? facesSettings3.elbL : facesSettings3.elbR;
           }
         }
-        if (item29 > 0) {
+        if (item28 > 0) {
           items.push(...items3);
         } else {
-          items3.forEach((item31, index17) => {
-            this.pair.set(items[index16 * length + index17], item31);
-            this.pair.set(item31, items[index16 * length + index17]);
+          items3.forEach((item30, index17) => {
+            this.pair.set(items[index16 * length + index17], item30);
+            this.pair.set(item30, items[index16 * length + index17]);
           });
         }
-        if (!sides || sides.includes(item29)) {
-          result2 = this.springs.ring(items3, items2.map(item31 => ({
-            ...item31,
-            root: apply4(item31.root),
-            tip: apply4(item31.tip),
-            out: apply4(item31.out),
-            mid: item31.mid?.map(apply4)
+        if (!sides || sides.includes(item28)) {
+          result2 = this.springs.ring(items3, items2.map(item30 => ({
+            ...item30,
+            root: apply4(item30.root),
+            tip: apply4(item30.tip),
+            out: apply4(item30.out),
+            mid: item30.mid?.map(apply4)
           })), clothingHelper14(angles), weigh, dynamics, index16 || bendAt === 1 ? tipWeights : weigh, trackThighOverlap, result2);
         }
       });
@@ -1650,9 +1650,9 @@ class ClothingBuilder {
         clothingObject4[8 + index18] = value12 * value7;
       }
       if (!closed && (rounded === 0 || rounded === count - 1)) {
-        for (const item29 of [5, 8]) {
-          const value13 = rounded ? item29 + 1 : item29 - 1;
-          clothingObject4[item29] += clothingObject4[value13];
+        for (const item28 of [5, 8]) {
+          const value13 = rounded ? item28 + 1 : item28 - 1;
+          clothingObject4[item28] += clothingObject4[value13];
           clothingObject4[value13] = 0;
         }
       }
@@ -1717,18 +1717,18 @@ class ClothingBuilder {
     const lookup2 = new Map();
     const items = [];
     for (let index16 = 0; index16 < 4; index16++) {
-      for (const item29 of [value4.si[value5 + index16], this.other(value4.si[value5 + index16])]) {
+      for (const item28 of [value4.si[value5 + index16], this.other(value4.si[value5 + index16])]) {
         if (value4.sw[value5 + index16] > 0) {
-          lookup2.set(item29, (lookup2.get(item29) ?? 0) + value4.sw[value5 + index16] / 2);
+          lookup2.set(item28, (lookup2.get(item28) ?? 0) + value4.sw[value5 + index16] / 2);
         }
       }
     }
-    for (const [item30, item31] of [...lookup2].sort((left, right) => right[1] - left[1])) {
-      const value6 = this.other(item30);
-      const values2 = value6 === item30 ? [item30] : [item30, value6];
-      if (!(items.some(item33 => item33[0] === item30) || items.length + values2.length > 4)) {
-        for (const item32 of values2) {
-          items.push([item32, item31]);
+    for (const [item29, item30] of [...lookup2].sort((left, right) => right[1] - left[1])) {
+      const value6 = this.other(item29);
+      const values2 = value6 === item29 ? [item29] : [item29, value6];
+      if (!(items.some(item32 => item32[0] === item29) || items.length + values2.length > 4)) {
+        for (const item31 of values2) {
+          items.push([item31, item30]);
         }
       }
     }
@@ -1851,7 +1851,7 @@ class ClothingBuilder {
       second[1] = proportionsHelper3(cut.to - distances[Math.floor(first / stride)] + .003, 0, atlasHeight);
     };
     if (rect) {
-      mesh.map(sleeve, rect, (item29, index21, item30, item31, item32) => apply4(item29 - sleeve.v0, item32));
+      mesh.map(sleeve, rect, (item28, index21, item29, item30, item31) => apply4(item28 - sleeve.v0, item31));
     }
     if (value6) {
       mesh.tint(sleeve, (x, y, z, w) => 1 - .28 * proportionsHelper4(float32Array[w - sleeve.v0]));
@@ -2017,8 +2017,8 @@ class ClothingBuilder {
     const value5 = value4.d.hipHalf + Math.sin(bindLegAngle) * distance;
     let result2 = 1;
     if (legs) {
-      for (const item29 of [.5, .9, 1.3, 1.6]) {
-        legs.at(Math.min(distance, legs.to), item29, float64Array2);
+      for (const item28 of [.5, .9, 1.3, 1.6]) {
+        legs.at(Math.min(distance, legs.to), item28, float64Array2);
         result2 = Math.max(result2, Math.hypot(float64Array2[0] - value5, float64Array2[2]) / Math.max(.02, this.front(distance)));
       }
     }
@@ -2051,9 +2051,9 @@ class ClothingBuilder {
         const rounded = Math.round((trunk.tOf(float64Array2[1]) - value7) / (value8 - value7) * value6);
         const distance = Math.hypot(float64Array2[0], float64Array2[2]);
         if (!(rounded < 0 || rounded > value6)) {
-          for (const item29 of [1, -1]) {
+          for (const item28 of [1, -1]) {
             for (let index18 = -1; index18 <= 1; index18++) {
-              const value9 = (Math.round(Math.atan2(float64Array2[0] * item29, float64Array2[2]) / clothingValue1 * value5) + index18 + value5 * 2) % value5;
+              const value9 = (Math.round(Math.atan2(float64Array2[0] * item28, float64Array2[2]) / clothingValue1 * value5) + index18 + value5 * 2) % value5;
               float32Array[rounded * value5 + value9] = Math.max(float32Array[rounded * value5 + value9], distance);
             }
           }
@@ -2104,10 +2104,10 @@ class ClothingBuilder {
     }, options2.flip);
     items.gridNormals(value7, value4, value5, false, options2.flip);
     if (value6) {
-      items.map(value7, value6, (item29, index16, item30, item31, item32) => {
-        const value9 = item29 - value7.v0;
-        item32[0] = value9 % (value5 + 1) / value5 * value6.w;
-        item32[1] = Math.floor(value9 / (value5 + 1)) / value4 * value6.h;
+      items.map(value7, value6, (item28, index16, item29, item30, item31) => {
+        const value9 = item28 - value7.v0;
+        item31[0] = value9 % (value5 + 1) / value5 * value6.w;
+        item31[1] = Math.floor(value9 / (value5 + 1)) / value4 * value6.h;
       });
     }
     options2.weigh(value7);
@@ -2141,14 +2141,14 @@ class ClothingBuilder {
   }
   pairOf(prefix, parent, points, dynamics) {
     const items = [];
-    for (const item29 of [1, -1]) {
-      const apply3 = value4 => [value4[0] * item29, value4[1], value4[2]];
+    for (const item28 of [1, -1]) {
+      const apply3 = value4 => [value4[0] * item28, value4[1], value4[2]];
       const items2 = [];
-      let result2 = item29 > 0 ? parent : this.other(parent);
+      let result2 = item28 > 0 ? parent : this.other(parent);
       for (let index16 = 0; index16 + 1 < points.length; index16++) {
-        result2 = this.skel.add(`${prefix}${item29 > 0 ? "L" : "R"}${index16}`, result2, apply3(points[index16]));
+        result2 = this.skel.add(`${prefix}${item28 > 0 ? "L" : "R"}${index16}`, result2, apply3(points[index16]));
         items2.push(result2);
-        if (item29 > 0) {
+        if (item28 > 0) {
           items.push(result2);
         } else {
           this.pair.set(items[index16], result2);
@@ -2295,20 +2295,20 @@ class ClothingController1 {
     this.top = top;
     this.crisp = crisp;
     this.K = new Float64Array(values2.length * clothingLimit2);
-    values2.forEach((item29, index16) => {
+    values2.forEach((item28, index16) => {
       const apply3 = value7 => (value7 + Math.PI / 2) / clothingValue3 * value4;
-      let result2 = apply3(item29.from[0]);
-      let result3 = item29.from[1] * value5 + top;
-      let result4 = apply3(item29.to[0]);
-      let result5 = item29.to[1] * value5 + top;
-      let result6 = (item29.bow ?? 0) * value5;
-      const value6 = item29.kind !== "open" && result4 < result2;
+      let result2 = apply3(item28.from[0]);
+      let result3 = item28.from[1] * value5 + top;
+      let result4 = apply3(item28.to[0]);
+      let result5 = item28.to[1] * value5 + top;
+      let result6 = (item28.bow ?? 0) * value5;
+      const value6 = item28.kind !== "open" && result4 < result2;
       if (value6) {
         [result2, result3, result4, result5] = [result4, result5, result2, result3];
         result6 = -result6;
       }
       const distance = Math.hypot(result4 - result2, result5 - result3);
-      this.K.set([(result2 + result4) / 2, (result3 + result5) / 2, (result4 - result2) / distance, (result5 - result3) / distance, distance, result6, item29.w * value5, item29.d, item29.kind === "open" ? 1 : item29.kind === "even" ? 0 : value6 ? 3 : 2, item29.kind === "open" && result6 < 0 ? -1 : 1], index16 * clothingLimit2);
+      this.K.set([(result2 + result4) / 2, (result3 + result5) / 2, (result4 - result2) / distance, (result5 - result3) / distance, distance, result6, item28.w * value5, item28.d, item28.kind === "open" ? 1 : item28.kind === "even" ? 0 : value6 ? 3 : 2, item28.kind === "open" && result6 < 0 ? -1 : 1], index16 * clothingLimit2);
     });
   }
   K;
@@ -2355,14 +2355,14 @@ class ClothingController1 {
         return [value6 + value8 * value19 + value9 * value18, value7 + value9 * value19 - value8 * value18, .0016 * clothingHelper17(Math.min(1, ratio), value13)];
       });
       drawing.fillStyle = `rgb(255,${Math.round(255 - 95 * Math.min(1, value12))},255)`;
-      for (const item29 of [-second.w, 0, second.w]) {
+      for (const item28 of [-second.w, 0, second.w]) {
         drawing.beginPath();
-        for (const [item30, item31, item32] of value14) {
-          drawing.lineTo(item30 + item29 + value9 * item32, item31 - value8 * item32);
+        for (const [item29, item30, item31] of value14) {
+          drawing.lineTo(item29 + item28 + value9 * item31, item30 - value8 * item31);
         }
         for (let index17 = value5; index17 >= 0; index17--) {
           const [value15, value16, value17] = value14[index17];
-          drawing.lineTo(value15 + item29 - value9 * value17, value16 + value8 * value17);
+          drawing.lineTo(value15 + item28 - value9 * value17, value16 + value8 * value17);
         }
         drawing.fill();
       }
@@ -2396,8 +2396,8 @@ class ClothingController1 {
       });
       const apply3 = (value23, value24, value25, value26, value27) => {
         value23.beginPath();
-        for (const [item33, item34, ...item35] of value22) {
-          value23.lineTo(item33 + value24 + value14 * value25 * item35[value27 - 2], item34 - value13 * value25 * item35[value27 - 2]);
+        for (const [item32, item33, ...item34] of value22) {
+          value23.lineTo(item32 + value24 + value14 * value25 * item34[value27 - 2], item33 - value13 * value25 * item34[value27 - 2]);
         }
         for (let index17 = value8; index17 >= 0; index17--) {
           const value28 = value22[index17][value27];
@@ -2405,20 +2405,20 @@ class ClothingController1 {
         }
         value23.fill();
       };
-      for (const item29 of [-value7, 0, value7]) {
-        if (!(value11 + item29 + value21 < 0 || value11 + item29 - value21 > value7)) {
+      for (const item28 of [-value7, 0, value7]) {
+        if (!(value11 + item28 + value21 < 0 || value11 + item28 - value21 > value7)) {
           drawing.globalCompositeOperation = "multiply";
           drawing.fillStyle = `rgba(70,48,104,${value6 * Math.min(1, .35 + .65 * value18)})`;
-          apply3(drawing, item29, 0, -value20 * value17 * .7 / clothingLimit3, 2);
+          apply3(drawing, item28, 0, -value20 * value17 * .7 / clothingLimit3, 2);
           drawing.globalCompositeOperation = "screen";
           drawing.fillStyle = `rgba(255,232,190,${.12 * Math.min(1, value18)})`;
-          apply3(drawing, item29, -value20 * value17 * .7 / clothingLimit3, -value20 * value17 * 1.25 / clothingLimit3, 2);
+          apply3(drawing, item28, -value20 * value17 * .7 / clothingLimit3, -value20 * value17 * 1.25 / clothingLimit3, 2);
           drawing.globalCompositeOperation = "source-over";
           drawing.fillStyle = value9;
-          apply3(drawing, item29, -value10 * (.7 + .6 * value18), value10 * (.7 + .6 * value18), 3);
-          for (const [item30, item31, item32] of [[.5 * value18, value17 * .5, value17 * .35], [-.8 * value18, .005, .005], [-1.7 * value18, .0018, .0018]]) {
-            drawing2.fillStyle = proportionsHelper23(item30, .7);
-            apply3(drawing2, item29, item31, -item32, 2);
+          apply3(drawing, item28, -value10 * (.7 + .6 * value18), value10 * (.7 + .6 * value18), 3);
+          for (const [item29, item30, item31] of [[.5 * value18, value17 * .5, value17 * .35], [-.8 * value18, .005, .005], [-1.7 * value18, .0018, .0018]]) {
+            drawing2.fillStyle = proportionsHelper23(item29, .7);
+            apply3(drawing2, item28, item30, -item31, 2);
           }
         }
       }
@@ -3584,13 +3584,13 @@ class ShoeLast {
     this.yb = floorY;
     this.spring = soleRise;
     this.leg = legField;
-    const outline = skeletonHelper8(clothingTable1.map(([item29, item30]) => [item29, 0, item30]), clothingTable1.length * clothingLimit6, true);
+    const outline = skeletonHelper8(clothingTable1.map(([item28, item29]) => [item28, 0, item29]), clothingTable1.length * clothingLimit6, true);
     const halfCount = outline.length / 2;
-    const arcLengths = [0, 1].map(item29 => {
+    const arcLengths = [0, 1].map(item28 => {
       const items7 = [0];
       for (let index28 = 1; index28 <= halfCount; index28++) {
-        const value32 = outline[item29 * halfCount + index28 - 1];
-        const value33 = outline[(item29 * halfCount + index28) % outline.length];
+        const value32 = outline[item28 * halfCount + index28 - 1];
+        const value33 = outline[(item28 * halfCount + index28) % outline.length];
         items7.push(items7[index28 - 1] + Math.hypot(value33[0] - value32[0], value33[2] - value32[2]));
       }
       return items7;
@@ -3621,11 +3621,11 @@ class ShoeLast {
     }
     this.lip = clothingHelper21(form.lip);
     this.pad = clothingHelper21(form.pad);
-    const makeProfile = (first, second = false) => clothingHelper21(form.net.map(item29 => [item29[0], item29[first]]), second);
-    const profiles = [1, 2, 3, 4, 5, 6].map(item29 => makeProfile(item29));
-    const fittedCollar = [-1, 1].map(item29 => {
-      const items7 = form.net.map(item30 => item30[0] > .31 ? [item30[7] * item29, item30[9]] : fitCollar2(item30[7] * item29, item30[8], item30[9], this.pad(item30[0])));
-      return [clothingHelper21(items7.map((item30, index28) => [form.net[index28][0], item30[0]]), true), clothingHelper21(items7.map((item30, index28) => [form.net[index28][0], item30[1]]))];
+    const makeProfile = (first, second = false) => clothingHelper21(form.net.map(item28 => [item28[0], item28[first]]), second);
+    const profiles = [1, 2, 3, 4, 5, 6].map(item28 => makeProfile(item28));
+    const fittedCollar = [-1, 1].map(item28 => {
+      const items7 = form.net.map(item29 => item29[0] > .31 ? [item29[7] * item28, item29[9]] : fitCollar2(item29[7] * item28, item29[8], item29[9], this.pad(item29[0])));
+      return [clothingHelper21(items7.map((item29, index28) => [form.net[index28][0], item29[0]]), true), clothingHelper21(items7.map((item29, index28) => [form.net[index28][0], item29[1]]))];
     });
     const collarX = makeProfile(7, true);
     const collarY = makeProfile(8);
@@ -3665,7 +3665,7 @@ class ShoeLast {
         controls[index19][1] = controls[0][1] + items5[index19 * 2 - 1];
         controls[index19][2] = controls[0][2] + items4 * value21 + items3 * value22 + value17 * value23;
       }
-      const items6 = [0, 1, 2, 3].map(item29 => Math.hypot(controls[item29 + 1][0] - controls[item29][0], controls[item29 + 1][1] - controls[item29][1], controls[item29 + 1][2] - controls[item29][2]) || 1e-6);
+      const items6 = [0, 1, 2, 3].map(item28 => Math.hypot(controls[item28 + 1][0] - controls[item28][0], controls[item28 + 1][1] - controls[item28][1], controls[item28 + 1][2] - controls[item28][2]) || 1e-6);
       for (let index20 = 0; index20 < 3; index20++) {
         for (let index21 = 1; index21 < 4; index21++) {
           tangents[index21][index20] = (controls[index21 + 1][index20] - controls[index21][index20]) / items6[index21] * (items6[index21 - 1] / (items6[index21] + items6[index21 - 1])) + (controls[index21][index20] - controls[index21 - 1][index20]) / items6[index21 - 1] * (items6[index21] / (items6[index21] + items6[index21 - 1]));
@@ -3938,22 +3938,22 @@ class ClothingController2 {
     return [value4 * this.last.per, this.r.h - z * this.last.length(value4) - w * this.cm];
   }
   way(x, y, z = false) {
-    return clothingHelper26(y, z).map(([item29, item30, item31]) => this.pt(x, item29, item30, item31));
+    return clothingHelper26(y, z).map(([item28, item29, item30]) => this.pt(x, item28, item29, item30));
   }
   wrap(items, callback) {
     const per = this.last.per;
     let ratio = 1 / 0;
     let ratio2 = -1 / 0;
-    for (const [item29] of items) {
-      ratio = Math.min(ratio, item29);
-      ratio2 = Math.max(ratio2, item29);
+    for (const [item28] of items) {
+      ratio = Math.min(ratio, item28);
+      ratio2 = Math.max(ratio2, item28);
     }
     callback(items);
     if (ratio < .004) {
-      callback(items.map(([item30, item31]) => [item30 + per, item31]));
+      callback(items.map(([item29, item30]) => [item29 + per, item30]));
     }
     if (ratio2 > per - .004) {
-      callback(items.map(([item30, item31]) => [item30 - per, item31]));
+      callback(items.map(([item29, item30]) => [item29 - per, item30]));
     }
   }
   line(value4, strokeStyle, lineWidth, value5 = false, value6 = 0) {
@@ -3964,7 +3964,7 @@ class ClothingController2 {
     drawing.lineWidth = lineWidth;
     drawing.lineJoin = drawing.lineCap = "round";
     drawing.beginPath();
-    value4.forEach(([item29, item30], index16) => index16 ? drawing.lineTo(item29, item30 + value6) : drawing.moveTo(item29, item30 + value6));
+    value4.forEach(([item28, item29], index16) => index16 ? drawing.lineTo(item28, item29 + value6) : drawing.moveTo(item28, item29 + value6));
     if (value5) {
       drawing.closePath();
     }
@@ -3984,16 +3984,16 @@ class ClothingController2 {
       r: value6
     } = this;
     const value7 = 96;
-    for (const item29 of [value4, value5]) {
-      item29.save();
-      item29.beginPath();
-      item29.moveTo(-.02, value6.h + .02);
+    for (const item28 of [value4, value5]) {
+      item28.save();
+      item28.beginPath();
+      item28.moveTo(-.02, value6.h + .02);
       for (let index16 = 0; index16 <= value7; index16++) {
         const ratio = index16 / value7;
-        item29.lineTo(ratio * last.per + (index16 ? index16 === value7 ? .02 : 0 : -.02), value6.h - callback2(ratio));
+        item28.lineTo(ratio * last.per + (index16 ? index16 === value7 ? .02 : 0 : -.02), value6.h - callback2(ratio));
       }
-      item29.lineTo(last.per + .02, value6.h + .02);
-      item29.clip();
+      item28.lineTo(last.per + .02, value6.h + .02);
+      item28.clip();
     }
     callback();
     value4.restore();
@@ -4010,10 +4010,10 @@ class ClothingController2 {
       high: value6 = 1,
       rows: value7 = 1
     } = z;
-    for (const item29 of clothingHelper25(value5)) {
-      this.wrap(this.way(item29, x, true), value8 => {
-        for (const [item30, item31] of [[.0105, .12], [.0068, .16], [.0042, .24]]) {
-          this.line(value8, `rgba(${clothingText1},${item31})`, item30, true, .0014);
+    for (const item28 of clothingHelper25(value5)) {
+      this.wrap(this.way(item28, x, true), value8 => {
+        for (const [item29, item30] of [[.0105, .12], [.0068, .16], [.0042, .24]]) {
+          this.line(value8, `rgba(${clothingText1},${item30})`, item29, true, .0014);
         }
         this.line(value8, z.edge ?? shadeColor(fillStyle, .4), .0026, true, 5e-4);
         drawing.fillStyle = fillStyle;
@@ -4038,8 +4038,8 @@ class ClothingController2 {
         }
         if (z.sewn && this.fine) {
           for (let index16 = 0; index16 < value7; index16++) {
-            for (const item32 of clothingHelper27(value8, .0036 + index16 * .0034)) {
-              proportionsHelper30(drawing, drawing2, proportionsHelper24(item32), z.sewn, {
+            for (const item31 of clothingHelper27(value8, .0036 + index16 * .0034)) {
+              proportionsHelper30(drawing, drawing2, proportionsHelper24(item31), z.sewn, {
                 high: value6 + .4,
                 pull: .3 - value6,
                 long: .0036,
@@ -4056,8 +4056,8 @@ class ClothingController2 {
     const {
       c: value4
     } = this;
-    for (const item29 of clothingHelper25(z)) {
-      this.wrap(this.way(item29, x, true), value5 => {
+    for (const item28 of clothingHelper25(z)) {
+      this.wrap(this.way(item28, x, true), value5 => {
         value4.fillStyle = fillStyle;
         value4.beginPath();
         proportionsHelper24(value5, true)(value4);
@@ -4071,8 +4071,8 @@ class ClothingController2 {
       e: value4,
       r: value5
     } = this;
-    for (const item29 of clothingHelper25(z.on ?? "both")) {
-      this.wrap(this.way(item29, x, true), value6 => {
+    for (const item28 of clothingHelper25(z.on ?? "both")) {
+      this.wrap(this.way(item28, x, true), value6 => {
         this.line(value6, "rgba(255,250,235,0.55)", .0036, true, .0012);
         drawing.fillStyle = fillStyle;
         drawing.beginPath();
@@ -4084,16 +4084,16 @@ class ClothingController2 {
         proportionsHelper24(value6, true)(drawing);
         drawing.clip();
         z.inside?.(value6);
-        for (const [item30, item31] of [[.012, .2], [.007, .28], [.003, .5]]) {
-          this.line(value6, `rgba(${clothingText1},${item31})`, item30, true, .0014);
+        for (const [item29, item30] of [[.012, .2], [.007, .28], [.003, .5]]) {
+          this.line(value6, `rgba(${clothingText1},${item30})`, item29, true, .0014);
         }
         drawing.restore();
       });
     }
   }
   stroke(x, y, z, w = "both") {
-    for (const item29 of clothingHelper25(w)) {
-      this.wrap(this.way(item29, x), value4 => this.taper(value4, y, z));
+    for (const item28 of clothingHelper25(w)) {
+      this.wrap(this.way(item28, x), value4 => this.taper(value4, y, z));
     }
   }
   taper(values2, y, fillStyle) {
@@ -4103,13 +4103,13 @@ class ClothingController2 {
     const length = values2.length;
     const items = [];
     const items2 = [];
-    values2.forEach(([item29, item30], index16) => {
+    values2.forEach(([item28, item29], index16) => {
       const value5 = values2[Math.max(0, index16 - 1)];
       const value6 = values2[Math.min(length - 1, index16 + 1)];
       const value7 = Math.hypot(value6[0] - value5[0], value6[1] - value5[1]) || 1;
       const ratio = .5 * y * Math.sin(Math.PI * (.06 + .88 * index16 / (length - 1))) / value7;
-      items.push([item29 - (value6[1] - value5[1]) * ratio, item30 + (value6[0] - value5[0]) * ratio]);
-      items2.push([item29 + (value6[1] - value5[1]) * ratio, item30 - (value6[0] - value5[0]) * ratio]);
+      items.push([item28 - (value6[1] - value5[1]) * ratio, item29 + (value6[0] - value5[0]) * ratio]);
+      items2.push([item28 + (value6[1] - value5[1]) * ratio, item29 - (value6[0] - value5[0]) * ratio]);
     });
     value4.fillStyle = fillStyle;
     value4.beginPath();
@@ -4122,18 +4122,18 @@ class ClothingController2 {
       e: value5,
       r: value6
     } = this;
-    for (const item29 of clothingHelper25(z.on ?? "both")) {
-      this.wrap(this.way(item29, x), items => {
+    for (const item28 of clothingHelper25(z.on ?? "both")) {
+      this.wrap(this.way(item28, x), items => {
         proportionsHelper27(value5, value6, proportionsHelper24(items), .004, -(z.deep ?? .8));
         this.line(items, `rgba(${clothingText1},0.22)`, .005, false, .001);
         this.line(items, shadeColor(y, .42), .0022);
         if (z.sewn && this.fine) {
-          for (const item30 of [1, -1]) {
-            const items2 = items.map(([item31, item32], index16) => {
-              const item33 = items[Math.max(0, index16 - 1)];
-              const item34 = items[Math.min(items.length - 1, index16 + 1)];
-              const value7 = Math.hypot(item34[0] - item33[0], item34[1] - item33[1]) || 1;
-              return [item31 - (item34[1] - item33[1]) / value7 * .0032 * item30, item32 + (item34[0] - item33[0]) / value7 * .0032 * item30];
+          for (const item29 of [1, -1]) {
+            const items2 = items.map(([item30, item31], index16) => {
+              const item32 = items[Math.max(0, index16 - 1)];
+              const item33 = items[Math.min(items.length - 1, index16 + 1)];
+              const value7 = Math.hypot(item33[0] - item32[0], item33[1] - item32[1]) || 1;
+              return [item30 - (item33[1] - item32[1]) / value7 * .0032 * item29, item31 + (item33[0] - item32[0]) / value7 * .0032 * item29];
             });
             proportionsHelper30(value4, value5, proportionsHelper24(items2), z.sewn, {
               high: .5,
@@ -4152,10 +4152,10 @@ class ClothingController2 {
       e: value4,
       r: value5
     } = this;
-    for (const item29 of clothingHelper25(w)) {
-      this.wrap(this.way(item29, x), items => {
-        proportionsHelper27(value4, value5, proportionsHelper24(items.map(([item30, item31]) => [item30, item31 - .0042])), .007, y * .6);
-        proportionsHelper27(value4, value5, proportionsHelper24(items.map(([item30, item31]) => [item30, item31 + .0042])), .007, y * .6);
+    for (const item28 of clothingHelper25(w)) {
+      this.wrap(this.way(item28, x), items => {
+        proportionsHelper27(value4, value5, proportionsHelper24(items.map(([item29, item30]) => [item29, item30 - .0042])), .007, y * .6);
+        proportionsHelper27(value4, value5, proportionsHelper24(items.map(([item29, item30]) => [item29, item30 + .0042])), .007, y * .6);
         proportionsHelper27(value4, value5, proportionsHelper24(items), .0055, -y);
         this.taper(items, .0036, z);
       });
@@ -4170,8 +4170,8 @@ class ClothingController2 {
     const value5 = value4.h - .55 * this.cm;
     drawing.fillStyle = `rgba(${clothingText1},0.6)`;
     drawing.fillRect(-.02, value5, last.per + .04, .03);
-    for (const [item29, item30] of [[.016, .14], [.009, .2], [.0045, .3]]) {
-      this.line([[-.02, value5], [last.per + .02, value5]], `rgba(${clothingText1},${item30})`, item29);
+    for (const [item28, item29] of [[.016, .14], [.009, .2], [.0045, .3]]) {
+      this.line([[-.02, value5], [last.per + .02, value5]], `rgba(${clothingText1},${item29})`, item28);
     }
   }
   rim(callback) {
@@ -4205,11 +4205,11 @@ class ClothingController2 {
     const [value13, value14] = this.pt(value4, value5, value6, value7);
     const value15 = value8 * this.cm * .5;
     const value16 = value15 * this.wide(value4, value5, value6);
-    for (const [item29, item30] of [[value11, value9], [value12, proportionsHelper23(value10)]]) {
-      item29.fillStyle = item30;
-      item29.beginPath();
-      item29.ellipse(value13, value14, value16, value15, 0, 0, 7);
-      item29.fill();
+    for (const [item28, item29] of [[value11, value9], [value12, proportionsHelper23(value10)]]) {
+      item28.fillStyle = item29;
+      item28.beginPath();
+      item28.ellipse(value13, value14, value16, value15, 0, 0, 7);
+      item28.fill();
     }
   }
   eyelet(value4, value5, value6, value7, value8) {
@@ -4225,10 +4225,10 @@ class ClothingController2 {
     } = this;
     const [value10, value11] = this.pt(value4, value5, value6, value7);
     const value12 = this.wide(value4, value5, value6) * this.cm;
-    for (const item29 of [value8, value9]) {
-      item29.save();
-      item29.translate(value10, value11);
-      item29.scale(value12, this.cm);
+    for (const item28 of [value8, value9]) {
+      item28.save();
+      item28.translate(value10, value11);
+      item28.scale(value12, this.cm);
     }
     callback(value8, value9);
     value8.restore();
@@ -4264,13 +4264,13 @@ class ClothingController3 {
       last
     } = this;
     const items = clothingHelper26(x, true);
-    for (const item29 of clothingHelper25(w.on ?? "both")) {
-      for (const item30 of [-last.per, 0, last.per]) {
-        const items2 = items.map(([item31, item32]) => {
-          const [value7, value8] = this.pt(item29, item31, item32);
-          return [value7 + item30, value8];
+    for (const item28 of clothingHelper25(w.on ?? "both")) {
+      for (const item29 of [-last.per, 0, last.per]) {
+        const items2 = items.map(([item30, item31]) => {
+          const [value7, value8] = this.pt(item28, item30, item31);
+          return [value7 + item29, value8];
         });
-        if (!(Math.max(...items2.map(item31 => item31[0])) < 0 || Math.min(...items2.map(item31 => item31[0])) > last.per)) {
+        if (!(Math.max(...items2.map(item30 => item30[0])) < 0 || Math.min(...items2.map(item30 => item30[0])) > last.per)) {
           if (fillStyle) {
             value4.fillStyle = fillStyle;
             value4.beginPath();
@@ -4301,23 +4301,23 @@ class ClothingController3 {
     this.shape(x, y, -z, {
       on
     });
-    for (const item29 of clothingHelper25(on)) {
-      for (const item30 of [-last.per, 0, last.per]) {
-        const items2 = items.map(([item33, item34]) => {
-          const [value4, value5] = this.pt(item29, item33, item34);
-          return [value4 + item30, value5];
+    for (const item28 of clothingHelper25(on)) {
+      for (const item29 of [-last.per, 0, last.per]) {
+        const items2 = items.map(([item32, item33]) => {
+          const [value4, value5] = this.pt(item28, item32, item33);
+          return [value4 + item29, value5];
         });
-        if (!(Math.max(...items2.map(item33 => item33[0])) < 0 || Math.min(...items2.map(item33 => item33[0])) > last.per)) {
+        if (!(Math.max(...items2.map(item32 => item32[0])) < 0 || Math.min(...items2.map(item32 => item32[0])) > last.per)) {
           drawing.lineJoin = "round";
           drawing.save();
           drawing.beginPath();
           proportionsHelper24(items2, true)(drawing);
           drawing.clip();
-          for (const [item31, item32] of [[.009, .22], [.005, .3], [.0022, .6]]) {
-            drawing.strokeStyle = `rgba(${clothingText1},${item32})`;
-            drawing.lineWidth = item31;
+          for (const [item30, item31] of [[.009, .22], [.005, .3], [.0022, .6]]) {
+            drawing.strokeStyle = `rgba(${clothingText1},${item31})`;
+            drawing.lineWidth = item30;
             drawing.beginPath();
-            proportionsHelper24(items2.map(([item33, item34]) => [item33, item34 + .0011]), true)(drawing);
+            proportionsHelper24(items2.map(([item32, item33]) => [item32, item33 + .0011]), true)(drawing);
             drawing.stroke();
           }
           drawing.restore();
@@ -4357,12 +4357,12 @@ class ClothingController3 {
       r: value6,
       last
     } = this;
-    for (const [item29, item30] of x) {
-      for (const [item31, item32] of [[value4, z], [value5, proportionsHelper23(-2)]]) {
-        item31.fillStyle = item32;
-        item31.beginPath();
-        proportionsHelper24([[item29 * last.per, value6.h + .02], [item30 * last.per, value6.h + .02], [proportionsHelper5(item30, item29, .15) * last.per, value6.h - y * last.u], [proportionsHelper5(item29, item30, .15) * last.per, value6.h - y * last.u]], true)(item31);
-        item31.fill();
+    for (const [item28, item29] of x) {
+      for (const [item30, item31] of [[value4, z], [value5, proportionsHelper23(-2)]]) {
+        item30.fillStyle = item31;
+        item30.beginPath();
+        proportionsHelper24([[item28 * last.per, value6.h + .02], [item29 * last.per, value6.h + .02], [proportionsHelper5(item29, item28, .15) * last.per, value6.h - y * last.u], [proportionsHelper5(item28, item29, .15) * last.per, value6.h - y * last.u]], true)(item30);
+        item30.fill();
       }
     }
   }
@@ -4563,13 +4563,13 @@ class ShoeMeshBuilder {
     for (let index17 = 0; index17 < 2; index17++) {
       featuresHelper74(mesh, upper, outerRows, segments, true);
     }
-    mesh.map(upper, rect, (item29, index18, item30, item31, item32) => {
-      const value5 = item29 - upper.v0;
+    mesh.map(upper, rect, (item28, index18, item29, item30, item31) => {
+      const value5 = item28 - upper.v0;
       const rounded = Math.floor(value5 / (segments + 1));
       const column = columns[value5 % (segments + 1)];
       const value6 = last.length(column);
-      item32[0] = column * last.per;
-      item32[1] = rounded <= outerRows ? value6 * rounded / outerRows : value6 + apply3(column) * Math.PI * Math.min(1, (rounded - outerRows) / collarRows) + (rounded > outerRows + collarRows ? apply4(column) : 0);
+      item31[0] = column * last.per;
+      item31[1] = rounded <= outerRows ? value6 * rounded / outerRows : value6 + apply3(column) * Math.PI * Math.min(1, (rounded - outerRows) / collarRows) + (rounded > outerRows + collarRows ? apply4(column) : 0);
     });
     this.weave(upper, value5 => columns[(value5 - upper.v0) % (segments + 1)]);
     mesh.tint(upper, (x, y, z, w) => {
@@ -4708,14 +4708,14 @@ class ShoeMeshBuilder {
     }
     mesh.noHull.fill(1, sole.i1 / 3 - segments * 2, sole.i1 / 3);
     mesh.gridNormals(sole, length - 1, segments, true);
-    mesh.map(sole, rect, (item29, index17, item30, item31, item32) => {
-      const value4 = item29 - sole.v0;
+    mesh.map(sole, rect, (item28, index17, item29, item30, item31) => {
+      const value4 = item28 - sole.v0;
       const rounded = Math.floor(value4 / (segments + 1));
       const column2 = columns[value4 % (segments + 1)];
       const [value5, value6] = section[rounded];
       last.plan(column2, clothingObject15);
-      item32[0] = column2 * last.per;
-      item32[1] = proportionsHelper3(proportionsHelper5(last.floor(clothingObject15[1]) + (profile.arch?.(clothingHelper22(column2)) ?? 0) * unit, last.lip(clothingHelper22(column2)) * unit, value5) + (value6 + (rounded === length - 1 ? .7 : rounded === length - 2 ? .12 : 0)) * unit, 4e-4, result2 - 4e-4);
+      item31[0] = column2 * last.per;
+      item31[1] = proportionsHelper3(proportionsHelper5(last.floor(clothingObject15[1]) + (profile.arch?.(clothingHelper22(column2)) ?? 0) * unit, last.lip(clothingHelper22(column2)) * unit, value5) + (value6 + (rounded === length - 1 ? .7 : rounded === length - 2 ? .12 : 0)) * unit, 4e-4, result2 - 4e-4);
     });
     return sole;
   }
@@ -4752,9 +4752,9 @@ class ShoeMeshBuilder {
       }
     }
     items.hull = hull;
-    items.map(items.end(value9), value8, (item29, index18, item30, item31, item32) => {
-      item32[0] = value6 / 2 + index18;
-      item32[1] = proportionsHelper3(item31 + 10.5 * this.u, .001, value7 - .001);
+    items.map(items.end(value9), value8, (item28, index18, item29, item30, item31) => {
+      item31[0] = value6 / 2 + index18;
+      item31[1] = proportionsHelper3(item30 + 10.5 * this.u, .001, value7 - .001);
     });
   }
   tongue(options2) {
@@ -4796,9 +4796,9 @@ class ShoeMeshBuilder {
       const value11 = proportionsHelper5(value10 + .9 * unit, value10 * (options2.wide ?? 1) - .1 * unit, value9);
       const value12 = proportionsHelper5(.3, options2.thick, value9) * unit;
       if (y === 0 && (clearance = 0, value9 > 0)) {
-        for (const item29 of [-.85, -.45, 0, .45, .85]) {
-          const value13 = this.arch(value11 * item29, value10) + .32 * unit * (1 - item29 * item29) - value12;
-          clearance = Math.max(clearance, 1.05 * unit - this.last.leg(float64Array2[0] + value11 * item29, float64Array2[1] + float64Array2[3] * value13, float64Array2[2] + float64Array2[4] * value13));
+        for (const item28 of [-.85, -.45, 0, .45, .85]) {
+          const value13 = this.arch(value11 * item28, value10) + .32 * unit * (1 - item28 * item28) - value12;
+          clearance = Math.max(clearance, 1.05 * unit - this.last.leg(float64Array2[0] + value11 * item28, float64Array2[1] + float64Array2[3] * value13, float64Array2[2] + float64Array2[4] * value13));
         }
       }
       const value14 = value11 * value8 * (value7 ? .97 : 1);
@@ -4811,10 +4811,10 @@ class ShoeMeshBuilder {
       uv[value16 + 1] = x === rows - 1 ? length + .3 * unit : matches ? length + 1.4 * unit : result2;
     });
     mesh.gridNormals(value6, rows, columns, false);
-    mesh.map(value6, value5, (item29, index16, item30, item31, item32) => {
-      const value7 = (item29 - value6.v0) * 2;
-      item32[0] = uv[value7];
-      item32[1] = uv[value7 + 1];
+    mesh.map(value6, value5, (item28, index16, item29, item30, item31) => {
+      const value7 = (item28 - value6.v0) * 2;
+      item31[0] = uv[value7];
+      item31[1] = uv[value7 + 1];
     });
     mesh.tint(value6, (x, y, z, w) => {
       const rounded = Math.floor((w - value6.v0) / (columns + 1));
@@ -4836,9 +4836,9 @@ class ShoeMeshBuilder {
       const value5 = proportionsHelper5(startMargin * value4, open - endMargin * value4, count > 1 ? second / (count - 1) : 0);
       this.throat(value5, float64Array2);
       const value6 = float64Array2[8];
-      const items = [value6 / 2, 1 - value6 / 2].map(item29 => {
+      const items = [value6 / 2, 1 - value6 / 2].map(item28 => {
         const float64Array3 = new Float64Array(9);
-        last.frame(item29, 1 - inset * value4 / last.length(item29), float64Array3);
+        last.frame(item28, 1 - inset * value4 / last.length(item28), float64Array3);
         return float64Array3;
       });
       return {
@@ -4939,29 +4939,29 @@ class ShoeMeshBuilder {
       const items2 = skeletonHelper8(first, second);
       return [items2, items2.map(() => up)];
     };
-    for (const [item29, item30] of [[1, size], [-1, size * .9]]) {
-      const callback = apply4(item29, item30);
+    for (const [item28, item29] of [[1, size], [-1, size * .9]]) {
+      const callback = apply4(item28, item29);
       const value8 = apply5([[0, 0, 0], [1.4, .75, .75], [3.1, .75, .55], [4.35, .15, -.9], [3.75, -.15, -2.2], [2, .3, -1.35], [0, .1, -.15]].map(callback), value6 + 4);
       const value9 = callback([2.3, .3, -.6]);
-      this.band(value8[0], value8[0].map((item33, index16, values2) => {
+      this.band(value8[0], value8[0].map((item32, index16, values2) => {
         const ratio = index16 / (values2.length - 1);
         const value13 = Math.sin(Math.PI * ratio) * 1.5;
-        const items2 = [0, 1, 2].map(item34 => item33[item34] - value9[item34]);
+        const items2 = [0, 1, 2].map(item33 => item32[item33] - value9[item33]);
         const value14 = Math.hypot(items2[0], items2[1], items2[2]) || 1;
         return [up[0] + items2[0] / value14 * value13, up[1] + items2[1] / value14 * value13, up[2] + items2[2] / value14 * value13];
       }), () => width, .2);
     }
-    const items = [1, -1].map(item33 => [[0, .1, 0], [.75, .6, -1.2], [1.5, .45, -2.9], [item33 > 0 ? 2.3 : 1.5, .1, item33 > 0 ? -4.5 : -4.9]].map(apply4(item33, size)));
-    for (const item31 of items) {
-      const value10 = apply5(item31, value6);
+    const items = [1, -1].map(item32 => [[0, .1, 0], [.75, .6, -1.2], [1.5, .45, -2.9], [item32 > 0 ? 2.3 : 1.5, .1, item32 > 0 ? -4.5 : -4.9]].map(apply4(item32, size)));
+    for (const item30 of items) {
+      const value10 = apply5(item30, value6);
       this.band(value10[0], value10[1], () => width * .9, .2);
     }
     this.band([[value7[0] - .62 * value5, value7[1], value7[2]], [value7[0] - .3 * value5, value7[1] + up[1] * .1 * value5, value7[2] + up[2] * .1 * value5], [value7[0] + .3 * value5, value7[1] + up[1] * .1 * value5, value7[2] + up[2] * .1 * value5], [value7[0] + .62 * value5, value7[1], value7[2]]], [up, up, up, up], value13 => value13 > .2 && value13 < .8 ? 1.05 : .6, .62);
     dyeTips();
     if (value4.detail > 1) {
-      for (const item32 of items) {
-        const value11 = item32[3];
-        const value12 = item32[2];
+      for (const item31 of items) {
+        const value11 = item31[3];
+        const value12 = item31[2];
         const distance2 = Math.hypot(value11[0] - value12[0], value11[1] - value12[1], value11[2] - value12[2]);
         const apply6 = value13 => [value11[0] + (value11[0] - value12[0]) / distance2 * value13 * value5, value11[1] + (value11[1] - value12[1]) / distance2 * value13 * value5, value11[2] + (value11[2] - value12[2]) / distance2 * value13 * value5];
         value42.sweep([apply6(-.1), apply6(1.05)], () => [width * .36 * value5, .17 * value5], 5, {
@@ -5028,13 +5028,13 @@ class ShoeMeshBuilder {
     items.hull = hull;
     if (options2.paint) {
       let result2 = 0;
-      const items3 = items2.map((item29, index17) => index17 ? result2 += Math.hypot(item29[0] - items2[index17 - 1][0], item29[1] - items2[index17 - 1][1], item29[2] - items2[index17 - 1][2]) : 0);
+      const items3 = items2.map((item28, index17) => index17 ? result2 += Math.hypot(item28[0] - items2[index17 - 1][0], item28[1] - items2[index17 - 1][1], item28[2] - items2[index17 - 1][2]) : 0);
       const value11 = widthAt(.5) * value6;
-      items.map(value10, value4.rect(result2, value11, options2.dens ?? 700, options2.paint), (item29, index17, item30, item31, item32) => {
-        const value12 = item29 - value10.v0;
+      items.map(value10, value4.rect(result2, value11, options2.dens ?? 700, options2.paint), (item28, index17, item29, item30, item31) => {
+        const value12 = item28 - value10.v0;
         const value13 = value12 % value7 / value7 * Math.PI * 2;
-        item32[0] = items3[Math.floor(value12 / value7)];
-        item32[1] = value11 * proportionsHelper3(.5 - .5 * Math.cos(value13), .01, .99);
+        item31[0] = items3[Math.floor(value12 / value7)];
+        item31[1] = value11 * proportionsHelper3(.5 - .5 * Math.cos(value13), .01, .99);
       });
     }
     return value10;
@@ -5049,7 +5049,7 @@ class ShoeMeshBuilder {
       u: value6
     } = this;
     const value7 = value4.n(7, 5);
-    const items = [-.5, 0, .5].map(item29 => last.across(z + item29 * width, .6, slope));
+    const items = [-.5, 0, .5].map(item28 => last.across(z + item28 * width, .6, slope));
     const float64Array2 = new Float64Array(9);
     const value8 = value5.grid(2, value7, (x, y, z2) => {
       const values2 = items[x];
@@ -5090,10 +5090,10 @@ class ShoeMeshBuilder {
     const value8 = 3.6 * value5;
     const value9 = 3.4 * value5;
     items.gridNormals(value7, value6, value6, false, side > 0);
-    items.map(value7, value4.rect(value8, value9, 640, paint), (item29, index16, item30, item31, item32) => {
-      const value10 = item29 - value7.v0;
-      item32[0] = value10 % (value6 + 1) / value6 * value8;
-      item32[1] = Math.floor(value10 / (value6 + 1)) / value6 * value9;
+    items.map(value7, value4.rect(value8, value9, 640, paint), (item28, index16, item29, item30, item31) => {
+      const value10 = item28 - value7.v0;
+      item31[0] = value10 % (value6 + 1) / value6 * value8;
+      item31[1] = Math.floor(value10 / (value6 + 1)) / value6 * value9;
     });
     items.rim(this.t.border(value7, 1e9), thickness * 2 * value5, 0, .5);
     value7.v1 = items.nv;
@@ -5169,14 +5169,14 @@ class ShoeStyleBuilder {
         return apply3(float64Array2[0] / value4, float64Array2[1] / value4);
       });
       const apply4 = (callback, value12, value13 = color, value14 = 1.2, lineCap = "butt") => {
-        for (const [item38, item39] of [[drawing, value13], [drawing2, proportionsHelper23(value14)]]) {
-          item38.strokeStyle = item39;
-          item38.lineWidth = value12 * value4;
-          item38.lineJoin = "miter";
-          item38.lineCap = lineCap;
-          item38.beginPath();
-          callback(item38);
-          item38.stroke();
+        for (const [item37, item38] of [[drawing, value13], [drawing2, proportionsHelper23(value14)]]) {
+          item37.strokeStyle = item38;
+          item37.lineWidth = value12 * value4;
+          item37.lineJoin = "miter";
+          item37.lineCap = lineCap;
+          item37.beginPath();
+          callback(item37);
+          item37.stroke();
         }
       };
       proportionsHelper1(drawing, y, shadeColor(color, .6));
@@ -5188,7 +5188,7 @@ class ShoeStyleBuilder {
         }
       };
       if (pattern === "chevron") {
-        apply5(1.35, .62, value12 => proportionsHelper24([-6.6, -4.4, -2.2, 0, 2.2, 4.4, 6.6].map((item38, index21) => apply3(item38, value12 + (index21 % 2 ? .9 : 0)))));
+        apply5(1.35, .62, value12 => proportionsHelper24([-6.6, -4.4, -2.2, 0, 2.2, 4.4, 6.6].map((item37, index21) => apply3(item37, value12 + (index21 % 2 ? .9 : 0)))));
       }
       if (pattern === "wave") {
         apply5(1.3, .55, value12 => proportionsHelper24(Array.from({
@@ -5198,8 +5198,8 @@ class ShoeStyleBuilder {
       if (pattern === "lug") {
         for (let index16 = -8.6, index17 = 0; index16 < 25; index16 += 2.5, index17++) {
           if (index16 < -2 || index16 > 4.4) {
-            for (const item29 of [-1, 1]) {
-              apply4(proportionsHelper24([apply3(item29 * .8, index16 + .9), apply3(item29 * 3.1, index16), apply3(item29 * 6.6, index16 + (index17 % 2 ? .7 : 0))]), 1.3, color, 2.2);
+            for (const item28 of [-1, 1]) {
+              apply4(proportionsHelper24([apply3(item28 * .8, index16 + .9), apply3(item28 * 3.1, index16), apply3(item28 * 6.6, index16 + (index17 % 2 ? .7 : 0))]), 1.3, color, 2.2);
             }
           }
         }
@@ -5208,30 +5208,30 @@ class ShoeStyleBuilder {
         for (let index18 = -8.6, index19 = 0; index18 < 25; index18 += 1.25, index19++) {
           for (let index20 = -6 + index19 % 2 * .7; index20 < 7; index20 += 1.4) {
             const [value6, value7] = apply3(index20, index18);
-            for (const [item30, item31] of [[drawing, color], [drawing2, proportionsHelper23(1.2)]]) {
-              item30.fillStyle = item31;
-              item30.beginPath();
-              item30.arc(value6, value7, .42 * value4, 0, 7);
-              item30.fill();
+            for (const [item29, item30] of [[drawing, color], [drawing2, proportionsHelper23(1.2)]]) {
+              item29.fillStyle = item30;
+              item29.beginPath();
+              item29.arc(value6, value7, .42 * value4, 0, 7);
+              item29.fill();
             }
           }
         }
       }
       if (pattern === "chevron" || pattern === "dot") {
-        for (const [item32, item33, item34, item35] of [[2.5, .5, trim, 1.4], [1.5, .45, color, 1.2], [.6, .5, trim, 1.4]]) {
+        for (const [item31, item32, item33, item34] of [[2.5, .5, trim, 1.4], [1.5, .45, color, 1.2], [.6, .5, trim, 1.4]]) {
           const [value8, value9] = apply3(-.6, 14.6);
-          if (item32 === 2.5) {
-            for (const [item36, item37] of [[drawing, shadeColor(color, .6)], [drawing2, proportionsHelper23(0)]]) {
-              item36.fillStyle = item37;
-              item36.beginPath();
-              item36.arc(value8, value9, 2.9 * value4, 0, 7);
-              item36.fill();
+          if (item31 === 2.5) {
+            for (const [item35, item36] of [[drawing, shadeColor(color, .6)], [drawing2, proportionsHelper23(0)]]) {
+              item35.fillStyle = item36;
+              item35.beginPath();
+              item35.arc(value8, value9, 2.9 * value4, 0, 7);
+              item35.fill();
             }
           }
           apply4(value12 => {
-            value12.moveTo(value8 + item32 * value4, value9);
-            value12.arc(value8, value9, item32 * value4, 0, 7);
-          }, item33, item34, item35);
+            value12.moveTo(value8 + item31 * value4, value9);
+            value12.arc(value8, value9, item31 * value4, 0, 7);
+          }, item32, item33, item34);
         }
       }
       if (pattern !== "wave") {
@@ -5279,14 +5279,14 @@ class ShoeStyleBuilder {
       outfit.dye(patch, 0, .3, .7, proportionsSettings2.denim);
       builder.piece([[.565, .1], [.7, .13], [.69, .5], [.575, .46]], 1, .07, (x, y, z) => {
         proportionsHelper1(x, y, patch);
-        for (const [item29, item30] of [[x, shadeColor(patch, .7)], [z, proportionsHelper23(-.6)]]) {
-          item29.strokeStyle = item30;
-          item29.lineWidth = .0012;
+        for (const [item28, item29] of [[x, shadeColor(patch, .7)], [z, proportionsHelper23(-.6)]]) {
+          item28.strokeStyle = item29;
+          item28.lineWidth = .0012;
           for (let index16 = 1; index16 < 6; index16++) {
-            item29.beginPath();
-            item29.moveTo(y.w * index16 / 6, 0);
-            item29.lineTo(y.w * index16 / 6, y.h);
-            item29.stroke();
+            item28.beginPath();
+            item28.moveTo(y.w * index16 / 6, 0);
+            item28.lineTo(y.w * index16 / 6, y.h);
+            item28.stroke();
           }
         }
         proportionsHelper30(x, z, proportionsHelper24([[.0032, .0032], [y.w - .0032, .0032], [y.w - .0032, y.h - .0032], [.0032, y.h - .0032]], true), value4, {
@@ -5333,7 +5333,7 @@ class ShoeStyleBuilder {
       }
     }
     const maxY = value4 => Math.max(value4.e[0][1], value4.e[1][1]);
-    return rows.filter(item29 => Math.max(maxY(item29.a), maxY(item29.b)) < this.over - .5 * this.u);
+    return rows.filter(item28 => Math.max(maxY(item28.a), maxY(item28.b)) < this.over - .5 * this.u);
   }
   laces(rows, color, options2 = {}) {
     const {
@@ -5400,8 +5400,8 @@ class ShoeStyleBuilder {
           drawing.lineWidth = .9 * value6;
           drawing.strokeRect(value8 - 3.4 * value6, value9 - .1 * value6, 6.8 * value6, value7.h);
         }
-        for (const item29 of [-1, 1]) {
-          const value11 = proportionsHelper24([[value8 + item29 * 1.25 * value6, value9 + value10], [value8 + item29 * .95 * value6, value7.h]]);
+        for (const item28 of [-1, 1]) {
+          const value11 = proportionsHelper24([[value8 + item28 * 1.25 * value6, value9 + value10], [value8 + item28 * .95 * value6, value7.h]]);
           proportionsHelper27(drawing2, value7, value11, .004, -1);
           proportionsHelper30(drawing, drawing2, value11, thread, {
             high: .3
@@ -5433,19 +5433,19 @@ class ShoeStyleBuilder {
           drawing3.lineTo(value8 - value19 * .86, value17 + value18);
           drawing3.closePath();
         };
-        for (const [item30, item31] of [[drawing, shadeColor(color, .45)], [drawing2, proportionsHelper23(.4)]]) {
-          item30.strokeStyle = item31;
-          item30.lineWidth = .0028;
-          item30.lineJoin = "round";
-          item30.beginPath();
-          apply3(item30);
-          item30.stroke();
+        for (const [item29, item30] of [[drawing, shadeColor(color, .45)], [drawing2, proportionsHelper23(.4)]]) {
+          item29.strokeStyle = item30;
+          item29.lineWidth = .0028;
+          item29.lineJoin = "round";
+          item29.beginPath();
+          apply3(item29);
+          item29.stroke();
         }
-        for (const [item32, item33] of [[drawing, label], [drawing2, proportionsHelper23(1.1)]]) {
-          item32.fillStyle = item33;
-          item32.beginPath();
-          apply3(item32);
-          item32.fill();
+        for (const [item31, item32] of [[drawing, label], [drawing2, proportionsHelper23(1.1)]]) {
+          item31.fillStyle = item32;
+          item31.beginPath();
+          apply3(item31);
+          item31.fill();
         }
         drawing.save();
         drawing2.save();

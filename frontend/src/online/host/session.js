@@ -52,7 +52,7 @@ class HostSession {
     }
     this.state = result2 ?? createMatchState(cfg);
     this.slots = cfg.slots.map(() => new HostInputBuffer());
-    this.inputs = this.slots.map(item29 => item29.now);
+    this.inputs = this.slots.map(item28 => item28.now);
     if (this.state.phase === matchPhases.GameOver) {
       this.overAt = options2.now;
     }
@@ -136,7 +136,7 @@ class HostSession {
     }
   }
   connectedDrivers() {
-    return [...this.feeds.values()].filter(item29 => item29.slots.length > 0);
+    return [...this.feeds.values()].filter(item28 => item28.slots.length > 0);
   }
   deserted() {
     return this.cfg.slots.length > 0 && this.connectedDrivers().length === 0;
@@ -149,7 +149,7 @@ class HostSession {
     if (!values2.length || values2.length < this.expect && nowMs - this.heldAt < feedJoinWaitMs) {
       return false;
     }
-    return values2.every(item29 => item29.loaded) || nowMs - this.heldAt > loadTimeoutMs && values2.some(item29 => item29.loaded);
+    return values2.every(item28 => item28.loaded) || nowMs - this.heldAt > loadTimeoutMs && values2.some(item28 => item28.loaded);
   }
   markLive(nowMs) {
     const {
@@ -164,9 +164,9 @@ class HostSession {
     for (const slot2 of this.state.slots) {
       slot2.live = 0;
     }
-    for (const item29 of this.feeds.values()) {
-      if (item29.loaded && nowMs - item29.heardAt < activeDriverMs) {
-        for (const slot3 of item29.slots) {
+    for (const item28 of this.feeds.values()) {
+      if (item28.loaded && nowMs - item28.heardAt < activeDriverMs) {
+        for (const slot3 of item28.slots) {
           if (tick - this.slots[slot3].touched <= driverGraceTicks) {
             this.state.slots[slot3].live = 1;
           }
@@ -196,18 +196,18 @@ class HostSession {
     }
     const echoes = [];
     let tick = state.tick;
-    for (const item29 of this.feeds.values()) {
-      if (!(item29.stampAt < 0 || nowMs - item29.heardAt > 1e3)) {
-        tick = Math.min(tick, item29.ack);
+    for (const item28 of this.feeds.values()) {
+      if (!(item28.stampAt < 0 || nowMs - item28.heardAt > 1e3)) {
+        tick = Math.min(tick, item28.ack);
         echoes.push({
-          index: item29.index,
-          stamp: item29.stamp,
-          hold: nowMs - item29.stampAt,
-          last: item29.last,
-          at: item29.margin === noTimingSample ? item29.last : item29.at,
-          margin: item29.margin
+          index: item28.index,
+          stamp: item28.stamp,
+          hold: nowMs - item28.stampAt,
+          last: item28.last,
+          at: item28.margin === noTimingSample ? item28.last : item28.at,
+          margin: item28.margin
         });
-        item29.margin = noTimingSample;
+        item28.margin = noTimingSample;
       }
     }
     const maxValue = Math.max(tick, state.tick - eventResendTicks);
@@ -220,8 +220,8 @@ class HostSession {
     }
     const ahead = [];
     if (!this.held) {
-      this.slots.forEach((item30, slot) => {
-        const frames = item30.ahead(state.tick);
+      this.slots.forEach((item29, slot) => {
+        const frames = item29.ahead(state.tick);
         if (frames.length) {
           ahead.push({
             slot,
@@ -237,7 +237,7 @@ class HostSession {
       held: this.held,
       echoes,
       ahead,
-      events: this.events.filter(item30 => item30.tick > maxValue),
+      events: this.events.filter(item29 => item29.tick > maxValue),
       state: encodeSnapshot(state)
     }, this.maxFrame));
   }

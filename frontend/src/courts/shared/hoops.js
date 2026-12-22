@@ -6,7 +6,7 @@ import { sharedSceneUniforms } from '../../render/graphics.js'
 import { SeededRandom, newColor, scaleColor } from '../../presentation/focus.js'
 import { CourtGeometryBuilder, glowModes, smoothPath } from './primitives.js'
 import { ballRadius, courtDimensions } from '../../catalog/rules.js'
-import { stageHelper1 } from '../../presentation/stage.js'
+import { createStageMaterial } from '../../presentation/studio-materials.js'
 import { dunks } from '../../catalog/moves.js'
 import particlePresets from '../../data/courts/shared/hoops/particlePresets.json' with {type:'json'}
 import burstPresets from '../../data/courts/shared/hoops/burstPresets.json' with {type:'json'}
@@ -739,7 +739,7 @@ class BasketNets {
     geometry.setAttribute("normal", new BufferAttribute(new Float32Array(cordsPerNet * 2 * 4 * 3).fill(1), 3));
     geometry.setAttribute("aCord", new BufferAttribute(cordAttributes, 4));
     geometry.setIndex(new BufferAttribute(triangleIndices, 1));
-    const material = stageHelper1({
+    const material = createStageMaterial({
       paint: 0,
       roughness: isChain ? .35 : .85,
       metalness: isChain ? .75 : 0,

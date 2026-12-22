@@ -156,8 +156,8 @@ class VoltageTube {
       apply4(value5, 1.7, mixHex(color, "#ffffff", .6), .4);
     });
     this.front = apply3(value5 => {
-      for (const item29 of [.25, .5, .75]) {
-        this.clip(value5, item29);
+      for (const item28 of [.25, .5, .75]) {
+        this.clip(value5, item28);
       }
       this.boot(value5, 0);
       this.boot(value5, 1);
@@ -171,7 +171,7 @@ class VoltageTube {
     } = this.geo;
     drawing.save();
     drawing.beginPath();
-    panel.forEach(([item29, item30], index18) => index18 ? drawing.lineTo(item29, item30) : drawing.moveTo(item29, item30));
+    panel.forEach(([item28, item29], index18) => index18 ? drawing.lineTo(item28, item29) : drawing.moveTo(item28, item29));
     drawing.closePath();
     drawing.clip();
     drawing.fillStyle = rgbaCss(y, .95 * z);
@@ -321,7 +321,7 @@ class VoltageTube {
       spark.y += spark.vy * first;
     }
     if (this.sparks.length) {
-      this.sparks = this.sparks.filter(item29 => item29.t < item29.life);
+      this.sparks = this.sparks.filter(item28 => item28.t < item28.life);
     }
     const sig = this.charge > 0 || this.fizz > 0 || this.surge > 0 || this.head > .01 || value5 || matches || this.sparks.length > 0 ? "" : `${this.volt.toFixed(4)}|${this.level.toFixed(3)}`;
     this.due = Math.max(-tubeStep, this.due - first);

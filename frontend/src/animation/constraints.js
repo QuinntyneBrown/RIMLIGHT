@@ -2,7 +2,7 @@
 
 import { boneIndex, boneOrder, boneParents, chestBone, hipsBone, neckBone, palmBallOffset, spineBone } from '../athletes/rig.js'
 import { anklePitch, ankleRoll, appendRotation, basisQuaternion, blendDirections, blendQuaternion, claviclePitch, clavicleRoll, copyQuaternion, elbowBend, fingerCurl, followAxis, followPoint, headPitch, headRoll, headYaw, hipX, hipY, hipZ, inverseRotateVector, kneeBend, leftArm, leftLeg, lookWeight, motionClamp, motionLerp, motionSmoothstep, motionUnit, multiplyQuaternion, normalizeQuaternion, pelvisPitch, pelvisRoll, pelvisYaw, prependRotation, relativeQuaternion, rightArm, rightLeg, rotateLocalX, rotateLocalY, rotateLocalZ, rotateVector, rotationDelta, shoulderPitch, shoulderSpread, shoulderTwist, signedAngle, smoothMax, spinePitch, spineRoll, spineYaw, thighPitch, thighSpread, thighTwist, thumbCurl, toRadians, wristPitch, wristRoll, wristYaw, writeQuaternion } from '../motion/decoder.js'
-import { gaitHelper4, gaitHelper5 } from './gait.js'
+import { smoothPoseChannel, smoothPoseVector } from './inertia.js'
 import { ballRadius } from '../catalog/rules.js'
 
 const headBone = 4;
@@ -204,8 +204,8 @@ class PoseSolver {
     this.rig = rig;
     const dims = rig.dims;
     this.d = dims;
-    this.palm = [1, -1].map(item29 => {
-      const point = palmBallOffset(dims, item29);
+    this.palm = [1, -1].map(item28 => {
+      const point = palmBallOffset(dims, item28);
       return new Float64Array([point.x, point.y, point.z]);
     });
     this.heelBack = dims.footLen * .27;
@@ -802,7 +802,7 @@ class PoseSolver {
           blades[value5] = value6;
           blades[value5 + 2] = blades[value5 + 3] = 0;
         } else {
-          blade[index16] = gaitHelper4(blades, value5, value6, bladeSpring[0] * second, bladeSpring[1], dt, 1 / dt);
+          blade[index16] = smoothPoseChannel(blades, value5, value6, bladeSpring[0] * second, bladeSpring[1], dt, 1 / dt);
         }
       }
     }
@@ -1278,7 +1278,7 @@ class PoseSolver {
         arms.fill(0, value8 + 18, value8 + 24);
         return;
       }
-      gaitHelper5(arms, value8, value14, value102, value15, armSpring[0] * z, armSpring[1], dt);
+      smoothPoseVector(arms, value8, value14, value102, value15, armSpring[0] * z, armSpring[1], dt);
     } else if (this.armsSeen[x] < 2) {
       return;
     }
@@ -1302,7 +1302,7 @@ class PoseSolver {
     result3 = value22;
     result4 = value23;
     if (dt > 1e-4) {
-      gaitHelper5(arms, value8 + 12, result2, result3, result4, armSpring[2] * z, armSpring[3], dt);
+      smoothPoseVector(arms, value8 + 12, result2, result3, result4, armSpring[2] * z, armSpring[3], dt);
     }
     const value24 = loose[x];
     if (Math.abs(arms[value8 + 6]) + Math.abs(arms[value8 + 7]) + Math.abs(arms[value8 + 8]) + (Math.abs(arms[value8 + 18]) + Math.abs(arms[value8 + 19]) + Math.abs(arms[value8 + 20])) * value24 < 1e-4) {
@@ -2207,8 +2207,8 @@ class PoseSolver {
         this.swings[value4] = true;
       }
       const value17 = 1 + massStiffnessBoost * (1 - value6);
-      gaitHelper5(heavy, value14, result8, result3, result9, massSpring[0] * value17, massSpring[1] * value17, value8);
-      gaitHelper5(heavy, value14 + 12, result10, result7, result11, massSpring[2] * value17, massSpring[3] * value17, value8);
+      smoothPoseVector(heavy, value14, result8, result3, result9, massSpring[0] * value17, massSpring[1] * value17, value8);
+      smoothPoseVector(heavy, value14 + 12, result10, result7, result11, massSpring[2] * value17, massSpring[3] * value17, value8);
       for (let index17 = value14 + 6; index17 < value14 + 24; index17 += 12) {
         const magnitude2 = Math.sqrt(heavy[index17] * heavy[index17] + heavy[index17 + 1] * heavy[index17 + 1] + heavy[index17 + 2] * heavy[index17 + 2]);
         if (magnitude2 > 1) {

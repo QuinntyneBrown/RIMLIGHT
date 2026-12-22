@@ -129,12 +129,12 @@ class ScreenLayout {
     this.set(this.ball, this.ballAt.x - maxValue * .3, this.ballAt.y - maxValue * .3, maxValue * .6, maxValue * .6);
     const value11 = ball.mode === ballModes.Pass || ball.mode === ballModes.Shot || ball.mode === ballModes.Loose;
     const athlete = ball.owner >= 0 ? state.athletes[ball.owner] : null;
-    flightSamples.forEach((item29, index18) => {
+    flightSamples.forEach((item28, index18) => {
       if (value11) {
-        target.set(ball.x + ball.vx * item29, Math.max(.12, ball.y + ball.vy * item29 - .5 * gravityMetersPerSecondSquared * item29 * item29), ball.z + ball.vz * item29);
+        target.set(ball.x + ball.vx * item28, Math.max(.12, ball.y + ball.vy * item28 - .5 * gravityMetersPerSecondSquared * item28 * item28), ball.z + ball.vz * item28);
       } else {
         if (athlete) {
-          target.set(scene.ballPos.x + athlete.vx * item29 * .8, scene.ballPos.y, scene.ballPos.z + athlete.vz * item29 * .8);
+          target.set(scene.ballPos.x + athlete.vx * item28 * .8, scene.ballPos.y, scene.ballPos.z + athlete.vz * item28 * .8);
         } else {
           target.copy(scene.ballPos);
         }

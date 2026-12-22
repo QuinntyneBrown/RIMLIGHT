@@ -1,6 +1,6 @@
 // Online entry, lobby and spectator controls. See issues 112, 115.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext, useRoomClient } from '../../navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage, useRoomClient } from '../../navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { defaultPlayerName, roomLimits } from '../../../online/protocol/fields.js'
 import { jsx } from 'preact/jsx-runtime'
@@ -9,12 +9,12 @@ import { classNames, cssVariables } from '../../shared/styles.js'
 import { SideSelection } from '../../../modes/pickup/seats.js'
 import { MenuButton } from '../../shared/controls.js'
 import { ShareButton, canShareRoom } from '../../../online/invites.js'
-import { loadingHelper1 } from '../../loading.js'
+import { CourtBackdrop } from '../../shared/court-preview.js'
 import { WordMenu } from '../../shared/words.js'
 import { MenuSlab } from '../../shared/slab.js'
 import { TextEntryDialog } from '../../shared/entry.js'
 import { suggestPlayerName } from '../../../modes/creator/draft/roll.js'
-import { iconsHelper1 } from '../../icons.js'
+import { MenuIcon } from '../../shared/icons.js'
 
 // Offer a reload callback only when the error contains the whole word reload in any case, restoring the attempted room code to the URL fragment first if present.
 const getRoomReloadAction = (errorMessage, roomCode) => errorMessage && /\breload\b/i.test(errorMessage) ? () => {
@@ -52,7 +52,7 @@ function OnlineDirectoryScreen() {
   const hasCarrier = roomClient.backend !== "none";
   const focusedRoom = rooms.find(item => focusedId === `r:${item.code}`);
   const showQuietLayout = (hasCarrier || !discoverySettled) && !rooms.length;
-  focusHelper11(focusedRoom && focusedRoom.court !== "random" ? "court" : "title", focusedRoom && focusedRoom.court !== "random" ? {
+  useMenuStage(focusedRoom && focusedRoom.court !== "random" ? "court" : "title", focusedRoom && focusedRoom.court !== "random" ? {
     court: focusedRoom.court
   } : showQuietLayout ? {
     lit: true,
@@ -246,7 +246,7 @@ function OnlineDirectoryScreen() {
         a: "confirm",
         label: focusedId.startsWith("r:") ? "Walk in" : "Select"
       }],
-      children: [focusedRoom && focusedRoom.court !== "random" && jsx(loadingHelper1, {
+      children: [focusedRoom && focusedRoom.court !== "random" && jsx(CourtBackdrop, {
         c: app.courts.find(record => record.id === focusedRoom.court)
       }), jsx("div", {
         class: "menu-shade"
@@ -375,7 +375,7 @@ function NoLinePanel(props) {
     }), jsx(MenuButton, {
       id: "couch",
       onClick: props.onCouch,
-      children: [jsx(iconsHelper1, {
+      children: [jsx(MenuIcon, {
         n: "pad"
       }), "Play on this screen"]
     })]

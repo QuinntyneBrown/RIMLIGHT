@@ -1,8 +1,8 @@
 // Binding capture, settings, audio and credits. See issues 019, 013.
 
-import { MenuFocusLayer, focusHelper10, focusHelper11, useChangeSubscription, useGameApp, useGameUiContext } from './navigation/focus.js'
+import { MenuFocusLayer, useChangeSubscription, useGameApp, useGameUiContext, useInputChanges, useMenuStage } from './navigation/focus.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { sharedLimit1, sharedTable1, sharedTable2, sharedTable3, sharedTable4, sharedText1, sharedText2 } from './shared.js'
+import { dPadArm, lowerPadCenter, padButtons, padOutline, padShoulders, stickTravel, upperPadCenter } from './settings/controller.js'
 import { jsx } from 'preact/jsx-runtime'
 import { classNames, cssVariables } from './shared/styles.js'
 import { Fragment } from 'preact'
@@ -15,14 +15,14 @@ import { MenuSlab } from './shared/slab.js'
 import { cameraChoices, distanceChoices } from '../input/bindings.js'
 import { ConfirmDialog } from './shared/confirmation.js'
 import { TextEntryDialog } from './shared/entry.js'
-import { RimlightWordmark } from './loading.js'
+import { RimlightWordmark } from './shared/wordmark.js'
 import { MusicCredits } from './music/credits.js'
 
 const lastPad = input => input.devices().filter(item => item.kind === "pad" && item.connected).sort((left, right) => right.lastUsed - left.lastUsed)[0];
 // Track the most recently used pad with a 45 ms rumble on each new activation and distinguish blocked or missing access from a disconnected pad that gets extra pairing advice after nine seconds.
 function ControllerTest(props) {
   const app = useGameApp();
-  focusHelper10();
+  useInputChanges();
   const {
     input
   } = app;
@@ -80,7 +80,7 @@ function ControllerTest(props) {
         const value2 = item2 === "L" ? input2.lx : input2.rx;
         const value3 = item2 === "L" ? input2.ly : input2.ry;
         const distance = Math.hypot(value2, value3);
-        current.querySelector(`[data-s="${item2}"]`)?.setAttribute("transform", `translate(${(value2 * sharedLimit1).toFixed(1)} ${(value3 * sharedLimit1).toFixed(1)})`);
+        current.querySelector(`[data-s="${item2}"]`)?.setAttribute("transform", `translate(${(value2 * stickTravel).toFixed(1)} ${(value3 * stickTravel).toFixed(1)})`);
         const matches = pad.up?.some(value4 => value4.startsWith(`Pad${item2}`)) === true;
         apply2(`${item2}S`, distance > (seen.has(`${item2}S`) ? .35 : .6), matches ? "move" : "trick");
       }
@@ -88,7 +88,7 @@ function ControllerTest(props) {
     result = requestAnimationFrame(apply);
     return () => cancelAnimationFrame(result);
   }, []);
-  const [leftStickCenter, dPadCenter] = connectedPad?.glyphs === "playstation" ? [sharedTable2, sharedTable1] : [sharedTable1, sharedTable2];
+  const [leftStickCenter, dPadCenter] = connectedPad?.glyphs === "playstation" ? [lowerPadCenter, upperPadCenter] : [upperPadCenter, lowerPadCenter];
   const renderStick = (x, y, z) => jsx("g", {
     transform: `translate(${y[0]} ${y[1]})`,
     children: [jsx("circle", {
@@ -128,22 +128,22 @@ function ControllerTest(props) {
           ref: diagramRef,
           viewBox: "0 0 420 276",
           "aria-hidden": "true",
-          children: [sharedTable4.map(([item, item2]) => jsx("path", {
+          children: [padShoulders.map(([item, item2]) => jsx("path", {
             class: "part",
             "data-b": item,
             d: item2
           }, item)), jsx("path", {
             class: "shell",
-            d: sharedText1
+            d: padOutline
           }), renderStick("L", leftStickCenter, 10), renderStick("R", [258, 176], 11), jsx("g", {
             transform: `translate(${dPadCenter[0]} ${dPadCenter[1]})`,
             children: [12, 15, 13, 14].map((item, index) => jsx("path", {
               class: "part",
               "data-b": item,
               transform: `rotate(${index * 90})`,
-              d: sharedText2
+              d: dPadArm
             }, item))
-          }), sharedTable3.map(([item, cx, cy, item2]) => jsx("circle", {
+          }), padButtons.map(([item, cx, cy, item2]) => jsx("circle", {
             class: "part",
             "data-b": item,
             cx,
@@ -207,7 +207,7 @@ const sameKeys = (first, second) => (first ?? []).join() === (second ?? []).join
 // Block direct removal of the last binding and read back the input service's resolved mappings after edits so saved settings and displacement messages agree.
 function EditBindings(props) {
   const app = useGameApp();
-  focusHelper10();
+  useInputChanges();
   const {
     input
   } = app;
@@ -764,7 +764,7 @@ function SettingsScreen(props) {
   });
 }
 function SettingsBackdrop() {
-  focusHelper11("title", {
+  useMenuStage("title", {
     lit: true,
     padL: 940
   });
@@ -823,8 +823,8 @@ class SettingsDoors {
   set(isOpen) {
     if (isOpen !== this.settings) {
       this.settings = isOpen;
-      for (const item29 of [...this.subs]) {
-        item29();
+      for (const item28 of [...this.subs]) {
+        item28();
       }
     }
   }

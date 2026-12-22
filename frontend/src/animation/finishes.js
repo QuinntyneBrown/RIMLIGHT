@@ -3,12 +3,13 @@
 import { bodyHelper112, bodyHelper117, bodyHelper12, bodyHelper121, bodyHelper125, bodyHelper129, bodyHelper13, bodyHelper137, bodyHelper14, bodyHelper144, bodyHelper148, bodyHelper152, bodyHelper157, bodyHelper161, bodyHelper166, bodyHelper17, bodyHelper171, bodyHelper177, bodyHelper18, bodyHelper182, bodyHelper184, bodyHelper186, bodyHelper187, bodyHelper188, bodyHelper19, bodyHelper194, bodyHelper195, bodyHelper196, bodyHelper197, bodyHelper2, bodyHelper20, bodyHelper21, bodyHelper22, bodyHelper23, bodyHelper24, bodyHelper25, bodyHelper26, bodyHelper27, bodyHelper28, bodyHelper29, bodyHelper30, bodyHelper32, bodyHelper33, bodyHelper34, bodyHelper35, bodyHelper36, bodyHelper37, bodyHelper38, bodyHelper39, bodyHelper4, bodyHelper40, bodyHelper41, bodyHelper43, bodyHelper5, bodyHelper53, bodyHelper54, bodyHelper56, bodySettings22, bodySettings23, bodySettings24, bodySettings25, bodySettings26, bodyTable1, bodyTable2, bodyTable32 } from './body.js'
 import { armChannels, captureHz, claviclePitch, clavicleRoll, elbowBend, fingerCurl, footChannels, footForward, footOffset, headPitch, headRoll, headYaw, hipX, hipY, hipZ, keyframe, lazyClip, leftArm, leftLeg, legChannels, lookWeight, makePose, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisPitch, pelvisRoll, pelvisYaw, poseSize, recordedChannels, recordedPoseChannels, rightArm, rightLeg, sampleKeyframes, sampleMotionFrame, shoulderPitch, shoulderSpread, shoulderTwist, spinePitch, spineRoll, spineYaw, thumbCurl, unchangedChannel, wristPitch, wristRoll, wristYaw } from '../motion/decoder.js'
 import { ballArcKey, ballBounceKey, ballKey, bicepTarget, bothHands, cheekTargets, chestTarget, clipWithTail, compileBallPath, createChannelClip, createSparsePoseClip, foldedHandTargets, heldBallKey, highHipTargets, kneeTargets, lerpChannels, mirrorTouchTarget, offsetChannels, pairedArms, repeatTouch, touchWindow, withLift } from './poses.js'
-import { contactsHelper1, contactsHelper2, createScriptedStep } from './contacts.js'
+import { createScriptedStep } from './steps.js'
 import { getMotion } from '../motion/load.js'
+import { recordedClip, retimeTake } from './recorded.js'
 import { tuningAir } from '../match/attributes.js'
 import { alleyOops, dunks, emotes, jumpShots, layups, passes, pumpFake, tricks } from '../catalog/moves.js'
 import { gravityMetersPerSecondSquared } from '../catalog/rules.js'
-import { styleHelper42, styleSettings9 } from './style.js'
+import { bounceLoop, playingArmPose } from './dribbling/patterns.js'
 import finishesSettings19 from '../data/animation/finishes/finishesSettings19.json' with {type:'json'}
 import finishesSettings26 from '../data/animation/finishes/finishesSettings26.json' with {type:'json'}
 import finishesSettings30 from '../data/animation/finishes/finishesSettings30.json' with {type:'json'}
@@ -800,8 +801,8 @@ function blendRimFinishRecordings(clipName, authoredClip, motion) {
   const takeoffRecording = motion.rise;
   const recordedFlightSeconds = landingRecording.land - landingRecording.off;
   const landingLead = Math.min(.24, recordedFlightSeconds * .42);
-  const takeoffTake = contactsHelper1(takeoffRecording.id, [[takeoffRecording.off - liftoffAt * 1.1, 0], [takeoffRecording.off, liftoffAt], [takeoffRecording.off + .1, liftoffAt + .1], [takeoffRecording.off + (takeoffRecording.land - takeoffRecording.off) * .5, Math.max(liftoffAt + .16, contactAt - .16)], [takeoffRecording.land, Math.max(liftoffAt + .5, contactAt + .3)]], takeoffRecording.mirror);
-  const landingTake = contactsHelper1(landingRecording.id, [[landingRecording.off - liftoffAt, 0], [landingRecording.off, liftoffAt], [landingRecording.land - landingLead, landingAt - landingLead], [landingRecording.land, landingAt], [landingRecording.land + .2, landingAt + .2], [Math.max(landingRecording.to, landingRecording.land + (clipEnd - landingAt) * .7), clipEnd]], landingRecording.mirror);
+  const takeoffTake = retimeTake(takeoffRecording.id, [[takeoffRecording.off - liftoffAt * 1.1, 0], [takeoffRecording.off, liftoffAt], [takeoffRecording.off + .1, liftoffAt + .1], [takeoffRecording.off + (takeoffRecording.land - takeoffRecording.off) * .5, Math.max(liftoffAt + .16, contactAt - .16)], [takeoffRecording.land, Math.max(liftoffAt + .5, contactAt + .3)]], takeoffRecording.mirror);
+  const landingTake = retimeTake(landingRecording.id, [[landingRecording.off - liftoffAt, 0], [landingRecording.off, liftoffAt], [landingRecording.land - landingLead, landingAt - landingLead], [landingRecording.land, landingAt], [landingRecording.land + .2, landingAt + .2], [Math.max(landingRecording.to, landingRecording.land + (clipEnd - landingAt) * .7), clipEnd]], landingRecording.mirror);
   const meanFootForwardAt = value => {
     const value2 = getMotion().acts.get(landingRecording.id);
     sampleMotionFrame(value2, motionClamp((landingTake.at(value) - value2.from) * captureHz, 0, value2.n - 1), !!landingRecording.mirror, finishesObject1, finishesObject2);
@@ -812,7 +813,7 @@ function blendRimFinishRecordings(clipName, authoredClip, motion) {
   const finishPose = new Float64Array(poseSize);
   const takeoffPose = new Float64Array(poseSize);
   const liftoffPose = new Float64Array(poseSize);
-  const blendedClip = contactsHelper2(clipName, clipEnd, landingTake, {
+  const blendedClip = recordedClip(clipName, clipEnd, landingTake, {
     flight: [liftoffAt, landingAt],
     anew: contactAt + .02,
     shape: (target, second) => {
@@ -1680,7 +1681,7 @@ function buildRimFinishMotion(finishTiming, recipe, variantIndex, persona) {
   const descentKeys = recipe.down(timing, bothGripToEnd ? 2 : 1);
   const skippedRightArmKey = rightGrip && rightGrip[1] < 1 ? descentKeys.find(item2 => item2.pose.R) : null;
   const landing = recipe.land;
-  const authoredClip = styleHelper42(finishesHelper45(finishTiming.id, recipe), finishTiming.dur + (landing ? Math.max(0, (landingTailKeys[landingTailKeys.length - 1]?.t ?? 0) - finishTiming.dur) : 0), () => [...(recipe.start ? recipe.start.keys(timing) : isTierThreePlusOrOop ? bodyTable2[recipe.g] : bodyTable1[recipe.g][Math.floor(variantIndex / 3) % 2]), keyframe(timing.K, {
+  const authoredClip = bounceLoop(finishesHelper45(finishTiming.id, recipe), finishTiming.dur + (landing ? Math.max(0, (landingTailKeys[landingTailKeys.length - 1]?.t ?? 0) - finishTiming.dur) : 0), () => [...(recipe.start ? recipe.start.keys(timing) : isTierThreePlusOrOop ? bodyTable2[recipe.g] : bodyTable1[recipe.g][Math.floor(variantIndex / 3) % 2]), keyframe(timing.K, {
     hip: [unchangedChannel, unchangedChannel, -5]
   }), keyframe(timing.C, {
     hip: [unchangedChannel, unchangedChannel, -11]
@@ -3964,7 +3965,7 @@ function finishesHelper60(x, y, z, w) {
   const value2 = arms && !w.run ? record.body ?? record.go : record.go;
   const ratio = (record.to - value2 - (dur - release)) / 1.08;
   const tail = w.run ? 0 : ratio;
-  const take = contactsHelper1(record.id, [[Math.max(record.pre === 1 ? .005 : 0, value2 - release * (record.pre ?? 1.3)), 0], [value2, release], [value2 + dur - release, dur], [record.to, dur + ratio]], value);
+  const take = retimeTake(record.id, [[Math.max(record.pre === 1 ? .005 : 0, value2 - release * (record.pre ?? 1.3)), 0], [value2, release], [value2 + dur - release, dur], [record.to, dur + ratio]], value);
   const value3 = dur + tail;
   const value4 = w.turn ?? 1;
   const float64Array = new Float64Array(makePose({}).length);
@@ -4048,7 +4049,7 @@ function finishesHelper60(x, y, z, w) {
   };
   const value6 = w.run ? arms ? arms.home[1] + .05 : Math.min(dur + ratio, release + .62) : 0;
   return {
-    clip: Object.assign(contactsHelper2(y, value3, take, {
+    clip: Object.assign(recordedClip(y, value3, take, {
       ...options2,
       mask
     }), {
@@ -4058,7 +4059,7 @@ function finishesHelper60(x, y, z, w) {
       onTheRun: 1,
       tail: .03,
       trail: {
-        clip: contactsHelper2(`${y} trail`, value6, take, {
+        clip: recordedClip(`${y} trail`, value6, take, {
           ...options2,
           mask: {
             hips: 0,
@@ -4106,7 +4107,7 @@ function finishesHelper61(x, y, z, w) {
   const value2 = w.turn ?? 1;
   const value3 = w.trunk ?? .35;
   const text = `${x.clip.name}:${y}${w.flip ? "~" : ""}${w.run ? ">" : ""}`;
-  const take = contactsHelper1(y, [[z[0], 0], [z[1], release], [z[1] + dur - release, dur], [z[2], value]], !!w.flip);
+  const take = retimeTake(y, [[z[0], 0], [z[1], release], [z[1] + dur - release, dur], [z[2], value]], !!w.flip);
   const options2 = {
     base: finishesSettings20,
     own: finishesTable8,
@@ -4137,7 +4138,7 @@ function finishesHelper61(x, y, z, w) {
     legs: 0
   };
   const value4 = w.run ? {
-    clip: Object.assign(contactsHelper2(text, value, take, {
+    clip: Object.assign(recordedClip(text, value, take, {
       ...options2,
       mask: {
         ...options3,
@@ -4150,7 +4151,7 @@ function finishesHelper61(x, y, z, w) {
     onTheRun: 1,
     tail: .03,
     trail: {
-      clip: contactsHelper2(`${text} trail`, minValue, take, {
+      clip: recordedClip(`${text} trail`, minValue, take, {
         ...options2,
         mask: {
           ...options3,
@@ -4165,7 +4166,7 @@ function finishesHelper61(x, y, z, w) {
       live: .3
     }
   } : {
-    clip: Object.assign(contactsHelper2(text, value, take, options2), {
+    clip: Object.assign(recordedClip(text, value, take, options2), {
       dur
     }),
     take,
@@ -4211,7 +4212,7 @@ function finishesHelper62(x, y, z = {}) {
   });
   const float64Array = new Float64Array(makePose({}).length);
   return {
-    clip: contactsHelper2(`arms:${x}${y}${value}${value5}${value6}${z.mirror ? "~" : ""}`, value4, contactsHelper1(id, [[.005, 0], [go, y], [value2, y + (value2 - go) + value], [value3, y + (value3 - go) + value + .03], [value3 + .2, y + (value3 - go) + value + .23]], !!z.mirror), {
+    clip: recordedClip(`arms:${x}${y}${value}${value5}${value6}${z.mirror ? "~" : ""}`, value4, retimeTake(id, [[.005, 0], [go, y], [value2, y + (value2 - go) + value], [value3, y + (value3 - go) + value + .03], [value3 + .2, y + (value3 - go) + value + .23]], !!z.mirror), {
       base: finishesSettings20,
       own: finishesTable8,
       shape: (first, second) => {
@@ -6065,9 +6066,9 @@ function buildJumpShotMotion(shotId, clipName, shotStyle, motion, overrides) {
   const holdSeconds = quickDrop ? .13 : usesSharedFollowTiming ? motionClamp(1.6 / shotStyle.keep * (motion.hold ?? 1), .24, .44) : finishesObject5.has(shotStyle.follow) ? motionClamp(1.8 / shotStyle.keep * (motion.hold ?? 1), .24, .64) : Math.max(lastFollowOffset, motionClamp(1.55 / shotStyle.keep * (motion.hold ?? 1), .28, .58));
   const rightDropAt = Math.min(idealReleaseAt + holdSeconds, clipEnd - .42);
   const leftDropAt = quickDrop ? rightDropAt : Math.min(rightDropAt, idealReleaseAt + motionClamp(holdSeconds * (usesSharedFollowTiming ? .8 : finishesSettings35[shotStyle.hands]), .17, .44));
-  const landingTake = contactsHelper1(landingRecording.id, [[landingRecording.up - liftoffAt * 1.15, 0], [landingRecording.up, liftoffAt], [landingRecording.down, landingAt], [landingRecording.down + .07, landingAt + .07], [landingRecording.down + .14, landingAt + .14], [landingRecording.down + clipEnd - landingAt, clipEnd]], landingRecording.mirror);
-  const takeoffTake = contactsHelper1(takeoffRecording.id, [[takeoffRecording.low - crouchAt * 1.4, 0], [takeoffRecording.low, crouchAt], [takeoffRecording.up, liftoffAt], [takeoffRecording.up + (takeoffRecording.down - takeoffRecording.up) * .5, motionLerp(liftoffAt, landingAt, .48)], [takeoffRecording.down, landingAt], [takeoffRecording.down + .4, landingAt + .4]], takeoffRecording.mirror);
-  const armTake = contactsHelper1(armRecording.id, [[armRecording.load - crouchAt * 1.2, 0], [armRecording.load, crouchAt + .012], [armRecording.set, setAt], [armRecording.go, idealReleaseAt - .015], [armRecording.go + .05, idealReleaseAt + .04], [armRecording.drop, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go)], [armRecording.drop + .4, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go) + .4]]);
+  const landingTake = retimeTake(landingRecording.id, [[landingRecording.up - liftoffAt * 1.15, 0], [landingRecording.up, liftoffAt], [landingRecording.down, landingAt], [landingRecording.down + .07, landingAt + .07], [landingRecording.down + .14, landingAt + .14], [landingRecording.down + clipEnd - landingAt, clipEnd]], landingRecording.mirror);
+  const takeoffTake = retimeTake(takeoffRecording.id, [[takeoffRecording.low - crouchAt * 1.4, 0], [takeoffRecording.low, crouchAt], [takeoffRecording.up, liftoffAt], [takeoffRecording.up + (takeoffRecording.down - takeoffRecording.up) * .5, motionLerp(liftoffAt, landingAt, .48)], [takeoffRecording.down, landingAt], [takeoffRecording.down + .4, landingAt + .4]], takeoffRecording.mirror);
+  const armTake = retimeTake(armRecording.id, [[armRecording.load - crouchAt * 1.2, 0], [armRecording.load, crouchAt + .012], [armRecording.set, setAt], [armRecording.go, idealReleaseAt - .015], [armRecording.go + .05, idealReleaseAt + .04], [armRecording.drop, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go)], [armRecording.drop + .4, Math.max(rightDropAt + .05, idealReleaseAt + armRecording.drop - armRecording.go) + .4]]);
   const authoredArmClip = clipWithTail(`${clipName} arms`, shotTiming.dur, .6, () => buildShotArmTracks(shotStyle, shotTiming));
   const recordedPose = new Float64Array(poseSize);
   const dropPose = new Float64Array(poseSize);
@@ -6124,7 +6125,7 @@ function buildJumpShotMotion(shotId, clipName, shotStyle, motion, overrides) {
   };
   const trunkWeight = motion.trunk ?? .6;
   const launchSpeedInPoseUnits = 4 * shotTiming.hop / (landingAt - liftoffAt) / .0193;
-  const blendedClip = contactsHelper2(clipName, clipEnd, landingTake, {
+  const blendedClip = recordedClip(clipName, clipEnd, landingTake, {
     flight: landingRecording.flat ? undefined : [liftoffAt, landingAt],
     base: {
       rf: [24, 2],
@@ -7174,10 +7175,10 @@ function blendLayupAndRunningShotMotion(actionTiming, recording, variant) {
   const clipEnd = actionTiming.dur + finishesLimit1;
   const releaseAt = actionTiming.release;
   const landingAt = actionTiming.dur - finishesLimit12;
-  const bodyTake = contactsHelper1(recording.id, finishesHelper133(recording, actionTiming, clipEnd), recording.mirror);
+  const bodyTake = retimeTake(recording.id, finishesHelper133(recording, actionTiming, clipEnd), recording.mirror);
   const handMotion = variant.hands;
   const useBaseLayup = recording === finishesValue1 && !handMotion;
-  const defaultHandClip = handMotion ? null : contactsHelper2(`${variant.name} hands`, clipEnd, contactsHelper1(finishesValue1.id, finishesHelper133(finishesValue1, actionTiming, clipEnd)), {
+  const defaultHandClip = handMotion ? null : recordedClip(`${variant.name} hands`, clipEnd, retimeTake(finishesValue1.id, finishesHelper133(finishesValue1, actionTiming, clipEnd)), {
     flight: [actionTiming.liftoff, landingAt],
     own: finishesTable14,
     keys: finishesHelper134(releaseAt, clipEnd)
@@ -7224,7 +7225,7 @@ function blendLayupAndRunningShotMotion(actionTiming, recording, variant) {
     }
   };
   return {
-    clip: Object.assign(contactsHelper2(variant.name, clipEnd, bodyTake, {
+    clip: Object.assign(recordedClip(variant.name, clipEnd, bodyTake, {
       flight: [actionTiming.liftoff, landingAt],
       own: finishesTable14,
       keys: finishesHelper134(releaseAt, clipEnd),
@@ -7254,8 +7255,8 @@ function blendLayupAndRunningShotMotion(actionTiming, recording, variant) {
   };
 }
 const finishesResult59 = Object.fromEntries(layups.map(record => [record.id, record]));
-const finishesValue2 = styleSettings9.R;
-const finishesValue3 = styleSettings9.L;
+const finishesValue2 = playingArmPose.R;
+const finishesValue3 = playingArmPose.L;
 const finishesTable15 = [1.4, 1.7];
 function finishesHelper135(x, y, z, w) {
   const items = finishesSettings39[x];
@@ -7906,13 +7907,13 @@ const finishesSettings41 = {
   }
 };
 const finishesHelper144 = (value, record, record2, value2, value3) => {
-  const value4 = contactsHelper1(record.id, [[record.from - .06, 0], [record.from, .04], [record.to, finishesLimit13], [record.to + .06, finishesValue4]], record.mirror);
-  const value5 = contactsHelper1(record2.id, [[record2.from - .08, 0], [record2.from, finishesLimit13], [record2.to, finishesValue4 - .04], [record2.to + .04, finishesValue4]], record2.mirror);
+  const value4 = retimeTake(record.id, [[record.from - .06, 0], [record.from, .04], [record.to, finishesLimit13], [record.to + .06, finishesValue4]], record.mirror);
+  const value5 = retimeTake(record2.id, [[record2.from - .08, 0], [record2.from, finishesLimit13], [record2.to, finishesValue4 - .04], [record2.to + .04, finishesValue4]], record2.mirror);
   const float64Array = new Float64Array(poseSize);
   const float64Array2 = new Float64Array(poseSize);
   return {
     ...value,
-    clip: contactsHelper2(value.clip.name, finishesValue4, value4, {
+    clip: recordedClip(value.clip.name, finishesValue4, value4, {
       base: {
         rf: [16, -16],
         lf: [14, -16]
@@ -8504,7 +8505,7 @@ function finishesHelper160(value, value2, items, value3, value4 = {}, value5 = .
   const value8 = finishesResult62[value6];
   const callback = finishesHelper154(value6);
   return {
-    clip: styleHelper42(`${value6}${value2 < 0 ? "-" : ""}${value7 ? `:${value7}` : ""}`, value8.dur, [keyframe(0, finishesSettings45), ...items.map(item => ({
+    clip: bounceLoop(`${value6}${value2 < 0 ? "-" : ""}${value7 ? `:${value7}` : ""}`, value8.dur, [keyframe(0, finishesSettings45), ...items.map(item => ({
       ...item,
       t: callback(item.t)
     }))]),

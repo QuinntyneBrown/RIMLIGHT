@@ -61,8 +61,8 @@ class RoomClient {
     return () => this.listeners.delete(listener);
   }
   emit() {
-    for (const item29 of [...this.listeners]) {
-      item29();
+    for (const item28 of [...this.listeners]) {
+      item28();
     }
   }
   probe() {
@@ -445,10 +445,10 @@ class RoomClient {
     if (!matchConfig) {
       return;
     }
-    const localSlots = startRecord.drivers.map((item29, slot) => ({
-      ...item29,
+    const localSlots = startRecord.drivers.map((item28, slot) => ({
+      ...item28,
       slot
-    })).filter(item29 => item29.peer === this.you).sort((left, right) => left.player - right.player).map(item29 => item29.slot);
+    })).filter(item28 => item28.peer === this.you).sort((left, right) => left.player - right.player).map(item28 => item28.slot);
     this.session = new ClientSession({
       start: startRecord,
       cfg: matchConfig,

@@ -255,42 +255,42 @@ class ClientSession {
       this.queue.shift();
     }
   }
-  advance(deltaSeconds, inputs) {
+  advance(deltaSeconds, sampleInput) {
     const now = this.o.now();
     this.out.length = 0;
     this.fade(deltaSeconds);
     if (this.held || !this.clockSet) {
       this.wait(now);
     } else {
-      this.play(deltaSeconds, now, inputs);
+      this.play(deltaSeconds, now, sampleInput);
     }
     this.dress();
     return this.out;
   }
-  wait(value4) {
-    const value5 = this.queue.pop();
+  wait(nowMs) {
+    const value4 = this.queue.pop();
     this.queue.length = 0;
-    if (value5 && this.adopt(value5)) {
-      if (Math.abs(value5.tick - this.tick) > correctionTickLimit) {
+    if (value4 && this.adopt(value4)) {
+      if (Math.abs(value4.tick - this.tick) > correctionTickLimit) {
         this.cut();
       } else {
         this.absorb(this.cur, this.base);
       }
       copyState(this.base, this.cur);
       copyState(this.base, this.prev);
-      this.tick = value5.tick;
+      this.tick = value4.tick;
       this.beginRun();
     }
     this.tell(this.tick);
-    this.report(value4);
+    this.report(nowMs);
     interpolateState(this.prev, this.cur, 1, this.view);
   }
-  play(x, y, z) {
+  play(deltaSeconds, nowMs, sampleInput) {
     const value4 = this.finished && this.silence > 400;
     if (value4) {
-      this.clock.time = Math.min(this.clock.time, this.tick) + Math.min(x, .1) * ticksPerSecond;
+      this.clock.time = Math.min(this.clock.time, this.tick) + Math.min(deltaSeconds, .1) * ticksPerSecond;
     } else {
-      this.clock.advance(x, y);
+      this.clock.advance(deltaSeconds, nowMs);
     }
     const rounded = Math.floor(this.clock.time);
     const value5 = value4 ? 1 / 0 : this.frozen ? this.tick : this.latest + maxPredictionLead;
@@ -306,39 +306,39 @@ class ClientSession {
         this.replay(minValue);
       }
     }
-    this.run(minValue, z);
+    this.run(minValue, sampleInput);
     this.tell(minValue);
     if (!value4) {
-      if (this.wire.length && this.sampled > this.received && (this.sampled !== this.sent || y >= this.nextReport)) {
-        this.sendInput(y);
+      if (this.wire.length && this.sampled > this.received && (this.sampled !== this.sent || nowMs >= this.nextReport)) {
+        this.sendInput(nowMs);
       } else {
-        this.report(y);
+        this.report(nowMs);
       }
     }
     this.probe.lead = this.tick - this.latest;
     interpolateState(this.prev, this.cur, this.tick > rounded ? this.clock.time - rounded : 1, this.view);
   }
-  adopt(value4) {
+  adopt(snapshot) {
     try {
-      decodeSnapshot(value4.state, this.base);
+      decodeSnapshot(snapshot.state, this.base);
     } catch {
       return false;
     }
-    if (this.base.tick !== value4.tick || !isValidSnapshotState(this.base, this.cfg)) {
+    if (this.base.tick !== snapshot.tick || !isValidSnapshotState(this.base, this.cfg)) {
       copyState(this.cur, this.base);
       this.baseTick = this.tick;
       return false;
     }
-    this.baseTick = value4.tick;
+    this.baseTick = snapshot.tick;
     this.probe.applied++;
-    this.probe.epoch = value4.epoch;
-    this.wire.forEach((item29, index16) => {
-      if (value4.tick - this.touched[index16] <= driverGraceTicks) {
-        this.base.slots[item29].live = 1;
+    this.probe.epoch = snapshot.epoch;
+    this.wire.forEach((item28, index16) => {
+      if (snapshot.tick - this.touched[index16] <= driverGraceTicks) {
+        this.base.slots[item28].live = 1;
       }
     });
     this.base.slots.forEach((command, index16) => {
-      const values2 = value4.ahead.find(item29 => item29.slot === index16)?.frames ?? [];
+      const values2 = snapshot.ahead.find(item28 => item28.slot === index16)?.frames ?? [];
       this.known[index16] = values2.length ? values2 : [{
         mx: command.mx,
         mz: command.mz,
@@ -353,15 +353,15 @@ class ClientSession {
     this.log.beginRun(this.baseTick);
     this.secret.score = this.secret.lights = this.secret.over = false;
   }
-  replay(value4) {
+  replay(targetTick) {
     const spare = this.cur;
-    const value5 = this.baseTick - this.tick;
-    if (value5 > 0 && value5 <= correctionTickLimit) {
+    const value4 = this.baseTick - this.tick;
+    if (value4 > 0 && value4 <= correctionTickLimit) {
       for (let index16 = this.tick + 1; index16 <= this.baseTick; index16++) {
         this.step(spare, index16, null);
       }
     }
-    const tick = Math.max(this.baseTick, Math.min(this.tick, value4));
+    const tick = Math.max(this.baseTick, Math.min(this.tick, targetTick));
     const cur = this.spare;
     copyState(this.base, cur);
     this.beginRun();
@@ -372,7 +372,7 @@ class ClientSession {
       }
       this.step(cur, index17, this.fresh);
     }
-    if (value5 > correctionTickLimit) {
+    if (value4 > correctionTickLimit) {
       this.cut();
     } else {
       this.absorb(spare, cur);
@@ -382,15 +382,15 @@ class ClientSession {
     this.tick = tick;
     this.show(this.fresh);
   }
-  run(first, second) {
+  run(targetTick, sampleInput) {
     this.fresh.length = 0;
     const value4 = this.batch * 2 + 3;
-    this.batch += (Math.min(Math.max(0, first - this.tick), ticksPerSecond / 2) - this.batch) * .15;
-    for (let tick = this.tick + 1; tick <= first; tick++) {
+    this.batch += (Math.min(Math.max(0, targetTick - this.tick), ticksPerSecond / 2) - this.batch) * .15;
+    for (let tick = this.tick + 1; tick <= targetTick; tick++) {
       if (tick > this.sampled) {
-        this.record(tick, first - tick, value4, second);
+        this.record(tick, targetTick - tick, value4, sampleInput);
       }
-      if (tick === first) {
+      if (tick === targetTick) {
         copyState(this.cur, this.prev);
       }
       this.step(this.cur, tick, this.fresh);
@@ -398,31 +398,31 @@ class ClientSession {
     }
     this.show(this.fresh);
   }
-  record(x, y, z, callback) {
-    const value4 = this.history[x % inputHistoryCapacity];
-    this.wire.forEach((item29, index16) => {
-      const command = Object.assign(value4[index16], normalizeCommand(callback(item29, y * tickSeconds * 1e3)));
+  record(tick, ageTicks, maxAge, sampleInput) {
+    const value4 = this.history[tick % inputHistoryCapacity];
+    this.wire.forEach((item28, index16) => {
+      const command = Object.assign(value4[index16], normalizeCommand(sampleInput(item28, ageTicks * tickSeconds * 1e3)));
       if (command.mx || command.mz || command.buttons) {
-        this.touched[index16] = x;
+        this.touched[index16] = tick;
       }
     });
-    this.historyTick[x % inputHistoryCapacity] = x;
-    this.sampled = x;
-    this.clock.sent(x, y > z);
+    this.historyTick[tick % inputHistoryCapacity] = tick;
+    this.sampled = tick;
+    this.clock.sent(tick, ageTicks > maxAge);
   }
-  step(x, y, z) {
+  step(state, tick, events) {
     for (let index16 = 0; index16 < this.inputs.length; index16++) {
       const values2 = this.known[index16];
-      this.inputs[index16] = values2[Math.min(values2.length - 1, Math.max(0, y - this.baseTick - 1))] ?? neutralCommand;
+      this.inputs[index16] = values2[Math.min(values2.length - 1, Math.max(0, tick - this.baseTick - 1))] ?? neutralCommand;
     }
-    const value4 = this.historyTick[y % inputHistoryCapacity] === y ? this.history[y % inputHistoryCapacity] : null;
-    this.wire.forEach((item29, index17) => {
-      const command = this.inputs[item29] = value4 ? value4[index17] : neutralCommand;
+    const value4 = this.historyTick[tick % inputHistoryCapacity] === tick ? this.history[tick % inputHistoryCapacity] : null;
+    this.wire.forEach((item28, index17) => {
+      const command = this.inputs[item28] = value4 ? value4[index17] : neutralCommand;
       if (command.mx || command.mz || command.buttons) {
-        x.slots[item29].live = 1;
+        state.slots[item28].live = 1;
       }
     });
-    advanceTick(x, this.cfg, this.inputs, z);
+    advanceTick(state, this.cfg, this.inputs, events);
   }
   sendInput(stamp) {
     const value4 = clamp(this.sampled - this.received, minResendTicks, maxInputTicks - 2);
@@ -460,27 +460,27 @@ class ClientSession {
       }));
     }
   }
-  tell(value4) {
+  tell(tick) {
     let result2 = 0;
-    for (const item29 of this.reported) {
-      if (item29.tick > value4) {
-        this.reported[result2++] = item29;
+    for (const item28 of this.reported) {
+      if (item28.tick > tick) {
+        this.reported[result2++] = item28;
       } else {
-        if (value4 - item29.tick <= staleEventTicks) {
-          this.out.push(item29);
+        if (tick - item28.tick <= staleEventTicks) {
+          this.out.push(item28);
         }
       }
     }
     this.reported.length = result2;
   }
-  show(items) {
-    if (!items.length) {
+  show(events) {
+    if (!events.length) {
       return;
     }
-    const items2 = items.map(item29 => hashEventKey(item29.key));
-    items.forEach((item29, index16) => this.log.claim(items2[index16], item29));
-    items.forEach((event, index16) => {
-      if (this.log.known(items2[index16], event)) {
+    const items = events.map(item28 => hashEventKey(item28.key));
+    events.forEach((item28, index16) => this.log.claim(items[index16], item28));
+    events.forEach((event, index16) => {
+      if (this.log.known(items[index16], event)) {
         return;
       }
       const value4 = event.type === "phase" && (event.k === matchPhases.GameOver || event.k === matchPhases.Scored);
@@ -498,7 +498,7 @@ class ClientSession {
         }
         return;
       }
-      this.log.add(items2[index16], event, false);
+      this.log.add(items[index16], event, false);
       this.out.push(event);
     });
   }
@@ -509,12 +509,12 @@ class ClientSession {
     }
     return eventPredictionPolicy[event.type] === "own" && event.a >= 0 && this.wire.includes(this.cur.athletes[event.a]?.slot ?? -1);
   }
-  absorb(state, state2) {
+  absorb(predicted, corrected) {
     const probe = this.probe;
     probe.error = probe.ownError = 0;
-    for (let index16 = 0; index16 < state2.athletes.length; index16++) {
-      const point = state.athletes[index16];
-      const point2 = state2.athletes[index16];
+    for (let index16 = 0; index16 < corrected.athletes.length; index16++) {
+      const point = predicted.athletes[index16];
+      const point2 = corrected.athletes[index16];
       const point3 = this.slack[index16];
       const distance = Math.hypot(point.x - point2.x, point.y - point2.y, point.z - point2.z);
       probe.error = Math.max(probe.error, distance);
@@ -533,8 +533,8 @@ class ClientSession {
       point3.late = clamp(point2.act === point.act && point2.actSeq === point.actSeq ? value4 + point2.actT - point.actT : point2.act ? point2.actT : 0, -maxActionOffset, maxActionOffset);
       point3.seq = point2.actSeq;
     }
-    const point4 = state.ball;
-    const point5 = state2.ball;
+    const point4 = predicted.ball;
+    const point5 = corrected.ball;
     const point6 = this.ballSlack;
     probe.ballError = Math.hypot(point4.x - point5.x, point4.y - point5.y, point4.z - point5.z);
     point6.x += point4.x - point5.x;
@@ -545,8 +545,8 @@ class ClientSession {
     }
   }
   cut() {
-    for (const item29 of this.slack) {
-      Object.assign(item29, newCorrection());
+    for (const item28 of this.slack) {
+      Object.assign(item28, newCorrection());
     }
     this.ballSlack.x = this.ballSlack.y = this.ballSlack.z = 0;
   }
@@ -554,13 +554,13 @@ class ClientSession {
     const value4 = Math.exp(-deltaSeconds / correctionSeconds);
     const value5 = Math.exp(-deltaSeconds / ballCorrectionSeconds);
     const value6 = Math.exp(-deltaSeconds / actionCorrectionSeconds);
-    for (const item29 of this.slack) {
-      item29.x *= value4;
-      item29.y *= value4;
-      item29.z *= value4;
-      item29.yaw *= value5;
-      item29.dribble *= value6;
-      item29.late *= value6;
+    for (const item28 of this.slack) {
+      item28.x *= value4;
+      item28.y *= value4;
+      item28.z *= value4;
+      item28.yaw *= value5;
+      item28.dribble *= value6;
+      item28.late *= value6;
     }
     this.ballSlack.x *= value4;
     this.ballSlack.y *= value4;

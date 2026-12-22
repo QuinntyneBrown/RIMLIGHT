@@ -1,7 +1,8 @@
 // Pose helpers, authored frames and variation pools. See issues 064.
 
 import { anklePitch, claviclePitch, fingerCurl, freeWeight, headPitch, hipX, keyframe, lazyClip, leftArm, leftLeg, lookWeight, makePose, mirroredKeys, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisPitch, poseSize, rightArm, rightLeg, spinePitch, toDegrees, wristPitch } from '../motion/decoder.js'
-import { contactsHelper1, contactsHelper2, createScriptedStep } from './contacts.js'
+import { createScriptedStep } from './steps.js'
+import { recordedClip, retimeTake } from './recorded.js'
 import { ballRadius, matchPhases } from '../catalog/rules.js'
 import stanceWeights from '../data/animation/poses/stanceWeights.json' with {type:'json'}
 import signatureHabits from '../data/animation/poses/signatureHabits.json' with {type:'json'}
@@ -630,11 +631,11 @@ function createCelebration(celebrationName, durationSeconds, poseKeys, options2 
     const value = jumpSpec[1] - ratio;
     const value2 = jumpSpec[1] + ratio;
     const maxValue = Math.max(durationSeconds, value2 + .4);
-    const take = contactsHelper1(record.id, [[Math.max(record.from, record.off - value), 0], [record.off, value], [record.down, value2], [Math.min(record.end, record.down + (maxValue - value2)), maxValue]]);
+    const take = retimeTake(record.id, [[Math.max(record.from, record.off - value), 0], [record.off, value], [record.down, value2], [Math.min(record.end, record.down + (maxValue - value2)), maxValue]]);
     celebration.needs = record.id;
     celebration.move = {
       ...celebration.move,
-      clip: contactsHelper2(`${celebrationName} up`, durationSeconds, take, {
+      clip: recordedClip(`${celebrationName} up`, durationSeconds, take, {
         over: {
           clip: createSparsePoseClip(`${celebrationName} arms`, durationSeconds, poseKeys, {
             base: relaxedPose
@@ -3530,7 +3531,7 @@ const partnerGesture = (name, duration, ready, contact, away, options2 = {}, hol
 });
 const partnerRecording = (name, recording, times) => {
   const dur = times[times.length - 1][1];
-  const value = contactsHelper1(recording, times);
+  const value = retimeTake(recording, times);
   const base = {
     rf: [26, 0],
     look: 1
@@ -3558,7 +3559,7 @@ const partnerRecording = (name, recording, times) => {
       w: 1
     }]
   };
-  const apply = (x, hips, torso) => contactsHelper2(x, dur, value, {
+  const apply = (x, hips, torso) => recordedClip(x, dur, value, {
     base,
     keys,
     mask: {
@@ -7243,7 +7244,7 @@ function createRecordedGesture(gestureName, recordingId, startSeconds, endSecond
     ...moveOverrides
   } = options2;
   const durationSeconds = (endSeconds - startSeconds) / playbackRate;
-  const take = contactsHelper1(recordingId, [[startSeconds, 0], [endSeconds, durationSeconds]]);
+  const take = retimeTake(recordingId, [[startSeconds, 0], [endSeconds, durationSeconds]]);
   const sharedMoveOptions = {
     live: .2,
     vary: {
@@ -7281,7 +7282,7 @@ function createRecordedGesture(gestureName, recordingId, startSeconds, endSecond
       base: neutralHands
     },
     move: {
-      clip: contactsHelper2(gestureName, durationSeconds, take, {
+      clip: recordedClip(gestureName, durationSeconds, take, {
         base: neutralHands,
         keys: overlayKeys,
         mask: includesWalking ? undefined : {
@@ -7294,7 +7295,7 @@ function createRecordedGesture(gestureName, recordingId, startSeconds, endSecond
       ...sharedMoveOptions
     },
     run: runMask ? {
-      clip: contactsHelper2(`${gestureName}>`, durationSeconds, take, {
+      clip: recordedClip(`${gestureName}>`, durationSeconds, take, {
         base: neutralHands,
         keys: overlayKeys,
         mask: {

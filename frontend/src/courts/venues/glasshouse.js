@@ -6,7 +6,7 @@ import { addSign, allocateSign, buildCourtFromSpec, environmentPaintText } from 
 import { appendChunk, cssColor, latticeNoiseGLSL, latticeUniforms, makeCanvasTexture, modifyShader, prependChunk, varyColor } from '../../render/geometry.js'
 import { neutralGrade, sharedSceneUniforms } from '../../render/graphics.js'
 import { smoothPath } from '../shared/primitives.js'
-import { stageHelper2 } from '../../presentation/stage.js'
+import { createNeonMaterial } from '../../presentation/studio-materials.js'
 import { addBarrel, addBoulder, addCrate, addStool, addTable } from '../props/props.js'
 import { addBurst, addHalo, addHaze, addParticles, addSteam } from '../shared/hoops.js'
 import { addFoliage } from '../props/plants.js'
@@ -59,6 +59,7 @@ const scaledAdd = (origin, direction, distance) => [origin[0] + direction[0] * d
 const radialPoint = (radius, angle, height = 0) => [rotundaCenter[0] + Math.sin(angle) * radius, height, rotundaCenter[2] + Math.cos(angle) * radius];
 const shaftAxis = unitVector([-.36, .46, -.8]);
 const sunAxis = unitVector([-.4, .74, -.5]);
+// Start each build with open shutters, ray intensity 1, no plant glow and two inactive waves so materials share updates without carrying hits across rebuilds.
 const plantUniforms = () => ({
   shut: {
     value: 0
@@ -79,13 +80,14 @@ const plantUniforms = () => ({
     value: newColor("#ffdc94")
   }
 });
+// Replace the older wave unless the trigger is less than 0.6 seconds from the newer wave, in which case keep the newer origin and start time and take the greater strength.
 function addFoliageWave(uniforms, x, z, time, strength) {
-  const [value, value2] = uniforms.wave.value;
-  const [target, point] = value.z <= value2.z ? [value, value2] : [value2, value];
-  if (Math.abs(time - point.z) < .6) {
-    point.w = Math.max(point.w, strength);
+  const [firstWave, secondWave] = uniforms.wave.value;
+  const [olderWave, newerWave] = firstWave.z <= secondWave.z ? [firstWave, secondWave] : [secondWave, firstWave];
+  if (Math.abs(time - newerWave.z) < .6) {
+    newerWave.w = Math.max(newerWave.w, strength);
   } else {
-    target.set(x, z, time, strength);
+    olderWave.set(x, z, time, strength);
   }
 }
 const withGardenContext = (ctx, draw) => {
@@ -424,19 +426,20 @@ const paintPlaque = (ctx, width, height, fill, stroke) => {
   ctx.roundRect(height * .07, height * .07, width - height * .14, height * .86, height * .09);
   ctx.stroke();
 };
+// Fit the title between mirrored gold fronds, shrinking the ornaments on narrow boards so the same artwork fits the arch and entrance signs.
 function paintPalmHouse(ctx, width, height) {
   paintPlaque(ctx, width, height, "#1d4635", "#c9a45a");
-  const value = height * .8 * Math.min(1, width / height / 7);
-  const value2 = width / 2 - height * .12 - value * .28;
-  const value3 = value2 - value * .95;
-  environmentPaintText(ctx, "THE PALM HOUSE", width / 2, height * .52, (value3 - height * .14) * 2, height * .5, {
+  const frondScale = height * .8 * Math.min(1, width / height / 7);
+  const frondOffset = width / 2 - height * .12 - frondScale * .28;
+  const innerFrondOffset = frondOffset - frondScale * .95;
+  environmentPaintText(ctx, "THE PALM HOUSE", width / 2, height * .52, (innerFrondOffset - height * .14) * 2, height * .5, {
     color: botanicalCream,
     width: "expanded"
   });
   for (const item of [-1, 1]) {
     withGardenContext(ctx, () => {
-      ctx.translate(width / 2 + item * value2, height * .5);
-      ctx.scale(-item * value, value);
+      ctx.translate(width / 2 + item * frondOffset, height * .5);
+      ctx.scale(-item * frondScale, frondScale);
       ctx.fillStyle = "#c9a45a";
       for (let index = 0; index < 7; index++) {
         for (const item2 of [-1, 1]) {
@@ -452,6 +455,7 @@ function paintPalmHouse(ctx, width, height) {
     });
   }
 }
+// Center the garden name above the gold 28-degree motto on the green entrance board.
 function paintGardens(ctx, width, height) {
   paintPlaque(ctx, width, height, "#1d4635", "#c9a45a");
   environmentPaintText(ctx, "WRENFIELD GARDENS", width / 2, height * .4, width * .84, height * .34, {
@@ -661,8 +665,9 @@ const bioUniforms = uniforms => ({
     value: newColor(bioViolet)
   }
 });
+// Add wave-driven gusts to the wind animation, backlight swaying tips in sunlight and dim the pulsing glow near the playing area when the shutters close.
 function glassLeafMaterial(court, uniforms) {
-  const value = court.surface({
+  const leafMaterial = court.surface({
     roughness: .86,
     paint: .16,
     translucent: .5,
@@ -673,7 +678,7 @@ function glassLeafMaterial(court, uniforms) {
       flutter: .35
     }
   });
-  return modifyShader(value, "gh-leaf", material => {
+  return modifyShader(leafMaterial, "gh-leaf", material => {
     Object.assign(material.uniforms, bioUniforms(uniforms));
     material.vertexShader = material.vertexShader.replace(...appendChunk("common", `varying float vTip;${leafMotionGLSL}`)).replace(...appendChunk("begin_vertex", "vTip = aSway; transformed += gGust( transformed, aSway, uTime );"));
     material.fragmentShader = material.fragmentShader.replace(...appendChunk("common", "varying float vTip;")).replace("void main() {", `${bioLightGLSL}
@@ -718,8 +723,9 @@ void main() {`).replace(...prependChunk("opaque_fragment", `{
       }`));
   });
 }
+// Shade both sides of the glass without depth writes, varying opacity with condensation and viewing angle as the shutters descend from the ridge in sequence along the X axis.
 function paneMaterial(court, uniforms) {
-  const key = court.look.key;
+  const keyLight = court.look.key;
   return new ShaderMaterial({
     name: "gh-pane",
     transparent: true,
@@ -741,7 +747,7 @@ function paneMaterial(court, uniforms) {
         value: newColor("#b2d3d8").multiplyScalar(.86)
       },
       uIron: {
-        value: newColor("#e4ebe0").multiplyScalar(.21 * key.intensity)
+        value: newColor("#e4ebe0").multiplyScalar(.21 * keyLight.intensity)
       }
     },
     vertexShader: `
@@ -956,29 +962,30 @@ function makeLaceTexture(court) {
   value2.forceSinglePass = true;
   return value2;
 }
+// Draw ornamental screens before glass panes and give the swaying foliage a detail factor of 0.6 with leaf shadows disabled at the lowest quality.
 function gardenMaterials(court, uniforms) {
-  const leaf = court.b.layer("leaf", () => glassLeafMaterial(court, uniforms), {
+  const leafLayer = court.b.layer("leaf", () => glassLeafMaterial(court, uniforms), {
     cast: court.quality.detail > 0,
     sway: true,
     occlude: false
   });
-  const bloom = court.b.layer("bloom", () => bloomMaterial(court, uniforms), {
+  const bloomLayer = court.b.layer("bloom", () => bloomMaterial(court, uniforms), {
     cast: false,
     sway: true,
     occlude: false
   });
-  const fine = court.b.layer("fine", () => court.std("satin").material, {
+  const fineLayer = court.b.layer("fine", () => court.std("satin").material, {
     cast: false,
     occlude: false,
     seg: 4
   });
-  const lace = court.b.layer("lace", () => makeLaceTexture(court), {
+  const laceLayer = court.b.layer("lace", () => makeLaceTexture(court), {
     uv: true,
     cast: false,
     occlude: false,
     renderOrder: 4
   });
-  const pane = court.b.layer("pane", () => paneMaterial(court, uniforms), {
+  const paneLayer = court.b.layer("pane", () => paneMaterial(court, uniforms), {
     uv: true,
     cast: false,
     receive: false,
@@ -988,11 +995,11 @@ function gardenMaterials(court, uniforms) {
     seg: 99
   });
   return {
-    leaf,
-    bloom,
-    fine,
-    pane,
-    lace,
+    leaf: leafLayer,
+    bloom: bloomLayer,
+    fine: fineLayer,
+    pane: paneLayer,
+    lace: laceLayer,
     lod: court.quality.detail ? 1 : .6
   };
 }
@@ -1296,70 +1303,71 @@ function buildNave(court, materials) {
     back: true
   });
 }
+// Trim the roof glazing to the central arch on the negative Z side, fill the join with panes and group the ribs and braces in a part that casts no shadows.
 function buildGlassRoof(court, materials) {
-  const archWidth = archWidths[0];
-  const value = 4.4;
-  const apply = value21 => value21 >= value + archWidth ? 0 : Math.sqrt(archWidth * archWidth - Math.max(0, value21 - value) ** 2);
-  const ratio = Math.PI * (naveFrontZ - naveBackZ + roofRise * 2) / 4;
+  const archRadius2 = archWidths[0];
+  const archCenterY = 4.4;
+  const archHalfWidthAtHeight = value19 => value19 >= archCenterY + archRadius2 ? 0 : Math.sqrt(archRadius2 * archRadius2 - Math.max(0, value19 - archCenterY) ** 2);
+  const roofUvLength = Math.PI * (naveFrontZ - naveBackZ + roofRise * 2) / 4;
   for (const item of [-1, 1]) {
     for (let index = 0; index < 22; index++) {
-      const value2 = index / 22 * Math.PI;
-      const value3 = (index + 1) / 22 * Math.PI;
-      const [value4, value5] = archPoint(value2);
-      const [value6, value7] = archPoint(value3);
+      const value = index / 22 * Math.PI;
+      const value2 = (index + 1) / 22 * Math.PI;
+      const [value3, value4] = archPoint(value);
+      const [value5, value6] = archPoint(value2);
       const matches = index < 22 / 2;
-      const value8 = matches ? apply(value5) : 0;
-      const value9 = matches ? apply(value7) : 0;
-      const items = [0, -Math.sin(value2), Math.cos(value2)];
-      const items2 = [0, -Math.sin(value3), Math.cos(value3)];
+      const value7 = matches ? archHalfWidthAtHeight(value4) : 0;
+      const value8 = matches ? archHalfWidthAtHeight(value6) : 0;
+      const items = [0, -Math.sin(value), Math.cos(value)];
+      const items2 = [0, -Math.sin(value2), Math.cos(value2)];
       materials.pane.begin({
         color: gardenColor(.13, 1.2, 1.55)
       });
-      const value10 = materials.pane.v(item * value8, value5, value4, ...items, item * value8, value2 / Math.PI * ratio);
-      materials.pane.v(item * naveHalfWidth, value5, value4, ...items, item * naveHalfWidth, value2 / Math.PI * ratio);
-      materials.pane.v(item * naveHalfWidth, value7, value6, ...items2, item * naveHalfWidth, value3 / Math.PI * ratio);
-      materials.pane.v(item * value9, value7, value6, ...items2, item * value9, value3 / Math.PI * ratio);
-      materials.pane.quad(value10, value10 + 1, value10 + 2, value10 + 3);
+      const value9 = materials.pane.v(item * value7, value4, value3, ...items, item * value7, value / Math.PI * roofUvLength);
+      materials.pane.v(item * naveHalfWidth, value4, value3, ...items, item * naveHalfWidth, value / Math.PI * roofUvLength);
+      materials.pane.v(item * naveHalfWidth, value6, value5, ...items2, item * naveHalfWidth, value2 / Math.PI * roofUvLength);
+      materials.pane.v(item * value8, value6, value5, ...items2, item * value8, value2 / Math.PI * roofUvLength);
+      materials.pane.quad(value9, value9 + 1, value9 + 2, value9 + 3);
       materials.pane.end();
     }
   }
-  const value11 = 26;
-  for (let index2 = 0; index2 < value11; index2++) {
-    const ratio2 = Math.PI * index2 / value11;
-    const ratio3 = Math.PI * (index2 + 1) / value11;
-    const apply2 = value21 => [Math.cos(value21) * archWidth, value + Math.sin(value21) * archWidth];
-    const [value12, value13] = apply2(ratio2);
-    const [value14, value15] = apply2(ratio3);
-    const value16 = value13 > eaveHeight ? archDepth(value13) : naveBackZ;
-    const value17 = value15 > eaveHeight ? archDepth(value15) : naveBackZ;
-    if (value16 - naveBackZ < .05 && value17 - naveBackZ < .05) {
+  const archSegments = 26;
+  for (let index2 = 0; index2 < archSegments; index2++) {
+    const ratio = Math.PI * index2 / archSegments;
+    const ratio2 = Math.PI * (index2 + 1) / archSegments;
+    const apply = value19 => [Math.cos(value19) * archRadius2, archCenterY + Math.sin(value19) * archRadius2];
+    const [value10, value11] = apply(ratio);
+    const [value12, value13] = apply(ratio2);
+    const value14 = value11 > eaveHeight ? archDepth(value11) : naveBackZ;
+    const value15 = value13 > eaveHeight ? archDepth(value13) : naveBackZ;
+    if (value14 - naveBackZ < .05 && value15 - naveBackZ < .05) {
       continue;
     }
     materials.pane.begin({
       color: gardenColor(.37, .9, 1.4)
     });
-    const value18 = -Math.cos((ratio2 + ratio3) / 2);
-    const value19 = -Math.sin((ratio2 + ratio3) / 2);
-    const value20 = materials.pane.v(value12, value13, naveBackZ, value18, value19, 0, ratio2 * archWidth, 0);
-    materials.pane.v(value14, value15, naveBackZ, value18, value19, 0, ratio3 * archWidth, 0);
-    materials.pane.v(value14, value15, value17, value18, value19, 0, ratio3 * archWidth, value17 - naveBackZ);
-    materials.pane.v(value12, value13, value16, value18, value19, 0, ratio2 * archWidth, value16 - naveBackZ);
-    materials.pane.quad(value20, value20 + 1, value20 + 2, value20 + 3);
+    const value16 = -Math.cos((ratio + ratio2) / 2);
+    const value17 = -Math.sin((ratio + ratio2) / 2);
+    const value18 = materials.pane.v(value10, value11, naveBackZ, value16, value17, 0, ratio * archRadius2, 0);
+    materials.pane.v(value12, value13, naveBackZ, value16, value17, 0, ratio2 * archRadius2, 0);
+    materials.pane.v(value12, value13, value15, value16, value17, 0, ratio2 * archRadius2, value15 - naveBackZ);
+    materials.pane.v(value10, value11, value14, value16, value17, 0, ratio * archRadius2, value14 - naveBackZ);
+    materials.pane.quad(value18, value18 + 1, value18 + 2, value18 + 3);
     materials.pane.end();
   }
   court.part({
     at: [0, 0, 0],
     cast: false
   }, () => {
-    const value21 = court.std("satin");
-    const apply3 = (x, y, z = .12, w = .26) => {
+    const value19 = court.std("satin");
+    const apply2 = (x, y, z = .12, w = .26) => {
       for (let index4 = 0; index4 < 26; index4++) {
-        const value28 = index4 / 26 * Math.PI;
-        const value29 = (index4 + 1) / 26 * Math.PI;
-        const [value30, value31] = archPoint(value28);
-        const [value32, value33] = archPoint(value29);
-        if (!(value28 < Math.PI / 2 && value31 < y)) {
-          value21.beam([x, value31, value30], [x, value33, value32], z, w, {
+        const value26 = index4 / 26 * Math.PI;
+        const value27 = (index4 + 1) / 26 * Math.PI;
+        const [value28, value29] = archPoint(value26);
+        const [value30, value31] = archPoint(value27);
+        if (!(value26 < Math.PI / 2 && value29 < y)) {
+          value19.beam([x, value29, value28], [x, value31, value30], z, w, {
             color: glassSteel,
             seg: 9
           });
@@ -1368,52 +1376,52 @@ function buildGlassRoof(court, materials) {
     };
     for (const item2 of [-1, 1]) {
       for (const item3 of [archWidths[0] + .02, archWidths[1], archWidths[2], naveHalfWidth]) {
-        apply3(item2 * item3, 0);
+        apply2(item2 * item3, 0);
       }
       for (const item4 of [10.2, 16.3, 21.8]) {
-        apply3(item2 * item4, 0, .07, .14);
+        apply2(item2 * item4, 0, .07, .14);
       }
     }
     for (const item5 of [-4.8, 0, 4.8]) {
-      apply3(item5, value + Math.sqrt(archWidth * archWidth - item5 * item5), .09, .2);
+      apply2(item5, archCenterY + Math.sqrt(archRadius2 * archRadius2 - item5 * item5), .09, .2);
     }
     for (let index3 = 1; index3 < 11; index3++) {
-      const value22 = index3 / 11 * Math.PI;
-      const [value23, value24] = archPoint(value22);
-      const value25 = value22 < Math.PI / 2 ? apply(value24) : 0;
-      if (value25 > 0) {
+      const value20 = index3 / 11 * Math.PI;
+      const [value21, value22] = archPoint(value20);
+      const value23 = value20 < Math.PI / 2 ? archHalfWidthAtHeight(value22) : 0;
+      if (value23 > 0) {
         for (const item6 of [-1, 1]) {
-          value21.box(naveHalfWidth - value25, .1, .07, {
-            at: [item6 * (naveHalfWidth + value25) / 2, value24, value23],
-            rot: [Math.PI / 2 - value22, 0, 0],
+          value19.box(naveHalfWidth - value23, .1, .07, {
+            at: [item6 * (naveHalfWidth + value23) / 2, value22, value21],
+            rot: [Math.PI / 2 - value20, 0, 0],
             color: glassSteel,
             seg: 9
           });
         }
       } else {
-        value21.box(naveHalfWidth * 2, .1, .07, {
-          at: [0, value24, value23],
-          rot: [Math.PI / 2 - value22, 0, 0],
+        value19.box(naveHalfWidth * 2, .1, .07, {
+          at: [0, value22, value21],
+          rot: [Math.PI / 2 - value20, 0, 0],
           color: glassSteel,
           seg: 12
         });
       }
     }
-    const value26 = Math.asin((eaveHeight - value) / archWidth);
-    value21.tube(Array.from({
+    const value24 = Math.asin((eaveHeight - archCenterY) / archRadius2);
+    value19.tube(Array.from({
       length: 31
     }, (first, second) => {
-      const value28 = value26 + (Math.PI - value26 * 2) * second / 30;
-      const value29 = value + Math.sin(value28) * archWidth;
-      return [Math.cos(value28) * archWidth, value29, archDepth(value29)];
+      const value26 = value24 + (Math.PI - value24 * 2) * second / 30;
+      const value27 = archCenterY + Math.sin(value26) * archRadius2;
+      return [Math.cos(value26) * archRadius2, value27, archDepth(value27)];
     }), .11, {
       color: glassSteel,
       sides: 6,
       cap: false
     });
     for (const item7 of [-archWidths[1], -archWidths[0], archWidths[0], archWidths[1]]) {
-      const value27 = archDepth(10.2);
-      value21.pipe([item7, 10.2, value27], [item7, 10.2, naveBackZ + naveFrontZ - value27], .028, {
+      const value25 = archDepth(10.2);
+      value19.pipe([item7, 10.2, value25], [item7, 10.2, naveBackZ + naveFrontZ - value25], .028, {
         color: glassSteel,
         sides: 6,
         cap: false,
@@ -1424,7 +1432,7 @@ function buildGlassRoof(court, materials) {
         color: polishedBrass,
         sides: 10
       });
-      value21.pipe([item7, 10.2, 2.5], [item7, archPoint(Math.PI / 2)[1], 2.5], .022, {
+      value19.pipe([item7, 10.2, 2.5], [item7, archPoint(Math.PI / 2)[1], 2.5], .022, {
         color: glassSteel,
         sides: 5,
         cap: false,
@@ -2118,52 +2126,53 @@ function addShafts(court, uniforms, shafts) {
     reflect: false
   });
 }
+// Scale butterfly counts with density and blend two scatter origins, ignoring triggers for 9.5 seconds when the current strength is at least 80 percent of the requested strength.
 function addButterflies(court, uniforms, zones, detail) {
-  const seededRandom = new SeededRandom("butterflies");
-  const instancedBufferGeometry = new InstancedBufferGeometry();
-  const values = [];
-  const items = [];
+  const butterflyRng = new SeededRandom("butterflies");
+  const geometry = new InstancedBufferGeometry();
+  const wingPositions = [];
+  const wingIndices = [];
   for (const item of [-1, 1]) {
-    const ratio = values.length / 3;
-    values.push(item, 0, -1, item, 1, -1, item, 1, 1, item, 0, 1);
-    items.push(ratio, ratio + 1, ratio + 2, ratio, ratio + 2, ratio + 3);
+    const ratio = wingPositions.length / 3;
+    wingPositions.push(item, 0, -1, item, 1, -1, item, 1, 1, item, 0, 1);
+    wingIndices.push(ratio, ratio + 1, ratio + 2, ratio, ratio + 2, ratio + 3);
   }
-  instancedBufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array(values), 3));
-  instancedBufferGeometry.setIndex(items);
-  const items2 = [];
-  const items3 = [];
-  const values2 = [];
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(wingPositions), 3));
+  geometry.setIndex(wingIndices);
+  const centersAndPhases = [];
+  const flightParameters = [];
+  const wingColors = [];
   for (const zone of zones) {
     const maxValue = Math.max(1, Math.round(zone.n * (.5 + .5 * court.quality.density)));
     for (let index = 0; index < maxValue; index++) {
-      items2.push(zone.at[0] + seededRandom.range(-1, 1) * zone.box[0], zone.at[1] + seededRandom.range(-1, 1) * zone.box[1], zone.at[2] + seededRandom.range(-1, 1) * zone.box[2], seededRandom.next());
-      items3.push(zone.r * seededRandom.range(.7, 1.3), seededRandom.range(.7, 1.25), seededRandom.range(.075, .125) * (zone.size ?? 1), seededRandom.next());
-      newColor(seededRandom.pick(detail)).toArray(values2, values2.length);
+      centersAndPhases.push(zone.at[0] + butterflyRng.range(-1, 1) * zone.box[0], zone.at[1] + butterflyRng.range(-1, 1) * zone.box[1], zone.at[2] + butterflyRng.range(-1, 1) * zone.box[2], butterflyRng.next());
+      flightParameters.push(zone.r * butterflyRng.range(.7, 1.3), butterflyRng.range(.7, 1.25), butterflyRng.range(.075, .125) * (zone.size ?? 1), butterflyRng.next());
+      newColor(butterflyRng.pick(detail)).toArray(wingColors, wingColors.length);
     }
   }
-  const apply = (first, second) => new InstancedBufferAttribute(new Float32Array(first), second);
-  instancedBufferGeometry.setAttribute("aA", apply(items2, 4));
-  instancedBufferGeometry.setAttribute("aB", apply(items3, 4));
-  instancedBufferGeometry.setAttribute("aC", apply(values2, 3));
-  instancedBufferGeometry.instanceCount = items2.length / 4;
-  const uGo = {
+  const instanceAttribute = (first, second) => new InstancedBufferAttribute(new Float32Array(first), second);
+  geometry.setAttribute("aA", instanceAttribute(centersAndPhases, 4));
+  geometry.setAttribute("aB", instanceAttribute(flightParameters, 4));
+  geometry.setAttribute("aC", instanceAttribute(wingColors, 3));
+  geometry.instanceCount = centersAndPhases.length / 4;
+  const scatterUniform = {
     value: [new Vector4(0, 0, -100, 0), new Vector4(0, 0, -100, 0)]
   };
   const {
-    hemi,
-    key
+    hemi: hemisphereLight,
+    key: keyLight
   } = court.look;
-  const shaderMaterial = new ShaderMaterial({
+  const wingMaterial = new ShaderMaterial({
     name: "gh-butterflies",
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
     uniforms: {
       ...gardenTimeUniforms(),
-      uGo,
+      uGo: scatterUniform,
       uBio: uniforms.bio,
       uLit: {
-        value: newColor(hemi.sky).multiplyScalar(hemi.intensity * .3).add(newColor(key.color).multiplyScalar(key.intensity * .24))
+        value: newColor(hemisphereLight.sky).multiplyScalar(hemisphereLight.intensity * .3).add(newColor(keyLight.color).multiplyScalar(keyLight.intensity * .24))
       }
     },
     vertexShader: `
@@ -2205,21 +2214,21 @@ function addButterflies(court, uniforms, zones, detail) {
         gl_FragColor = vec4( c, al );
       }`
   });
-  const mesh = new Mesh(instancedBufferGeometry, shaderMaterial);
-  mesh.name = "butterflies";
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 9;
-  court.add(mesh, {
+  const butterflyMesh = new Mesh(geometry, wingMaterial);
+  butterflyMesh.name = "butterflies";
+  butterflyMesh.frustumCulled = false;
+  butterflyMesh.renderOrder = 9;
+  court.add(butterflyMesh, {
     reflect: false
   });
   return {
-    scatter(x, y, z) {
-      const value = sharedSceneUniforms.uTime.value;
-      const [point, target] = uGo.value;
-      const value2 = value - point.z;
-      if (!(value2 >= 0 && value2 < 9.5 && point.w >= z * .8)) {
-        target.copy(point);
-        point.set(x, y, value, z);
+    scatter(worldX, worldZ, strength) {
+      const timeSeconds = sharedSceneUniforms.uTime.value;
+      const [currentScatter, previousScatter] = scatterUniform.value;
+      const elapsedSeconds = timeSeconds - currentScatter.z;
+      if (!(elapsedSeconds >= 0 && elapsedSeconds < 9.5 && currentScatter.w >= strength * .8)) {
+        previousScatter.copy(currentScatter);
+        currentScatter.set(worldX, worldZ, timeSeconds, strength);
       }
     }
   };
@@ -2355,27 +2364,28 @@ function addTrickle(court, uniforms, options) {
     reflect: false
   });
 }
+// Stagger five puffs per nozzle and allow another burst on one or both sides only after more than 7.5 seconds or a rewind past the previous start.
 function addGardenMist(court, clouds) {
-  const value = clouds.length * 5;
-  const value2 = gardenParticles(value);
-  const float32Array = new Float32Array(value * 4);
-  const seededRandom = new SeededRandom("mist");
-  for (let index = 0; index < value; index++) {
+  const puffCount = clouds.length * 5;
+  const geometry = gardenParticles(puffCount);
+  const positionsAndDelays = new Float32Array(puffCount * 4);
+  const mistRng = new SeededRandom("mist");
+  for (let index = 0; index < puffCount; index++) {
     const cloud = clouds[Math.floor(index / 5)];
-    float32Array.set([cloud[0], cloud[1], cloud[2], index % 5 / 5 + seededRandom.next() * .12], index * 4);
+    positionsAndDelays.set([cloud[0], cloud[1], cloud[2], index % 5 / 5 + mistRng.next() * .12], index * 4);
   }
-  value2.setAttribute("aA", new InstancedBufferAttribute(float32Array, 4));
-  const uGo = {
+  geometry.setAttribute("aA", new InstancedBufferAttribute(positionsAndDelays, 4));
+  const burstUniform = {
     value: new Vector3(-100, 1, 0)
   };
-  const mesh = new Mesh(value2, new ShaderMaterial({
+  const mistMesh = new Mesh(geometry, new ShaderMaterial({
     name: "gh-mist",
     transparent: true,
     depthWrite: false,
     uniforms: {
       ...gardenTimeUniforms(),
       ...latticeUniforms,
-      uGo,
+      uGo: burstUniform,
       uLit: {
         value: newColor("#fdf4da").multiplyScalar(.95)
       }
@@ -2394,21 +2404,21 @@ function addGardenMist(court, clouds) {
       varying vec2 vQ; varying vec4 vC; uniform float uTime; ${latticeNoiseGLSL}
       void main() { float d = 1.0 - dot( vQ, vQ ); if ( d <= 0.0 ) discard; gl_FragColor = vec4( vC.rgb, vC.a * d * d * ( 0.55 + 0.9 * kNoise( vQ * 2.3 + uTime * 0.25 ) ) ); }`
   }));
-  mesh.name = "mist";
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 10;
-  mesh.visible = false;
-  court.add(mesh, {
+  mistMesh.name = "mist";
+  mistMesh.frustumCulled = false;
+  mistMesh.renderOrder = 10;
+  mistMesh.visible = false;
+  court.add(mistMesh, {
     reflect: false
   });
-  court.onFrame(value3 => {
-    mesh.visible = value3.time - uGo.value.x < 7.5 && value3.time >= uGo.value.x;
+  court.onFrame(value => {
+    mistMesh.visible = value.time - burstUniform.value.x < 7.5 && value.time >= burstUniform.value.x;
   });
   return {
-    run(first = 1, second = 0) {
-      const value3 = sharedSceneUniforms.uTime.value;
-      if (value3 - uGo.value.x > 7.5 || value3 < uGo.value.x) {
-        uGo.value.set(value3, first, second);
+    run(strength = 1, sideSign = 0) {
+      const timeSeconds = sharedSceneUniforms.uTime.value;
+      if (timeSeconds - burstUniform.value.x > 7.5 || timeSeconds < burstUniform.value.x) {
+        burstUniform.value.set(timeSeconds, strength, sideSign);
       }
     }
   };
@@ -2416,37 +2426,37 @@ function addGardenMist(court, clouds) {
 function paintGardenPanorama(court) {
   const seededRandom = new SeededRandom("garden");
   const map = court.own(makeCanvasTexture(4096, 512, drawing => {
-    const apply = (value7, value8, value9, value10, value11 = 1) => {
-      drawing.fillStyle = cssColor(value10);
+    const apply = (value6, value7, value8, value9, value10 = 1) => {
+      drawing.fillStyle = cssColor(value9);
       for (let index3 = 0; index3 < 16; index3++) {
-        const value12 = seededRandom.next() * fullCircle;
-        const value13 = Math.sqrt(seededRandom.next()) * value9 * .72;
-        const value14 = value9 * seededRandom.range(.24, .46);
+        const value11 = seededRandom.next() * fullCircle;
+        const value12 = Math.sqrt(seededRandom.next()) * value8 * .72;
+        const value13 = value8 * seededRandom.range(.24, .46);
         for (const item3 of [0, 4096, -4096]) {
           drawing.beginPath();
-          drawing.ellipse(value7 + item3 + Math.cos(value12) * value13, value8 + Math.sin(value12) * value13 * value11, value14, value14 * .86, 0, 0, 7);
+          drawing.ellipse(value6 + item3 + Math.cos(value11) * value12, value7 + Math.sin(value11) * value12 * value10, value13, value13 * .86, 0, 0, 7);
           drawing.fill();
         }
       }
     };
     [["#cfdcc6", 46, 40, 82, -30], ["#b1c8ab", 38, 38, 70, -8], ["#8fae8e", 30, 32, 60, 22]].forEach(([item3, item4, item5, item6, item7], index3) => {
       for (let index4 = 0; index4 < item4; index4++) {
-        const value7 = (index4 + seededRandom.range(.1, .9)) / item4 * 4096;
-        const value8 = seededRandom.next();
-        const value9 = blendColors(item3, index3 === 2 ? "#6a9074" : "#a2bfa4", seededRandom.next() * .5);
-        if (value8 < .22) {
-          const value10 = item6 * seededRandom.range(1.3, 1.9);
-          drawing.fillStyle = cssColor(value9);
+        const value6 = (index4 + seededRandom.range(.1, .9)) / item4 * 4096;
+        const value7 = seededRandom.next();
+        const value8 = blendColors(item3, index3 === 2 ? "#6a9074" : "#a2bfa4", seededRandom.next() * .5);
+        if (value7 < .22) {
+          const value9 = item6 * seededRandom.range(1.3, 1.9);
+          drawing.fillStyle = cssColor(value8);
           for (const item8 of [0, 4096, -4096]) {
             drawing.beginPath();
-            drawing.ellipse(value7 + item8, 358.4 + item7 - value10 * .48, 15 + index3 * 3, value10 * .55, 0, 0, 7);
+            drawing.ellipse(value6 + item8, 358.4 + item7 - value9 * .48, 15 + index3 * 3, value9 * .55, 0, 0, 7);
             drawing.fill();
           }
         } else {
-          const value11 = seededRandom.range(item5, item6) * (value8 > .7 ? 1.2 : .9);
-          drawing.fillStyle = cssColor(blendColors(value9, "#4a5a48", .35));
-          drawing.fillRect(value7 - 4, 358.4 + item7 - value11 * .9, 8, value11);
-          apply(value7, 358.4 + item7 - value11 * 1.15, value11, value9, value8 > .7 ? .62 : .95);
+          const value10 = seededRandom.range(item5, item6) * (value7 > .7 ? 1.2 : .9);
+          drawing.fillStyle = cssColor(blendColors(value8, "#4a5a48", .35));
+          drawing.fillRect(value6 - 4, 358.4 + item7 - value10 * .9, 8, value10);
+          apply(value6, 358.4 + item7 - value10 * 1.15, value10, value8, value7 > .7 ? .62 : .95);
         }
       }
       const linearGradient2 = drawing.createLinearGradient(0, 358.4 + item7 - 60, 0, 358.4 + item7 + 40);
@@ -2462,10 +2472,10 @@ function paintGardenPanorama(court) {
     drawing.fillStyle = linearGradient;
     drawing.fillRect(0, 358.4 + 20, 4096, 512);
     for (let index2 = 0; index2 < 26; index2++) {
-      const value6 = index2 / 26 * 4096;
+      const value5 = index2 / 26 * 4096;
       drawing.fillStyle = cssColor(blendColors("#6f8f62", "#5a7c56", seededRandom.next()));
       drawing.beginPath();
-      drawing.roundRect(value6, 358.4 + 44 + index2 % 2 * 14, 4096 / 34, 30, 10);
+      drawing.roundRect(value5, 358.4 + 44 + index2 % 2 * 14, 4096 / 34, 30, 10);
       drawing.fill();
     }
   }, {
@@ -2491,7 +2501,7 @@ function paintGardenPanorama(court) {
   bufferGeometry.setAttribute("position", new BufferAttribute(new Float32Array(items), 3));
   bufferGeometry.setAttribute("uv", new BufferAttribute(new Float32Array(items2), 2));
   bufferGeometry.setIndex(items3);
-  const value5 = stageHelper2({
+  const neonMaterial = createNeonMaterial({
     map,
     transparent: true,
     survives: .03,
@@ -2499,8 +2509,8 @@ function paintGardenPanorama(court) {
     side: DoubleSide,
     fog: true
   });
-  value5.forceSinglePass = true;
-  const mesh = new Mesh(bufferGeometry, value5);
+  neonMaterial.forceSinglePass = true;
+  const mesh = new Mesh(bufferGeometry, neonMaterial);
   mesh.name = "garden";
   mesh.renderOrder = -1;
   mesh.matrixAutoUpdate = false;
@@ -2541,77 +2551,78 @@ const leafProfiles = {
   blade: value => Math.pow(Math.max(0, Math.sin(Math.PI * (.03 + value * .95))), .75)
 };
 const leafResolution = (materials, count) => Math.max(3, Math.round(count * materials.lod));
-function cutLeaf(value, value2, value3, value4, color, iterator, value5 = {}) {
-  const leaf = value.leaf;
-  const value6 = value2 === "split" ? 6 : value2 === "banana" ? 8 : 4;
-  const value7 = leafResolution(value, value6);
-  const value8 = growthPath(value3, value7 + 1);
-  const leafProfile = leafProfiles[value2];
-  const value9 = value5.fold ?? (value2 === "banana" ? .42 : value2 === "split" ? -.1 : .16);
-  const value10 = value5.k ?? 1;
-  const value11 = value5.sway ?? .35;
-  let result = 0;
-  leaf.begin({
+// Mesh both sides of the curved midrib with increasing sway toward the tip and consume the random draws for skipped segments to preserve the seed sequence at lower detail.
+function cutLeaf(layers, leafShape, midrib, halfWidth, color, rng, options = {}) {
+  const leafLayer = layers.leaf;
+  const fullSegmentCount = leafShape === "split" ? 6 : leafShape === "banana" ? 8 : 4;
+  const segmentCount = leafResolution(layers, fullSegmentCount);
+  const midribFrames = growthPath(midrib, segmentCount + 1);
+  const widthProfile = leafProfiles[leafShape];
+  const fold = options.fold ?? (leafShape === "banana" ? .42 : leafShape === "split" ? -.1 : .16);
+  const brightness = options.k ?? 1;
+  const baseSway = options.sway ?? .35;
+  let vertexFraction = 0;
+  leafLayer.begin({
     color,
-    sway: () => value11 + result * .35
+    sway: () => baseSway + vertexFraction * .35
   });
-  const apply = value29 => {
-    const maxValue = Math.max(0, Math.min(value7 + .999, value29 * (value7 + 1)));
+  const sampleMidrib = value17 => {
+    const maxValue = Math.max(0, Math.min(segmentCount + .999, value17 * (segmentCount + 1)));
     const rounded = Math.floor(maxValue);
-    const value30 = maxValue - rounded;
-    const value31 = value8[rounded];
-    const value32 = value8[rounded + 1];
-    const apply3 = (first, second) => [first[0] + (second[0] - first[0]) * value30, first[1] + (second[1] - first[1]) * value30, first[2] + (second[2] - first[2]) * value30];
+    const value18 = maxValue - rounded;
+    const midribFrame = midribFrames[rounded];
+    const midribFrame2 = midribFrames[rounded + 1];
+    const apply = (first, second) => [first[0] + (second[0] - first[0]) * value18, first[1] + (second[1] - first[1]) * value18, first[2] + (second[2] - first[2]) * value18];
     return {
-      p: apply3(value31.p, value32.p),
-      d: apply3(value31.d, value32.d),
-      s: apply3(value31.s, value32.s),
-      n: apply3(value31.n, value32.n)
+      p: apply(midribFrame.p, midribFrame2.p),
+      d: apply(midribFrame.d, midribFrame2.d),
+      s: apply(midribFrame.s, midribFrame2.s),
+      n: apply(midribFrame.n, midribFrame2.n)
     };
   };
-  const apply2 = (value29, value30, value31, value32, value33) => {
-    const value34 = apply(value29);
-    const value35 = scaledAdd(scaledAdd(value34.p, value34.s, value30), value34.n, value31);
-    result = value29;
-    return leaf.v(value35[0], value35[1], value35[2], value34.n[0] + value34.s[0] * value33 * .55, value34.n[1] + value34.s[1] * value33 * .55, value34.n[2] + value34.s[2] * value33 * .55, 0, 0, value32 * value10);
+  const addLeafVertex = (value17, value18, value19, value20, value21) => {
+    const value22 = sampleMidrib(value17);
+    const value23 = scaledAdd(scaledAdd(value22.p, value22.s, value18), value22.n, value19);
+    vertexFraction = value17;
+    return leafLayer.v(value23[0], value23[1], value23[2], value22.n[0] + value22.s[0] * value21 * .55, value22.n[1] + value22.s[1] * value21 * .55, value22.n[2] + value22.s[2] * value21 * .55, 0, 0, value20 * brightness);
   };
-  const value12 = value2 === "split" ? .1 : value2 === "banana" ? .05 : .04;
+  const edgeAdvance = leafShape === "split" ? .1 : leafShape === "banana" ? .05 : .04;
   for (const item of [1, -1]) {
-    for (let index = 0; index < value7; index++) {
-      const ratio = index / value7;
-      const ratio2 = (index + 1) / value7;
-      const value13 = value2 === "split" ? .2 : value2 === "banana" ? iterator.next() ** 3 * .4 : 0;
-      const value14 = leafProfile(ratio) * value4;
-      const value15 = leafProfile(ratio2) * value4;
-      const value16 = value2 === "split" ? .42 : value2 === "banana" ? .3 : .5;
-      const value17 = ratio + (ratio2 - ratio) * value13 * .7;
-      const value18 = ratio2 - (ratio2 - ratio) * value13 * .9;
-      const value19 = 1 + (iterator.next() - .5) * (value2 === "banana" ? .16 : .05);
-      const value20 = value2 === "banana" ? iterator.next() * .12 : 0;
-      const value21 = apply2(ratio, 0, 0, .74 + .16 * ratio, 0);
-      const value22 = apply2(ratio2, 0, 0, .74 + .16 * ratio2, 0);
-      const value23 = apply2(ratio, item * value14 * value16, value14 * value16 * value9, .9, item);
-      const value24 = apply2(ratio2, item * value15 * value16, value15 * value16 * value9, .92, item);
+    for (let index = 0; index < segmentCount; index++) {
+      const ratio = index / segmentCount;
+      const ratio2 = (index + 1) / segmentCount;
+      const value = leafShape === "split" ? .2 : leafShape === "banana" ? rng.next() ** 3 * .4 : 0;
+      const value2 = widthProfile(ratio) * halfWidth;
+      const value3 = widthProfile(ratio2) * halfWidth;
+      const value4 = leafShape === "split" ? .42 : leafShape === "banana" ? .3 : .5;
+      const value5 = ratio + (ratio2 - ratio) * value * .7;
+      const value6 = ratio2 - (ratio2 - ratio) * value * .9;
+      const value7 = 1 + (rng.next() - .5) * (leafShape === "banana" ? .16 : .05);
+      const value8 = leafShape === "banana" ? rng.next() * .12 : 0;
+      const value9 = addLeafVertex(ratio, 0, 0, .74 + .16 * ratio, 0);
+      const value10 = addLeafVertex(ratio2, 0, 0, .74 + .16 * ratio2, 0);
+      const value11 = addLeafVertex(ratio, item * value2 * value4, value2 * value4 * fold, .9, item);
+      const value12 = addLeafVertex(ratio2, item * value3 * value4, value3 * value4 * fold, .92, item);
       if (item > 0) {
-        leaf.quad(value21, value22, value24, value23);
+        leafLayer.quad(value9, value10, value12, value11);
       } else {
-        leaf.quad(value21, value23, value24, value22);
+        leafLayer.quad(value9, value11, value12, value10);
       }
-      const value25 = apply2(Math.min(1, value17 + value12), item * (index === 0 ? value14 * .92 : value14) * value19, (value14 * value9 - value14 * value14 * .5 - value20 * value14) * .8, 1.08, item);
-      const value26 = apply2(Math.min(1, value18 + value12), item * value15 * value19, (value15 * value9 - value15 * value15 * .5 - value20 * value15) * .8, 1.16, item);
-      const value27 = apply2(value17 * .6 + ratio * .4, item * value14 * value16 * 1.02, value14 * value16 * value9, .95, item);
-      const value28 = apply2(value18 * .6 + ratio2 * .4, item * value15 * value16 * 1.02, value15 * value16 * value9, .97, item);
+      const value13 = addLeafVertex(Math.min(1, value5 + edgeAdvance), item * (index === 0 ? value2 * .92 : value2) * value7, (value2 * fold - value2 * value2 * .5 - value8 * value2) * .8, 1.08, item);
+      const value14 = addLeafVertex(Math.min(1, value6 + edgeAdvance), item * value3 * value7, (value3 * fold - value3 * value3 * .5 - value8 * value3) * .8, 1.16, item);
+      const value15 = addLeafVertex(value5 * .6 + ratio * .4, item * value2 * value4 * 1.02, value2 * value4 * fold, .95, item);
+      const value16 = addLeafVertex(value6 * .6 + ratio2 * .4, item * value3 * value4 * 1.02, value3 * value4 * fold, .97, item);
       if (item > 0) {
-        leaf.quad(value27, value28, value26, value25);
+        leafLayer.quad(value15, value16, value14, value13);
       } else {
-        leaf.quad(value27, value25, value26, value28);
+        leafLayer.quad(value15, value13, value14, value16);
       }
     }
-    for (let index2 = (value6 - value7) * (value2 === "banana" ? 3 : 1); index2 > 0; index2--) {
-      iterator.next();
+    for (let index2 = (fullSegmentCount - segmentCount) * (leafShape === "banana" ? 3 : 1); index2 > 0; index2--) {
+      rng.next();
     }
   }
-  leaf.end();
+  leafLayer.end();
 }
 function leafyPlant(materials, kind, options, random) {
   const value = options.n ?? 11;
@@ -3458,16 +3469,17 @@ function plantOutcrop(court, materials, random, at, size) {
     alpha: .12
   });
 }
+// Plant the beds and hanging baskets along the arches, scale wall foliage with density and place the trickle over the rocks, flower shelves, two Palm House signs and four botanical plates.
 function gardenBoard(court, at, yaw, size) {
-  const value = court.std("matte");
+  const matteLayer = court.std("matte");
   for (const item of [-1, 1]) {
-    value.box(16.6, .5, .2, {
+    matteLayer.box(16.6, .5, .2, {
       at: [item * (6.9 + 8.3), .25, -11.35],
       color: stoneTrim,
       seg: 1.6,
       foot: .3
     });
-    value.box(16.6, .04, 3, {
+    matteLayer.box(16.6, .04, 3, {
       at: [item * (6.9 + 8.3), .42, -12.85],
       color: barkColor,
       seg: 1.6
@@ -3478,8 +3490,8 @@ function gardenBoard(court, at, yaw, size) {
       seg: 3
     });
     for (let index = 0; index < 13; index++) {
-      const value2 = item * (7.5 + index * 1.28) + size.gauss() * .12;
-      const at2 = [value2, .42, -12 + size.gauss() * .15];
+      const value = item * (7.5 + index * 1.28) + size.gauss() * .12;
+      const at2 = [value, .42, -12 + size.gauss() * .15];
       if (index % 3 === 0) {
         monstera(at, {
           at: at2,
@@ -3493,7 +3505,7 @@ function gardenBoard(court, at, yaw, size) {
       } else {
         if (index % 3 === 1) {
           fernPlant(at, {
-            at: [value2, 1, -12.2],
+            at: [value, 1, -12.2],
             r: 1.1,
             n: 11,
             lift: .85,
@@ -3547,19 +3559,19 @@ function gardenBoard(court, at, yaw, size) {
       }
     }
     for (const [item5, item6, item7] of [[archWidths[1], archWidths[2], 1500], [archWidths[2], naveHalfWidth + .4, 700]]) {
-      const value3 = item6 - item5 - .24;
+      const value2 = item6 - item5 - .24;
       const ratio = item * (item5 + item6) / 2;
-      const minValue = Math.min(value3 / 2, 2.98);
-      const value4 = 6.86 - minValue;
-      const apply = (first, second) => second < value4 || Math.hypot(first, second - value4) < minValue - .62;
-      value.box(value3 + .2, 6.9, .12, {
+      const minValue = Math.min(value2 / 2, 2.98);
+      const value3 = 6.86 - minValue;
+      const apply = (first, second) => second < value3 || Math.hypot(first, second - value3) < minValue - .62;
+      matteLayer.box(value2 + .2, 6.9, .12, {
         at: [ratio, 3.45, naveBackZ - .62],
         color: "#18281d",
         seg: 1.6
       });
       clump(at, {
         at: [ratio, .4, naveBackZ - .52],
-        w: Math.min(value3, 5.3),
+        w: Math.min(value2, 5.3),
         h: 6.4,
         n: Math.round(item7 * (.6 + .4 * court.quality.density)),
         leaf: .36,
@@ -3618,7 +3630,7 @@ function gardenBoard(court, at, yaw, size) {
       creeper(at, [item * item11, 6.92, naveBackZ + .2], [item * item12, 6.92, naveBackZ + .2], {
         step: .33,
         size: .18,
-        len: value7 => .35 + 2.1 * Math.abs(value7 * 2 - 1) ** 3.2,
+        len: value6 => .35 + 2.1 * Math.abs(value6 * 2 - 1) ** 3.2,
         colors: limeGreens,
         bloom: {
           color: item > 0 ? orchidPink : orchidViolet,
@@ -3629,7 +3641,7 @@ function gardenBoard(court, at, yaw, size) {
     creeper(at, [item * (archWidths[0] + .2), galleryY - .2, naveBackZ + .16], [item * (archWidths[1] - .2), galleryY - .2, naveBackZ + .16], {
       step: .33,
       size: .15,
-      len: value7 => .35 + .4 * Math.sin(value7 * 9) ** 2,
+      len: value6 => .35 + .4 * Math.sin(value6 * 9) ** 2,
       colors: leafGreens
     }, size);
     for (const [item13, item14, item15] of [[8.9, 5.55, .4], [11.6, 5.75, .36], [16.3, 5.2, .44], [21.6, 5.5, .4]]) {
@@ -3661,29 +3673,29 @@ function gardenBoard(court, at, yaw, size) {
     colors: ["#1f4a30", "#26543a", "#1c4531"],
     dark: .9
   }, size);
-  value.box(5.3, 2.8, .1, {
+  matteLayer.box(5.3, 2.8, .1, {
     at: [10.2, 1.8, naveBackZ - .42],
     color: "#16261b",
     seg: 1.6
   });
   planterDisplay(court, at, [10.2, .42, -12.75], 0, size);
   for (const item16 of [-1, 1]) {
-    const value5 = item16 * 6.5;
-    const value6 = -12.6;
+    const value4 = item16 * 6.5;
+    const value5 = -12.6;
     court.std("matte").lathe([[.36, 0], [.36, .12], [.2, .22], [.16, .34], [.42, .7], [.52, 1], [.58, 1.04], [.58, 1.12], [.44, 1.12], [.4, .98]], {
-      at: [value5, 0, value6],
+      at: [value4, 0, value5],
       color: "#a9a58f",
       sides: 20,
       foot: .3
     });
     frondPlant(at, {
-      at: [value5, .95, value6],
+      at: [value4, .95, value5],
       h: 1.9,
       n: 12,
       r: .72,
       colors: leafGreens
     }, size);
-    creeper(at, [value5 - .4, 1.08, value6 + .4], [value5 + .4, 1.08, value6 + .4], {
+    creeper(at, [value4 - .4, 1.08, value5 + .4], [value4 + .4, 1.08, value5 + .4], {
       step: .16,
       size: .12,
       len: () => .6,
@@ -3739,50 +3751,51 @@ function addBacklitPanel(court, at, yaw, size, draw, power) {
   }
   layer.end();
 }
+// Frame the planted entrances with Wrenfield Gardens on the negative X side and the Palm House on the positive side, then add the Nightshade banners, café tables and garden props.
 function labelExhibits(court, materials, random) {
-  const value = court.std("matte");
+  const matteLayer = court.std("matte");
   for (const item of [-1, 1]) {
-    const value2 = item * 22.3;
+    const value = item * 22.3;
     for (const [item2, item3] of [[-10.6, -3.6], [3.6, 15.5]]) {
-      value.box(.2, .5, item3 - item2, {
+      matteLayer.box(.2, .5, item3 - item2, {
         at: [item * 20.9, .25, (item2 + item3) / 2],
         color: stoneTrim,
         seg: 1.8,
         foot: .3
       });
-      value.box(2.4, .04, item3 - item2, {
+      matteLayer.box(2.4, .04, item3 - item2, {
         at: [item * 22.1, .42, (item2 + item3) / 2],
         color: barkColor,
         seg: 2
       });
       const rounded = Math.round((item3 - item2) / 1.55);
       for (let index = 0; index < rounded; index++) {
-        const value3 = item2 + .7 + (item3 - item2 - 1.4) * index / Math.max(1, rounded - 1);
-        const at = [value2 + random.gauss() * .25, .42, value3];
-        const value4 = (index * 3 + (item > 0 ? 1 : 0)) % 4;
-        const value5 = random.range(2.5, 3.5);
-        if (value4 === 0) {
+        const value2 = item2 + .7 + (item3 - item2 - 1.4) * index / Math.max(1, rounded - 1);
+        const at = [value + random.gauss() * .25, .42, value2];
+        const value3 = (index * 3 + (item > 0 ? 1 : 0)) % 4;
+        const value4 = random.range(2.5, 3.5);
+        if (value3 === 0) {
           banana(materials, {
             at,
-            h: value5,
+            h: value4,
             n: 8,
             leaf: 1.15,
             colors: leafGreens
           }, random);
         } else {
-          if (value4 === 1) {
+          if (value3 === 1) {
             frondPlant(materials, {
               at,
-              h: value5 * .95,
+              h: value4 * .95,
               n: 10,
               r: .95,
               colors: leafGreens
             }, random);
           } else {
-            if (value4 === 2) {
+            if (value3 === 2) {
               monstera(materials, {
                 at,
-                h: value5 * .85,
+                h: value4 * .85,
                 n: 11,
                 leaf: .95,
                 colors: leafGreens
@@ -3790,7 +3803,7 @@ function labelExhibits(court, materials, random) {
             } else {
               plantPalm(court, materials, {
                 at,
-                h: value5 * 1.1,
+                h: value4 * 1.1,
                 len: 1.9,
                 n: 12,
                 lean: .4
@@ -3800,7 +3813,7 @@ function labelExhibits(court, materials, random) {
         }
         if (index % 2 === 0) {
           fernPlant(materials, {
-            at: [item * 21.35, .9, value3 + .5],
+            at: [item * 21.35, .9, value2 + .5],
             r: 1,
             n: 10,
             lift: .8,
@@ -3825,18 +3838,18 @@ function labelExhibits(court, materials, random) {
       lean: .7,
       yaw: item > 0 ? 3.4 : -.3
     }, random);
-    const value6 = item * (naveHalfWidth - .3);
-    const value7 = court.std("satin");
+    const value5 = item * (naveHalfWidth - .3);
+    const value6 = court.std("satin");
     for (const item4 of [-1.9, 1.9]) {
-      value7.box(.34, 3.7, .34, {
-        at: [value6, 1.85, item4 + 2.5 - 2.5],
+      value6.box(.34, 3.7, .34, {
+        at: [value5, 1.85, item4 + 2.5 - 2.5],
         color: wroughtGreen,
         bevel: .03,
         seg: 1.4
       });
     }
-    archSegment(value7, {
-      at: [value6 - item * .05, 3.5, 0],
+    archSegment(value6, {
+      at: [value5 - item * .05, 3.5, 0],
       ry: -item * Math.PI / 2,
       r: 1.9,
       w: .3,
@@ -3845,7 +3858,7 @@ function labelExhibits(court, materials, random) {
       n: 20
     });
     archSegment(court.std("metal"), {
-      at: [value6 - item * .25, 3.5, 0],
+      at: [value5 - item * .25, 3.5, 0],
       ry: -item * Math.PI / 2,
       r: 1.75,
       w: .05,
@@ -3854,33 +3867,33 @@ function labelExhibits(court, materials, random) {
       n: 20
     });
     for (const item5 of [-.87, .87]) {
-      value7.box(.08, 3.2, .1, {
-        at: [value6, 1.6, item5 * 1.94],
+      value6.box(.08, 3.2, .1, {
+        at: [value5, 1.6, item5 * 1.94],
         color: wroughtGreen
       });
-      value7.box(.08, .9, 1.6, {
-        at: [value6, .45, item5],
+      value6.box(.08, .9, 1.6, {
+        at: [value5, .45, item5],
         color: "#235643",
         seg: 1
       });
-      value7.box(.08, .12, 1.6, {
-        at: [value6, 3.2, item5],
+      value6.box(.08, .12, 1.6, {
+        at: [value5, 3.2, item5],
         color: wroughtGreen
       });
       court.std("metal").sphere(.05, {
-        at: [value6 - item * .08, 1.15, item5 * .22],
+        at: [value5 - item * .08, 1.15, item5 * .22],
         color: polishedBrass,
         sides: 8
       });
     }
-    value7.box(.09, 3.2, .14, {
-      at: [value6, 1.6, 0],
+    value6.box(.09, 3.2, .14, {
+      at: [value5, 1.6, 0],
       color: wroughtGreen
     });
-    creeper(materials, [value6 - item * .2, 5.3, -1.7], [value6 - item * .2, 5.3, 1.7], {
+    creeper(materials, [value5 - item * .2, 5.3, -1.7], [value5 - item * .2, 5.3, 1.7], {
       step: .3,
       size: .18,
-      len: value13 => .4 + 1.6 * Math.abs(value13 * 2 - 1) ** 2,
+      len: value12 => .4 + 1.6 * Math.abs(value12 * 2 - 1) ** 2,
       colors: limeGreens,
       bloom: {
         color: item > 0 ? orchidViolet : orchidPink,
@@ -3888,7 +3901,7 @@ function labelExhibits(court, materials, random) {
       }
     }, random);
     addSign(court, {
-      at: [value6 - item * .34, 4.35, 0],
+      at: [value5 - item * .34, 4.35, 0],
       ry: -item * Math.PI / 2,
       size: [3.3, .8],
       kind: "board",
@@ -3908,10 +3921,10 @@ function labelExhibits(court, materials, random) {
     team: 1
   });
   for (const item6 of [-1, 1]) {
-    const value8 = item6 * 19.9;
-    const value9 = 9.6;
+    const value7 = item6 * 19.9;
+    const value8 = 9.6;
     addSign(court, {
-      at: [value8, 4.3, value9],
+      at: [value7, 4.3, value8],
       ry: -item6 * Math.PI / 2,
       size: [1.7, 3.4],
       kind: "cloth",
@@ -3920,21 +3933,21 @@ function labelExhibits(court, materials, random) {
     });
     for (const item7 of [-1.02, 1.02]) {
       court.std("satin").cyl(.16, .12, .12, {
-        at: [value8, 0, value9 + item7],
+        at: [value7, 0, value8 + item7],
         color: wroughtGreen,
         sides: 10
       });
-      court.std("satin").pipe([value8, 0, value9 + item7], [value8, 6.15, value9 + item7], .035, {
+      court.std("satin").pipe([value7, 0, value8 + item7], [value7, 6.15, value8 + item7], .035, {
         color: wroughtGreen,
         sides: 8
       });
       court.std("metal").sphere(.07, {
-        at: [value8, 6.2, value9 + item7],
+        at: [value7, 6.2, value8 + item7],
         color: polishedBrass,
         sides: 8
       });
     }
-    court.std("metal").pipe([value8, 6.03, value9 - 1.02], [value8, 6.03, value9 + 1.02], .026, {
+    court.std("metal").pipe([value7, 6.03, value8 - 1.02], [value7, 6.03, value8 + 1.02], .026, {
       color: agedBrass,
       sides: 7
     });
@@ -3993,11 +4006,11 @@ function labelExhibits(court, materials, random) {
         leaf: .2
       });
       for (let index2 = 0; index2 < 9; index2++) {
-        const value10 = index2 * 2.4;
-        const value11 = 1.2 + index2 * .07;
-        const value12 = Math.sqrt(Math.max(.05, 1 - ((value11 - 1.5) / .48) ** 2)) * .54;
+        const value9 = index2 * 2.4;
+        const value10 = 1.2 + index2 * .07;
+        const value11 = Math.sqrt(Math.max(.05, 1 - ((value10 - 1.5) / .48) ** 2)) * .54;
         materials.bloom.sphere(.055, {
-          at: [at3[0] + Math.cos(value10) * value12, value11, at3[2] + Math.sin(value10) * value12],
+          at: [at3[0] + Math.cos(value9) * value11, value10, at3[2] + Math.sin(value9) * value11],
           color: "#f0a030",
           sides: 6,
           sway: .4
@@ -4097,54 +4110,55 @@ function labelExhibits(court, materials, random) {
       lean: .4
     }, random);
   }
-  value.box(46, .4, .2, {
+  matteLayer.box(46, .4, .2, {
     at: [0, .2, 20.1],
     color: scaleColor(stoneTrim, .9),
     seg: 4
   });
 }
+// Stretch transparent netting 5 cm outside the rear and two end boundaries and alternate between two timed contact slots, capping each ripple's force at 0.9.
 function addGardenNetting(court) {
-  const value = courtDimensions.boundX + .05;
-  const value2 = courtDimensions.boundZ + .05;
-  const fenceH = courtDimensions.fenceH;
-  const values = [];
-  const items = [];
-  const items2 = [];
-  const items3 = [];
-  const apply = (x, y, z, w) => {
+  const fenceHalfLength = courtDimensions.boundX + .05;
+  const fenceHalfWidth = courtDimensions.boundZ + .05;
+  const fenceHeight = courtDimensions.fenceH;
+  const positions = [];
+  const uvs = [];
+  const normals = [];
+  const indices = [];
+  const appendPanel = (x, y, z, w) => {
     const distance = Math.hypot(y[0] - x[0], y[2] - x[2]);
     const rounded = Math.round(distance / .7);
-    const value4 = 6;
-    const ratio = values.length / 3;
-    for (let index = 0; index <= value4; index++) {
+    const value = 6;
+    const ratio = positions.length / 3;
+    for (let index = 0; index <= value; index++) {
       for (let index2 = 0; index2 <= rounded; index2++) {
         const ratio2 = index2 / rounded;
-        const value5 = z + (fenceH - .1 - z) * index / value4;
-        values.push(x[0] + (y[0] - x[0]) * ratio2, value5, x[2] + (y[2] - x[2]) * ratio2);
-        items.push(distance * ratio2, value5);
-        items2.push(...w);
+        const value2 = z + (fenceHeight - .1 - z) * index / value;
+        positions.push(x[0] + (y[0] - x[0]) * ratio2, value2, x[2] + (y[2] - x[2]) * ratio2);
+        uvs.push(distance * ratio2, value2);
+        normals.push(...w);
       }
     }
-    for (let index3 = 0; index3 < value4; index3++) {
+    for (let index3 = 0; index3 < value; index3++) {
       for (let index4 = 0; index4 < rounded; index4++) {
-        const value6 = ratio + index4 + index3 * (rounded + 1);
-        items3.push(value6, value6 + 1, value6 + rounded + 2, value6, value6 + rounded + 2, value6 + rounded + 1);
+        const value3 = ratio + index4 + index3 * (rounded + 1);
+        indices.push(value3, value3 + 1, value3 + rounded + 2, value3, value3 + rounded + 2, value3 + rounded + 1);
       }
     }
   };
-  apply([-value, 0, -value2], [value, 0, -value2], .5, [0, 0, 1]);
-  apply([value, 0, -value2], [value, 0, value2], .5, [-1, 0, 0]);
-  apply([-value, 0, value2], [-value, 0, -value2], .5, [1, 0, 0]);
-  const bufferGeometry = new BufferGeometry();
-  bufferGeometry.setAttribute("position", new Float32BufferAttribute(values, 3));
-  bufferGeometry.setAttribute("normal", new Float32BufferAttribute(items2, 3));
-  bufferGeometry.setAttribute("uv", new Float32BufferAttribute(items, 2));
-  bufferGeometry.setIndex(items3);
-  const value3 = [new Vector4(0, 0, 0, -100), new Vector4(0, 0, 0, -100)];
-  const uForce = {
+  appendPanel([-fenceHalfLength, 0, -fenceHalfWidth], [fenceHalfLength, 0, -fenceHalfWidth], .5, [0, 0, 1]);
+  appendPanel([fenceHalfLength, 0, -fenceHalfWidth], [fenceHalfLength, 0, fenceHalfWidth], .5, [-1, 0, 0]);
+  appendPanel([-fenceHalfLength, 0, fenceHalfWidth], [-fenceHalfLength, 0, -fenceHalfWidth], .5, [1, 0, 0]);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  const hitPositionsAndTimes = [new Vector4(0, 0, 0, -100), new Vector4(0, 0, 0, -100)];
+  const forceUniform = {
     value: new Vector2(0, 0)
   };
-  const shaderMaterial = new ShaderMaterial({
+  const netMaterial = new ShaderMaterial({
     name: "gh-netting",
     transparent: true,
     depthWrite: false,
@@ -4154,9 +4168,9 @@ function addGardenNetting(court) {
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uLightsColor: sharedSceneUniforms.uLightsColor,
       uHit: {
-        value: value3
+        value: hitPositionsAndTimes
       },
-      uForce,
+      uForce: forceUniform,
       uBrass: {
         value: newColor("#d9c48a")
       }
@@ -4180,21 +4194,21 @@ function addGardenNetting(court) {
         gl_FragColor = vec4( col, a );
       }`
   });
-  const mesh = new Mesh(bufferGeometry, shaderMaterial);
-  mesh.name = "netting";
-  mesh.renderOrder = 7;
-  court.add(mesh, {
+  const netMesh = new Mesh(geometry, netMaterial);
+  netMesh.name = "netting";
+  netMesh.renderOrder = 7;
+  court.add(netMesh, {
     reflect: false
   });
-  let result = 0;
+  let nextHitSlot = 0;
   court.on("fence", point => {
-    value3[result].set(point.x, point.y, point.z, sharedSceneUniforms.uTime.value);
-    if (result) {
-      uForce.value.y = Math.min(.9, .25 + point.v * .05);
+    hitPositionsAndTimes[nextHitSlot].set(point.x, point.y, point.z, sharedSceneUniforms.uTime.value);
+    if (nextHitSlot) {
+      forceUniform.value.y = Math.min(.9, .25 + point.v * .05);
     } else {
-      uForce.value.x = Math.min(.9, .25 + point.v * .05);
+      forceUniform.value.x = Math.min(.9, .25 + point.v * .05);
     }
-    result = 1 - result;
+    nextHitSlot = 1 - nextHitSlot;
   });
 }
 function addNetPost(court, at, height) {
@@ -4916,6 +4930,7 @@ const lightShafts = [{
   w: 1.8
 }];
 const gardenHaze = [[-14, 3.4, -12.9, 22, 6, .12], [14, 3.4, -13, 24, 6, .1], [0, 2.6, -16.8, 15, 5, .1], [0, 6.5, -26, 20, 9, .2], [-20.5, 3.5, 1, 10, 7, .14], [20.8, 3.5, 1, 10, 7, .12]];
+// Build Glasshouse with seed 605 and landmark [0, 6.2, -20], sharing the shutter and glow transitions across materials and routing scores, highlights and wins to the garden effects.
 const buildGlasshouse = context => {
   const uniforms = plantUniforms();
   return buildCourtFromSpec(context, {
@@ -5020,25 +5035,25 @@ const buildGlasshouse = context => {
       }
     },
     crowd: gardenCrowd,
-    build(state) {
-      const value = gardenMaterials(state, uniforms);
-      buildConservatory(state, value, pondLayout);
-      paintGardenPanorama(state);
-      plantRotunda(state, value, state.rng);
-      gardenBoard(state, value, uniforms, state.rng);
-      labelExhibits(state, value, state.rng);
-      gardenBenches(state);
-      addGardenBorder(state, value);
-      addGalleryLights(state);
-      const value2 = fillPond(state, uniforms, pondLayout);
-      const values = Array.from({
+    build(court) {
+      const layers = gardenMaterials(court, uniforms);
+      buildConservatory(court, layers, pondLayout);
+      paintGardenPanorama(court);
+      plantRotunda(court, layers, court.rng);
+      gardenBoard(court, layers, uniforms, court.rng);
+      labelExhibits(court, layers, court.rng);
+      gardenBenches(court);
+      addGardenBorder(court, layers);
+      addGalleryLights(court);
+      const pond = fillPond(court, uniforms, pondLayout);
+      const stairRailPoints = Array.from({
         length: spiralStairs.steps
       }, (first, second) => {
-        const value6 = spiralPoint(second);
-        return radialPoint(spiralStairs.r1 + .02, value6.a + spiralStairs.turn / 2, value6.y + 1.045);
+        const value = spiralPoint(second);
+        return radialPoint(spiralStairs.r1 + .02, value.a + spiralStairs.turn / 2, value.y + 1.045);
       });
       for (const [item, item2] of [[0, treadCount], [treadCount + 2, spiralStairs.steps - 1]]) {
-        addLightStrip(state, smoothPath(values.slice(item, item2 + 1), (item2 - item) * 2), {
+        addLightStrip(court, smoothPath(stairRailPoints.slice(item, item2 + 1), (item2 - item) * 2), {
           color: "#d8b060",
           r: .02,
           intensity: .35,
@@ -5046,23 +5061,23 @@ const buildGlasshouse = context => {
           team: 1
         });
       }
-      addShafts(state, uniforms, lightShafts);
-      const value3 = addButterflies(state, uniforms, butterflyZones, ["#e8903a", "#f0b04a", "#5aa8d8", "#e58fb8", "#f3e4c8", "#9a6ad8", "#e8903a"]);
+      addShafts(court, uniforms, lightShafts);
+      const butterflies = addButterflies(court, uniforms, butterflyZones, ["#e8903a", "#f0b04a", "#5aa8d8", "#e58fb8", "#f3e4c8", "#9a6ad8", "#e8903a"]);
       for (const [item3, item4, item5, item6, item7, alpha] of gardenHaze) {
-        addHaze(state, {
+        addHaze(court, {
           at: [item3, item4, item5],
           size: [item6, item7],
           color: "#dde3c6",
           alpha
         });
       }
-      addParticles(state, {
+      addParticles(court, {
         kind: "dust",
         count: 260,
         color: "#ffe2a0",
         color2: "#f4f2d0"
       });
-      const value4 = addBurst(state, {
+      const confetti = addBurst(court, {
         kind: "confetti",
         from: [[-11, 6.4, -8, 7, 3], [11, 6.4, -8, 7, 3], [0, 6.8, -9, 8, 3]],
         colors: ["#f0a3c8", "#fbeef2", "#d957a0", "#b48ae0"],
@@ -5072,63 +5087,63 @@ const buildGlasshouse = context => {
         spread: .5,
         life: 7
       });
-      const value5 = addGardenMist(state, [-18.4, -15.6, -11.8, -8.8, 8.8, 11.8, 15.6, 18.4].map(item8 => [item8, 6, naveBackZ + .5]));
-      let result = 0;
-      let result2 = 0;
-      let enabled = false;
-      let result3 = 0;
-      let result4 = 0;
-      let result5 = -1;
-      state.onFrame(value6 => {
-        if (result5 < 0 || result5 > value6.time + 40) {
-          result5 = value6.time + 15;
+      const mist = addGardenMist(court, [-18.4, -15.6, -11.8, -8.8, 8.8, 11.8, 15.6, 18.4].map(item8 => [item8, 6, naveBackZ + .5]));
+      let shutterProgress = 0;
+      let bioluminescence = 0;
+      let wasPastGlowThreshold = false;
+      let rayImpulse = 0;
+      let smoothedRayBoost = 0;
+      let nextMistTime = -1;
+      court.onFrame(value => {
+        if (nextMistTime < 0 || nextMistTime > value.time + 40) {
+          nextMistTime = value.time + 15;
         } else {
-          if (value6.time > result5) {
-            value5.run(.7);
-            result5 = value6.time + 34;
+          if (value.time > nextMistTime) {
+            mist.run(.7);
+            nextMistTime = value.time + 34;
           }
         }
-        result = value6.lightsOut > .5 ? Math.min(1, result + value6.dt * .95) : Math.max(0, result - value6.dt * .8);
-        uniforms.shut.value = result * result * (3 - 2 * result);
-        const matches = result > .55;
-        result2 += ((matches ? 1 : 0) - result2) * (1 - Math.exp(-value6.dt * (matches ? 1.6 : 5)));
-        uniforms.bio.value = result2;
-        if (matches && !enabled) {
-          addFoliageWave(uniforms, rotundaCenter[0], rotundaCenter[2], value6.time, 1);
+        shutterProgress = value.lightsOut > .5 ? Math.min(1, shutterProgress + value.dt * .95) : Math.max(0, shutterProgress - value.dt * .8);
+        uniforms.shut.value = shutterProgress * shutterProgress * (3 - 2 * shutterProgress);
+        const matches = shutterProgress > .55;
+        bioluminescence += ((matches ? 1 : 0) - bioluminescence) * (1 - Math.exp(-value.dt * (matches ? 1.6 : 5)));
+        uniforms.bio.value = bioluminescence;
+        if (matches && !wasPastGlowThreshold) {
+          addFoliageWave(uniforms, rotundaCenter[0], rotundaCenter[2], value.time, 1);
         }
-        enabled = matches;
-        result3 *= Math.exp(-value6.dt * .8);
-        result4 += (result3 - result4) * (1 - Math.exp(-value6.dt * 5));
-        uniforms.ray.value = (1 + .12 * Math.sin(value6.time * .23)) * (1 + .25 * value6.hype) + result4 * (1 - result);
+        wasPastGlowThreshold = matches;
+        rayImpulse *= Math.exp(-value.dt * .8);
+        smoothedRayBoost += (rayImpulse - smoothedRayBoost) * (1 - Math.exp(-value.dt * 5));
+        uniforms.ray.value = (1 + .12 * Math.sin(value.time * .23)) * (1 + .25 * value.hype) + smoothedRayBoost * (1 - shutterProgress);
       });
-      const apply = (x, y, z) => {
-        value3.scatter(x, y, z);
+      const triggerGardenImpact = (x, y, z) => {
+        butterflies.scatter(x, y, z);
         addFoliageWave(uniforms, x, y, sharedSceneUniforms.uTime.value, z);
-        value2.drop(x * .25, rotundaCenter[2] + pondLayout.r1 - 1, z);
+        pond.drop(x * .25, rotundaCenter[2] + pondLayout.r1 - 1, z);
       };
-      state.on(["dunk", "oop", "poster"], point => {
-        apply(point.x, point.z, 1);
-        value4.fire(.45);
+      court.on(["dunk", "oop", "poster"], point => {
+        triggerGardenImpact(point.x, point.z, 1);
+        confetti.fire(.45);
       });
-      state.on(["block", "ankles"], point => apply(point.x, point.z, .6));
-      state.on("score", value6 => {
-        value5.run(.9, Math.sign(value6.x));
-        result3 = Math.max(result3, .35);
+      court.on(["block", "ankles"], point => triggerGardenImpact(point.x, point.z, .6));
+      court.on("score", value => {
+        mist.run(.9, Math.sign(value.x));
+        rayImpulse = Math.max(rayImpulse, .35);
       });
-      state.on("lightsOut", () => {
-        value3.scatter(rotundaCenter[0], rotundaCenter[2], 1);
-        value2.drop(rotundaCenter[0] + 1, rotundaCenter[2] + pondLayout.r1 - 1.2, 1);
+      court.on("lightsOut", () => {
+        butterflies.scatter(rotundaCenter[0], rotundaCenter[2], 1);
+        pond.drop(rotundaCenter[0] + 1, rotundaCenter[2] + pondLayout.r1 - 1.2, 1);
       });
-      state.on("lightsOn", () => {
-        result3 = .9;
-        value5.run(1);
-        value3.scatter(rotundaCenter[0], rotundaCenter[2], .8);
+      court.on("lightsOn", () => {
+        rayImpulse = .9;
+        mist.run(1);
+        butterflies.scatter(rotundaCenter[0], rotundaCenter[2], .8);
       });
-      state.on("win", () => {
-        apply(0, 0, 1);
-        value4.fire(1);
-        value5.run(1.2);
-        result3 = .8;
+      court.on("win", () => {
+        triggerGardenImpact(0, 0, 1);
+        confetti.fire(1);
+        mist.run(1.2);
+        rayImpulse = .8;
       });
     }
   });

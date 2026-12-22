@@ -43,22 +43,22 @@ class CityRenderer {
     this.w = value4 * value7;
     this.h = value5 * value7;
     this.left = left;
-    for (const item29 of [this.base, this.top]) {
-      item29.width = Math.round(this.w);
-      item29.height = Math.round(this.h);
+    for (const item28 of [this.base, this.top]) {
+      item28.width = Math.round(this.w);
+      item28.height = Math.round(this.h);
     }
     this.draw();
   }
   ignite(first, second) {
     const value4 = this.calm ? [[0, 0], [260, .5], [520, 1]] : [[0, 0], [90, .55], [170, 0], [420, .85], [500, .12], [640, .3], [760, 1]];
     this.power[first] = 0;
-    for (const [item29, item30] of value4) {
+    for (const [item28, item29] of value4) {
       setTimeout(() => {
         if (this.alive) {
-          this.power[first] = item30;
+          this.power[first] = item29;
           this.draw();
         }
-      }, item29);
+      }, item28);
     }
     setTimeout(() => {
       if (this.alive) {
@@ -77,10 +77,10 @@ class CityRenderer {
         }
         const ratio = hashText(`${index17},${index16}`) % 1e3 / 1e3;
         const ratio2 = hashText(`${index16}:${index17}`) % 1e3 / 1e3;
-        const values2 = items.map(item29 => ({
-          d: item29,
-          k: Math.hypot((value4 - blockPositions[item29].x) * .62, value5 - blockPositions[item29].y),
-          dx: blockPositions[item29].x - value4
+        const values2 = items.map(item28 => ({
+          d: item28,
+          k: Math.hypot((value4 - blockPositions[item28].x) * .62, value5 - blockPositions[item28].y),
+          dx: blockPositions[item28].x - value4
         })).sort((left, right) => left.k - right.k);
         const value6 = values2[0].d;
         if (values2[0].k < 44 || this.sea(value4, value5) > 0) {
@@ -102,9 +102,9 @@ class CityRenderer {
           continue;
         }
         const value7 = value6 === "crown" || value6 === "nineclouds" ? Math.max(.28, 1 - values2[0].k / 260) : 1;
-        const minValue2 = Math.min(...items.map(item29 => {
-          const value9 = value5 - (blockPositions[item29].y - (raisedBlocks[item29] ?? 0));
-          if (value9 > 0 && Math.abs(value4 - blockPositions[item29].x) < 88) {
+        const minValue2 = Math.min(...items.map(item28 => {
+          const value9 = value5 - (blockPositions[item28].y - (raisedBlocks[item28] ?? 0));
+          if (value9 > 0 && Math.abs(value4 - blockPositions[item28].x) < 88) {
             return value9 - 34;
           }
           return 999;
@@ -147,7 +147,7 @@ class CityRenderer {
         continue;
       }
       const point = blockPositions[court.id];
-      const value6 = hexChannels(mixMapColor(streetOrange, court.palette.a, .3).replace(/^rgb\((\d+),(\d+),(\d+)\)$/, (x, y, z, w) => `#${[y, z, w].map(item29 => Number(item29).toString(16).padStart(2, "0")).join("")}`));
+      const value6 = hexChannels(mixMapColor(streetOrange, court.palette.a, .3).replace(/^rgb\((\d+),(\d+),(\d+)\)$/, (x, y, z, w) => `#${[y, z, w].map(item28 => Number(item28).toString(16).padStart(2, "0")).join("")}`));
       drawing.save();
       drawing.translate(point.x, point.y);
       drawing.scale(1, .56);
@@ -245,13 +245,13 @@ class CityRenderer {
     apply3(mixMapColor("#0b0a12", value9, .42 * value4 * value10), mixMapColor("#0e0c16", value9, .24 * value4 * value10), mixMapColor("#100e1a", value9, .34 * value4 * value10));
     let result2 = .055;
     let result3 = .03;
-    for (const item29 of second.near) {
-      const value11 = this.power[item29.d];
+    for (const item28 of second.near) {
+      const value11 = this.power[item28.d];
       if (!value11) {
         continue;
       }
-      const value12 = value11 * Math.max(0, 1 - item29.k / 270) ** 1.5;
-      if (item29.dx < 0) {
+      const value12 = value11 * Math.max(0, 1 - item28.k / 270) ** 1.5;
+      if (item28.dx < 0) {
         result2 += value12;
         result3 += value12 * .25;
       } else {
@@ -369,11 +369,11 @@ class CityRenderer {
     drawing.moveTo(...apply3(0, -value6 + .12));
     drawing.lineTo(...apply3(0, value6 - .12));
     drawing.stroke();
-    for (const item29 of [-1, 1]) {
+    for (const item28 of [-1, 1]) {
       drawing.beginPath();
       for (let index16 = 0; index16 <= 8; index16++) {
         const value14 = -Math.PI / 2 + index16 / 8 * Math.PI;
-        const value15 = apply3(item29 * (value5 - .12) - item29 * Math.cos(value14) * .62, Math.sin(value14) * .6);
+        const value15 = apply3(item28 * (value5 - .12) - item28 * Math.cos(value14) * .62, Math.sin(value14) * .6);
         if (index16) {
           drawing.lineTo(...value15);
         } else {
@@ -382,8 +382,8 @@ class CityRenderer {
       }
       drawing.stroke();
     }
-    for (const [item30, item31] of [[-value5, -value6], [value5, -value6], [value5, value6], [-value5, value6]]) {
-      const [value16, value17] = apply3(item30, item31);
+    for (const [item29, item30] of [[-value5, -value6], [value5, -value6], [value5, value6], [-value5, value6]]) {
+      const [value16, value17] = apply3(item29, item30);
       drawing.strokeStyle = value4 > .05 ? "#caa27a" : "rgba(150,150,205,0.4)";
       drawing.lineWidth = 1.5;
       drawing.beginPath();
@@ -490,11 +490,11 @@ class CityRenderer {
     drawing.setTransform(1, 0, 0, 1, 0, 0);
     drawing.clearRect(0, 0, this.w, this.h);
     drawing.setTransform(value4, 0, 0, value4, this.left * value4, 0);
-    connections.forEach(([item29, item30], index18) => {
-      if (this.power[item29] < 1 || this.power[item30] < 1) {
+    connections.forEach(([item28, item29], index18) => {
+      if (this.power[item28] < 1 || this.power[item29] < 1) {
         return;
       }
-      const point = this.wire(null, item29, item30, (value5 * .32 + index18 * .37) % 1);
+      const point = this.wire(null, item28, item29, (value5 * .32 + index18 * .37) % 1);
       drawing.fillStyle = "#fff6e4";
       drawing.shadowColor = streetOrange;
       drawing.shadowBlur = 10 * value4;

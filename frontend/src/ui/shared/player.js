@@ -7,7 +7,7 @@ import { jsx } from 'preact/jsx-runtime'
 import { classNames, cssVariables } from './styles.js'
 import { RatingBars } from './athletes.js'
 import { perks } from '../../catalog/roster.js'
-import { FittedMenuText } from '../loading.js'
+import { FittedMenuText } from './fitted.js'
 
 const trickName = id => tricks.find(record => record.id === id)?.name ?? "";
 const dunkName = id => dunks.find(record => record.id === id)?.name ?? "";

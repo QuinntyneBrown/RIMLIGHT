@@ -10,7 +10,7 @@ import { MenuFocusLayer } from '../../ui/navigation/focus.js'
 import { SwatchRow, TextRow, VariantRow } from './controls.js'
 import { secondaryAccessories } from '../../catalog/validation.js'
 import { fabricColors } from './draft/colors.js'
-import { iconsHelper1 } from '../../ui/icons.js'
+import { MenuIcon } from '../../ui/shared/icons.js'
 
 function AccessoryRow(props) {
   const values = [null, ...props.items];
@@ -112,7 +112,7 @@ function AccessoryEditor(props) {
         children: jsx(MenuButton, {
           id: "done",
           onClick: props.onClose,
-          children: [jsx(iconsHelper1, {
+          children: [jsx(MenuIcon, {
             n: "check"
           }), "That will do"]
         })

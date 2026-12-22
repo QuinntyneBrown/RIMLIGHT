@@ -1,6 +1,6 @@
 // City map, challenge, recruitment and ending. See issues 107, 108.
 
-import { MenuFocusLayer, focusHelper11, useGameApp, useGameUiContext } from '../../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage } from '../../../ui/navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { blockOpen, blockRules, blockTier, blockTiers, isLit, suggestedBlock } from './tiers.js'
 import { jsx } from 'preact/jsx-runtime'
@@ -12,7 +12,7 @@ import { Fragment } from 'preact'
 import { classNames, cssVariables } from '../../../ui/shared/styles.js'
 import { blockPositions, buildingLift } from './layout.js'
 import { MenuSlab } from '../../../ui/shared/slab.js'
-import { FittedMenuText } from '../../../ui/loading.js'
+import { FittedMenuText } from '../../../ui/shared/fitted.js'
 import { AthletePortrait } from '../../../ui/shared/athletes.js'
 import { difficultyNames } from '../../../catalog/rules.js'
 import { ConfirmDialog } from '../../../ui/shared/confirmation.js'
@@ -31,7 +31,7 @@ function CityMap() {
   const [court, setValue] = useState(flow.circuitCourt ?? (circuit ? suggestedBlock(circuit) : "deepend"));
   const [value, setValue2] = useState(false);
   const [value2, setValue3] = useState(flow.say);
-  focusHelper11("none");
+  useMenuStage("none");
   useEffect(() => {
     flow.lit = null;
     flow.say = null;

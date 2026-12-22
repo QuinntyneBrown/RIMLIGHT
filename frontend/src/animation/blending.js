@@ -1,8 +1,9 @@
 // Athlete animation — blending. See issues 071.
 
 import { armChannels, blendYaw, dampingFactor, decaySpring, elbowBend, hipX, hipY, hipZ, leftArm, leftLeg, lookWeight, mirrorChannels, mirrorPose, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisPitch, pelvisRoll, pelvisYaw, poseSize, rightArm, sampleKeyframes, shoulderPitch, shoulderSpread, shoulderTwist, spinePitch, spineRoll, toRadians, wristRoll } from '../motion/decoder.js'
-import { styleHelper18, styleHelper8 } from './style.js'
-import { armOffsets, channelAccelerationLimits, channelResponse, excessRotations, fullRotations, hardFallSpeed, landingDuration, pelvisAngles, unwindShoulder, wrapDegrees } from './parameters.js'
+import { addBreathing } from './rest.js'
+import { armOffsets, channelAccelerationLimits, channelResponse, excessRotations, fullRotations, hardFallSpeed, landingDuration, parametersWrapDegrees, pelvisAngles, unwindShoulder } from './parameters.js'
+import { addRecordedSway } from './idle.js'
 import { athleteActions, gravityMetersPerSecondSquared } from '../catalog/rules.js'
 import { approachWeight } from './locomotion.js'
 
@@ -45,7 +46,7 @@ function blendAction(animator, move, time, strikeTime, mirror, variation, change
   animator.landed = changed ? 0 : animator.landed + ((animator.flown && animator.feet.mode !== "air" ? 1 : 0) - animator.landed) * dampingFactor(9, dt);
   variation.shape(raw, time, move, animator.leads, (.4 + .6 * motionSmoothstep(0, .16, time)) * (1 - .7 * animator.landed));
   const value9 = animator.poses !== 0 && !move.take && move.passing === undefined ? move.live ?? .6 : 0;
-  styleHelper18(raw, animator.m, animator.style, move.live ?? .6, value9 > 0 ? .2 : 1);
+  addBreathing(raw, animator.m, animator.style, move.live ?? .6, value9 > 0 ? .2 : 1);
   const mask = move.clip.mask;
   const value10 = animator.m.gait * (move.onTheRun ?? 0);
   const value11 = (move.out === undefined ? 1 : 1 - motionSmoothstep(move.out, move.clip.dur, time)) * (move.into ? motionSmoothstep(0, move.into, time) : 1);
@@ -79,7 +80,7 @@ function blendAction(animator, move, time, strikeTime, mirror, variation, change
     goal[index21] += index21 === pelvisYaw && target[index21] > -180 && target[index21] < 180 ? blendYaw(target[index21] - goal[index21], result2) : (target[index21] - goal[index21]) * result2;
   }
   if (value9 > 0) {
-    styleHelper8(goal, animator.m, animator.style, value9 * value11, animator.poses < 0 ? -1 : 1);
+    addRecordedSway(goal, animator.m, animator.style, value9 * value11, animator.poses < 0 ? -1 : 1);
   }
 }
 function applyActionMask(animator, move, time, mirror, mask, weight) {
@@ -129,7 +130,7 @@ function unwindTurns(animator, dt) {
     if (index16 < leftArm || index16 >= leftLeg) {
       off[index16] = shown[index16] + shownV[index16] * dt - goal[index16];
       if (index16 === pelvisYaw) {
-        off[index16] = wrapDegrees(off[index16]);
+        off[index16] = parametersWrapDegrees(off[index16]);
       }
     }
   }
@@ -224,11 +225,11 @@ function settlePose(animator, fresh, transition, free, dt) {
   if (!transition && animator.joining && value6) {
     for (let index17 = 0; index17 < poseSize; index17++) {
       const value7 = channelResponse[index17] * omega * answer[index17] * Math.E;
-      offV[index17] = motionClamp(offV[index17] - wrapDegrees(goal[index17] - aimed[index17]) * value6, -value7, value7);
+      offV[index17] = motionClamp(offV[index17] - parametersWrapDegrees(goal[index17] - aimed[index17]) * value6, -value7, value7);
     }
     animator.joining = false;
   }
-  const value8 = wrapDegrees(goal[pelvisYaw] - aimed[pelvisYaw]) * value6;
+  const value8 = parametersWrapDegrees(goal[pelvisYaw] - aimed[pelvisYaw]) * value6;
   const value9 = off[pelvisYaw] * value8 < 0 ? motionLerp(1, .3, motionSmoothstep(250, 700, Math.abs(value8))) : 1;
   aimed.set(goal);
   for (let index18 = 0; index18 < poseSize; index18++) {
@@ -252,7 +253,7 @@ function settlePose(animator, fresh, transition, free, dt) {
   }
   if (value6) {
     for (const pelvisAngle2 of pelvisAngles) {
-      shownV[pelvisAngle2] = wrapDegrees(shownV[pelvisAngle2] / value6) * value6;
+      shownV[pelvisAngle2] = parametersWrapDegrees(shownV[pelvisAngle2] / value6) * value6;
     }
   }
 }

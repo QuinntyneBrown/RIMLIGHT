@@ -1,13 +1,13 @@
 // Draft order, duplicate guards, auto-fill and team comparison. See issues 099.
 
 import { rivalries } from '../../ui/hud/rivalries.js'
-import { MenuFocusLayer, focusHelper10, focusHelper11, menuFocus, useGameUiContext } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, menuFocus, useGameUiContext, useInputChanges, useMenuStage } from '../../ui/navigation/focus.js'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { featuredRosterIndex, seatsPerSide } from './limits.js'
 import { teamLabels } from '../../presentation/teams.js'
 import { jsx } from 'preact/jsx-runtime'
 import { classNames, cssVariables } from '../../ui/shared/styles.js'
-import { getDeviceIconName, iconsHelper1 } from '../../ui/icons.js'
+import { MenuIcon, getDeviceIconName } from '../../ui/shared/icons.js'
 import { InputGlyph } from '../../ui/shared/controls.js'
 
 // Retain the court images requested on the first side selection mount so later visits skip that preload.
@@ -55,7 +55,7 @@ function TeamSelection() {
     nav: navigation,
     flow: menuFlow
   } = useGameUiContext();
-  focusHelper10();
+  useInputChanges();
   const [previewPair] = useState(() => {
     const value = chooseMatchup(app);
     matchupCache = null;
@@ -230,7 +230,7 @@ function TeamSelection() {
     return true;
   };
   const isSideOccupied = value => connectedDevices.some(record => getSeat(record.id).side === value);
-  focusHelper11("select", {
+  useMenuStage("select", {
     hot: [previewPair[0]],
     cold: [previewPair[1]],
     focus: isSideOccupied(-1) === isSideOccupied(1) ? null : isSideOccupied(-1) ? previewPair[0] : previewPair[1],
@@ -248,7 +248,7 @@ function TeamSelection() {
         "--x": seat.side,
         "--y": seat.side === 0 ? benchRowOffset + length : length
       }),
-      children: [jsx(iconsHelper1, {
+      children: [jsx(MenuIcon, {
         n: getDeviceIconName(dev.kind)
       }), jsx("b", {
         children: [value2, jsx("small", {
@@ -256,7 +256,7 @@ function TeamSelection() {
         })]
       }), seat.ready ? jsx("span", {
         class: "sides-ok",
-        children: jsx(iconsHelper1, {
+        children: jsx(MenuIcon, {
           n: "check"
         })
       }) : jsx("span", {

@@ -1,6 +1,6 @@
 // HUD elements, team score and marker positions. See issues 092.
 
-import { iconsHelper5, iconsHelper6 } from '../icons.js'
+import { htmlElement, svgElement } from '../shared/elements.js'
 import { ClassFlag, StyleProperty, TextSlot, Visibility } from './dom.js'
 import { VoltageTube } from './tube.js'
 import { fitLabel } from './typography.js'
@@ -33,10 +33,10 @@ class RollingDigit {
   strip;
   n = 0;
   constructor(value4) {
-    this.node = iconsHelper5("sb-digit", value4);
-    this.strip = iconsHelper5("sb-strip", this.node);
+    this.node = htmlElement("sb-digit", value4);
+    this.strip = htmlElement("sb-strip", this.node);
     for (let index16 = 0; index16 < 20; index16++) {
-      iconsHelper5("", this.strip, "span", String(index16 % 10));
+      htmlElement("", this.strip, "span", String(index16 % 10));
     }
   }
   set(first, second) {
@@ -64,39 +64,39 @@ class TeamWing {
   constructor(first, team) {
     this.team = team;
     const value4 = team === 0 ? -1 : 1;
-    this.root = iconsHelper5(`sb-wing sb-w${team}`, first);
+    this.root = htmlElement(`sb-wing sb-w${team}`, first);
     this.ball = new ClassFlag(this.root, "has-ball");
     this.dim = new ClassFlag(this.root, "is-dim");
     this.under = new ClassFlag(this.root, "is-full");
-    this.flash = iconsHelper5("sb-flash", this.root);
+    this.flash = htmlElement("sb-flash", this.root);
     this.tube = new VoltageTube(buildWing(value4), team * 3.7 + 1);
     this.tube.node.className = "sb-tube";
     this.root.appendChild(this.tube.node);
-    this.name = new TextSlot(iconsHelper5("sb-name", this.root));
-    this.digits = iconsHelper5("sb-score rl-num", this.root);
+    this.name = new TextSlot(htmlElement("sb-name", this.root));
+    this.digits = htmlElement("sb-score rl-num", this.root);
     this.single = new ClassFlag(this.digits, "is-single");
     this.tens = new RollingDigit(this.digits);
     this.ones = new RollingDigit(this.digits);
-    this.plus = iconsHelper5("sb-plus rl-tag", this.root);
-    const value5 = iconsHelper5("sb-run", this.root);
+    this.plus = htmlElement("sb-plus rl-tag", this.root);
+    const value5 = htmlElement("sb-run", this.root);
     for (let index16 = 0; index16 < 10; index16++) {
-      this.slashes.push(iconsHelper5("", value5, "i"));
+      this.slashes.push(htmlElement("", value5, "i"));
     }
-    this.tally = iconsHelper5("sb-tally", this.root);
-    this.call = iconsHelper5("sb-call", this.root);
+    this.tally = htmlElement("sb-tally", this.root);
+    this.call = htmlElement("sb-call", this.root);
     this.callVis = new Visibility(this.call);
     this.callVis.set(0);
     this.callReady = new ClassFlag(this.call, "is-ready");
-    this.callKey = iconsHelper5("sb-callkey", this.call);
-    this.callIcon = iconsHelper5("sb-callicon", this.call);
-    this.callText = new TextSlot(iconsHelper5("sb-calltext", this.call));
-    this.load = iconsHelper5("sb-load", this.root);
+    this.callKey = htmlElement("sb-callkey", this.call);
+    this.callIcon = htmlElement("sb-callicon", this.call);
+    this.callText = new TextSlot(htmlElement("sb-calltext", this.call));
+    this.load = htmlElement("sb-load", this.root);
     this.loadVis = new Visibility(this.load);
     this.loadVis.set(0);
     this.loadOn = new ClassFlag(this.load, "is-on");
-    this.loadIcon = iconsHelper5("sb-loadicon", this.load);
-    this.loadText = new TextSlot(iconsHelper5("sb-loadtext", this.load));
-    this.loadKey = iconsHelper5("sb-loadkey", this.load);
+    this.loadIcon = htmlElement("sb-loadicon", this.load);
+    this.loadText = new TextSlot(htmlElement("sb-loadtext", this.load));
+    this.loadKey = htmlElement("sb-loadkey", this.load);
   }
   root;
   tube;
@@ -194,17 +194,17 @@ class TeamWing {
     const minValue = Math.min(series, 10);
     for (let index16 = 0; index16 < Math.ceil(minValue / 5); index16++) {
       const minValue2 = Math.min(5, minValue - index16 * 5);
-      const value4 = iconsHelper6("svg", {
+      const value4 = svgElement("svg", {
         viewBox: "0 0 24 16",
         class: "sb-fives"
       }, this.tally);
       for (let index17 = 0; index17 < Math.min(4, minValue2); index17++) {
-        iconsHelper6("path", {
+        svgElement("path", {
           d: `M${4 + index17 * 5 + index17 % 2} ${2 - index17 % 2 * .8}L${3 + index17 * 5} 14`
         }, value4);
       }
       if (minValue2 === 5) {
-        iconsHelper6("path", {
+        svgElement("path", {
           d: "M0.5 12 23 3.4"
         }, value4);
       }
@@ -264,40 +264,40 @@ class TeamWing {
 class MatchScoreboard {
   constructor(host, env) {
     this.env = env;
-    this.root = iconsHelper5("sb", host);
+    this.root = htmlElement("sb", host);
     this.lightsOn = new ClassFlag(this.root, "is-lightsout");
     this.off = new ClassFlag(this.root, "is-off");
-    const value4 = iconsHelper6("svg", {
+    const value4 = svgElement("svg", {
       viewBox: `${-scoreHalfWidth} 0 ${scoreHalfWidth * 2} ${scoreHeight}`,
       class: "sb-svg",
       "aria-hidden": "true"
     }, this.root);
-    for (const item29 of [-1, 1]) {
-      iconsHelper6("polygon", {
-        points: polygonPoints(wingPoints, item29),
+    for (const item28 of [-1, 1]) {
+      svgElement("polygon", {
+        points: polygonPoints(wingPoints, item28),
         class: "sb-panel"
       }, value4);
     }
     this.wings = [new TeamWing(this.root, 0), new TeamWing(this.root, 1)];
-    this.spill = this.wings.map(item30 => new StyleProperty(item30.root, "--volt"));
-    this.box = iconsHelper5("sb-box", this.root);
-    const value5 = iconsHelper6("svg", {
+    this.spill = this.wings.map(item29 => new StyleProperty(item29.root, "--volt"));
+    this.box = htmlElement("sb-box", this.root);
+    const value5 = svgElement("svg", {
       viewBox: `${-scoreHalfWidth} 0 ${scoreHalfWidth * 2} ${scoreHeight}`,
       class: "sb-svg",
       "aria-hidden": "true"
     }, this.box);
-    iconsHelper6("polygon", {
+    svgElement("polygon", {
       points: polygonPoints(centerPoints),
       class: "sb-panel sb-boxpanel"
     }, value5);
-    iconsHelper6("path", {
+    svgElement("path", {
       d: "M-43.6 88.4H43.6",
       class: "sb-boxedge"
     }, value5);
-    this.target = new TextSlot(iconsHelper5("sb-target", this.box));
-    this.clockNode = iconsHelper5("sb-clock rl-num", this.box);
+    this.target = new TextSlot(htmlElement("sb-target", this.box));
+    this.clockNode = htmlElement("sb-clock rl-num", this.box);
     this.clock = new TextSlot(this.clockNode);
-    this.puck = iconsHelper5("sb-puck", this.box);
+    this.puck = htmlElement("sb-puck", this.box);
     this.puck.innerHTML = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6"/><path d="M8 1.4v13.2M1.4 8h13.2M3.5 3.2c2.6 2.6 2.6 7 0 9.6M12.5 3.2c-2.6 2.6-2.6 7 0 9.6"/></svg>';
     this.late = new ClassFlag(this.box, "is-late");
     this.poss0 = new ClassFlag(this.box, "poss0");
@@ -333,10 +333,10 @@ class MatchScoreboard {
     } = this.env;
     this.practice = context.cfg.rules.practice;
     this.targetN = context.cfg.rules.target;
-    this.wings.forEach((item29, index16) => {
-      item29.reset();
-      item29.setName(teamCaption(app, context.cfg, index16));
-      item29.tube.reset(context.view.volt[index16]);
+    this.wings.forEach((item28, index16) => {
+      item28.reset();
+      item28.setName(teamCaption(app, context.cfg, index16));
+      item28.tube.reset(context.view.volt[index16]);
     });
     this.possession = -2;
     this.lastSec = -1;
@@ -346,7 +346,7 @@ class MatchScoreboard {
     this.layout();
   }
   layout() {
-    this.wings.forEach((item29, index16) => item29.tube.paint(this.env.u * this.env.dpr, this.env.team[index16]));
+    this.wings.forEach((item28, index16) => item28.tube.paint(this.env.u * this.env.dpr, this.env.team[index16]));
   }
   onEvent(event) {
     if (event.type === "chargeBank") {
@@ -399,7 +399,7 @@ class MatchScoreboard {
       }
       const value7 = localTeam(scene, index16);
       const value8 = matches2 || view.lightsTeam === index16;
-      const value9 = value7 ? localSeatIds(scene).find(item29 => teamOf(scene.view.slots[item29].athlete) === index16) ?? 0 : -1;
+      const value9 = value7 ? localSeatIds(scene).find(item28 => teamOf(scene.view.slots[item28].athlete) === index16) ?? 0 : -1;
       wing.setLoad(scene.cfg.rules.lightsOut && value5 && (value7 || value8) && !(value6 && !value7), value8 ? matches2 ? view.powKind : 0 : view.pick[index16], value8, value7 && !value8 ? actionGlyph(this.env.app, "next", playerDevice(this.env.app, scene, value9)) : "", value6);
       wing.under.set(value6);
       if (view.charge[index16] > 0) {
@@ -436,7 +436,7 @@ class MatchScoreboard {
       return;
     }
     x.setCallIcon(value4);
-    const value5 = localSeatIds(y).find(item29 => teamOf(y.view.slots[item29].athlete) === z) ?? 0;
+    const value5 = localSeatIds(y).find(item28 => teamOf(y.view.slots[item28].athlete) === z) ?? 0;
     x.setCall(true, true, specialName(value4), actionGlyph(app, "lights", playerDevice(app, y, value5)));
   }
   movePuck(possession) {

@@ -11,10 +11,11 @@ import { FramePacer, RefreshEstimator, createQualityGovernor, frameDivisor, init
 import { portraitKey, readPortraits, savePortraits } from '../athletes/portraits.js'
 import { Graphics, sharedSceneUniforms } from '../render/graphics.js'
 import { CourtScene } from '../courts/scene.js'
-import { MenuStage, courtPreviewPath, rosterPortraitPath } from '../presentation/stage.js'
+import { MenuStage } from '../presentation/stage.js'
 import { FrameRateCounter } from './frame.js'
 import { mountUiWithLoadingScreen } from '../ui/routes.js'
 import { repaintAthleteAtlases } from '../athletes/proportions.js'
+import { courtPreviewPath, rosterPortraitPath } from '../presentation/images.js'
 import { loadMotion } from '../motion/load.js'
 import { matchPhases, neutralCommand } from '../catalog/rules.js'
 import { closeMatch, configureLineup, openMatch, restoreStage, startLocalMatch } from './open-match.js'
@@ -158,9 +159,9 @@ class GameApplication {
     await (this.awake = this.stage.prepare((first, second) => this.ui.loading(first, second)));
     this.ui.loading(1, "");
     this.governor.reset();
-    for (const item29 of roster) {
+    for (const item28 of roster) {
       const image = new Image();
-      image.src = rosterPortraitPath(item29.id);
+      image.src = rosterPortraitPath(item28.id);
       this.faces.push(image);
     }
     loadMotion().catch(() => {});
@@ -282,8 +283,8 @@ class GameApplication {
     return () => this.listeners.delete(listener);
   }
   emit() {
-    for (const item29 of [...this.listeners]) {
-      item29();
+    for (const item28 of [...this.listeners]) {
+      item28();
     }
   }
   get match() {
@@ -333,7 +334,7 @@ class GameApplication {
     }
     if (session !== this.onlineSession) {
       if (this.onlineSession = session, session) {
-        const items = session.localSlots.map((item29, index16) => session.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
+        const items = session.localSlots.map((item28, index16) => session.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
         this.open("online", null, items, () => session, session.cfg);
       } else {
         if (this.live?.mode === "online") {
@@ -346,17 +347,17 @@ class GameApplication {
     }
   }
   localAthletes(session) {
-    return session.localSlots.map(item29 => session.view.slots[item29]?.athlete ?? session.cfg.slots[item29].athlete);
+    return session.localSlots.map(item28 => session.view.slots[item28]?.athlete ?? session.cfg.slots[item28].athlete);
   }
   greetPads() {
-    for (const item29 of this.input.devices()) {
-      if (!(item29.kind !== "pad" || item29.connected === this.padsOn.has(item29.id))) {
-        if (item29.connected) {
-          this.padsOn.add(item29.id);
+    for (const item28 of this.input.devices()) {
+      if (!(item28.kind !== "pad" || item28.connected === this.padsOn.has(item28.id))) {
+        if (item28.connected) {
+          this.padsOn.add(item28.id);
         } else {
-          this.padsOn.delete(item29.id);
+          this.padsOn.delete(item28.id);
         }
-        this.note(item29.connected ? `${item29.label} is ready.` : `${item29.label} is gone.`);
+        this.note(item28.connected ? `${item28.label} is ready.` : `${item28.label} is gone.`);
       }
     }
   }

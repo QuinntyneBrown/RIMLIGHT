@@ -1,7 +1,7 @@
 // Moves guide and gym selectors. See issues 105.
 
 import { deviceInstruction, directionDescriptions, guideMoveName, guidePages, triggerDescriptions } from './moves.js'
-import { MenuFocusLayer, focusHelper10, useGameApp, useMenuViewport } from '../../ui/navigation/focus.js'
+import { MenuFocusLayer, useGameApp, useInputChanges, useMenuViewport } from '../../ui/navigation/focus.js'
 import { jsx } from 'preact/jsx-runtime'
 import { moveGlyph } from '../../ui/hud/glyphs.js'
 import { InputGlyph, MenuButton } from '../../ui/shared/controls.js'
@@ -9,7 +9,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { cycleSelection } from '../../ui/shared/tabs.js'
 import { MenuSlab } from '../../ui/shared/slab.js'
 import { classNames } from '../../ui/shared/styles.js'
-import { FittedMenuText } from '../../ui/loading.js'
+import { FittedMenuText } from '../../ui/shared/fitted.js'
 import { Fragment } from 'preact'
 
 let lastGuidePage = guidePages[0].id;
@@ -38,7 +38,7 @@ function MoveGuide(props) {
   const {
     compact
   } = useMenuViewport();
-  focusHelper10();
+  useInputChanges();
   const [value2, setValue] = useState(lastGuidePage);
   const value3 = guidePages.find(record => record.id === value2);
   const [value4, onFocus] = useState(value3.moves[0].id);
