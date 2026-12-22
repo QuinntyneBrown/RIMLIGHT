@@ -215,6 +215,28 @@ function fixControllerReconnect(file,ast) {
   if(edited!==1)throw Error('Missing or ambiguous controller method '+methodName)
 }
 
+// L2-063 requests a stricter rule for new host actions than for received room data.
+// Existing rooms and older replay fixtures still need the wider wire domain.
+function guardRoomSettings(file,ast){
+  if(file!=='online/lobby.js'&&file!=='online/host/lobby.js')return
+  let found=0
+  traverse.default(ast,{noScope:true,ExpressionStatement(path){
+    const call=path.node.expression
+    if(call.callee?.property?.name!=='set'||call.arguments[0]?.value!=='rules')return
+    const rules=call.arguments[1]
+    if(rules?.property?.name!=='rules')throw Error('Unknown lobby rule action')
+    const clocks=t.arrayExpression([0,12,20,30].map(value=>t.numericLiteral(value)))
+    const valid=t.callExpression(t.memberExpression(clocks,t.identifier('includes')),
+      [t.memberExpression(t.cloneNode(rules),t.identifier('shotClock'))])
+    const guarded=t.ifStatement(valid,t.blockStatement([path.node]))
+    t.addComment(guarded,'leading',' Keep the current rules when a client requests a clock outside the menu (L2-063).',true)
+    path.replaceWith(guarded)
+    path.skip()
+    found++
+  }})
+  if(found!==1)throw Error('Expected a single lobby rule update')
+}
+
 // Issue 017 adds explicit teardown. The export assumes the UI is mounted only once per page.
 function installUiLifetime(ast) {
   const mount = ast.program.body.find(node=>node.id?.name===describe('index','uYt').name)
@@ -324,6 +346,7 @@ async function emit(file,writer) {
   keepCourtLifecycle(file,ast)
   if(file==='athletes/model.js')ownPartialModel(ast)
   fixControllerReconnect(file,ast)
+  guardRoomSettings(file,ast)
   releaseIntroduction(file,ast)
   let region=origins.get(file)
   if(file==='athletes/rig.js')region={purpose:'Joint hierarchy and rest transforms in metres',issues:['073']}

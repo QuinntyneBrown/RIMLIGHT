@@ -317,7 +317,10 @@ class PageLobbyAuthority {
         break;
       case "rules":
         if (isHost && isLineupEditable) {
-          this.set("rules", action.rules);
+          // Keep the current rules when a client requests a clock outside the menu (L2-063).
+          if ([0, 12, 20, 30].includes(action.rules.shotClock)) {
+            this.set("rules", action.rules);
+          }
         }
         break;
       case "public":
