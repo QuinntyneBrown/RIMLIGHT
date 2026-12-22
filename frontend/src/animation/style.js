@@ -68,11 +68,11 @@ function buildAthleteGesturePools(persona) {
       bit: bit3,
       w: bit3.name === "thanks" || bit3.name === "shutter" ? 1 : reactionWeight(bit3.name)
     }));
-    for (const [bit2,, signatureEntrie] of signatureEntries) {
-      if (second && signatureEntrie) {
+    for (const [bit2,, signatureEntry] of signatureEntries) {
+      if (second && signatureEntry) {
         items2.push({
           bit: bit2,
-          w: signatureEntrie * second
+          w: signatureEntry * second
         });
       }
     }

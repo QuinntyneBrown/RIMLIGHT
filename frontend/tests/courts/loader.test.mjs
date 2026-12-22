@@ -91,3 +91,83 @@ test('049 — unknown names, mid-build rejection, partial resources and recovery
   assert.equal(world.scene.children.length,2)
   world.unload()
 })
+
+test('095, 122 — release resources before restoration and rebuild only the interrupted court',async()=>{
+  const {world,disposed,requests}=fixture()
+  const first=await world.load('underline')
+  world.suspend()
+  assert.deepEqual(disposed,['underline'])
+  assert.equal(first.root.parent,null)
+  assert.equal(world.court,null)
+  await world.rebuild()
+  assert.equal(world.court.id,'underline')
+  assert.notEqual(world.court,first)
+  assert.equal(requests.length,2)
+  world.suspend()
+  world.unload()
+  await world.rebuild()
+  assert.equal(requests.length,2)
+  assert.equal(world.court,null)
+  await world.load('crown')
+  world.suspend()
+  await world.load('pier')
+  assert.equal(world.court.id,'pier')
+  world.unload()
+})
+
+test('049, 095, 122 — context loss during construction invalidates the old lighting and queued venues',async()=>{
+  const entered=Promise.withResolvers(),ready=Promise.withResolvers()
+  const {world,disposed,requests}=fixture(async(venue,{signal})=>{
+    if(venue.id==='lantern'){
+      entered.resolve(signal)
+      await ready.promise
+    }
+  })
+  const first=world.load('lantern')
+  const signal=await Promise.race([entered.promise,first])
+  const queued=world.load('crown')
+  const results=Promise.allSettled([first,queued])
+  world.suspend()
+  ready.resolve()
+  const settled=await results
+  assert.ok(signal.aborted,'cancel the builder that owned the lost context')
+  assert.deepEqual(settled.map(item=>item.reason?.name),['AbortError','AbortError'])
+  await world.rebuild()
+  assert.equal(world.court,null)
+  assert.equal(world.lights,null)
+  assert.equal(world.scene.children.length,0)
+  assert.deepEqual(disposed,['lantern'])
+  assert.deepEqual(requests,[['lantern','low']])
+  const retried=await world.load('lantern')
+  world.apply()
+  assert.equal(world.court,retried)
+  assert.ok(world.lights)
+  world.unload()
+  assert.deepEqual(disposed,['lantern','lantern'])
+})
+
+test('095, 122 — a second context loss during a rebuild keeps the original active court for retry',async()=>{
+  const entered=Promise.withResolvers(),ready=Promise.withResolvers()
+  let attempts=0
+  const {world,disposed,requests}=fixture(async()=>{
+    if(++attempts===2){
+      entered.resolve()
+      await ready.promise
+    }
+  })
+  await world.load('pier')
+  world.suspend()
+  const rebuilding=world.rebuild()
+  await Promise.race([entered.promise,rebuilding])
+  world.suspend()
+  const retry=world.rebuild()
+  ready.resolve()
+  await assert.rejects(rebuilding,{name:'AbortError'})
+  await retry
+  assert.deepEqual(requests.map(([id])=>id),['pier','pier','pier'])
+  assert.equal(world.court?.id,'pier')
+  assert.equal(world.interruptedCourt,null)
+  assert.equal(world.scene.children.length,2)
+  assert.deepEqual(disposed,['pier','pier'])
+  world.unload()
+})

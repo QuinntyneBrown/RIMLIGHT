@@ -22,10 +22,10 @@ class RecordedDribbleSegment {
     this.mirror = mirrored;
     this.name = `real ${bounceMarkers[firstMarker][0]}${mirrored ? "~" : ""}`;
     const markers = bounceMarkers.slice(firstMarker, firstMarker + bounceCount2 + 2);
-    this.at = retimeTake("play", markers.map((item28, index16) => [item28[0], index16]), mirrored);
-    this.swaps = markers.map(item28 => item28[1] === "L" !== mirrored);
-    this.rides = markers.slice(0, bounceCount2 + 1).map((item28, index16) => {
-      const value4 = motionClamp(item28[2] - 7, 27, 59);
+    this.at = retimeTake("play", markers.map((item26, index16) => [item26[0], index16]), mirrored);
+    this.swaps = markers.map(item26 => item26[1] === "L" !== mirrored);
+    this.rides = markers.slice(0, bounceCount2 + 1).map((item26, index16) => {
+      const value4 = motionClamp(item26[2] - 7, 27, 59);
       const value5 = 7 + .17 * Math.max(0, value4 - 30);
       const value6 = this.swaps[index16] ? 1.5 : 0;
       return dribbleCurve({
@@ -70,10 +70,10 @@ class RecordedDribbleSegment {
       this.bent += ((playFrame[pelvisPitch] + playFrame[spinePitch]) / 60 - this.bent) / (index16 + 1);
     }
     const shoeBuffer = new Float64Array(8);
-    for (const [item28, item29] of [[0, 0], [1, this.n]]) {
-      const end = this.ends[item28];
-      this.shoes(item29, shoeBuffer);
-      this.read(playReel, item29);
+    for (const [item26, item27] of [[0, 0], [1, this.n]]) {
+      const end = this.ends[item26];
+      this.shoes(item27, shoeBuffer);
+      this.read(playReel, item27);
       end[0] = playFrame[hipX] * dribbleHipScale;
       end[1] = playFrame[hipZ] * dribbleHipScale;
       end[2] = playFrame[hipY] * 1.3;
@@ -117,10 +117,10 @@ class RecordedDribbleSegment {
     for (let index18 = leftArm + 5; index18 < leftArm + armChannels; index18++) {
       output[index18] = basePose[index18];
     }
-    for (const item28 of [leftArm, rightArm]) {
-      const value4 = output[item28 + shoulderPitch];
-      output[item28 + clavicleRoll] += motionClamp(value4 * .05, -7, 8);
-      output[item28 + claviclePitch] += Math.max(0, Math.hypot(value4, output[item28 + shoulderSpread]) - 40) * .09;
+    for (const item26 of [leftArm, rightArm]) {
+      const value4 = output[item26 + shoulderPitch];
+      output[item26 + clavicleRoll] += motionClamp(value4 * .05, -7, 8);
+      output[item26 + claviclePitch] += Math.max(0, Math.hypot(value4, output[item26 + shoulderSpread]) - 40) * .09;
     }
     const bounceIndex = Math.min(this.n + 1, Math.max(0, Math.floor(bouncePosition)));
     const armRestoreWeight = motionLerp(this.swaps[bounceIndex] ? 1 : 0, this.swaps[Math.min(this.n + 1, bounceIndex + 1)] ? 1 : 0, motionSmoothstep(.35, .7, bouncePosition - bounceIndex)) * .85;

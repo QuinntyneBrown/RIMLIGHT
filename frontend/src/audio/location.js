@@ -46,7 +46,7 @@ class CourtAmbience {
     if (this.kit) {
       this.bank.keep("air", courtId, this.kit.jobs, 30, 1);
     }
-    this.wait = courtId ? courtSoundProfiles[courtId].shots.map(item28 => (item28.every ?? 1 / 0) * (.25 + .3 * Math.random())) : [];
+    this.wait = courtId ? courtSoundProfiles[courtId].shots.map(item26 => (item26.every ?? 1 / 0) * (.25 + .3 * Math.random())) : [];
     if (courtId && courtId !== this.stands) {
       this.stands = courtId;
       this.next = this.busy = 0;

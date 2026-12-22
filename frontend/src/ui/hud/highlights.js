@@ -45,6 +45,7 @@ const headlinePhrases = {
   lastDunk: commentPhrases("{a} ended it at the rim, with feeling.", "{a} hung up the last one."),
   last: commentPhrases("{a} ended it.", "{a} locked up.", "{a} made the last one and asked who's next.")
 };
+// Track runs and deficits, show the top moments of distinct kinds in time order and compare career records with the pregame snapshot for milestones.
 class MatchHighlights {
   moments = [];
   bestRun = [0, 0];
@@ -63,50 +64,50 @@ class MatchHighlights {
   front = null;
   down = [0, 0];
   running = [null, null];
-  begin(app, context) {
+  begin(app, matchView) {
     this.moments.length = 0;
     this.bestRun[0] = this.bestRun[1] = 0;
     this.before = {
       ...app.profile.records
     };
-    this.crews = [teamCaption(app, context.cfg, 0), teamCaption(app, context.cfg, 1)];
+    this.crews = [teamCaption(app, matchView.cfg, 0), teamCaption(app, matchView.cfg, 1)];
     this.dark = null;
     this.front = null;
     this.running = [null, null];
-    for (const item28 of this.from) {
-      item28.at = item28.air = -9;
+    for (const item26 of this.from) {
+      item26.at = item26.air = -9;
     }
-    this.leader = Math.sign(context.view.score[0] - context.view.score[1]);
+    this.leader = Math.sign(matchView.view.score[0] - matchView.view.score[1]);
     this.down[0] = this.down[1] = 0;
   }
-  add(kind, value4, team, value5, value6, value7) {
-    const options2 = {
+  add(kind, weight, team, template, matchView, substitutions) {
+    const moment = {
       kind,
-      w: value4,
+      w: weight,
       team,
-      text: renderComment(value5, value7),
-      at: [value6.view.score[0], value6.view.score[1]],
-      t: value6.view.time
+      text: renderComment(template, substitutions),
+      at: [matchView.view.score[0], matchView.view.score[1]],
+      t: matchView.view.time
     };
-    this.moments.push(options2);
+    this.moments.push(moment);
     if (this.moments.length > 60) {
       this.moments.splice(this.moments.reduce((x, y, z, w) => y.w < w[x].w ? z : x, 0), 1);
     }
-    return options2;
+    return moment;
   }
-  onEvent(event, context) {
-    if (context.cfg.rules.practice) {
+  onEvent(event, matchView) {
+    if (matchView.cfg.rules.practice) {
       return;
     }
-    const state = context.view;
-    const apply3 = value5 => value5 >= 0 ? athleteCaption(context.cfg, value5) : "";
-    const value4 = event.a >= 0 ? teamOf(event.a) : 0;
-    const minValue = Math.min(1, Math.max(state.score[0], state.score[1]) / context.cfg.rules.target);
-    const options2 = {
-      a: apply3(event.a),
-      b: apply3(event.b),
-      c: this.crews[value4],
-      o: this.crews[1 - value4]
+    const state = matchView.view;
+    const athleteName = value4 => value4 >= 0 ? athleteCaption(matchView.cfg, value4) : "";
+    const actorTeam = event.a >= 0 ? teamOf(event.a) : 0;
+    const targetProgress = Math.min(1, Math.max(state.score[0], state.score[1]) / matchView.cfg.rules.target);
+    const substitutions = {
+      a: athleteName(event.a),
+      b: athleteName(event.b),
+      c: this.crews[actorTeam],
+      o: this.crews[1 - actorTeam]
     };
     switch (event.type) {
       case "release":
@@ -119,15 +120,15 @@ class MatchHighlights {
         }
       case "ankles":
         if (event.a >= 0 && event.b >= 0) {
-          this.add("ankles", 5 + minValue, value4, headlinePhrases.ankles.next(), context, options2);
+          this.add("ankles", 5 + targetProgress, actorTeam, headlinePhrases.ankles.next(), matchView, substitutions);
         }
         break;
       case "poster":
-        this.add("poster", 9 + minValue, value4, headlinePhrases.poster.next(), context, options2);
+        this.add("poster", 9 + targetProgress, actorTeam, headlinePhrases.poster.next(), matchView, substitutions);
         break;
       case "block":
         if (event.b >= 0) {
-          this.add("block", 4 + minValue * 2, value4, headlinePhrases.block.next(), context, options2);
+          this.add("block", 4 + targetProgress * 2, actorTeam, headlinePhrases.block.next(), matchView, substitutions);
         }
         break;
       case "dunk":
@@ -135,8 +136,8 @@ class MatchHighlights {
           const entry = dunks[event.k];
           this.from[event.a].air = state.time;
           if (entry && entry.tier >= 4) {
-            this.add("dunk", entry.tier + 1.5 + minValue, value4, headlinePhrases.dunk.next(), context, {
-              ...options2,
+            this.add("dunk", entry.tier + 1.5 + targetProgress, actorTeam, headlinePhrases.dunk.next(), matchView, {
+              ...substitutions,
               n: entry.name
             });
           }
@@ -145,7 +146,7 @@ class MatchHighlights {
       case "oop":
         this.from[event.a].air = state.time;
         if (event.b >= 0) {
-          this.add("oop", 5.4 + minValue, value4, headlinePhrases.oop.next(), context, options2);
+          this.add("oop", 5.4 + targetProgress, actorTeam, headlinePhrases.oop.next(), matchView, substitutions);
         }
         break;
       case "lightsOut":
@@ -161,7 +162,7 @@ class MatchHighlights {
       case "special":
         {
           if (event.v === specialKinds.Quake) {
-            this.add("quake", 5 + minValue, value4, headlinePhrases.quake.next(), context, options2);
+            this.add("quake", 5 + targetProgress, actorTeam, headlinePhrases.quake.next(), matchView, substitutions);
           } else {
             const team2 = event.k === 1 ? 1 : 0;
             this.dark = {
@@ -176,151 +177,151 @@ class MatchHighlights {
       case "specialEnd":
         {
           if (event.a >= 0) {
-            this.add("lit", 8 + minValue, value4, headlinePhrases.plug.next(), context, {
-              ...options2,
+            this.add("lit", 8 + targetProgress, actorTeam, headlinePhrases.plug.next(), matchView, {
+              ...substitutions,
               p: teamSpecials[event.v].name
             });
           }
-          this.endDark(context);
+          this.endDark(matchView);
           break;
         }
       case "lightsOn":
         {
           if (event.v >= .5 && event.a >= 0) {
-            this.add("lit", 8 + minValue, value4, headlinePhrases.lit.next(), context, options2);
+            this.add("lit", 8 + targetProgress, actorTeam, headlinePhrases.lit.next(), matchView, substitutions);
           }
-          this.endDark(context);
+          this.endDark(matchView);
           break;
         }
       case "score":
-        this.onScore(event, context, options2, minValue);
+        this.onScore(event, matchView, substitutions, targetProgress);
         break;
       case "win":
-        this.endDark(context);
+        this.endDark(matchView);
         break;
     }
   }
-  endDark(value4) {
-    const dark = this.dark;
+  endDark(matchView) {
+    const darkInterval = this.dark;
     this.dark = null;
-    if (!dark) {
+    if (!darkInterval) {
       return;
     }
-    const value5 = value4.view.score[dark.team] - dark.score;
-    const value6 = this.add("dark", value5 > 0 ? 5 + value5 * .8 : 4, dark.team, (dark.p ? value5 > 0 ? headlinePhrases.spent : headlinePhrases.spentNone : value5 > 0 ? headlinePhrases.dark : headlinePhrases.darkNone).next(), value4, {
-      c: this.crews[dark.team],
-      n: String(value5),
-      p: dark.p ?? ""
+    const pointsScored = matchView.view.score[darkInterval.team] - darkInterval.score;
+    const moment = this.add("dark", pointsScored > 0 ? 5 + pointsScored * .8 : 4, darkInterval.team, (darkInterval.p ? pointsScored > 0 ? headlinePhrases.spent : headlinePhrases.spentNone : pointsScored > 0 ? headlinePhrases.dark : headlinePhrases.darkNone).next(), matchView, {
+      c: this.crews[darkInterval.team],
+      n: String(pointsScored),
+      p: darkInterval.p ?? ""
     });
-    value6.t = dark.t;
+    moment.t = darkInterval.t;
   }
-  onScore(x, context, z, w) {
-    const view = context.view;
-    const value4 = x.k === 1 ? 1 : 0;
-    const point = this.from[x.a];
-    const value5 = view.time - point.at < 4 ? lengthXZ(attackSign(value4) * courtDimensions.hoopX - point.x, point.z) : 0;
-    const matches = view.time - point.air < 1;
-    this.bestRun[value4] = Math.max(this.bestRun[value4], view.run[value4]);
-    if (view.winner >= 0 || view.score[value4] >= context.cfg.rules.target) {
-      const iterator = matches ? headlinePhrases.lastDunk : value5 > courtDimensions.arcR ? headlinePhrases.lastDeep : headlinePhrases.last;
-      const index16 = this.moments.findIndex(item28 => item28.kind === "last");
+  onScore(event, matchView, substitutions, targetProgress) {
+    const state = matchView.view;
+    const scoringTeam = event.k === 1 ? 1 : 0;
+    const shotOrigin = this.from[event.a];
+    const releaseDistanceMeters = state.time - shotOrigin.at < 4 ? lengthXZ(attackSign(scoringTeam) * courtDimensions.hoopX - shotOrigin.x, shotOrigin.z) : 0;
+    const recentDunkOrOop = state.time - shotOrigin.air < 1;
+    this.bestRun[scoringTeam] = Math.max(this.bestRun[scoringTeam], state.run[scoringTeam]);
+    if (state.winner >= 0 || state.score[scoringTeam] >= matchView.cfg.rules.target) {
+      const iterator = recentDunkOrOop ? headlinePhrases.lastDunk : releaseDistanceMeters > courtDimensions.arcR ? headlinePhrases.lastDeep : headlinePhrases.last;
+      const index16 = this.moments.findIndex(item26 => item26.kind === "last");
       if (index16 >= 0) {
         this.moments.splice(index16, 1);
       }
-      this.add("last", 99, value4, iterator.next(), context, {
-        ...z,
-        n: value5.toFixed(1)
+      this.add("last", 99, scoringTeam, iterator.next(), matchView, {
+        ...substitutions,
+        n: releaseDistanceMeters.toFixed(1)
       });
     } else {
-      if (!matches && value5 > 8.6) {
-        this.add("deep", 3 + (value5 - 8) + w, value4, headlinePhrases.deep.next(), context, {
-          ...z,
-          n: value5.toFixed(1)
+      if (!recentDunkOrOop && releaseDistanceMeters > 8.6) {
+        this.add("deep", 3 + (releaseDistanceMeters - 8) + targetProgress, scoringTeam, headlinePhrases.deep.next(), matchView, {
+          ...substitutions,
+          n: releaseDistanceMeters.toFixed(1)
         });
       }
     }
-    const value6 = view.run[value4];
-    this.running[1 - value4] = null;
-    if (value6 >= 6) {
-      const value7 = this.running[value4];
-      if (value7) {
-        this.moments.splice(this.moments.indexOf(value7), 1);
+    const scoringRun = state.run[scoringTeam];
+    this.running[1 - scoringTeam] = null;
+    if (scoringRun >= 6) {
+      const value4 = this.running[scoringTeam];
+      if (value4) {
+        this.moments.splice(this.moments.indexOf(value4), 1);
       }
-      this.running[value4] = this.add("run", 3 + value6 * .6, value4, headlinePhrases.run.next(), context, {
-        c: this.crews[value4],
-        n: String(value6)
+      this.running[scoringTeam] = this.add("run", 3 + scoringRun * .6, scoringTeam, headlinePhrases.run.next(), matchView, {
+        c: this.crews[scoringTeam],
+        n: String(scoringRun)
       });
     }
-    const leader = Math.sign(view.score[0] - view.score[1]);
-    this.down[value4] = Math.max(this.down[value4], view.score[1 - value4] - view.score[value4] + x.v);
-    if (leader !== 0 && leader !== this.leader) {
+    const leadSign = Math.sign(state.score[0] - state.score[1]);
+    this.down[scoringTeam] = Math.max(this.down[scoringTeam], state.score[1 - scoringTeam] - state.score[scoringTeam] + event.v);
+    if (leadSign !== 0 && leadSign !== this.leader) {
       if (this.front) {
         this.moments.splice(this.moments.indexOf(this.front), 1);
       }
-      this.front = this.leader !== 0 && w > .4 && view.winner < 0 ? this.add("front", 5 + w * 2, value4, headlinePhrases.front.next(), context, z) : null;
-      this.leader = leader;
+      this.front = this.leader !== 0 && targetProgress > .4 && state.winner < 0 ? this.add("front", 5 + targetProgress * 2, scoringTeam, headlinePhrases.front.next(), matchView, substitutions) : null;
+      this.leader = leadSign;
     }
   }
-  behind(value4) {
-    return this.down[value4 === 1 ? 1 : 0];
+  behind(team) {
+    return this.down[team === 1 ? 1 : 0];
   }
-  pick(first, second) {
-    const items = [...this.moments];
-    const team = first.winner === 1 ? 1 : 0;
-    if (this.down[team] >= 5) {
-      items.push({
+  pick(finalState, limit) {
+    const candidates = [...this.moments];
+    const winningTeam = finalState.winner === 1 ? 1 : 0;
+    if (this.down[winningTeam] >= 5) {
+      candidates.push({
         kind: "back",
-        w: 6 + this.down[team] * .4,
-        team,
+        w: 6 + this.down[winningTeam] * .4,
+        team: winningTeam,
         text: renderComment(headlinePhrases.back.next(), {
-          c: this.crews[team],
-          n: String(this.down[team])
+          c: this.crews[winningTeam],
+          n: String(this.down[winningTeam])
         }),
         at: [0, 0],
         t: -1
       });
     }
-    const values2 = [];
-    for (const item28 of items.sort((left, right) => right.w - left.w)) {
-      if (values2.length >= second) {
+    const selectedMoments = [];
+    for (const item26 of candidates.sort((left, right) => right.w - left.w)) {
+      if (selectedMoments.length >= limit) {
         break;
       }
-      if (!values2.some(item29 => item29.kind === item28.kind)) {
-        values2.push(item28);
+      if (!selectedMoments.some(item27 => item27.kind === item26.kind)) {
+        selectedMoments.push(item26);
       }
     }
-    return values2.sort((left, right) => left.t - right.t);
+    return selectedMoments.sort((left, right) => left.t - right.t);
   }
-  news(app, second = false) {
-    const before = this.before;
-    const records = app.profile.records;
-    if (!before || records.games <= before.games) {
+  news(app, hasBlade2 = false) {
+    const previousRecords = this.before;
+    const currentRecords = app.profile.records;
+    if (!previousRecords || currentRecords.games <= previousRecords.games) {
       return [];
     }
-    const items = [];
-    if (records.bestRun > before.bestRun && before.games > 0) {
-      items.push({
-        big: `${records.bestRun}–0`,
-        text: before.bestRun ? `Your longest run yet. It was ${before.bestRun}.` : "Your longest run yet."
+    const milestones = [];
+    if (currentRecords.bestRun > previousRecords.bestRun && previousRecords.games > 0) {
+      milestones.push({
+        big: `${currentRecords.bestRun}–0`,
+        text: previousRecords.bestRun ? `Your longest run yet. It was ${previousRecords.bestRun}.` : "Your longest run yet."
       });
     }
-    if (before.wins === 0 && records.wins === 1) {
-      items.push({
+    if (previousRecords.wins === 0 && currentRecords.wins === 1) {
+      milestones.push({
         big: "1st",
         text: "First win. Be insufferable."
       });
     }
-    const items2 = [["wins", "wins", [10, 25, 50, 100, 250, 500]], ["dunks", "dunks", [25, 100, 250, 500, 1e3]], ["ankles", second ? "people floored" : "broken ankles", [10, 50, 100, 250, 500]], ["points", "points", [100, 500, 1e3, 2500, 5e3, 1e4]], ["lightsOut", "specials fired", [10, 50, 100, 250]], ["games", "games", [10, 50, 100, 250, 500]]];
-    for (const [item28, item29, item30] of items2) {
-      const value4 = [...item30].reverse().find(item31 => before[item28] < item31 && records[item28] >= item31);
+    const thresholdsByStat = [["wins", "wins", [10, 25, 50, 100, 250, 500]], ["dunks", "dunks", [25, 100, 250, 500, 1e3]], ["ankles", hasBlade2 ? "people floored" : "broken ankles", [10, 50, 100, 250, 500]], ["points", "points", [100, 500, 1e3, 2500, 5e3, 1e4]], ["lightsOut", "specials fired", [10, 50, 100, 250]], ["games", "games", [10, 50, 100, 250, 500]]];
+    for (const [item26, item27, item28] of thresholdsByStat) {
+      const value4 = [...item28].reverse().find(item29 => previousRecords[item26] < item29 && currentRecords[item26] >= item29);
       if (value4) {
-        items.push({
+        milestones.push({
           big: value4.toLocaleString("en"),
-          text: `${item29}, all told.`
+          text: `${item27}, all told.`
         });
       }
     }
-    return items.slice(0, 2);
+    return milestones.slice(0, 2);
   }
 }
 

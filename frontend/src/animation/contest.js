@@ -101,8 +101,8 @@ class ShotContest {
     const value7 = motionSmoothstep(athlete.up - .24, athlete.up, this.at) * (1 - motionSmoothstep(athlete.stay, athlete.stay + .18, this.at));
     const value8 = value5 * motionLerp(1, .4, y);
     const value9 = motionSmoothstep(athlete.from, athlete.up - .06, this.at) * value5 * (1 - y);
-    for (const [item28, item29] of [[pelvisPitch, .8], [spinePitch, .9], [spineYaw, .9], [spineRoll, 1], [headPitch, .4]]) {
-      x[item28] += (contestFrame[item28] - contestStart[item28]) * item29 * value8;
+    for (const [item26, item27] of [[pelvisPitch, .8], [spinePitch, .9], [spineYaw, .9], [spineRoll, 1], [headPitch, .4]]) {
+      x[item26] += (contestFrame[item26] - contestStart[item26]) * item27 * value8;
     }
     x[pelvisPitch] += (Math.min(x[pelvisPitch], 7) - x[pelvisPitch]) * .75 * value9;
     x[spinePitch] += (Math.min(x[spinePitch], 6) - x[spinePitch]) * .6 * value9;

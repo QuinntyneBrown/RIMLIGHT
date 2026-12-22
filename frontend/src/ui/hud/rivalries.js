@@ -12,6 +12,7 @@ const dialoguePair = (first, second, about, page) => {
     lines: () => result ??= parseLines(page)
   };
 };
+// Keep the 12 rival pairs in script order so the a or b prefix identifies the opening speaker on either team and one ID covers both lines.
 const rivalries = [dialoguePair("cannonball", "thorn", "one splash, eleven dead roses", `
     a.tip    How are the roses? // They're DEAD, Otis.
     b.tip    I named a slug after you. // Is it a BIG slug?
@@ -129,6 +130,7 @@ const rivalries = [dialoguePair("cannonball", "thorn", "one splash, eleven dead 
     a.take   It showed me how. // I KNEW it was coached.
     a.won    It wants the feather back. // That's evidence.
     b.won    Tell the bird who won. // It saw. It's sulking.`)];
+// Group reactions by teammate pair and outcome so a teammate can open the exchange and the player involved can answer.
 const friendships = [dialoguePair("lanes", "whistle", "the stopwatch and the rulebook", `
     a.good   Good turn. Now walk back. // You timed me. I saw you.
     b.good   Eleven seconds to jump that high. // Worth every one.`), dialoguePair("cannonball", "whistle", "splashing", `

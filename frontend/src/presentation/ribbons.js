@@ -66,6 +66,7 @@ class RibbonTrail {
     this.open = false;
   }
 }
+// Keep up to 36 points per trail, overwriting the tip within 1/80 s and retaining closed rows for their full life even in replay.
 class Ribbons {
   mesh;
   head = new Vector4();
@@ -83,12 +84,12 @@ class Ribbons {
     }
     this.tex = new DataTexture(this.pts, ribbonPoints, ribbonLimit, RGBAFormat, FloatType);
     this.tex.needsUpdate = true;
-    const geometry = subdividedStrip((ribbonPoints - 1) * subdivisionsPerPoint);
-    this.geo.index = geometry.index;
-    this.geo.setAttribute("position", geometry.getAttribute("position"));
+    const strip = subdividedStrip((ribbonPoints - 1) * subdivisionsPerPoint);
+    this.geo.index = strip.index;
+    this.geo.setAttribute("position", strip.getAttribute("position"));
     this.buffer = new InstancedInterleavedBuffer(this.data, 12, 1);
     this.buffer.setUsage(DynamicDrawUsage);
-    ["iA", "iB", "iC"].forEach((item28, index17) => this.geo.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    ["iA", "iB", "iC"].forEach((item26, index17) => this.geo.setAttribute(item26, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geo.instanceCount = 0;
     this.mesh = new Mesh(this.geo, effectMaterial(ribbonVertex, ribbonFragment, {
       tPts: {
@@ -105,7 +106,7 @@ class Ribbons {
     this.mesh.renderOrder = 22;
     this.mesh.name = "ribbons";
   }
-  open(style, value4, width, life, glow) {
+  open(style, color, width, lifeSeconds, glow) {
     for (const row of this.rows) {
       if (!row.used) {
         row.used = row.open = true;
@@ -116,76 +117,76 @@ class Ribbons {
         row.seed = Math.random();
         row.style = style;
         row.width = width;
-        row.life = life;
+        row.life = lifeSeconds;
         row.glow = glow;
-        row.color.copy(value4);
+        row.color.copy(color);
         return row;
       }
     }
     return null;
   }
-  push(x, y, z, w) {
-    const value4 = effectClock.uT.value;
-    if (x.count > 0 && value4 - x.stamp < ribbonSampleSeconds && x.count > 1) {
-      this.write(x, y, z, w, value4);
+  push(trail, x, y, z) {
+    const now = effectClock.uT.value;
+    if (trail.count > 0 && now - trail.stamp < ribbonSampleSeconds && trail.count > 1) {
+      this.write(trail, x, y, z, now);
       return;
     }
-    x.head = (x.head + 1) % ribbonPoints;
-    x.count = Math.min(ribbonPoints, x.count + 1);
-    x.stamp = value4;
-    this.write(x, y, z, w, value4);
-    if (x.count === 1) {
-      x.head = 1;
-      x.count = 2;
-      this.write(x, y, z, w, value4);
+    trail.head = (trail.head + 1) % ribbonPoints;
+    trail.count = Math.min(ribbonPoints, trail.count + 1);
+    trail.stamp = now;
+    this.write(trail, x, y, z, now);
+    if (trail.count === 1) {
+      trail.head = 1;
+      trail.count = 2;
+      this.write(trail, x, y, z, now);
     }
   }
-  write(value4, value5, value6, value7, value8) {
-    const value9 = (value4.row * ribbonPoints + value4.head) * 4;
-    this.pts[value9] = value5;
-    this.pts[value9 + 1] = value6;
-    this.pts[value9 + 2] = value7;
-    this.pts[value9 + 3] = value8;
+  write(trail, x, y, z, now) {
+    const offset = (trail.row * ribbonPoints + trail.head) * 4;
+    this.pts[offset] = x;
+    this.pts[offset + 1] = y;
+    this.pts[offset + 2] = z;
+    this.pts[offset + 3] = now;
     this.dirty = true;
   }
   update(replaying) {
-    const value4 = effectClock.uT.value;
+    const now = effectClock.uT.value;
     const data = this.data;
-    const value5 = replaying ? .5 : 1;
-    const value6 = replaying ? .4 : 1;
-    let result2 = 0;
+    const lifeScale = replaying ? .5 : 1;
+    const glowScale = replaying ? .4 : 1;
+    let count = 0;
     for (const row of this.rows) {
       if (!row.used) {
         continue;
       }
-      const value7 = row.count ? this.pts[(row.row * ribbonPoints + row.head) * 4 + 3] : value4;
-      if (!row.open && value4 - value7 > row.life) {
+      const value4 = row.count ? this.pts[(row.row * ribbonPoints + row.head) * 4 + 3] : now;
+      if (!row.open && now - value4 > row.life) {
         row.used = false;
         continue;
       }
       if (row.count < 2) {
         continue;
       }
-      const value8 = result2 * 12;
-      data[value8] = row.row;
-      data[value8 + 1] = row.head;
-      data[value8 + 2] = row.count;
-      data[value8 + 3] = row.life * value5;
-      data[value8 + 4] = row.color.r;
-      data[value8 + 5] = row.color.g;
-      data[value8 + 6] = row.color.b;
-      data[value8 + 7] = row.glow * value6;
-      data[value8 + 8] = row.width;
-      data[value8 + 9] = row.style;
-      data[value8 + 10] = row.seed;
-      data[value8 + 11] = row.fade;
-      result2++;
+      const value5 = count * 12;
+      data[value5] = row.row;
+      data[value5 + 1] = row.head;
+      data[value5 + 2] = row.count;
+      data[value5 + 3] = row.life * lifeScale;
+      data[value5 + 4] = row.color.r;
+      data[value5 + 5] = row.color.g;
+      data[value5 + 6] = row.color.b;
+      data[value5 + 7] = row.glow * glowScale;
+      data[value5 + 8] = row.width;
+      data[value5 + 9] = row.style;
+      data[value5 + 10] = row.seed;
+      data[value5 + 11] = row.fade;
+      count++;
     }
-    this.geo.instanceCount = result2;
-    this.mesh.visible = result2 > 0;
-    if (result2) {
+    this.geo.instanceCount = count;
+    this.mesh.visible = count > 0;
+    if (count) {
       this.buffer.clearUpdateRanges();
-      this.buffer.addUpdateRange(0, result2 * 12);
+      this.buffer.addUpdateRange(0, count * 12);
       this.buffer.needsUpdate = true;
       if (this.dirty) {
         this.tex.needsUpdate = true;

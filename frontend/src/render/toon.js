@@ -26,8 +26,9 @@ const frostGLSL = `
     vec3 ice = vec3( 0.26, 0.80, 1.55 ) * ( cold * 1.25 + 0.06 ) + vec3( 0.26, 0.62, 0.95 ) * ( cold * 1.2 + 0.08 ) * brink * brink;
     outgoingLight = mix( outgoingLight, ice, 0.86 * uFrost );
   }`;
+// Patch toon lighting with halftone, rims, frost and flash, caching uniform and vertex surface variants separately.
 function createToonMaterial(options2 = {}, shared = sharedToonUniforms()) {
-  const meshToonMaterial = new MeshToonMaterial({
+  const material = new MeshToonMaterial({
     color: options2.color ?? "#ffffff",
     map: options2.map ?? null,
     normalMap: options2.normalMap ?? null,
@@ -39,7 +40,7 @@ function createToonMaterial(options2 = {}, shared = sharedToonUniforms()) {
     transparent: options2.transparent ?? false,
     alphaTest: options2.alphaTest ?? 0
   });
-  const options3 = {
+  const surfaceUniforms2 = {
     uRimMul: {
       value: options2.rim ?? 1
     },
@@ -50,29 +51,29 @@ function createToonMaterial(options2 = {}, shared = sharedToonUniforms()) {
       value: options2.halftone ?? .55
     }
   };
-  meshToonMaterial.userData.toon = {
-    ...options3,
+  material.userData.toon = {
+    ...surfaceUniforms2,
     shared
   };
-  const enabled = !!options2.surf;
-  meshToonMaterial.onBeforeCompile = material => {
-    Object.assign(material.uniforms, options3, shared, {
+  const useVertexSurface = !!options2.surf;
+  material.onBeforeCompile = material2 => {
+    Object.assign(material2.uniforms, surfaceUniforms2, shared, {
       uTime: sharedSceneUniforms.uTime,
       uLightsOut: sharedSceneUniforms.uLightsOut,
       uPx: sharedSceneUniforms.uPx,
       uEnvRim: sharedSceneUniforms.uEnvRim,
       uEnvRimStrength: sharedSceneUniforms.uEnvRimStrength
     });
-    if (enabled) {
-      material.vertexShader = material.vertexShader.replace("#include <common>", `#include <common>
+    if (useVertexSurface) {
+      material2.vertexShader = material2.vertexShader.replace("#include <common>", `#include <common>
 attribute vec3 aSurf;
 varying vec3 vSurf;`).replace("#include <begin_vertex>", `#include <begin_vertex>
 vSurf = aSurf;`);
     }
-    material.fragmentShader = material.fragmentShader.replace("#include <common>", `#include <common>
+    material2.fragmentShader = material2.fragmentShader.replace("#include <common>", `#include <common>
         uniform float uTime, uLightsOut, uPx, uRimMul, uHalftone, uTeamRimStrength, uEnvRimStrength, uFlash, uFrost;
         uniform vec3 uTeamRim, uEnvRim, uSurf, uFlashColor;
-        ${enabled ? "varying vec3 vSurf;" : ""}
+        ${useVertexSurface ? "varying vec3 vSurf;" : ""}
         vec3 gSurf;`).replace("#include <gradientmap_pars_fragment>", `
         // Rotated screen-space dot grid, 0 at dot centres .. 1 between them.
         float rlDots( vec2 px, float cell ) {
@@ -105,7 +106,7 @@ vSurf = aSurf;`);
           reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
         }
         #define RE_Direct RE_Direct_Toon
-        #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon`).replace("#include <lights_toon_fragment>", `gSurf = ${enabled ? "vSurf" : "uSurf"};
+        #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon`).replace("#include <lights_toon_fragment>", `gSurf = ${useVertexSurface ? "vSurf" : "uSurf"};
 #include <lights_toon_fragment>`).replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", `
         vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + totalEmissiveRadiance;
         {
@@ -127,8 +128,8 @@ vSurf = aSurf;`);
           outgoingLight = mix( outgoingLight, uFlashColor * 2.2, uFlash );
         }`);
   };
-  meshToonMaterial.customProgramCacheKey = () => `toon:${enabled ? 1 : 0}`;
-  return meshToonMaterial;
+  material.customProgramCacheKey = () => `toon:${useVertexSurface ? 1 : 0}`;
+  return material;
 }
 function createOutlineMaterial(options2 = {}) {
   const meshBasicMaterial = new MeshBasicMaterial({

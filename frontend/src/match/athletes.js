@@ -34,14 +34,15 @@ function changeAction(context, athlete, player) {
     clearAction(athlete);
   }
 }
+// Check whether stance or movement can end the current action, update stance and turbo outside rim finishes, then process specials and buffered commands before advancing the action timer and dispatching the resulting action.
 function stepAthlete(context, athlete) {
   const player = context.men[athlete.id];
   const command = context.inp[athlete.id];
   if (athlete.act !== athleteActions.None && context.soft[athlete.id] <= 0 && ((command.buttons & inputButtons.STANCE) !== 0 || lengthXZ(command.mx, command.mz) > tuningInput.walkOff) && canLeaveAction(context, athlete)) {
     clearAction(athlete);
   }
-  const value = athlete.act === athleteActions.None || athlete.act === athleteActions.Catch || athlete.act === athleteActions.Land;
-  switch (isFinishing(athlete) || (athlete.stance = value && athlete.y <= 0 && athlete.stun <= 0 && (command.buttons & inputButtons.STANCE) !== 0, updateTurbo(context, athlete, player, command, !athlete.stance && (value || athlete.act === athleteActions.Trick && (player.fx.trickRefill >= 0 || athlete.actT >= tricks[athlete.actVar].chainAt)))), processSpecialInput(context, athlete, player), consumeBuffer(context, athlete, player), athlete.act !== athleteActions.None && (athlete.actT += context.dt), athlete.act) {
+  const isIdleCatchingOrLanding = athlete.act === athleteActions.None || athlete.act === athleteActions.Catch || athlete.act === athleteActions.Land;
+  switch (isFinishing(athlete) || (athlete.stance = isIdleCatchingOrLanding && athlete.y <= 0 && athlete.stun <= 0 && (command.buttons & inputButtons.STANCE) !== 0, updateTurbo(context, athlete, player, command, !athlete.stance && (isIdleCatchingOrLanding || athlete.act === athleteActions.Trick && (player.fx.trickRefill >= 0 || athlete.actT >= tricks[athlete.actVar].chainAt)))), processSpecialInput(context, athlete, player), consumeBuffer(context, athlete, player), athlete.act !== athleteActions.None && (athlete.actT += context.dt), athlete.act) {
     case athleteActions.Trick:
       advanceTrick(context, athlete, player);
       break;

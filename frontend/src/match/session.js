@@ -6,21 +6,26 @@ import { normalizeCommand } from './commands.js'
 import { advanceTick } from './tick.js'
 import { interpolateState } from '../online/client/interpolate.js'
 
+// Cap a local frame at five ticks and discard excess simulation time while spreading input samples over the full elapsed interval.
 const maxCatchUpTicks = 5;
+// Use a tolerance of 0.0001 for tick boundaries, input sample offsets and frame alignment so rounding near a boundary does not trigger an extra step.
 const tickTolerance = 1e-4;
+// Limit the correction for frame alignment to one percent of the frame’s capped tick count.
 const driftCorrection = .01;
+// For frames close to a whole number of ticks or an integer subdivision of one tick, return the excess lead above the preceding interval boundary, treating values just below the next boundary as aligned.
 function snapRemainder(ticks, remainder) {
-  const value = ticks > .75 ? 1 : 1 / Math.round(1 / ticks);
-  const value2 = ticks / value - Math.round(ticks / value);
-  if (!(Math.abs(value2) < tickTolerance)) {
+  const intervalTicks = ticks > .75 ? 1 : 1 / Math.round(1 / ticks);
+  const intervalError = ticks / intervalTicks - Math.round(ticks / intervalTicks);
+  if (!(Math.abs(intervalError) < tickTolerance)) {
     return 0;
   }
-  const value3 = remainder % value;
-  if (value - value3 < tickTolerance) {
+  const remainderTicks = remainder % intervalTicks;
+  if (intervalTicks - remainderTicks < tickTolerance) {
     return 0;
   }
-  return value3;
+  return remainderTicks;
 }
+// Clear the reused event list before checking for pause and, when running, sample inputs from oldest to newest for up to five 60 Hz steps, saving each pre-step state for interpolation into a separate view.
 function createLocalSession(config, localSlots) {
   const current = createMatchState(config);
   const previous = copyState(current);
@@ -37,31 +42,31 @@ function createLocalSession(config, localSlots) {
     view,
     online: false,
     ping: 0,
-    advance(first, callback) {
+    advance(elapsedSeconds, readInput) {
       events.length = 0;
       if (paused) {
         return events;
       }
-      const minValue = Math.min(first / tickSeconds, maxCatchUpTicks);
-      const value = minValue > 0 ? first * 1e3 / minValue : 0;
-      let result = minValue - remainder;
-      for (; result > tickTolerance; result--) {
-        const value2 = (Math.ceil(result - tickTolerance) - 1) * value;
+      const frameTicks = Math.min(elapsedSeconds / tickSeconds, maxCatchUpTicks);
+      const sampleIntervalMs = frameTicks > 0 ? elapsedSeconds * 1e3 / frameTicks : 0;
+      let remainingTicks = frameTicks - remainder;
+      for (; remainingTicks > tickTolerance; remainingTicks--) {
+        const value = (Math.ceil(remainingTicks - tickTolerance) - 1) * sampleIntervalMs;
         for (const localSlot of localSlots) {
-          commands[localSlot] = normalizeCommand(callback(localSlot, value2));
+          commands[localSlot] = normalizeCommand(readInput(localSlot, value));
         }
         copyState(current, previous);
         advanceTick(current, config, commands, events);
       }
-      remainder = Math.max(0, -result);
-      if (remainder > 0 && minValue > 0) {
-        remainder -= Math.min(snapRemainder(minValue, remainder), driftCorrection * minValue);
+      remainder = Math.max(0, -remainingTicks);
+      if (remainder > 0 && frameTicks > 0) {
+        remainder -= Math.min(snapRemainder(frameTicks, remainder), driftCorrection * frameTicks);
       }
       interpolateState(previous, current, 1 - remainder, view);
       return events;
     },
-    setPaused(value) {
-      paused = value;
+    setPaused(shouldPause) {
+      paused = shouldPause;
       return true;
     },
     dispose() {}

@@ -1,5 +1,6 @@
 // Shared scene, shader, texture and geometry utilities. See issues 042.
 
+// Smooth a scalar target with exponential decay while carrying velocity and acceleration between frames and clearing both on a snap.
 class DampedSpring {
   x = 0;
   v = 0;
@@ -9,15 +10,15 @@ class DampedSpring {
     this.v = this.a = 0;
   }
   to(target, speed, delta) {
-    const value4 = Math.exp(-speed * delta);
-    const value5 = this.x - target;
-    const value6 = this.v + speed * value5;
-    const ratio = (this.a + 2 * speed * this.v + speed * speed * value5) / 2;
-    const value7 = value5 + (value6 + ratio * delta) * delta;
-    const value8 = value6 + 2 * ratio * delta;
-    this.x = target + value7 * value4;
-    this.v = (value8 - speed * value7) * value4;
-    this.a = (2 * ratio - 2 * speed * value8 + speed * speed * value7) * value4;
+    const decay = Math.exp(-speed * delta);
+    const offset = this.x - target;
+    const linearCoefficient = this.v + speed * offset;
+    const quadraticCoefficient = (this.a + 2 * speed * this.v + speed * speed * offset) / 2;
+    const polynomial = offset + (linearCoefficient + quadraticCoefficient * delta) * delta;
+    const derivative = linearCoefficient + 2 * quadraticCoefficient * delta;
+    this.x = target + polynomial * decay;
+    this.v = (derivative - speed * polynomial) * decay;
+    this.a = (2 * quadraticCoefficient - 2 * speed * derivative + speed * speed * polynomial) * decay;
     return this.x;
   }
 }

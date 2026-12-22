@@ -22,13 +22,14 @@ const impactAirTime = 1.8;
 const namingDelay = 1.2;
 const maxNamingAttempts = 3;
 let lastLineup = "";
+// Coordinate speech with callouts, shots and replays, feeding the director official events online and saving used dialogue IDs only for local matches.
 class CommentaryOverlay {
-  constructor(value4, value5, env, value6, tags, calls) {
-    this.env = env;
+  constructor(athleteLayer, announcerLayer, hud, field, tags, callouts) {
+    this.env = hud;
     this.tags = tags;
-    this.calls = calls;
-    this.stickers = new SpeechBubbles(htmlElement("tt-lane", value4), env, value6, tags, calls, value7 => this.nicks[value7], value7 => this.brain?.swap(value7));
-    this.bill = new CommentaryBanner(htmlElement("mb-lane", value5), env, value6);
+    this.calls = callouts;
+    this.stickers = new SpeechBubbles(htmlElement("tt-lane", athleteLayer), hud, field, tags, callouts, value4 => this.nicks[value4], value4 => this.brain?.swap(value4));
+    this.bill = new CommentaryBanner(htmlElement("mb-lane", announcerLayer), hud, field);
     document.fonts.load(scriptFace).catch(() => {});
   }
   stickers;
@@ -64,34 +65,34 @@ class CommentaryOverlay {
     this.stickers.rehearse(value4 => athleteCaption(context.cfg, value4), second);
     this.bill.rehearse(second);
   }
-  begin(app, second) {
+  begin(app, frame) {
     this.end();
     const {
-      cfg
-    } = second;
+      cfg: config
+    } = frame;
     this.online = app.match?.mode === "online";
-    const text = `${cfg.court}|${cfg.athletes.map(record => record.id).join()}`;
+    const matchupKey = `${config.court}|${config.athletes.map(record => record.id).join()}`;
     this.level = speechLevel(app.profile.settings.trash);
-    this.brain = new CommentaryDirector(cfg, [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], {
+    this.brain = new CommentaryDirector(config, [teamCaption(app, config, 0), teamCaption(app, config, 1)], {
       level: this.level,
       ...(this.online ? {} : {
         heard: readRecentLines(),
-        again: text === lastLineup
+        again: matchupKey === lastLineup
       })
     });
-    lastLineup = cfg.rules.practice ? "" : text;
+    lastLineup = config.rules.practice ? "" : matchupKey;
     this.known = [];
     this.naming = this.again = "";
     this.tries = 0;
-    cfg.athletes.forEach((item28, index16) => {
-      this.nicks[index16] = athleteCaption(cfg, index16);
+    config.athletes.forEach((item26, index16) => {
+      this.nicks[index16] = athleteCaption(config, index16);
       this.tags.rename(index16, "");
     });
     this.bill.begin();
   }
-  learn(value4) {
+  learn(announcerText) {
     this.brain?.names.forEach((first, second) => {
-      if (!(!first || this.known[second] || !value4.includes(first))) {
+      if (!(!first || this.known[second] || !announcerText.includes(first))) {
         this.known[second] = true;
         this.nicks[second] += ` aka ${first}`;
         this.tags.rename(second, first);
@@ -112,12 +113,12 @@ class CommentaryOverlay {
     }
     this.bill.leave();
   }
-  later(again) {
+  later(namingText) {
     this.waits = 0;
     if (++this.tries < maxNamingAttempts) {
-      this.again = again;
+      this.again = namingText;
     } else {
-      this.learn(again);
+      this.learn(namingText);
       this.tries = 0;
     }
   }
@@ -136,16 +137,16 @@ class CommentaryOverlay {
     if (!this.brain) {
       return;
     }
-    const value4 = event.type === "lob" || event.type === "dunkStart" && event.v >= bigFinishThreshold;
-    if (value4 || attentionEvents.has(event.type)) {
+    const lobOrBigDunk = event.type === "lob" || event.type === "dunkStart" && event.v >= bigFinishThreshold;
+    if (lobOrBigDunk || attentionEvents.has(event.type)) {
       this.slap = true;
       this.stickers.mute();
     }
-    if (value4 || interruptingEvents.has(event.type)) {
+    if (lobOrBigDunk || interruptingEvents.has(event.type)) {
       this.tear = true;
       this.away ||= cutFrames;
     }
-    if (value4) {
+    if (lobOrBigDunk) {
       this.air = impactAirTime;
     }
     if (event.type === "callBall" && event.a >= 0) {
@@ -157,107 +158,107 @@ class CommentaryOverlay {
   }
   update(dt, scene) {
     const {
-      brain,
-      stickers,
-      bill,
-      calls
+      brain: director,
+      stickers: bubbles,
+      bill: announcer,
+      calls: callouts
     } = this;
-    if (!brain) {
+    if (!director) {
       return;
     }
-    const state = scene.view;
-    const level = speechLevel(this.env.app.profile.settings.trash);
-    if (level !== this.level) {
-      this.level = level;
-      brain.tune(level);
-      if (level === 0) {
+    const view = scene.view;
+    const speechLevel2 = speechLevel(this.env.app.profile.settings.trash);
+    if (speechLevel2 !== this.level) {
+      this.level = speechLevel2;
+      director.tune(speechLevel2);
+      if (speechLevel2 === 0) {
         this.clear();
         this.again = "";
       }
     }
-    const value4 = this.online ? this.env.app.net.session : null;
-    if (value4) {
-      for (const item28 of value4.news()) {
-        brain.event(item28, value4.official);
+    const onlineSession = this.online ? this.env.app.net.session : null;
+    if (onlineSession) {
+      for (const item26 of onlineSession.news()) {
+        director.event(item26, onlineSession.official);
       }
     }
-    brain.update(value4 ? value4.official : state);
+    director.update(onlineSession ? onlineSession.official : view);
     this.rest = Math.max(0, this.rest - dt);
     this.waits += dt;
     this.air = Math.max(0, this.air - dt);
-    for (const athlete of state.athletes) {
+    for (const athlete of view.athletes) {
       if ((athlete.act === athleteActions.Dunk || athlete.act === athleteActions.Oop) && (athlete.big ?? 0) >= bigFinishThreshold) {
         if (this.air <= 0) {
           this.slap = this.tear = true;
           this.away ||= cutFrames;
-          stickers.mute();
+          bubbles.mute();
         }
         this.air = dunkAirTime;
       }
     }
     if (this.away > 0 && --this.away === 0) {
       if (this.slap) {
-        stickers.hush();
+        bubbles.hush();
       }
       if (this.tear) {
         this.cut();
       }
       this.slap = this.tear = false;
     }
-    stickers.update(dt, scene, this.away > 0);
-    bill.update(dt, scene, this.away > 0);
-    if (this.naming && bill.read > namingDelay) {
+    bubbles.update(dt, scene, this.away > 0);
+    announcer.update(dt, scene, this.away > 0);
+    if (this.naming && announcer.read > namingDelay) {
       this.learn(this.naming);
       this.naming = "";
       this.tries = 0;
     }
     if ((scene.replayIn ?? -1) >= 0 || this.air > 0) {
-      brain.hold(state.tick);
+      director.hold(view.tick);
       return;
     }
-    const scene2 = brain.next;
-    const line = brain.nextMc;
-    if (this.line?.kind === "name" && line !== this.line) {
+    const scene2 = director.next;
+    const announcerLine = director.nextMc;
+    if (this.line?.kind === "name" && announcerLine !== this.line) {
       this.later(this.line.text);
     }
     this.sceneAge = scene2 === this.scene ? this.sceneAge + 1 : 0;
     this.scene = scene2;
-    this.lineAge = line === this.line ? this.lineAge + 1 : 0;
-    this.line = line;
+    this.lineAge = announcerLine === this.line ? this.lineAge + 1 : 0;
+    this.line = announcerLine;
     if (scene2 && this.sceneAge === delayedSpeechFrames) {
-      stickers.prepare(scene2);
+      bubbles.prepare(scene2);
     }
-    const value5 = line?.kind === "point" || line?.kind === "both";
-    const matches = state.phase === matchPhases.GameOver;
-    const value6 = this.again !== "" && !value5 && !matches;
-    const value7 = value6 ? bill.prepare(this.again) : line !== null && this.lineAge > delayedSpeechFrames + 1 && bill.prepare(line.text);
-    if (!((matches ? calls.loud && state.phaseT < 1.7 : calls.loud || calls.calling) || this.away > 0 || this.rest > 0 || state.phase === matchPhases.Intro || !this.tags.idle)) {
-      if (scene2 && this.sceneAge > delayedSpeechFrames && state.tick >= scene2.from && !stickers.talking && !bill.talking && !this.aiming(scene) && !nearTheRim(scene) && (!scene2.spare && state.tick > scene2.until - 45 || this.sceneAge % 5 === 0 && stickers.room(scene2, scene))) {
+    const gamePointCall = announcerLine?.kind === "point" || announcerLine?.kind === "both";
+    const gameOver = view.phase === matchPhases.GameOver;
+    const retryNaming = this.again !== "" && !gamePointCall && !gameOver;
+    const announcerReady = retryNaming ? announcer.prepare(this.again) : announcerLine !== null && this.lineAge > delayedSpeechFrames + 1 && announcer.prepare(announcerLine.text);
+    if (!((gameOver ? callouts.loud && view.phaseT < 1.7 : callouts.loud || callouts.calling) || this.away > 0 || this.rest > 0 || view.phase === matchPhases.Intro || !this.tags.idle)) {
+      if (scene2 && this.sceneAge > delayedSpeechFrames && view.tick >= scene2.from && !bubbles.talking && !announcer.talking && !this.aiming(scene) && !nearTheRim(scene) && (!scene2.spare && view.tick > scene2.until - 45 || this.sceneAge % 5 === 0 && bubbles.room(scene2, scene))) {
         this.cut();
-        stickers.play(scene2, scene);
-        brain.takeScene();
+        bubbles.play(scene2, scene);
+        director.takeScene();
         this.scene = null;
         this.rest = .25;
         return;
       }
-      if (!(!value7 || stickers.talking || calls.news || !value5 && (shouldHoldCommentary(scene) || nearTheRim(scene)))) {
-        if (value6) {
-          if (this.waits < namingDelay || this.waits < 5 && !bill.room(scene)) {
+      if (!(!announcerReady || bubbles.talking || callouts.news || !gamePointCall && (shouldHoldCommentary(scene) || nearTheRim(scene)))) {
+        if (retryNaming) {
+          if (this.waits < namingDelay || this.waits < 5 && !announcer.room(scene)) {
             return;
           }
-          bill.show(this.naming = this.again, scene);
-          stickers.sweep(bill.box);
+          announcer.show(this.naming = this.again, scene);
+          bubbles.sweep(announcer.box);
           this.again = "";
           this.rest = .25;
         } else {
-          if (line && state.tick >= line.from && (value5 || matches || state.tick > line.from + 60 || bill.room(scene))) {
-            bill.show(line.text, scene);
-            stickers.sweep(bill.box);
-            brain.takeMc();
-            if (line.kind === "name") {
-              this.naming = line.text;
+          if (announcerLine && view.tick >= announcerLine.from && (gamePointCall || gameOver || view.tick > announcerLine.from + 60 || announcer.room(scene))) {
+            announcer.show(announcerLine.text, scene);
+            bubbles.sweep(announcer.box);
+            director.takeMc();
+            if (announcerLine.kind === "name") {
+              this.naming = announcerLine.text;
             } else {
-              this.learn(line.text);
+              this.learn(announcerLine.text);
             }
             this.line = null;
             this.rest = .25;
@@ -266,29 +267,29 @@ class CommentaryOverlay {
       }
     }
   }
-  aiming(value4) {
-    for (const localAthlete of value4.localAthletes) {
-      const act = value4.view.athletes[localAthlete].act;
+  aiming(frame) {
+    for (const localAthlete of frame.localAthletes) {
+      const act = frame.view.athletes[localAthlete].act;
       if (act === athleteActions.Shot || act === athleteActions.Layup || act === athleteActions.Dunk || act === athleteActions.Oop) {
         return true;
       }
     }
     return false;
   }
-  sum(first, second) {
-    const brain = this.brain;
-    if (!brain) {
+  sum(results, winnerMaxDeficit) {
+    const director = this.brain;
+    if (!director) {
       return null;
     }
-    const word = brain.level ? brain.lastWord(first, second) : "";
+    const closingText = director.level ? director.lastWord(results, winnerMaxDeficit) : "";
     if (!this.online) {
-      rememberLines(brain.used);
+      rememberLines(director.used);
     }
     return {
-      nights: brain.nights,
-      names: brain.names,
-      total: brain.total,
-      word
+      nights: director.nights,
+      names: director.names,
+      total: director.total,
+      word: closingText
     };
   }
   get spot() {

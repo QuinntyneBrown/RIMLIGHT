@@ -6,13 +6,17 @@ import { lerp, saturate, smoothstep } from '../match/math.js'
 import { alleyOops, dunks } from '../catalog/moves.js'
 import { ballModes, matchPhases } from '../catalog/rules.js'
 
+// Space snapshots by at least 90% of a 1/60 second frame and allow a full frame of slack when choosing a tape.
 const replayStep = 1 / 60;
+// Keep up to 300 state samples in the live ring before overwriting the oldest slot.
 const replayCapacity = 300;
+// Reserve 180 separate sample slots so a saved highlight can survive a wrap of the live ring.
 const savedCapacity = 180;
+// Timestamp events even between snapshots and include only events after the previous playhead through the current one so adjacent frames never repeat a cue.
 class ReplayTape {
-  constructor(frames = replayCapacity) {
-    this.frames = frames;
-    this.at = new Float64Array(frames);
+  constructor(sampleCapacity = replayCapacity) {
+    this.frames = sampleCapacity;
+    this.at = new Float64Array(sampleCapacity);
   }
   states = [];
   at;
@@ -56,16 +60,16 @@ class ReplayTape {
     this.count = Math.min(this.frames, this.count + 1);
   }
   take(source, from, to) {
-    const value4 = this.count ? this.last : from - replayStep;
-    const value5 = source.start > value4 ? 0 : source.index(value4) + 1;
-    const value6 = (source.first + value5) % source.frames;
-    if (!(value5 >= source.count || source.at[value6] > to)) {
+    const afterTime = this.count ? this.last : from - replayStep;
+    const nextOffset = source.start > afterTime ? 0 : source.index(afterTime) + 1;
+    const sourceSlot = (source.first + nextOffset) % source.frames;
+    if (!(nextOffset >= source.count || source.at[sourceSlot] > to)) {
       for (const event of source.events) {
-        if (event.t > value4 && event.t <= source.at[value6]) {
+        if (event.t > afterTime && event.t <= source.at[sourceSlot]) {
           this.events.push(event);
         }
       }
-      this.put(source.at[value6], source.states[value6]);
+      this.put(source.at[sourceSlot], source.states[sourceSlot]);
     }
   }
   clear() {
@@ -81,27 +85,27 @@ class ReplayTape {
     return null;
   }
   index(time) {
-    let result2 = 0;
-    let result3 = this.count - 1;
-    for (; result2 < result3;) {
-      const value4 = result2 + result3 + 1 >> 1;
+    let lowOffset = 0;
+    let highOffset = this.count - 1;
+    for (; lowOffset < highOffset;) {
+      const value4 = lowOffset + highOffset + 1 >> 1;
       if (this.at[(this.first + value4) % this.frames] <= time) {
-        result2 = value4;
+        lowOffset = value4;
       } else {
-        result3 = value4 - 1;
+        highOffset = value4 - 1;
       }
     }
-    return result2;
+    return lowOffset;
   }
   sample(time, target) {
     if (!this.count) {
       return;
     }
-    const value4 = this.index(time);
-    const value5 = (this.first + value4) % this.frames;
-    const value6 = (this.first + Math.min(value4 + 1, this.count - 1)) % this.frames;
-    const value7 = this.at[value6] - this.at[value5];
-    interpolateState(this.states[value5], this.states[value6], value7 > 0 ? saturate((time - this.at[value5]) / value7) : 0, target);
+    const lowerOffset = this.index(time);
+    const lowerSlot = (this.first + lowerOffset) % this.frames;
+    const upperSlot = (this.first + Math.min(lowerOffset + 1, this.count - 1)) % this.frames;
+    const spanSeconds = this.at[upperSlot] - this.at[lowerSlot];
+    interpolateState(this.states[lowerSlot], this.states[upperSlot], spanSeconds > 0 ? saturate((time - this.at[lowerSlot]) / spanSeconds) : 0, target);
   }
   between(from, to, output) {
     output.length = 0;
@@ -113,16 +117,24 @@ class ReplayTape {
     return output;
   }
 }
+// Ease playback from 1.15× to 0.22× over the interval from 280 to 30 ms before the highlight, then from 0.22× to 0.85× between 100 and 420 ms afterward.
 const replayPace = secondsFromMoment => secondsFromMoment < 0 ? lerp(1.15, .22, smoothstep(-.28, -.03, secondsFromMoment)) : lerp(.22, .85, smoothstep(.1, .42, secondsFromMoment));
+// Store cooldowns of 100, 60 and 20 seconds in order of increasing highlight size.
 const cooldowns = [100, 60, 20];
+// Return the cooldown that elapsed tape time must exceed, dropping from 100 seconds to 60 at size 4 and to 20 at size 5.
 const replayCooldown = size => cooldowns[size >= 5 ? 2 : size >= 4 ? 1 : 0];
+// Only a moment less than 25 seconds old can trigger a replay on a later score or keep a smaller candidate from replacing it.
 const highlightLifetime = 25;
 const minimumHighlightSize = .6;
+// Place the highlight moment 220 ms after the ankle break so slow motion follows the defender's reaction.
 const stumbleOffset = .22;
+// Schedule a retained moment 850 ms after a qualifying score unless an inbound pass brings the start forward.
 const retainedDelay = .85;
+// Allow the remaining dunk animation plus 620 ms after contact, with a minimum tail of 1.2 seconds.
 const finishTail = finish => Math.max(1.2, finish.dur - finish.contact + .62);
-function highlightFor(event, state) {
-  const options2 = {
+// Give eligible dunks, alley-oops and posters a playback delay and flag blocks with k = 1 or ankle breaks with a known initiator and intensity of at least 0.6 for a later score.
+function highlightFor(event, liveView) {
+  const participants = {
     star: event.a,
     other: event.b
   };
@@ -133,7 +145,7 @@ function highlightFor(event, state) {
         if (dunk && dunk.tier >= 4) {
           return {
             what: "dunk",
-            ...options2,
+            ...participants,
             before: dunk.contact + (dunk.tier === 5 ? .18 : 0),
             after: finishTail(dunk),
             wait: finishTail(dunk) + .33,
@@ -146,7 +158,7 @@ function highlightFor(event, state) {
       if (event.v > .8) {
         return {
           what: "oop",
-          ...options2,
+          ...participants,
           before: (alleyOops[event.k]?.contact ?? .9) + .48,
           after: 1.12,
           wait: 1.25,
@@ -155,12 +167,12 @@ function highlightFor(event, state) {
       }
       return null;
     case "poster":
-      if (state.lightsTeam >= 0 && (state.athletes[event.a].big ?? 0) < .5) {
+      if (liveView.lightsTeam >= 0 && (liveView.athletes[event.a].big ?? 0) < .5) {
         return null;
       }
       return {
         what: "poster",
-        ...options2,
+        ...participants,
         before: 1.05,
         after: 1.05,
         wait: 1.25,
@@ -170,7 +182,7 @@ function highlightFor(event, state) {
       if (event.v >= minimumHighlightSize && event.a >= 0) {
         return {
           what: "ankles",
-          ...options2,
+          ...participants,
           before: 1.1,
           after: 1.05,
           wait: 0,
@@ -182,7 +194,7 @@ function highlightFor(event, state) {
       if (event.k === 1) {
         return {
           what: "block",
-          ...options2,
+          ...participants,
           before: 1,
           after: 1,
           wait: 0,
@@ -194,6 +206,7 @@ function highlightFor(event, state) {
       return null;
   }
 }
+// Select wins from the latest score before checking ordinary eligibility, rank other plays by size and copy up to one sample per push so a retained play can outlast the rolling tape.
 class HighlightDirector {
   tape = new ReplayTape();
   next = null;
@@ -205,9 +218,9 @@ class HighlightDirector {
     for (const event of events) {
       this.note(event, state, eligible);
     }
-    const kept = this.kept;
-    if (kept) {
-      this.aside.take(this.tape, kept.moment - kept.before, kept.moment + kept.after);
+    const retained = this.kept;
+    if (retained) {
+      this.aside.take(this.tape, retained.moment - retained.before, retained.moment + retained.after);
     }
     if (this.next && this.next.what !== "win" && state.phase === matchPhases.Inbound && state.ball.mode === ballModes.Pass) {
       this.next.at = Math.min(this.next.at, this.tape.now);
@@ -218,73 +231,73 @@ class HighlightDirector {
   }
   note(event, state, eligible) {
     const {
-      now
+      now: tapeTime
     } = this.tape;
-    const collection = this.next;
+    const scheduled = this.next;
     if (event.type === "win") {
       this.next = this.won();
       return;
     }
-    if (collection?.what === "win" || !eligible) {
+    if (scheduled?.what === "win" || !eligible) {
       return;
     }
-    if (collection && event.type === "dunk" && collection.star === event.a && now - collection.moment < .5) {
-      collection.before += now - collection.moment;
-      collection.at += now - collection.moment;
-      collection.moment = now;
+    if (scheduled && event.type === "dunk" && scheduled.star === event.a && tapeTime - scheduled.moment < .5) {
+      scheduled.before += tapeTime - scheduled.moment;
+      scheduled.at += tapeTime - scheduled.moment;
+      scheduled.moment = tapeTime;
     }
-    if (event.type === "score" && !collection && this.kept && now - this.kept.moment < highlightLifetime && now - this.last > replayCooldown(this.kept.size)) {
+    if (event.type === "score" && !scheduled && this.kept && tapeTime - this.kept.moment < highlightLifetime && tapeTime - this.last > replayCooldown(this.kept.size)) {
       this.next = {
         ...this.kept,
-        at: now + retainedDelay
+        at: tapeTime + retainedDelay
       };
       return;
     }
-    const value4 = highlightFor(event, state);
-    if (!value4) {
+    const description = highlightFor(event, state);
+    if (!description) {
       return;
     }
     const {
-      wait,
-      ...value42
-    } = value4;
-    const kept = {
-      ...value42,
-      moment: now + (event.type === "ankles" ? stumbleOffset : 0),
-      at: now + wait
+      wait: waitSeconds,
+      ...clip
+    } = description;
+    const candidate = {
+      ...clip,
+      moment: tapeTime + (event.type === "ankles" ? stumbleOffset : 0),
+      at: tapeTime + waitSeconds
     };
-    if (wait) {
-      if (now - this.last > replayCooldown(kept.size) && (!collection || kept.size >= collection.size)) {
-        this.next = collection && collection.star === kept.star && now - collection.moment < .5 ? {
-          ...kept,
-          before: Math.max(kept.before, collection.before),
-          other: kept.other < 0 ? collection.other : kept.other
-        } : kept;
+    if (waitSeconds) {
+      if (tapeTime - this.last > replayCooldown(candidate.size) && (!scheduled || candidate.size >= scheduled.size)) {
+        this.next = scheduled && scheduled.star === candidate.star && tapeTime - scheduled.moment < .5 ? {
+          ...candidate,
+          before: Math.max(candidate.before, scheduled.before),
+          other: candidate.other < 0 ? scheduled.other : candidate.other
+        } : candidate;
       }
     } else {
-      if (this.kept && this.kept.size > kept.size && now - this.kept.moment < highlightLifetime) {
+      if (this.kept && this.kept.size > candidate.size && tapeTime - this.kept.moment < highlightLifetime) {
         return;
       }
-      this.kept = kept;
+      this.kept = candidate;
       this.aside.clear();
     }
   }
   won() {
-    const value4 = this.tape.find(["score"]);
-    const value5 = this.tape.find(["dunk", "oop", "release"]);
-    if (!value4) {
+    const latestScore = this.tape.find(["score"]);
+    const latestFinishOrRelease = this.tape.find(["dunk", "oop", "release"]);
+    if (!latestScore) {
       return null;
     }
-    const value6 = value5?.e.type === "dunk" ? dunks[value5.e.k]?.contact ?? 0 : value5?.e.type === "oop" ? alleyOops[value5.e.k]?.contact ?? 0 : value5 ? value4.t - value5.t : 0;
-    const value7 = value5?.e.type === "dunk" ? dunks[value5.e.k] : undefined;
-    const after = value7 && value7.tier >= 4 ? finishTail(value7) : 1.2;
+    const leadSeconds = latestFinishOrRelease?.e.type === "dunk" ? dunks[latestFinishOrRelease.e.k]?.contact ?? 0 : latestFinishOrRelease?.e.type === "oop" ? alleyOops[latestFinishOrRelease.e.k]?.contact ?? 0 : latestFinishOrRelease ? latestScore.t - latestFinishOrRelease.t : 0;
+    const dunk = latestFinishOrRelease?.e.type === "dunk" ? dunks[latestFinishOrRelease.e.k] : undefined;
+    const tailSeconds = dunk && dunk.tier >= 4 ? finishTail(dunk) : 1.2;
     return {
       what: "win",
-      moment: value4.t,
-      before: Math.max(1.35, value6 + .65),
-      after,
-      at: this.tape.now + after + .05,
-      star: value4.e.a,
+      moment: latestScore.t,
+      before: Math.max(1.35, leadSeconds + .65),
+      after: tailSeconds,
+      at: this.tape.now + tailSeconds + .05,
+      star: latestScore.e.a,
       other: -1,
       size: 6
     };
@@ -299,17 +312,17 @@ class HighlightDirector {
     return this.aside;
   }
   start() {
-    const story = this.next;
-    if (!story || this.tape.now < story.at) {
+    const scheduled = this.next;
+    if (!scheduled || this.tape.now < scheduled.at) {
       return null;
     }
-    const tape = this.tapeOf(story);
+    const sourceTape = this.tapeOf(scheduled);
     this.next = this.kept = null;
     this.last = this.tape.now;
-    if (tape.now >= Math.min(this.tape.now, story.moment + story.after) - .2) {
+    if (sourceTape.now >= Math.min(this.tape.now, scheduled.moment + scheduled.after) - .2) {
       return {
-        story,
-        tape
+        story: scheduled,
+        tape: sourceTape
       };
     }
     return null;

@@ -4,6 +4,7 @@ import { athleteActions } from '../catalog/rules.js'
 import { alleyOops, blocks, dunks, jumpShots, layups } from '../catalog/moves.js'
 import { claviclePitch, clavicleRoll, elbowBend, fingerCurl, headPitch, headRoll, headYaw, hipX, hipY, hipZ, leftArm, motionClamp, motionLerp, motionSmoothstep, motionUnit, pelvisPitch, pelvisRoll, pelvisYaw, poseSize, rightArm, shoulderPitch, shoulderSpread, shoulderTwist, spinePitch, spineRoll, spineYaw, thumbCurl, wristPitch, wristRoll, wristYaw } from '../motion/decoder.js'
 
+// Time a block in seconds against the scaled ideal shot time plus 40 ms, layup liftoff plus 50 ms, or dunk or alley-oop contact minus 30 ms, returning NaN for other actions.
 function secondsToShotContact(athlete) {
   switch (athlete.act) {
     case athleteActions.Shot:
@@ -17,7 +18,9 @@ function secondsToShotContact(athlete) {
   }
   return NaN;
 }
+// Reserve the last 40 ms when pacing a pending variant 1 block without an opponent cue, then approach at 0.3× speed.
 const blockAnticipation = .04;
+// Advance the strike pose toward contact, adjusting blocks for opponents within 3.2 m and limiting the approach to 4 ms past contact.
 class BlockContactClock {
   at = 0;
   step(clip, elapsed, dt, athlete, opponent, reset) {
@@ -66,50 +69,58 @@ const strideProfile = {
 };
 const pelvisAngles = [pelvisPitch, pelvisYaw, pelvisRoll];
 const armOffsets = [leftArm, rightArm];
+// Wrap angular differences to the interval from −180 inclusive to 180 exclusive.
 const parametersWrapDegrees = degrees => degrees - 360 * Math.round(degrees / 360);
+// Remove whole turns from the two arm swing components together along their shared axis.
 function unwindShoulder(pose, offset, turns) {
   if (!turns) {
     return;
   }
-  const value = Math.hypot(pose[offset + shoulderPitch], pose[offset + shoulderSpread]) || 1;
-  const value2 = 1 - 360 * Math.abs(turns) / value;
-  pose[offset + shoulderPitch] *= value2;
-  pose[offset + shoulderSpread] *= value2;
+  const magnitude = Math.hypot(pose[offset + shoulderPitch], pose[offset + shoulderSpread]) || 1;
+  const scale = 1 - 360 * Math.abs(turns) / magnitude;
+  pose[offset + shoulderPitch] *= scale;
+  pose[offset + shoulderSpread] *= scale;
 }
+// Ease between timed pull factors to vary the hanging arm length.
 const sampleKeyCurve = (keys, time) => {
-  let result = 0;
-  for (; result < keys.length - 1 && time >= keys[result + 1][0];) {
-    result++;
+  let index = 0;
+  for (; index < keys.length - 1 && time >= keys[index + 1][0];) {
+    index++;
   }
-  const key = keys[result];
-  const key2 = keys[Math.min(result + 1, keys.length - 1)];
-  if (key === key2) {
-    return key[1];
+  const from = keys[index];
+  const to = keys[Math.min(index + 1, keys.length - 1)];
+  if (from === to) {
+    return from[1];
   }
-  return motionLerp(key[1], key2[1], motionSmoothstep(key[0], key2[0], time));
+  return motionLerp(from[1], to[1], motionSmoothstep(from[0], to[0], time));
 };
+// Count signed whole turns to align pose angles before blending.
 const fullRotations = degrees => Math.round(degrees / 360);
+// Return the nearest signed turn count only for angular gaps over 270 degrees.
 const excessRotations = degrees => Math.abs(degrees) > 270 ? fullRotations(degrees) : 0;
+// Scale each channel’s spring rate according to the athlete’s timing style.
 const channelLatency = new Float64Array(poseSize).fill(1);
+// Scale the limit on offset velocity when a transition first accounts for the moving target.
 const channelResponse = new Float64Array(poseSize).fill(14);
-for (const [item11, item12, item13] of [[[hipX, hipY, hipZ], 1, 4], [[spinePitch, spineYaw, spineRoll], .88, 13], [[headPitch, headRoll], .8, 9], [[headYaw], 1.3, 9]]) {
-  for (const item14 of item11) {
-    channelLatency[item14] = item12;
-    channelResponse[item14] = item13;
+for (const [item9, item10, item11] of [[[hipX, hipY, hipZ], 1, 4], [[spinePitch, spineYaw, spineRoll], .88, 13], [[headPitch, headRoll], .8, 9], [[headYaw], 1.3, 9]]) {
+  for (const item12 of item9) {
+    channelLatency[item12] = item10;
+    channelResponse[item12] = item11;
   }
 }
-for (const [item15, item16, item17] of [[[claviclePitch, clavicleRoll], .84, 7], [[shoulderPitch, shoulderSpread, shoulderTwist], .78, 26], [[elbowBend], .66, 30], [[wristPitch, wristYaw, wristRoll], .56, 34], [[fingerCurl, thumbCurl], .48, 30]]) {
-  for (const item18 of item15) {
+for (const [item13, item14, item15] of [[[claviclePitch, clavicleRoll], .84, 7], [[shoulderPitch, shoulderSpread, shoulderTwist], .78, 26], [[elbowBend], .66, 30], [[wristPitch, wristYaw, wristRoll], .56, 34], [[fingerCurl, thumbCurl], .48, 30]]) {
+  for (const item16 of item13) {
     for (const armOffset of armOffsets) {
-      channelLatency[armOffset + item18] = item16;
-      channelResponse[armOffset + item18] = item17;
+      channelLatency[armOffset + item16] = item14;
+      channelResponse[armOffset + item16] = item15;
     }
   }
 }
+// Limit channel acceleration in pose units per second squared, leaving pelvis yaw unrestricted.
 const channelAccelerationLimits = new Float64Array(poseSize).fill(4e4);
-for (const [item19, item20] of [[[hipX, hipY, hipZ], 2600], [[pelvisPitch, pelvisRoll, spinePitch, spineYaw, spineRoll], 13e3], [[headPitch, headYaw, headRoll], 2e4], [[pelvisYaw], 1 / 0]]) {
-  for (const item21 of item19) {
-    channelAccelerationLimits[item21] = item20;
+for (const [item17, item18] of [[[hipX, hipY, hipZ], 2600], [[pelvisPitch, pelvisRoll, spinePitch, spineYaw, spineRoll], 13e3], [[headPitch, headYaw, headRoll], 2e4], [[pelvisYaw], 1 / 0]]) {
+  for (const item19 of item17) {
+    channelAccelerationLimits[item19] = item18;
   }
 }
 for (const armOffset2 of armOffsets) {
@@ -130,6 +141,7 @@ const hipTiltResponse = 31;
 const brakeRate = 14;
 const plantedTurnScale = .6;
 const motionResponse = 20;
+// Group pose rate, body rate, hand acceleration limit and hand settling rate by action.
 const releaseSprings = {
   [athleteActions.Shot]: [18, 14, 140, 24],
   [athleteActions.Layup]: [16, 12, 130, 22],
@@ -138,6 +150,7 @@ const releaseSprings = {
   [athleteActions.Pickup]: [14, 11, 120, 22],
   [athleteActions.Pump]: [18, 14, 140, 24]
 };
+// Tune the support hand’s blend rate and up to 80 ms of anticipation, boosting acceleration as lag grows from 4 to 20 cm.
 const handLead = {
   rate: 30,
   ahead: .08,

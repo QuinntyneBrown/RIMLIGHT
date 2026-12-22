@@ -145,46 +145,46 @@ class PageRoomChannel {
       this.onlineAt = nowMs;
     }
     const presentPeerIds = new Set();
-    for (const item28 of this.channel.peers()) {
-      if (item28.isMe) {
-        this.me = item28.peer;
-        this.origin = item28.by || item28.peer;
+    for (const item26 of this.channel.peers()) {
+      if (item26.isMe) {
+        this.me = item26.peer;
+        this.origin = item26.by || item26.peer;
         continue;
       }
-      if (item28.kind === "agent") {
+      if (item26.kind === "agent") {
         continue;
       }
-      presentPeerIds.add(item28.peer);
-      const value4 = this.pages.get(item28.peer);
+      presentPeerIds.add(item26.peer);
+      const value4 = this.pages.get(item26.peer);
       if (value4) {
-        if (justConnected || value4.presence !== item28.presence) {
-          value4.presence = item28.presence;
+        if (justConnected || value4.presence !== item26.presence) {
+          value4.presence = item26.presence;
           value4.changedAt = nowMs;
         }
       } else {
-        this.pages.set(item28.peer, {
-          peer: item28.peer,
-          origin: item28.by || item28.peer,
-          presence: item28.presence,
+        this.pages.set(item26.peer, {
+          peer: item26.peer,
+          origin: item26.by || item26.peer,
+          presence: item26.presence,
           changedAt: nowMs
         });
       }
     }
-    for (const item29 of this.pages.keys()) {
-      if (!presentPeerIds.has(item29)) {
-        this.pages.delete(item29);
+    for (const item27 of this.pages.keys()) {
+      if (!presentPeerIds.has(item27)) {
+        this.pages.delete(item27);
       }
     }
     return true;
   }
   findHost(nowMs) {
     let bestHost = null;
-    for (const item28 of this.pages.values()) {
-      const sign = readPageHostAnnouncement(item28.presence);
-      if (!(!sign || sign.lastWord || nowMs - item28.changedAt > pageHostExpiryMs || this.copy && sign.epoch < this.copy.epoch)) {
-        if (!bestHost || sign.epoch > bestHost.sign.epoch || sign.epoch === bestHost.sign.epoch && item28.peer < bestHost.peer) {
+    for (const item26 of this.pages.values()) {
+      const sign = readPageHostAnnouncement(item26.presence);
+      if (!(!sign || sign.lastWord || nowMs - item26.changedAt > pageHostExpiryMs || this.copy && sign.epoch < this.copy.epoch)) {
+        if (!bestHost || sign.epoch > bestHost.sign.epoch || sign.epoch === bestHost.sign.epoch && item26.peer < bestHost.peer) {
           bestHost = {
-            peer: item28.peer,
+            peer: item26.peer,
             sign
           };
         }
@@ -288,8 +288,8 @@ class PageRoomChannel {
     }
   }
   get known() {
-    for (const item28 of this.pages.values()) {
-      if (readPageHostAnnouncement(item28.presence) || readPageOffer(item28.presence)) {
+    for (const item26 of this.pages.values()) {
+      if (readPageHostAnnouncement(item26.presence) || readPageOffer(item26.presence)) {
         return true;
       }
     }
@@ -299,9 +299,9 @@ class PageRoomChannel {
     const localProgress = pageProgress(roomCopy);
     const localSlowFlag = this.slow >= slowPollLimit ? 1 : 0;
     let higherPriorityPeers = 0;
-    for (const item28 of this.pages.values()) {
-      const pageOffer = readPageOffer(item28.presence);
-      if (!pageOffer || nowMs - item28.changedAt > pageHostExpiryMs) {
+    for (const item26 of this.pages.values()) {
+      const pageOffer = readPageOffer(item26.presence);
+      if (!pageOffer || nowMs - item26.changedAt > pageHostExpiryMs) {
         continue;
       }
       const value4 = pageOffer.epoch - roomCopy.epoch || pageOffer.progress - localProgress;
@@ -311,8 +311,8 @@ class PageRoomChannel {
         }
         continue;
       }
-      const value5 = item28.presence.w === 1 ? 1 : 0;
-      if (value5 < localSlowFlag || value5 === localSlowFlag && item28.peer < this.me) {
+      const value5 = item26.presence.w === 1 ? 1 : 0;
+      if (value5 < localSlowFlag || value5 === localSlowFlag && item26.peer < this.me) {
         higherPriorityPeers++;
       }
     }

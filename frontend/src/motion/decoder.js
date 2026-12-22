@@ -1013,13 +1013,13 @@ const featureWeights = [.3, .34, .32, .36, .3, .34, .2, .22, .6, .5, .35, .12, .
 const mirrorRecordIndex = new Int32Array(recordedChannels);
 const mirrorRecordSign = new Float64Array(recordedChannels).fill(1);
 {
-  const lookup = new Map(recordedPoseChannels.map((item28, index16) => [item28, index16]));
+  const lookup = new Map(recordedPoseChannels.map((item26, index16) => [item26, index16]));
   const value3 = new Float64Array(poseSize).fill(1);
   const float64Array = new Float64Array(poseSize);
   mirrorPose(float64Array, value3);
-  recordedPoseChannels.forEach((item28, index16) => {
-    mirrorRecordIndex[index16] = lookup.get(mirrorChannels[item28]);
-    mirrorRecordSign[index16] = float64Array[item28];
+  recordedPoseChannels.forEach((item26, index16) => {
+    mirrorRecordIndex[index16] = lookup.get(mirrorChannels[item26]);
+    mirrorRecordSign[index16] = float64Array[item26];
   });
   for (let index5 = 0; index5 < 2 * footChannels; index5++) {
     mirrorRecordIndex[footOffset + index5] = footOffset + (index5 + footChannels) % (2 * footChannels);

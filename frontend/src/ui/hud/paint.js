@@ -114,10 +114,10 @@ class PaintDrips {
   set(values2, value4, value5, value6, value7 = 0, value8 = 0) {
     const items = [];
     let result2 = 0;
-    for (const item28 of values2) {
-      const value9 = measuredWidth(item28 === " " ? " " : item28, value4);
-      for (const item29 of dripOffsets[item28] ?? []) {
-        items.push(result2 + value9 * item29);
+    for (const item26 of values2) {
+      const value9 = measuredWidth(item26 === " " ? " " : item26, value4);
+      for (const item27 of dripOffsets[item26] ?? []) {
+        items.push(result2 + value9 * item27);
       }
       result2 += value9;
     }
@@ -129,22 +129,22 @@ class PaintDrips {
     let result4 = -9;
     this.count = 0;
     const maxValue = Math.max(.24, result2 / (this.all.length + 1.5));
-    for (const item30 of items) {
+    for (const item28 of items) {
       if (this.count === this.all.length) {
         break;
       }
-      if (item30 - result4 < maxValue || item30 * value5 > value7 && item30 * value5 < value8 || apply3() < .2) {
+      if (item28 - result4 < maxValue || item28 * value5 > value7 && item28 * value5 < value8 || apply3() < .2) {
         continue;
       }
-      result4 = item30;
+      result4 = item28;
       const {
         node
       } = this.all[this.count++];
-      node.style.cssText = `left:${item30.toFixed(3)}em;--l:${(value6 * (.35 + apply3() * .65)).toFixed(1)};--b:${((.042 + apply3() * .03) * value5).toFixed(1)}`;
+      node.style.cssText = `left:${item28.toFixed(3)}em;--l:${(value6 * (.35 + apply3() * .65)).toFixed(1)};--b:${((.042 + apply3() * .03) * value5).toFixed(1)}`;
     }
-    this.all.forEach((item31, index16) => {
+    this.all.forEach((item29, index16) => {
       if (index16 >= this.count) {
-        item31.node.style.cssText = "display:none";
+        item29.node.style.cssText = "display:none";
       }
     });
   }
@@ -201,12 +201,12 @@ class BrushStroke {
         preserveAspectRatio: "none"
       } : {})
     }, x);
-    for (const item28 of ["pt-ink", "pt-ln"]) {
-      for (const item29 of brushStroke.d) {
+    for (const item26 of ["pt-ink", "pt-ln"]) {
+      for (const item27 of brushStroke.d) {
         this.lines.push(svgElement("path", {
-          d: item29,
+          d: item27,
           pathLength: 1,
-          class: item28
+          class: item26
         }, this.node));
       }
     }
@@ -215,7 +215,7 @@ class BrushStroke {
   lines = [];
   draw(callback, y, z = .12) {
     const ratio = this.lines.length / 2;
-    this.lines.forEach((item28, index16) => callback(item28, [{
+    this.lines.forEach((item26, index16) => callback(item26, [{
       strokeDashoffset: 1.02
     }, {
       strokeDashoffset: 0

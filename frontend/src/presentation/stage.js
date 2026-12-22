@@ -163,129 +163,129 @@ class MenuStage {
     this.aspect = aspectRatio;
     this.view.fresh = true;
   }
-  setLights(value4) {
-    const crew = teamPalette(value4);
-    if (crew[0] !== this.crew[0]) {
-      this.crew = crew;
-      this.studio.setLights(crew[0], crew[1]);
+  setLights(colorblind) {
+    const teamColors = teamPalette(colorblind);
+    if (teamColors[0] !== this.crew[0]) {
+      this.crew = teamColors;
+      this.studio.setLights(teamColors[0], teamColors[1]);
       if (this.scene === "title") {
-        this.world.setDark(!this.p.lit, crew[0], true);
+        this.world.setDark(!this.p.lit, teamColors[0], true);
       }
     }
   }
   trim() {
-    for (const item28 of [this.pool, this.quick]) {
-      for (const [item29, item30] of item28) {
-        if (item30.def !== this.hero) {
-          if (item30 === this.focus) {
+    for (const item26 of [this.pool, this.quick]) {
+      for (const [item27, item28] of item26) {
+        if (item28.def !== this.hero) {
+          if (item28 === this.focus) {
             this.focus = null;
           }
-          item30.dispose();
-          item28.delete(item29);
+          item28.dispose();
+          item26.delete(item27);
         }
       }
     }
   }
-  actor(value4) {
-    const value5 = stageModelKey(value4);
-    const focus = this.pool.get(value5);
-    const value6 = this.quick.get(value5);
-    const value7 = focus ?? value6 ?? null;
-    if (focus && value6) {
-      if (value6.model.root.parent) {
-        focus.follow(value6);
+  actor(athlete) {
+    const key = stageModelKey(athlete);
+    const fullActor = this.pool.get(key);
+    const quickActor = this.quick.get(key);
+    const actor = fullActor ?? quickActor ?? null;
+    if (fullActor && quickActor) {
+      if (quickActor.model.root.parent) {
+        fullActor.follow(quickActor);
       }
-      if (this.focus === value6) {
-        this.focus = focus;
+      if (this.focus === quickActor) {
+        this.focus = fullActor;
       }
-      this.quick.delete(value5);
-      value6.dispose();
+      this.quick.delete(key);
+      quickActor.dispose();
     }
-    if (value7) {
-      value7.used = performance.now();
+    if (actor) {
+      actor.used = performance.now();
     }
-    return value7;
+    return actor;
   }
   get detail() {
     return Math.min(3, this.gfx.spec.detail + 1);
   }
   next() {
     const {
-      seen,
-      near,
-      later
+      seen: visible,
+      near: neighbors,
+      later: upcoming
     } = this;
-    const quick = this.detail > 1;
-    const apply3 = value4 => !this.pool.has(stageModelKey(value4));
-    const apply4 = value4 => apply3(value4) && !this.quick.has(stageModelKey(value4));
-    let def = seen.find(apply4);
-    if (def) {
+    const canBuildQuick = this.detail > 1;
+    const needsFullModel = value4 => !this.pool.has(stageModelKey(value4));
+    const needsFirstPreview = value4 => needsFullModel(value4) && !this.quick.has(stageModelKey(value4));
+    let candidate = visible.find(needsFirstPreview);
+    if (candidate) {
       return {
-        def,
-        quick,
+        def: candidate,
+        quick: canBuildQuick,
         slice: this.focus ? focusedBudgetMs : visibleBudgetMs
       };
     }
-    if (near.length && apply4(near[0])) {
+    if (neighbors.length && needsFirstPreview(neighbors[0])) {
       return {
-        def: near[0],
-        quick,
+        def: neighbors[0],
+        quick: canBuildQuick,
         slice: nearbyBudgetMs
       };
     }
-    if (def = seen.find(apply3)) {
+    if (candidate = visible.find(needsFullModel)) {
       return {
-        def,
+        def: candidate,
         quick: false,
-        slice: seen.length > 1 ? focusedBudgetMs : nearbyBudgetMs
+        slice: visible.length > 1 ? focusedBudgetMs : nearbyBudgetMs
       };
     }
-    if (def = near.find(apply4) ?? later.find(apply4)) {
+    if (candidate = neighbors.find(needsFirstPreview) ?? upcoming.find(needsFirstPreview)) {
       return {
-        def,
-        quick,
+        def: candidate,
+        quick: canBuildQuick,
         slice: stageLimitsBackgroundBudgetMs
       };
     }
-    if (def = later.find(apply3)) {
+    if (candidate = upcoming.find(needsFullModel)) {
       return {
-        def,
+        def: candidate,
         quick: false,
         slice: stageLimitsBackgroundBudgetMs
       };
     }
     return null;
   }
-  asked(value4) {
-    if (value4.def === this.hero) {
+  asked(request) {
+    if (request.def === this.hero) {
       return true;
     }
-    const value5 = this.next();
-    return !!value5 && value5.quick === value4.quick && (stageModelKey(value5.def) === stageModelKey(value4.def) || value4.quick && value5.def.id === value4.def.id);
+    const nextRequest = this.next();
+    return !!nextRequest && nextRequest.quick === request.quick && (stageModelKey(nextRequest.def) === stageModelKey(request.def) || request.quick && nextRequest.def.id === request.def.id);
   }
   work() {
-    const value4 = this.making ? null : this.next();
-    if (value4) {
-      this.build(value4);
+    const request = this.making ? null : this.next();
+    if (request) {
+      this.build(request);
     } else {
       if (!this.making && this.p.cast) {
         this.green.expect(this.p.cast, this.gfx.spec.detail);
       }
     }
   }
-  async build(values2) {
+  async build(request) {
     this.making = true;
     try {
-      const detail = values2.quick ? this.detail - 2 : this.detail;
-      const value4 = stageModelKey(values2.def);
-      const target = values2.quick ? this.quick : this.pool;
-      const value5 = await buildAthleteModel(values2.def, {
+      const detail = request.quick ? this.detail - 2 : this.detail;
+      const value4 = stageModelKey(request.def);
+      const target = request.quick ? this.quick : this.pool;
+      const value5 = await buildAthleteModel(request.def, {
         detail
-      }, values2.slice, () => this.asked(values2));
+      }, request.slice, () => this.asked(request));
       if (!value5) {
         return;
       }
-      const stageAthlete = new StageAthlete(value4, values2.def, value5, values2.quick);
+      const stageAthlete = new StageAthlete(value4, request.def, value5, request.quick);
       stageAthlete.used = performance.now();
       target.set(value4, stageAthlete);
       this.tidy(this.pool, fullModelLimit);
@@ -294,15 +294,15 @@ class MenuStage {
       this.making = false;
     }
   }
-  async photo(value4) {
-    let result2 = null;
-    for (; !result2;) {
+  async photo(athlete) {
+    let photoModel = null;
+    for (; !photoModel;) {
       for (; this.making || this.next();) {
         await waitForStageFrame();
       }
       this.making = true;
       try {
-        result2 = await buildAthleteModel(value4, {
+        photoModel = await buildAthleteModel(athlete, {
           detail: 3
         }, stageLimitsBackgroundBudgetMs, () => !this.next());
       } finally {
@@ -310,28 +310,28 @@ class MenuStage {
       }
     }
     const {
-      root
-    } = result2;
-    this.studio.scene.traverse(value5 => {
-      if (value5.isPointLight) {
-        root.add(new PointLight(0, 0));
+      root: photoRoot
+    } = photoModel;
+    this.studio.scene.traverse(value4 => {
+      if (value4.isPointLight) {
+        photoRoot.add(new PointLight(0, 0));
       }
     });
-    return renderPortrait(value4, result2, this.gfx.renderer, portraitSize.w, portraitSize.h);
+    return renderPortrait(athlete, photoModel, this.gfx.renderer, portraitSize.w, portraitSize.h);
   }
-  tidy(lookup2, second) {
-    const seen = new Set([...this.seen, ...this.near, ...this.later].map(stageModelKey));
-    const values2 = [...lookup2.values()].filter(item28 => !item28.model.root.parent && !seen.has(item28.key)).sort((left, right) => left.used - right.used);
-    for (; lookup2.size > second && values2.length;) {
-      const value4 = values2.shift();
-      lookup2.delete(value4.key);
+  tidy(pool, capacity) {
+    const protectedKeys = new Set([...this.seen, ...this.near, ...this.later].map(stageModelKey));
+    const evictionCandidates = [...pool.values()].filter(item26 => !item26.model.root.parent && !protectedKeys.has(item26.key)).sort((left, right) => left.used - right.used);
+    for (; pool.size > capacity && evictionCandidates.length;) {
+      const value4 = evictionCandidates.shift();
+      pool.delete(value4.key);
       value4.dispose();
     }
   }
   clear() {
-    for (const item28 of [this.pool, this.quick]) {
-      for (const item29 of item28.values()) {
-        item29.leave();
+    for (const item26 of [this.pool, this.quick]) {
+      for (const item27 of item26.values()) {
+        item27.leave();
       }
     }
     this.focus = null;
@@ -345,13 +345,13 @@ class MenuStage {
     if (this.scene !== "select") {
       return [];
     }
-    const items = [];
+    const placements = [];
     const {
-      duel
+      duel: isDuel
     } = this;
-    const apply3 = (x, y, team) => x?.forEach((def, second) => {
+    const addTeam = (x, y, team) => x?.forEach((def, second) => {
       if (def) {
-        items.push(duel ? {
+        placements.push(isDuel ? {
           def,
           x: y * .64,
           z: 0,
@@ -366,82 +366,82 @@ class MenuStage {
         });
       }
     });
-    apply3(this.p.hot, -1, 0);
-    apply3(this.p.cold, 1, 1);
-    return items;
+    addTeam(this.p.hot, -1, 0);
+    addTeam(this.p.cold, 1, 1);
+    return placements;
   }
-  sync(value4) {
-    const record = this.p.focus ?? null;
-    const value5 = this.p.winners ?? [];
-    const record2 = record ?? value5[0];
-    const values2 = this.lineup().sort((left, right) => Math.abs(left.x) - Math.abs(right.x)).map(item30 => item30.def);
-    this.seen = [...(record ? [record] : []), ...values2, ...value5];
+  sync(previousOptions) {
+    const focus = this.p.focus ?? null;
+    const winners = this.p.winners ?? [];
+    const ringColorSource = focus ?? winners[0];
+    const lineupByDistance = this.lineup().sort((left, right) => Math.abs(left.x) - Math.abs(right.x)).map(item28 => item28.def);
+    this.seen = [...(focus ? [focus] : []), ...lineupByDistance, ...winners];
     this.later = this.p.soon ?? [];
-    if (record?.id !== value4.focus?.id || !this.near.length) {
-      this.near = record && !values2.length ? adjacentModels(record, value4.focus ?? null) : [];
+    if (focus?.id !== previousOptions.focus?.id || !this.near.length) {
+      this.near = focus && !lineupByDistance.length ? adjacentModels(focus, previousOptions.focus ?? null) : [];
     }
-    if (record2 && record2.id !== this.ringOf) {
-      this.strike(record2, values2);
+    if (ringColorSource && ringColorSource.id !== this.ringOf) {
+      this.strike(ringColorSource, lineupByDistance);
     }
-    this.ringOf = record2?.id;
-    if (this.focus?.def.id !== record?.id) {
+    this.ringOf = ringColorSource?.id;
+    if (this.focus?.def.id !== focus?.id) {
       this.focus = null;
     }
-    const seen = new Set(this.seen.map(stageModelKey));
-    for (const item28 of [this.pool, this.quick]) {
-      for (const item29 of item28.values()) {
-        if (item29 !== this.focus && !seen.has(item29.key)) {
-          item29.leave();
+    const visibleKeys = new Set(this.seen.map(stageModelKey));
+    for (const item26 of [this.pool, this.quick]) {
+      for (const item27 of item26.values()) {
+        if (item27 !== this.focus && !visibleKeys.has(item27.key)) {
+          item27.leave();
         }
       }
     }
   }
-  strike(first, second) {
-    const matches = this.struck >= strikeSeconds;
-    if (matches) {
+  strike(athlete, lineup) {
+    const canFlicker = this.struck >= strikeSeconds;
+    if (canFlicker) {
       this.struck = 0;
     }
-    this.studio.setRing((this.duel ? this.crew[second.indexOf(first)] : crews.find(record => record.id === first.crew)?.colors.primary) ?? this.crew[0], matches);
+    this.studio.setRing((this.duel ? this.crew[lineup.indexOf(athlete)] : crews.find(record => record.id === athlete.crew)?.colors.primary) ?? this.crew[0], canFlicker);
   }
-  setFocus(value4) {
-    const focus = this.actor(value4);
-    const focus2 = this.focus;
-    if (!(!focus || focus === focus2)) {
-      if (focus2) {
-        focus.follow(focus2);
+  setFocus(athlete) {
+    const nextActor = this.actor(athlete);
+    const previousActor = this.focus;
+    if (!(!nextActor || nextActor === previousActor)) {
+      if (previousActor) {
+        nextActor.follow(previousActor);
       } else {
         this.spin = 0;
       }
-      this.focus = focus;
+      this.focus = nextActor;
     }
   }
-  compose(first, point) {
-    const value4 = this.p.insetL ?? 0;
-    const value5 = this.p.insetR ?? 0;
-    const point2 = this.view;
-    const value6 = point2.fresh ? 1 : 1 - Math.exp(-6.5 * first);
-    point2.fresh = false;
-    point2.shift = lerp(point2.shift, (value4 - value5) / 2, value6);
-    point2.up = lerp(point2.up, point.up ?? 0, value6);
-    point2.dist = lerp(point2.dist, point.dist, value6);
-    point2.x = lerp(point2.x, point.x, value6);
-    point2.y = lerp(point2.y, point.y, value6);
-    point2.h = lerp(point2.h, point.h, value6);
-    point2.fov = lerp(point2.fov, point.fov, value6);
-    const cam = this.cam;
-    cam.fov = point2.fov;
-    cam.aspect = this.aspect;
-    cam.setViewOffset(1e3 * this.aspect, 1e3, -point2.shift * 1e3 * this.aspect, point2.up * 1e3, 1e3 * this.aspect, 1e3);
+  compose(deltaSeconds, targetView) {
+    const leftInset = this.p.insetL ?? 0;
+    const rightInset = this.p.insetR ?? 0;
+    const view = this.view;
+    const blend = view.fresh ? 1 : 1 - Math.exp(-6.5 * deltaSeconds);
+    view.fresh = false;
+    view.shift = lerp(view.shift, (leftInset - rightInset) / 2, blend);
+    view.up = lerp(view.up, targetView.up ?? 0, blend);
+    view.dist = lerp(view.dist, targetView.dist, blend);
+    view.x = lerp(view.x, targetView.x, blend);
+    view.y = lerp(view.y, targetView.y, blend);
+    view.h = lerp(view.h, targetView.h, blend);
+    view.fov = lerp(view.fov, targetView.fov, blend);
+    const camera = this.cam;
+    camera.fov = view.fov;
+    camera.aspect = this.aspect;
+    camera.setViewOffset(1e3 * this.aspect, 1e3, -view.shift * 1e3 * this.aspect, view.up * 1e3, 1e3 * this.aspect, 1e3);
   }
-  fit(x, y, z) {
-    const maxValue = Math.max(.25, 1 - (this.p.insetL ?? 0) - (this.p.insetR ?? 0));
-    const value4 = Math.tan(MathUtils.degToRad(z) / 2);
-    return Math.max(y / 2 / value4, x / 2 / (value4 * this.aspect * maxValue));
+  fit(width, height, verticalFovDegrees) {
+    const usableWidthFraction = Math.max(.25, 1 - (this.p.insetL ?? 0) - (this.p.insetR ?? 0));
+    const tanHalfFov = Math.tan(MathUtils.degToRad(verticalFovDegrees) / 2);
+    return Math.max(height / 2 / tanHalfFov, width / 2 / (tanHalfFov * this.aspect * usableWidthFraction));
   }
-  frameTitle(value4) {
-    const enabled2 = !!this.p.lit;
-    const clock = this.clock;
-    this.compose(value4, enabled2 ? {
+  frameTitle(deltaSeconds) {
+    const isLit2 = !!this.p.lit;
+    const elapsedSeconds = this.clock;
+    this.compose(deltaSeconds, isLit2 ? {
       x: 0,
       y: 1.22,
       h: 1.45,
@@ -455,201 +455,201 @@ class MenuStage {
       fov: 32
     });
     const view = this.view;
-    const value5 = .34 + Math.sin(clock * .11) * .05 + this.pointer.sx * .045;
+    const orbitRadians = .34 + Math.sin(elapsedSeconds * .11) * .05 + this.pointer.sx * .045;
     this.look.set(titleStageOrigin.x, view.y, titleStageOrigin.z);
-    this.cam.position.set(titleStageOrigin.x + Math.sin(value5) * view.dist * -1, view.h + Math.sin(clock * .17) * .03 - this.pointer.sy * .05, titleStageOrigin.z + Math.cos(value5) * view.dist);
+    this.cam.position.set(titleStageOrigin.x + Math.sin(orbitRadians) * view.dist * -1, view.h + Math.sin(elapsedSeconds * .17) * .03 - this.pointer.sy * .05, titleStageOrigin.z + Math.cos(orbitRadians) * view.dist);
     this.cam.lookAt(this.look);
   }
-  aside(court, cast) {
+  aside(courtId, cast) {
     const {
-      scene,
-      p: value4
+      scene: previousScene,
+      p: previousOptions
     } = this;
-    const options2 = {
-      court,
+    const courtOptions = {
+      court: courtId,
       cast
     };
-    this.show("court", options2);
+    this.show("court", courtOptions);
     return () => {
-      if (this.p === options2) {
-        this.show(scene, value4);
+      if (this.p === courtOptions) {
+        this.show(previousScene, previousOptions);
       }
     };
   }
-  update(first, value4) {
+  update(deltaSeconds, timeSeconds) {
     if (this.scene === "none") {
       return;
     }
     this.work();
-    this.clock += first;
-    const point = this.pointer;
-    point.sx = damp(point.sx, point.x, 4, first);
-    point.sy = damp(point.sy, point.y, 4, first);
-    this.fade = Math.max(0, this.fade - first * 4.5);
-    const fx = this.gfx.fx;
-    resetPostEffects(fx);
-    fx.fade = this.fade * this.fade;
+    this.clock += deltaSeconds;
+    const pointer = this.pointer;
+    pointer.sx = damp(pointer.sx, pointer.x, 4, deltaSeconds);
+    pointer.sy = damp(pointer.sy, pointer.y, 4, deltaSeconds);
+    this.fade = Math.max(0, this.fade - deltaSeconds * 4.5);
+    const effects = this.gfx.fx;
+    resetPostEffects(effects);
+    effects.fade = this.fade * this.fade;
     if (this.scene === "title") {
-      const value5 = this.world.court ? this.actor(this.hero) : null;
-      this.frameTitle(first);
-      if (value5) {
-        value5.clip = this.p.lit ? "dribble_show" : "idle_spin";
-        value5.place(this.world.scene, titleStageOrigin.x, titleStageOrigin.z, .16);
-        value5.model.setTeamLight(this.crew[0], this.p.lit ? 1.1 : 1.9);
-        value5.update(first, null);
+      const value4 = this.world.court ? this.actor(this.hero) : null;
+      this.frameTitle(deltaSeconds);
+      if (value4) {
+        value4.clip = this.p.lit ? "dribble_show" : "idle_spin";
+        value4.place(this.world.scene, titleStageOrigin.x, titleStageOrigin.z, .16);
+        value4.model.setTeamLight(this.crew[0], this.p.lit ? 1.1 : 1.9);
+        value4.update(deltaSeconds, null);
       }
       this.world.facts.names = ["RIMLIGHT", "RIMLIGHT"];
-      this.world.update(first, value4, this.cam, this.p.lit ? .34 : .1);
+      this.world.update(deltaSeconds, timeSeconds, this.cam, this.p.lit ? .34 : .1);
       this.world.render(this.cam);
       return;
     }
     if (this.scene === "court") {
-      this.backdrop.update(first, this.p.insetL ?? 0, this.p.insetR ?? 0, point.sx, point.sy);
+      this.backdrop.update(deltaSeconds, this.p.insetL ?? 0, this.p.insetR ?? 0, pointer.sx, pointer.sy);
       this.backdrop.render();
       return;
     }
     if (this.p.focus && !this.duel) {
       this.setFocus(this.p.focus);
     }
-    this.struck += first;
+    this.struck += deltaSeconds;
     sharedSceneUniforms.uLightsOut.value = 0;
-    sharedSceneUniforms.uTime.value = value4;
+    sharedSceneUniforms.uTime.value = timeSeconds;
     if (this.scene === "podium") {
-      this.podium(first);
+      this.podium(deltaSeconds);
     } else {
       if (this.duel) {
-        this.faceOff(first);
+        this.faceOff(deltaSeconds);
       } else {
-        this.select(first);
+        this.select(deltaSeconds);
       }
     }
-    this.studio.update(first, this.world.gentle);
+    this.studio.update(deltaSeconds, this.world.gentle);
     this.studio.lights.update(0);
     this.gfx.render(this.studio.scene, this.cam);
   }
-  faceOff(value4) {
-    const items = this.lineup();
-    const index16 = items.findIndex(item29 => item29.def === this.p.focus);
-    const items2 = items.map(item29 => this.actor(item29.def));
-    this.lead = damp(this.lead, index16 < 0 ? 0 : index16 * 2 - 1, 7, value4);
-    const value5 = Math.max(...items.map(item29 => item29.def.body.height)) + .12;
-    const value6 = 1.5;
-    const fov = 29;
-    let result2 = 2.05;
-    for (const item28 of items2) {
-      if (item28?.model.root.parent) {
-        result2 = Math.max(result2, (value5 - item28.model.rig.bones.head.getWorldPosition(this.look).y) / .4);
+  faceOff(deltaSeconds) {
+    const placements = this.lineup();
+    const focusIndex = placements.findIndex(item26 => item26.def === this.p.focus);
+    const actors = placements.map(item26 => this.actor(item26.def));
+    this.lead = damp(this.lead, focusIndex < 0 ? 0 : focusIndex * 2 - 1, 7, deltaSeconds);
+    const topY = Math.max(...placements.map(item26 => item26.def.body.height)) + .12;
+    const targetY = 1.5;
+    const fovDegrees = 29;
+    let frameHeight = 2.05;
+    for (const actor of actors) {
+      if (actor?.model.root.parent) {
+        frameHeight = Math.max(frameHeight, (topY - actor.model.rig.bones.head.getWorldPosition(this.look).y) / .4);
       }
     }
-    this.compose(value4, {
+    this.compose(deltaSeconds, {
       x: this.lead * .1,
-      y: value6,
+      y: targetY,
       h: 1.4,
-      dist: this.fit(1.9, result2, fov),
-      fov,
-      up: .08 - (value5 - value6) / result2
+      dist: this.fit(1.9, frameHeight, fovDegrees),
+      fov: fovDegrees,
+      up: .08 - (topY - targetY) / frameHeight
     });
-    const point = this.view;
-    this.cam.position.set(point.x + this.pointer.sx * .3, point.h - this.pointer.sy * .08, point.dist);
-    this.cam.lookAt(this.look.set(point.x, point.y, 0));
-    items2.forEach((item29, index17) => {
-      if (!item29) {
+    const view = this.view;
+    this.cam.position.set(view.x + this.pointer.sx * .3, view.h - this.pointer.sy * .08, view.dist);
+    this.cam.lookAt(this.look.set(view.x, view.y, 0));
+    actors.forEach((item26, index16) => {
+      if (!item26) {
         return;
       }
-      const point2 = items[index17];
-      const value7 = items2[1 - index17];
-      item29.clip = index17 === index16 ? "idle_ready" : "idle_cool";
-      item29.place(this.studio.scene, point2.x, point2.z, point2.yaw);
-      item29.model.setTeamLight(this.crew[point2.team], 1.6 + this.lead * (index17 ? 1.1 : -1.1) + this.lamp(item29));
-      item29.update(value4, value7 && value7.model.root.parent ? value7.model.rig.bones.head.getWorldPosition(this.gaze) : null);
+      const point = placements[index16];
+      const actor2 = actors[1 - index16];
+      item26.clip = index16 === focusIndex ? "idle_ready" : "idle_cool";
+      item26.place(this.studio.scene, point.x, point.z, point.yaw);
+      item26.model.setTeamLight(this.crew[point.team], 1.6 + this.lead * (index16 ? 1.1 : -1.1) + this.lamp(item26));
+      item26.update(deltaSeconds, actor2 && actor2.model.root.parent ? actor2.model.rig.bones.head.getWorldPosition(this.gaze) : null);
     });
   }
-  select(value4) {
-    const matches = this.scene === "locker";
+  select(deltaSeconds) {
+    const inLocker = this.scene === "locker";
     const {
-      at
+      at: inspectionTarget
     } = this.p;
-    const values2 = this.lineup();
-    const matches2 = values2.length > 0;
-    const value5 = this.p.focus?.body.height ?? 1.95;
-    const ratio = (value5 - 1.65) / .5;
-    const fov = matches || at ? 25 : 29;
-    const focus = this.focus;
-    let result2 = 0;
-    let result3 = value5 * .85;
-    let result4 = 0;
-    if (focus && !matches2) {
+    const placements = this.lineup();
+    const hasLineup = placements.length > 0;
+    const athleteHeight = this.p.focus?.body.height ?? 1.95;
+    const heightFactor = (athleteHeight - 1.65) / .5;
+    const fovDegrees = inLocker || inspectionTarget ? 25 : 29;
+    const focusedActor = this.focus;
+    let targetX = 0;
+    let headY = athleteHeight * .85;
+    let footSeparation = 0;
+    if (focusedActor && !hasLineup) {
       const {
         head,
         hips,
         footL,
         footR
-      } = focus.model.rig.bones;
-      result3 = head.getWorldPosition(this.look).y;
-      if (at !== "face") {
+      } = focusedActor.model.rig.bones;
+      headY = head.getWorldPosition(this.look).y;
+      if (inspectionTarget !== "face") {
         hips.getWorldPosition(this.look);
       }
-      result2 = this.look.x + (at === "face" ? head.getWorldDirection(this.gaze).x * .1 : 0);
-      if (at === "feet") {
-        const value6 = footL.getWorldPosition(this.look).x;
-        const value7 = footR.getWorldPosition(this.look).x;
-        result2 = (value6 + value7) / 2;
-        result4 = Math.abs(value6 - value7);
+      targetX = this.look.x + (inspectionTarget === "face" ? head.getWorldDirection(this.gaze).x * .1 : 0);
+      if (inspectionTarget === "feet") {
+        const value4 = footL.getWorldPosition(this.look).x;
+        const value5 = footR.getWorldPosition(this.look).x;
+        targetX = (value4 + value5) / 2;
+        footSeparation = Math.abs(value4 - value5);
       }
     }
-    const value8 = matches2 ? 6.6 : at === "face" ? matches ? .37 : .64 : at ? matches ? clamp(result4 + .34, .62, .92) : .95 : matches ? lerp(.8, .96, ratio) : 1.7;
-    const value9 = at === "face" ? .66 : at ? .78 : matches ? value5 * .76 : 2.62;
-    let dist = this.fit(value8, value9, fov);
-    if (matches2) {
-      dist = Math.min(dist, 13);
+    const frameWidth = hasLineup ? 6.6 : inspectionTarget === "face" ? inLocker ? .37 : .64 : inspectionTarget ? inLocker ? clamp(footSeparation + .34, .62, .92) : .95 : inLocker ? lerp(.8, .96, heightFactor) : 1.7;
+    const frameHeight = inspectionTarget === "face" ? .66 : inspectionTarget ? .78 : inLocker ? athleteHeight * .76 : 2.62;
+    let distance = this.fit(frameWidth, frameHeight, fovDegrees);
+    if (hasLineup) {
+      distance = Math.min(distance, 13);
     }
-    const value10 = this.p.insetB ?? 0;
-    const value11 = value10 > 0 && !matches2 && !at;
-    const value12 = 1 - value10 - .055;
-    if (value11) {
-      dist = this.fit(lerp(1.2, 1.42, ratio), (value5 + .2) / value12, fov);
+    const bottomInset = this.p.insetB ?? 0;
+    const showFullBody = bottomInset > 0 && !hasLineup && !inspectionTarget;
+    const usableHeightFraction = 1 - bottomInset - .055;
+    if (showFullBody) {
+      distance = this.fit(lerp(1.2, 1.42, heightFactor), (athleteHeight + .2) / usableHeightFraction, fovDegrees);
     }
-    const value13 = 2 * dist * Math.tan(MathUtils.degToRad(fov) / 2);
-    const value14 = focus?.hair ?? .32;
-    const value15 = at === "face" ? result3 + value14 / 2 - value13 * .1 : at ? .26 : value11 ? value5 * .5 + .07 : matches ? result3 + value14 - value13 * .455 : 1.12;
-    this.compose(value4, {
-      x: result2,
-      y: value15,
-      h: at === "feet" ? .66 : value11 ? 1.1 : matches || at ? value15 + .05 : 1.28,
-      dist,
-      fov,
-      up: value11 ? (value10 - .055) / 2 : 0
+    const visibleHeight2 = 2 * distance * Math.tan(MathUtils.degToRad(fovDegrees) / 2);
+    const hairHeight = focusedActor?.hair ?? .32;
+    const targetY = inspectionTarget === "face" ? headY + hairHeight / 2 - visibleHeight2 * .1 : inspectionTarget ? .26 : showFullBody ? athleteHeight * .5 + .07 : inLocker ? headY + hairHeight - visibleHeight2 * .455 : 1.12;
+    this.compose(deltaSeconds, {
+      x: targetX,
+      y: targetY,
+      h: inspectionTarget === "feet" ? .66 : showFullBody ? 1.1 : inLocker || inspectionTarget ? targetY + .05 : 1.28,
+      dist: distance,
+      fov: fovDegrees,
+      up: showFullBody ? (bottomInset - .055) / 2 : 0
     });
-    const value16 = at ? .25 : 1;
-    const point = this.view;
-    this.cam.position.set(point.x + this.pointer.sx * .22 * value16, point.h - this.pointer.sy * .08 * value16, point.dist);
-    this.cam.lookAt(this.look.set(point.x, point.y, 0));
-    for (const item28 of values2) {
-      const value17 = this.actor(item28.def);
-      if (!(!value17 || value17 === this.focus)) {
-        value17.clip = "idle_cool";
-        value17.place(this.studio.scene, item28.x, item28.z, item28.yaw);
-        value17.model.setTeamLight(this.crew[item28.team], 1.5 + this.lamp(value17));
-        value17.update(value4, null);
+    const parallaxScale = inspectionTarget ? .25 : 1;
+    const view = this.view;
+    this.cam.position.set(view.x + this.pointer.sx * .22 * parallaxScale, view.h - this.pointer.sy * .08 * parallaxScale, view.dist);
+    this.cam.lookAt(this.look.set(view.x, view.y, 0));
+    for (const placement of placements) {
+      const value6 = this.actor(placement.def);
+      if (!(!value6 || value6 === this.focus)) {
+        value6.clip = "idle_cool";
+        value6.place(this.studio.scene, placement.x, placement.z, placement.yaw);
+        value6.model.setTeamLight(this.crew[placement.team], 1.5 + this.lamp(value6));
+        value6.update(deltaSeconds, null);
       }
     }
-    if (!focus) {
+    if (!focusedActor) {
       return;
     }
-    this.spin += value4 * (matches || at ? .28 : 0);
-    const value18 = matches || at ? Math.sin(this.spin) * (at === "face" ? .3 : .55) - this.pointer.sx * (at ? .6 : .9) : -.12 + this.pointer.sx * .2;
-    const value19 = (this.p.insetR ?? 0) > (this.p.insetL ?? 0) ? .22 : -.22;
-    focus.clip = this.p.clip ?? "idle_ready";
-    focus.place(this.studio.scene, 0, 0, value19 + value18);
-    focus.model.setTeamLight(this.studio.ringColor, 1.35 + this.lamp(focus));
-    focus.update(value4, this.gaze.copy(this.cam.position));
+    this.spin += deltaSeconds * (inLocker || inspectionTarget ? .28 : 0);
+    const turnRadians = inLocker || inspectionTarget ? Math.sin(this.spin) * (inspectionTarget === "face" ? .3 : .55) - this.pointer.sx * (inspectionTarget ? .6 : .9) : -.12 + this.pointer.sx * .2;
+    const baseYawRadians = (this.p.insetR ?? 0) > (this.p.insetL ?? 0) ? .22 : -.22;
+    focusedActor.clip = this.p.clip ?? "idle_ready";
+    focusedActor.place(this.studio.scene, 0, 0, baseYawRadians + turnRadians);
+    focusedActor.model.setTeamLight(this.studio.ringColor, 1.35 + this.lamp(focusedActor));
+    focusedActor.update(deltaSeconds, this.gaze.copy(this.cam.position));
   }
-  lamp(value4) {
-    const value5 = this.world.gentle ? 0 : Math.max(0, 1 - value4.on / modelFadeSeconds);
-    return 5 * value5 * value5;
+  lamp(actor) {
+    const remainingFlash = this.world.gentle ? 0 : Math.max(0, 1 - actor.on / modelFadeSeconds);
+    return 5 * remainingFlash * remainingFlash;
   }
-  podium(value4) {
-    this.compose(value4, {
+  podium(deltaSeconds) {
+    this.compose(deltaSeconds, {
       x: 0,
       y: 1.15,
       h: .95,
@@ -661,15 +661,15 @@ class MenuStage {
     this.cam.position.set(Math.sin(this.clock * .2) * .4 + this.pointer.sx * .2, view.h, view.dist);
     this.cam.lookAt(this.look.set(0, view.y, 0));
     this.p.winners?.forEach((first, second) => {
-      const value5 = this.actor(first);
-      if (!value5) {
+      const value4 = this.actor(first);
+      if (!value4) {
         return;
       }
-      const value6 = (second === 0 ? 0 : second === 1 ? -1 : 1) * .95;
-      value5.clip = this.p.clip ?? "win";
-      value5.place(this.studio.scene, value6, second === 0 ? .25 : -.25, -value6 * .24);
-      value5.model.setTeamLight(this.studio.ringColor, 1.4 + this.lamp(value5));
-      value5.update(value4, null);
+      const value5 = (second === 0 ? 0 : second === 1 ? -1 : 1) * .95;
+      value4.clip = this.p.clip ?? "win";
+      value4.place(this.studio.scene, value5, second === 0 ? .25 : -.25, -value5 * .24);
+      value4.model.setTeamLight(this.studio.ringColor, 1.4 + this.lamp(value4));
+      value4.update(deltaSeconds, null);
     });
   }
 }

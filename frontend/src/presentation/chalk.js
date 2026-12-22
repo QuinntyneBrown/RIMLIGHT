@@ -21,6 +21,7 @@ const chalkTints = {
   glasshouse: "#8e2450"
 };
 const tauntLabels = ["FELL FOR IT", "WAS HERE", "LIVES HERE NOW", "AGAIN"];
+// Reuse three chalk outlines, avoiding court lines and revealing each fall over 0.5 s after a 0.55 s delay.
 class ChalkMarks {
   group = new Group();
   marks = [];
@@ -72,66 +73,66 @@ class ChalkMarks {
       this.draw(mark);
     }
   }
-  add(who, y, z, context) {
-    if (context.replaying) {
+  add(athleteId, x, z, match) {
+    if (match.replaying) {
       return;
     }
     const {
       marks
     } = this;
-    const value4 = marks.find(item28 => item28.who === who);
-    const value5 = marks.find(item28 => item28.who >= 0 && Math.hypot(item28.mesh.position.x - y, item28.mesh.position.z - z) < 1.7);
-    const point = value4 ?? value5 ?? marks.find(item28 => item28.who < 0) ?? marks.reduce((first, second) => first.at < second.at ? first : second);
-    point.who = who;
-    point.at = context.view.time + chalkDelay;
-    point.x = y;
-    point.z = z;
-    point.due = chalkTicks + 1;
-    point.least = 1 / 0;
-    point.name = context.cfg.athletes[who].nick.toUpperCase();
-    point.words = value4 ? tauntLabels[tauntLabels.length - 1] : tauntLabels[this.drawn % (tauntLabels.length - 1)];
-    point.pose = this.drawn++ % chalkOutlines.length;
-    point.mesh.visible = false;
-    point.mesh.material.color.set(chalkTints[context.cfg.court] ?? chalkColor);
-    point.mesh.position.set(y, .01, z);
-    const point2 = context.camera.position;
-    const value6 = point2.x - y;
-    const value7 = point2.z - z;
-    point.mesh.rotation.y = Math.abs(value7) >= Math.abs(value6) * .7 ? value7 >= 0 ? 0 : Math.PI : Math.sign(value6) * Math.PI / 2;
+    const previous = marks.find(item26 => item26.who === athleteId);
+    const nearby = marks.find(item26 => item26.who >= 0 && Math.hypot(item26.mesh.position.x - x, item26.mesh.position.z - z) < 1.7);
+    const mark = previous ?? nearby ?? marks.find(item26 => item26.who < 0) ?? marks.reduce((first, second) => first.at < second.at ? first : second);
+    mark.who = athleteId;
+    mark.at = match.view.time + chalkDelay;
+    mark.x = x;
+    mark.z = z;
+    mark.due = chalkTicks + 1;
+    mark.least = 1 / 0;
+    mark.name = match.cfg.athletes[athleteId].nick.toUpperCase();
+    mark.words = previous ? tauntLabels[tauntLabels.length - 1] : tauntLabels[this.drawn % (tauntLabels.length - 1)];
+    mark.pose = this.drawn++ % chalkOutlines.length;
+    mark.mesh.visible = false;
+    mark.mesh.material.color.set(chalkTints[match.cfg.court] ?? chalkColor);
+    mark.mesh.position.set(x, .01, z);
+    const eye = match.camera.position;
+    const toEyeX = eye.x - x;
+    const toEyeZ = eye.z - z;
+    mark.mesh.rotation.y = Math.abs(toEyeZ) >= Math.abs(toEyeX) * .7 ? toEyeZ >= 0 ? 0 : Math.PI : Math.sign(toEyeX) * Math.PI / 2;
   }
-  place(point, second) {
+  place(mark, row) {
     const {
       mesh
-    } = point;
-    const cosine = Math.cos(mesh.rotation.y);
-    const sine = Math.sin(mesh.rotation.y);
-    const value4 = (second - chalkRadius) * chalkStagger;
-    const value5 = clamp(point.z + value4, 1.3 - courtDimensions.boundZ, courtDimensions.boundZ - 1.3);
+    } = mark;
+    const cosYaw = Math.cos(mesh.rotation.y);
+    const sinYaw = Math.sin(mesh.rotation.y);
+    const rowOffset = (row - chalkRadius) * chalkStagger;
+    const candidateZ = clamp(mark.z + rowOffset, 1.3 - courtDimensions.boundZ, courtDimensions.boundZ - 1.3);
     for (let index16 = -chalkRadius; index16 <= chalkRadius; index16++) {
-      const value6 = clamp(point.x + index16 * chalkStagger, 1.3 - courtDimensions.boundX, courtDimensions.boundX - 1.3);
-      let result2 = Math.sqrt((value6 - point.x) ** 2 + (value5 - point.z) ** 2) * 5;
+      const value4 = clamp(mark.x + index16 * chalkStagger, 1.3 - courtDimensions.boundX, courtDimensions.boundX - 1.3);
+      let result2 = Math.sqrt((value4 - mark.x) ** 2 + (candidateZ - mark.z) ** 2) * 5;
       for (let index17 = -1.1; index17 < 1.15; index17 += .2) {
-        for (let index18 = -1.05; index18 < 1.15 && result2 < point.least; index18 += .2) {
-          if (overlapsCourtLine(value6 + index17 * cosine + index18 * sine, value5 - index17 * sine + index18 * cosine)) {
+        for (let index18 = -1.05; index18 < 1.15 && result2 < mark.least; index18 += .2) {
+          if (overlapsCourtLine(value4 + index17 * cosYaw + index18 * sinYaw, candidateZ - index17 * sinYaw + index18 * cosYaw)) {
             result2 += index18 > .3 ? 4 : .6;
           }
         }
       }
-      if (result2 < point.least) {
-        point.least = result2;
-        mesh.position.set(value6, .01, value5);
+      if (result2 < mark.least) {
+        mark.least = result2;
+        mesh.position.set(value4, .01, candidateZ);
       }
     }
     mesh.updateMatrix();
     mesh.matrixWorldNeedsUpdate = true;
   }
   update(scene) {
-    const time = scene.view.time;
+    const now = scene.view.time;
     for (const mark of this.marks) {
       if (mark.who < 0) {
         continue;
       }
-      if (!scene.replaying && time < mark.at - chalkDelay - 1) {
+      if (!scene.replaying && now < mark.at - chalkDelay - 1) {
         mark.who = -1;
         mark.mesh.visible = false;
         continue;
@@ -144,132 +145,132 @@ class ChalkMarks {
           this.draw(mark);
         }
       }
-      const value4 = saturate((time - mark.at) / chalkRevealSeconds);
+      const value4 = saturate((now - mark.at) / chalkRevealSeconds);
       mark.mesh.visible = value4 > 0 && mark.due === 0;
       mark.mesh.geometry.setDrawRange(0, Math.ceil(value4 * chalkSegments) * 6);
     }
   }
-  draw(entry) {
+  draw(mark) {
     const {
-      g: drawing,
+      g: context,
       mesh
-    } = entry;
-    const ratio = chalkResolution / chalkWidth;
-    drawing.setTransform(1, 0, 0, 1, 0, 0);
-    drawing.clearRect(0, 0, chalkResolution, chalkResolution);
-    drawing.fillStyle = drawing.strokeStyle = "#fff";
-    drawing.lineCap = drawing.lineJoin = "round";
-    drawing.setTransform(ratio, 0, 0, ratio, chalkResolution / 2, chalkResolution / 2);
+    } = mark;
+    const pixelsPerMeter = chalkResolution / chalkWidth;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, chalkResolution, chalkResolution);
+    context.fillStyle = context.strokeStyle = "#fff";
+    context.lineCap = context.lineJoin = "round";
+    context.setTransform(pixelsPerMeter, 0, 0, pixelsPerMeter, chalkResolution / 2, chalkResolution / 2);
     const {
       bones,
       stars
-    } = chalkOutlines[entry.pose];
-    const apply3 = value5 => {
+    } = chalkOutlines[mark.pose];
+    const strokeBones = value5 => {
       for (const [bone, ...bone2] of bones) {
-        drawing.lineWidth = bone + value5;
-        drawing.beginPath();
-        drawing.moveTo(bone2[0], bone2[1]);
+        context.lineWidth = bone + value5;
+        context.beginPath();
+        context.moveTo(bone2[0], bone2[1]);
         if (bone2.length === 2) {
-          drawing.lineTo(bone2[0] + .001, bone2[1]);
+          context.lineTo(bone2[0] + .001, bone2[1]);
         }
         for (let index17 = 2; index17 < bone2.length; index17 += 2) {
-          drawing.lineTo(bone2[index17], bone2[index17 + 1]);
+          context.lineTo(bone2[index17], bone2[index17 + 1]);
         }
-        drawing.stroke();
+        context.stroke();
       }
     };
-    drawing.save();
-    drawing.scale(.92, .92);
-    apply3(.2);
-    drawing.translate(0, .045);
-    apply3(.2);
-    drawing.translate(0, -.022);
-    drawing.globalCompositeOperation = "destination-out";
-    apply3(.07);
-    drawing.globalCompositeOperation = "source-over";
-    drawing.lineWidth = .03;
+    context.save();
+    context.scale(.92, .92);
+    strokeBones(.2);
+    context.translate(0, .045);
+    strokeBones(.2);
+    context.translate(0, -.022);
+    context.globalCompositeOperation = "destination-out";
+    strokeBones(.07);
+    context.globalCompositeOperation = "source-over";
+    context.lineWidth = .03;
     for (const [star, star2] of stars) {
-      drawing.beginPath();
+      context.beginPath();
       for (let index16 = 0; index16 <= 5; index16++) {
         const value4 = index16 * 2.5133 - 1.5708;
-        drawing[index16 ? "lineTo" : "moveTo"](star + Math.cos(value4) * .08, star2 + Math.sin(value4) * .105);
+        context[index16 ? "lineTo" : "moveTo"](star + Math.cos(value4) * .08, star2 + Math.sin(value4) * .105);
       }
-      drawing.stroke();
+      context.stroke();
     }
-    drawing.restore();
-    drawing.textAlign = "left";
-    drawing.textBaseline = "alphabetic";
-    const apply4 = (values2, y, z) => {
-      drawing.font = "400 100px 'Sedgwick Ave Display'";
+    context.restore();
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    const drawText = (values2, y, z) => {
+      context.font = "400 100px 'Sedgwick Ave Display'";
       const items = [0];
       for (let index17 = 1; index17 <= values2.length; index17++) {
-        items.push(drawing.measureText(values2.slice(0, index17)).width);
+        items.push(context.measureText(values2.slice(0, index17)).width);
       }
       const minValue = Math.min(z / 72, 2.2 / Math.max(1, items[values2.length]));
-      const apply5 = value5 => Math.min(value5 * 1.7, z / 72);
+      const apply3 = value5 => Math.min(value5 * 1.7, z / 72);
       let minValue2 = minValue;
-      let result2 = traceOutline(mesh, values2, items, minValue2, y, apply5(minValue2) * 72);
+      let result2 = traceOutline(mesh, values2, items, minValue2, y, apply3(minValue2) * 72);
       for (; !result2 && minValue2 > minValue * .75;) {
         minValue2 *= .92;
-        result2 = traceOutline(mesh, values2, items, minValue2, y, apply5(minValue2) * 72);
+        result2 = traceOutline(mesh, values2, items, minValue2, y, apply3(minValue2) * 72);
       }
       if (!result2) {
         minValue2 = minValue;
-        result2 = items.map(item31 => (item31 - items[values2.length] / 2) * minValue2);
+        result2 = items.map(item29 => (item29 - items[values2.length] / 2) * minValue2);
       }
-      drawing.save();
-      drawing.translate(0, y);
-      drawing.rotate(-.03);
+      context.save();
+      context.translate(0, y);
+      context.rotate(-.03);
       for (let index18 = 0; index18 < values2.length; index18++) {
-        drawing.save();
-        drawing.translate(result2[index18], 0);
-        drawing.scale(minValue2, apply5(minValue2));
-        drawing.fillText(values2[index18], 0, 0);
-        drawing.restore();
+        context.save();
+        context.translate(result2[index18], 0);
+        context.scale(minValue2, apply3(minValue2));
+        context.fillText(values2[index18], 0, 0);
+        context.restore();
       }
-      drawing.restore();
+      context.restore();
     };
-    apply4(entry.name, .78, .44);
-    apply4(entry.words, 1.14, .27);
-    drawing.globalCompositeOperation = "destination-out";
-    drawing.lineCap = "butt";
-    drawing.lineWidth = .13;
-    drawing.save();
-    drawing.rotate(mesh.rotation.y);
-    drawing.translate(-mesh.position.x, -mesh.position.z);
+    drawText(mark.name, .78, .44);
+    drawText(mark.words, 1.14, .27);
+    context.globalCompositeOperation = "destination-out";
+    context.lineCap = "butt";
+    context.lineWidth = .13;
+    context.save();
+    context.rotate(mesh.rotation.y);
+    context.translate(-mesh.position.x, -mesh.position.z);
     const {
       halfLength,
       halfWidth,
       hoopX,
-      arcR,
-      keyHalfW,
+      arcR: arcRadius,
+      keyHalfW: keyHalfWidth,
       keyLength,
-      ftR,
-      centerR
+      ftR: freeThrowRadius,
+      centerR: centerRadius
     } = courtDimensions;
-    drawing.strokeRect(-halfLength, -halfWidth, halfLength * 2, halfWidth * 2);
-    drawing.beginPath();
-    drawing.moveTo(0, -halfWidth);
-    drawing.lineTo(0, halfWidth);
-    drawing.stroke();
-    drawing.beginPath();
-    drawing.arc(0, 0, centerR, 0, 7);
-    drawing.stroke();
-    for (const item28 of [-1, 1]) {
-      drawing.strokeRect(item28 > 0 ? halfLength - keyLength : -halfLength, -keyHalfW, keyLength, keyHalfW * 2);
-      for (const [item29, item30] of [[hoopX, arcR], [halfLength - keyLength, ftR], [hoopX, 1.25]]) {
-        drawing.beginPath();
-        drawing.arc(item28 * item29, 0, item30, 0, 7);
-        drawing.stroke();
+    context.strokeRect(-halfLength, -halfWidth, halfLength * 2, halfWidth * 2);
+    context.beginPath();
+    context.moveTo(0, -halfWidth);
+    context.lineTo(0, halfWidth);
+    context.stroke();
+    context.beginPath();
+    context.arc(0, 0, centerRadius, 0, 7);
+    context.stroke();
+    for (const item26 of [-1, 1]) {
+      context.strokeRect(item26 > 0 ? halfLength - keyLength : -halfLength, -keyHalfWidth, keyLength, keyHalfWidth * 2);
+      for (const [item27, item28] of [[hoopX, arcRadius], [halfLength - keyLength, freeThrowRadius], [hoopX, 1.25]]) {
+        context.beginPath();
+        context.arc(item26 * item27, 0, item28, 0, 7);
+        context.stroke();
       }
     }
-    drawing.restore();
-    drawing.setTransform(1, 0, 0, 1, 0, 0);
+    context.restore();
+    context.setTransform(1, 0, 0, 1, 0, 0);
     if (this.dust) {
-      drawing.fillStyle = this.dust;
-      drawing.fillRect(0, 0, chalkResolution, chalkResolution);
+      context.fillStyle = this.dust;
+      context.fillRect(0, 0, chalkResolution, chalkResolution);
     }
-    drawing.globalCompositeOperation = "source-over";
+    context.globalCompositeOperation = "source-over";
     mesh.material.map.needsUpdate = true;
   }
   dispose() {

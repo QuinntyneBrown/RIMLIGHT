@@ -6,10 +6,13 @@ import { smoothPoseChannel, smoothPoseVector } from './inertia.js'
 import { ballRadius } from '../catalog/rules.js'
 
 const headBone = 4;
+// Index left then right clavicles, with the upper arm, forearm and hand at offsets 1, 2 and 3.
 const clavicleBones = [boneIndex.clavL, boneIndex.clavR];
+// Index left then right thighs, followed on each side by shin, foot and toe.
 const thighBones = [boneIndex.thighL, boneIndex.thighR];
 const armChannelOffsets = [leftArm, rightArm];
 const legChannelOffsets = [leftLeg, rightLeg];
+// Use the parent rotation to convert rig-space quaternions to bone-local rotations, with -1 for the root.
 const boneParentIndices = Int32Array.from(boneOrder.map(item => boneParents[item] ? boneIndex[boneParents[item]] : -1));
 const jointCount = boneOrder.length;
 const handChain = [boneIndex.handR, boneIndex.foreR, boneIndex.armR, neckBone, boneIndex.armL, boneIndex.foreL, boneIndex.handL];
@@ -17,6 +20,7 @@ const gripOffsetScratch = new Float64Array(3);
 const napeScale = [1.2, 1.5, .8];
 const neckBraking = 45;
 const neckSpeedLimit = 9;
+// Initialize wrist and ankle targets with a rig-local position in metres, identity quaternion and +Z bend pole.
 const newLimbTarget = () => ({
   x: 0,
   y: 0,
@@ -26,6 +30,7 @@ const newLimbTarget = () => ({
   py: 0,
   pz: 1
 });
+// Store the elbow or knee (e), wrist or ankle (w), bend pole (u), reach direction (d) and bend radius (k) until the next solve.
 const twoBoneSolution = {
   ex: 0,
   ey: 0,
@@ -41,100 +46,106 @@ const twoBoneSolution = {
   dz: 0,
   k: 0
 };
+// Use twice the cosine of 28 degrees in the law of cosines to bound how tightly either limb folds.
 const kneeFlexionLimit = Math.cos(28 * toRadians) * 2;
+// For reaches below 1e-5 m use -1e-5 m for the Y delta, fall back to projected +Z for poles shorter than 1e-4 after projection and soften extension toward 99.85% of total length.
 function solveTwoBone(originX, originY, originZ, targetX, targetY, targetZ, upperLength, lowerLength, poleX, poleY, poleZ, bendLimit) {
-  let result = targetX - originX;
-  let result2 = targetY - originY;
-  let result3 = targetZ - originZ;
-  let magnitude = Math.sqrt(result * result + result2 * result2 + result3 * result3);
-  if (magnitude < 1e-5) {
-    result2 = -1e-5;
-    magnitude = 1e-5;
+  let dirX = targetX - originX;
+  let dirY = targetY - originY;
+  let dirZ = targetZ - originZ;
+  let reach = Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
+  if (reach < 1e-5) {
+    dirY = -1e-5;
+    reach = 1e-5;
   }
-  result /= magnitude;
-  result2 /= magnitude;
-  result3 /= magnitude;
-  const value = (upperLength + lowerLength) * .9985;
-  const value2 = (upperLength + lowerLength) * bendLimit;
-  if (magnitude > value2) {
-    magnitude = value - (value - value2) * Math.exp(-(magnitude - value2) / (value - value2));
+  dirX /= reach;
+  dirY /= reach;
+  dirZ /= reach;
+  const maxReach = (upperLength + lowerLength) * .9985;
+  const softStart = (upperLength + lowerLength) * bendLimit;
+  if (reach > softStart) {
+    reach = maxReach - (maxReach - softStart) * Math.exp(-(reach - softStart) / (maxReach - softStart));
   }
-  const magnitude2 = Math.sqrt(upperLength * upperLength + lowerLength * lowerLength - upperLength * lowerLength * kneeFlexionLimit);
-  magnitude = smoothMax(magnitude, magnitude2, magnitude2 * .3);
-  let result4 = poleX * result + poleY * result2 + poleZ * result3;
-  poleX -= result4 * result;
-  poleY -= result4 * result2;
-  poleZ -= result4 * result3;
-  let magnitude3 = Math.sqrt(poleX * poleX + poleY * poleY + poleZ * poleZ);
-  if (magnitude3 < 1e-4) {
+  const minReach = Math.sqrt(upperLength * upperLength + lowerLength * lowerLength - upperLength * lowerLength * kneeFlexionLimit);
+  reach = smoothMax(reach, minReach, minReach * .3);
+  let poleAlongReach = poleX * dirX + poleY * dirY + poleZ * dirZ;
+  poleX -= poleAlongReach * dirX;
+  poleY -= poleAlongReach * dirY;
+  poleZ -= poleAlongReach * dirZ;
+  let poleLength = Math.sqrt(poleX * poleX + poleY * poleY + poleZ * poleZ);
+  if (poleLength < 1e-4) {
     poleX = 0;
     poleY = 0;
     poleZ = 1;
-    result4 = result3;
-    poleX -= result4 * result;
-    poleY -= result4 * result2;
-    poleZ -= result4 * result3;
-    magnitude3 = Math.sqrt(poleX * poleX + poleY * poleY + poleZ * poleZ) || 1;
+    poleAlongReach = dirZ;
+    poleX -= poleAlongReach * dirX;
+    poleY -= poleAlongReach * dirY;
+    poleZ -= poleAlongReach * dirZ;
+    poleLength = Math.sqrt(poleX * poleX + poleY * poleY + poleZ * poleZ) || 1;
   }
-  poleX /= magnitude3;
-  poleY /= magnitude3;
-  poleZ /= magnitude3;
-  const value3 = motionClamp((upperLength * upperLength + magnitude * magnitude - lowerLength * lowerLength) / (2 * upperLength * magnitude), -1, 1);
-  const value4 = upperLength * value3;
-  const value5 = upperLength * Math.sqrt(1 - value3 * value3);
-  twoBoneSolution.ex = originX + result * value4 + poleX * value5;
-  twoBoneSolution.ey = originY + result2 * value4 + poleY * value5;
-  twoBoneSolution.ez = originZ + result3 * value4 + poleZ * value5;
-  twoBoneSolution.wx = originX + result * magnitude;
-  twoBoneSolution.wy = originY + result2 * magnitude;
-  twoBoneSolution.wz = originZ + result3 * magnitude;
+  poleX /= poleLength;
+  poleY /= poleLength;
+  poleZ /= poleLength;
+  const cosAtRoot = motionClamp((upperLength * upperLength + reach * reach - lowerLength * lowerLength) / (2 * upperLength * reach), -1, 1);
+  const alongReach = upperLength * cosAtRoot;
+  const bendRadius = upperLength * Math.sqrt(1 - cosAtRoot * cosAtRoot);
+  twoBoneSolution.ex = originX + dirX * alongReach + poleX * bendRadius;
+  twoBoneSolution.ey = originY + dirY * alongReach + poleY * bendRadius;
+  twoBoneSolution.ez = originZ + dirZ * alongReach + poleZ * bendRadius;
+  twoBoneSolution.wx = originX + dirX * reach;
+  twoBoneSolution.wy = originY + dirY * reach;
+  twoBoneSolution.wz = originZ + dirZ * reach;
   twoBoneSolution.ux = poleX;
   twoBoneSolution.uy = poleY;
   twoBoneSolution.uz = poleZ;
-  twoBoneSolution.dx = result;
-  twoBoneSolution.dy = result2;
-  twoBoneSolution.dz = result3;
-  twoBoneSolution.k = value5;
+  twoBoneSolution.dx = dirX;
+  twoBoneSolution.dy = dirY;
+  twoBoneSolution.dz = dirZ;
+  twoBoneSolution.k = bendRadius;
 }
+// Rotate the elbow or knee around the reach axis to clear the floor, choosing the solution closest to the prior pole (current pole by default) or the highest point if clearance is impossible.
 function liftElbowAbove(floor, previousPole, offset = 0) {
   if (twoBoneSolution.ey >= floor || twoBoneSolution.k < 1e-4) {
     return false;
   }
   const {
-    ux,
-    uy,
-    uz,
-    dx,
-    dy,
-    dz,
-    k: twoBoneSolution2
+    ux: poleX,
+    uy: poleY,
+    uz: poleZ,
+    dx: axisX,
+    dy: axisY,
+    dz: axisZ,
+    k: radius
   } = twoBoneSolution;
-  const value = dy * uz - dz * uy;
-  const value2 = dz * ux - dx * uz;
-  const value3 = dx * uy - dy * ux;
-  const distance = Math.hypot(uy, value2);
-  const angle = Math.atan2(value2, uy);
-  const ratio = (floor - (twoBoneSolution.ey - twoBoneSolution2 * uy)) / (twoBoneSolution2 * (distance || 1e-6));
-  let angle2 = angle;
-  if (ratio < 1) {
-    const value4 = Math.acos(Math.max(-1, ratio));
-    const value5 = signedAngle(angle - value4);
-    const value6 = signedAngle(angle + value4);
-    const value7 = previousPole ? Math.atan2(previousPole[offset] * value + previousPole[offset + 1] * value2 + previousPole[offset + 2] * value3, previousPole[offset] * ux + previousPole[offset + 1] * uy + previousPole[offset + 2] * uz) : 0;
-    angle2 = Math.abs(signedAngle(value5 - value7)) < Math.abs(signedAngle(value6 - value7)) ? value5 : value6;
+  const tangentX = axisY * poleZ - axisZ * poleY;
+  const tangentY = axisZ * poleX - axisX * poleZ;
+  const tangentZ = axisX * poleY - axisY * poleX;
+  const verticalScale = Math.hypot(poleY, tangentY);
+  const peakAngle = Math.atan2(tangentY, poleY);
+  const requiredCos = (floor - (twoBoneSolution.ey - radius * poleY)) / (radius * (verticalScale || 1e-6));
+  let angle = peakAngle;
+  if (requiredCos < 1) {
+    const value = Math.acos(Math.max(-1, requiredCos));
+    const value2 = signedAngle(peakAngle - value);
+    const value3 = signedAngle(peakAngle + value);
+    const value4 = previousPole ? Math.atan2(previousPole[offset] * tangentX + previousPole[offset + 1] * tangentY + previousPole[offset + 2] * tangentZ, previousPole[offset] * poleX + previousPole[offset + 1] * poleY + previousPole[offset + 2] * poleZ) : 0;
+    angle = Math.abs(signedAngle(value2 - value4)) < Math.abs(signedAngle(value3 - value4)) ? value2 : value3;
   }
-  const cosine = Math.cos(angle2);
-  const sine = Math.sin(angle2);
-  twoBoneSolution.ux = ux * cosine + value * sine;
-  twoBoneSolution.uy = uy * cosine + value2 * sine;
-  twoBoneSolution.uz = uz * cosine + value3 * sine;
-  twoBoneSolution.ex += (twoBoneSolution.ux - ux) * twoBoneSolution2;
-  twoBoneSolution.ey += (twoBoneSolution.uy - uy) * twoBoneSolution2;
-  twoBoneSolution.ez += (twoBoneSolution.uz - uz) * twoBoneSolution2;
+  const cosAngle = Math.cos(angle);
+  const sinAngle = Math.sin(angle);
+  twoBoneSolution.ux = poleX * cosAngle + tangentX * sinAngle;
+  twoBoneSolution.uy = poleY * cosAngle + tangentY * sinAngle;
+  twoBoneSolution.uz = poleZ * cosAngle + tangentZ * sinAngle;
+  twoBoneSolution.ex += (twoBoneSolution.ux - poleX) * radius;
+  twoBoneSolution.ey += (twoBoneSolution.uy - poleY) * radius;
+  twoBoneSolution.ez += (twoBoneSolution.uz - poleZ) * radius;
   return true;
 }
+// Mirror the chest-space reach to a common side before transporting the fallback elbow pole from this direction.
 const upperArmPole = [-.256, -.512, .82];
+// Provide a chest-space elbow pole when the requested hint projects poorly onto the plane perpendicular to reach.
 const forearmPole = [.756, -.637, -.162];
+// Pair the origin bone with the orientation bone for each body contact, so knee targets rotate with the thigh.
 const bodySegments = {
   head: [headBone, headBone],
   chest: [chestBone, chestBone],
@@ -144,6 +155,7 @@ const bodySegments = {
   kneeL: [thighBones[0] + 1, thighBones[0]],
   kneeR: [thighBones[1] + 1, thighBones[1]]
 };
+// Swap arm and knee contacts while keeping head, chest and hip anchors fixed when mirroring a pose.
 const contactSegments = {
   head: "head",
   chest: "chest",
@@ -153,6 +165,7 @@ const contactSegments = {
   kneeL: "kneeR",
   kneeR: "kneeL"
 };
+// Blend foot rotation toward a 58-degree limit relative to the shin before applying toe flexion.
 const twistLimit = 58 * toRadians;
 const twistRate = 60;
 const armSnapRadius = .29;
@@ -167,8 +180,9 @@ const massStiffnessBoost = .6;
 const velocityLimit = 14;
 const skinSpring = [46, 5, 130];
 const minimumSkinResponse = .4;
-const vectorLength = (x, y, z) => {
-  const magnitude = Math.sqrt(x * x + y * y + z * z);
+// Return unit scale through magnitude 0.42 and compress larger spring offsets toward 0.7 before normalizing the limb.
+const vectorLength = (offsetX, offsetY, offsetZ) => {
+  const magnitude = Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
   if (magnitude < .42) {
     return 1;
   }
@@ -199,13 +213,14 @@ const shirtThickness = {
   vest: .021,
   overalls: .014
 };
+// Convert pose degrees to radians and offsets to rig-local metres (H/100, hip lift hipsY/54.2), solve both sides and write parent-relative rotations while the animator handles world yaw and translation.
 class PoseSolver {
   constructor(rig, body, shirtType) {
     this.rig = rig;
     const dims = rig.dims;
     this.d = dims;
-    this.palm = [1, -1].map(item28 => {
-      const point = palmBallOffset(dims, item28);
+    this.palm = [1, -1].map(item26 => {
+      const point = palmBallOffset(dims, item26);
       return new Float64Array([point.x, point.y, point.z]);
     });
     this.heelBack = dims.footLen * .27;
@@ -216,9 +231,9 @@ class PoseSolver {
     this.thick = [dims.hipHalf * 1.05, dims.hipHalf * 1.15, dims.headH * .42];
     const height = body.height;
     const bulk = body.bulk;
-    const value4 = (.06 + .032 * bulk) * height;
-    const value5 = Math.max(0, shirtThickness[shirtType] - body.belly * .04) * height;
-    this.egg.set([-.01 * height, 0, dims.hipHalf * 1.72, .07 * height, value4, dims.spine * .5, body.belly * .03 * height + value5 * .5, dims.hipHalf * 1.5 + .02 * bulk * height, .08 * height, value4 * (.95 + body.belly * .55) + value5 * .5, dims.neck * .42, body.chest * .008 * height, dims.shoulderHalf * .84, dims.neck * .74, value4 * (1.05 + body.chest * .12), dims.headH * .52, .008 * height, dims.headH * .42, dims.headH * .52, dims.headH * .48]);
+    const torsoDepth = (.06 + .032 * bulk) * height;
+    const fabricDepth = Math.max(0, shirtThickness[shirtType] - body.belly * .04) * height;
+    this.egg.set([-.01 * height, 0, dims.hipHalf * 1.72, .07 * height, torsoDepth, dims.spine * .5, body.belly * .03 * height + fabricDepth * .5, dims.hipHalf * 1.5 + .02 * bulk * height, .08 * height, torsoDepth * (.95 + body.belly * .55) + fabricDepth * .5, dims.neck * .42, body.chest * .008 * height, dims.shoulderHalf * .84, dims.neck * .74, torsoDepth * (1.05 + body.chest * .12), dims.headH * .52, .008 * height, dims.headH * .42, dims.headH * .52, dims.headH * .48]);
     this.thighR = (.046 + .017 * bulk) * height;
     this.shinR = (.033 + .012 * bulk) * height;
     for (let index16 = 0; index16 < jointCount; index16++) {
@@ -276,214 +291,214 @@ class PoseSolver {
     if (fresh || turn === 0) {
       return;
     }
-    const skullV = this.skullV;
+    const headVelocity = this.skullV;
     const cosine = Math.cos(turn);
     const sine = Math.sin(turn);
-    const value4 = skullV[0];
-    skullV[0] = value4 * cosine - skullV[2] * sine;
-    skullV[2] = value4 * sine + skullV[2] * cosine;
+    const value4 = headVelocity[0];
+    headVelocity[0] = value4 * cosine - headVelocity[2] * sine;
+    headVelocity[2] = value4 * sine + headVelocity[2] * cosine;
     prependRotation(this.skull, 0, 0, -turn, 0);
     prependRotation(this.bid, 0, 0, -turn, 0);
     prependRotation(this.ribs, 0, 0, -turn, 0);
   }
-  leant(first, second) {
-    inverseRotateVector(this.was, first * 3, this.G, second * 4, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz);
-    this.swivel[first] *= .5;
+  leant(limbIndex, baseBone) {
+    inverseRotateVector(this.was, limbIndex * 3, this.G, baseBone * 4, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz);
+    this.swivel[limbIndex] *= .5;
   }
-  hinge(value4, value5, value6, value7, value8) {
+  hinge(limbIndex, baseBone, reachX, reachY, reachZ) {
     const {
-      v: value9,
-      G: value10,
+      v: vectors,
+      G: rotations2,
       pole,
-      was
+      was: prevPole
     } = this;
-    const value11 = value4 * 3;
-    const value12 = Math.sqrt(value6 * value6 + value7 * value7 + value8 * value8) || 1;
-    let ratio = 1 / value12;
-    value6 *= ratio;
-    value7 *= ratio;
-    value8 *= ratio;
-    let result2 = pole[0] * value6 + pole[1] * value7 + pole[2] * value8;
-    let result3 = pole[0] - result2 * value6;
-    let result4 = pole[1] - result2 * value7;
-    let result5 = pole[2] - result2 * value8;
-    ratio = 1 / (Math.sqrt(result3 * result3 + result4 * result4 + result5 * result5) || 1);
-    result3 *= ratio;
-    result4 *= ratio;
-    result5 *= ratio;
-    if (value4 > 1) {
-      this.knee(value4, value5, value6, value7, value8, result3, result4, result5, motionSmoothstep(.12, .5, 1 / ratio));
+    const offset = limbIndex * 3;
+    const reach = Math.sqrt(reachX * reachX + reachY * reachY + reachZ * reachZ) || 1;
+    let scale = 1 / reach;
+    reachX *= scale;
+    reachY *= scale;
+    reachZ *= scale;
+    let axial = pole[0] * reachX + pole[1] * reachY + pole[2] * reachZ;
+    let poleX = pole[0] - axial * reachX;
+    let poleY = pole[1] - axial * reachY;
+    let poleZ = pole[2] - axial * reachZ;
+    scale = 1 / (Math.sqrt(poleX * poleX + poleY * poleY + poleZ * poleZ) || 1);
+    poleX *= scale;
+    poleY *= scale;
+    poleZ *= scale;
+    if (limbIndex > 1) {
+      this.knee(limbIndex, baseBone, reachX, reachY, reachZ, poleX, poleY, poleZ, motionSmoothstep(.12, .5, 1 / scale));
       return;
     }
     const {
-      bow,
-      left
+      bow: prevArm,
+      left: remainingSwivel
     } = this;
     const {
       upperArm,
-      foreArm
+      foreArm: forearm
     } = this.d;
-    const minValue = Math.min(value12, (upperArm + foreArm) * .955);
-    const value13 = motionClamp((upperArm * upperArm + minValue * minValue - foreArm * foreArm) / (2 * upperArm * minValue), -1, 1);
-    const magnitude = Math.sqrt(1 - value13 * value13);
+    const cappedReach = Math.min(reach, (upperArm + forearm) * .955);
+    const cosAtRoot = motionClamp((upperArm * upperArm + cappedReach * cappedReach - forearm * forearm) / (2 * upperArm * cappedReach), -1, 1);
+    const sinAtRoot = Math.sqrt(1 - cosAtRoot * cosAtRoot);
     if (this.dt >= 0) {
-      const value14 = motionSmoothstep(.3, .65, magnitude);
-      const value15 = 1 - .85 * value14;
-      rotateVector(value9, 0, value10, value5 * 4, was[value11], was[value11 + 1], was[value11 + 2]);
-      rotateVector(value9, 3, value10, value5 * 4, bow[value11], bow[value11 + 1], bow[value11 + 2]);
-      result2 = value9[0] * value6 + value9[1] * value7 + value9[2] * value8;
-      const value16 = value9[3] * value6 + value9[4] * value7 + value9[5] * value8;
-      let result6 = (value9[0] - result2 * value6) * value15 + (value9[3] - value16 * value6) * value14;
-      let result7 = (value9[1] - result2 * value7) * value15 + (value9[4] - value16 * value7) * value14;
-      let result8 = (value9[2] - result2 * value8) * value15 + (value9[5] - value16 * value8) * value14;
-      ratio = Math.sqrt(result6 * result6 + result7 * result7 + result8 * result8);
-      if (ratio > .1) {
-        result6 /= ratio;
-        result7 /= ratio;
-        result8 /= ratio;
-        const value17 = value7 * result8 - value8 * result7;
-        const value18 = value8 * result6 - value6 * result8;
-        const value19 = value6 * result7 - value7 * result6;
-        const angle = Math.atan2(value17 * result3 + value18 * result4 + value19 * result5, result6 * result3 + result7 * result4 + result8 * result5);
+      const value4 = motionSmoothstep(.3, .65, sinAtRoot);
+      const value5 = 1 - .85 * value4;
+      rotateVector(vectors, 0, rotations2, baseBone * 4, prevPole[offset], prevPole[offset + 1], prevPole[offset + 2]);
+      rotateVector(vectors, 3, rotations2, baseBone * 4, prevArm[offset], prevArm[offset + 1], prevArm[offset + 2]);
+      axial = vectors[0] * reachX + vectors[1] * reachY + vectors[2] * reachZ;
+      const value6 = vectors[3] * reachX + vectors[4] * reachY + vectors[5] * reachZ;
+      let result2 = (vectors[0] - axial * reachX) * value5 + (vectors[3] - value6 * reachX) * value4;
+      let result3 = (vectors[1] - axial * reachY) * value5 + (vectors[4] - value6 * reachY) * value4;
+      let result4 = (vectors[2] - axial * reachZ) * value5 + (vectors[5] - value6 * reachZ) * value4;
+      scale = Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4);
+      if (scale > .1) {
+        result2 /= scale;
+        result3 /= scale;
+        result4 /= scale;
+        const value7 = reachY * result4 - reachZ * result3;
+        const value8 = reachZ * result2 - reachX * result4;
+        const value9 = reachX * result3 - reachY * result2;
+        const angle = Math.atan2(value7 * poleX + value8 * poleY + value9 * poleZ, result2 * poleX + result3 * poleY + result4 * poleZ);
         const dt = this.dt;
         const swivel = this.swivel;
-        let result9 = 0;
+        let result5 = 0;
         if (dt > 1e-4) {
-          const value20 = motionClamp(signedAngle(angle - left[value4]) / dt, -9, 9);
-          const value21 = bendSpring[0];
-          const minValue2 = Math.min(bendSpeed[0], Math.sqrt(1.3 * value21 * Math.abs(angle)));
-          const value22 = motionClamp((value20 + motionClamp(angle * 19, -minValue2, minValue2) - swivel[value4]) * (1 - Math.exp(-76 * dt)), -value21 * dt, value21 * dt);
-          result9 = (swivel[value4] + value22 * .5) * dt;
-          swivel[value4] += value22;
+          const value10 = motionClamp(signedAngle(angle - remainingSwivel[limbIndex]) / dt, -9, 9);
+          const value11 = bendSpring[0];
+          const minValue = Math.min(bendSpeed[0], Math.sqrt(1.3 * value11 * Math.abs(angle)));
+          const value12 = motionClamp((value10 + motionClamp(angle * 19, -minValue, minValue) - swivel[limbIndex]) * (1 - Math.exp(-76 * dt)), -value11 * dt, value11 * dt);
+          result5 = (swivel[limbIndex] + value12 * .5) * dt;
+          swivel[limbIndex] += value12;
         }
-        left[value4] = angle - result9;
-        const cosine = Math.cos(result9);
-        const sine = Math.sin(result9);
-        result3 = result6 * cosine + value17 * sine;
-        result4 = result7 * cosine + value18 * sine;
-        result5 = result8 * cosine + value19 * sine;
+        remainingSwivel[limbIndex] = angle - result5;
+        const cosine = Math.cos(result5);
+        const sine = Math.sin(result5);
+        poleX = result2 * cosine + value7 * sine;
+        poleY = result3 * cosine + value8 * sine;
+        poleZ = result4 * cosine + value9 * sine;
       } else {
-        left[value4] = 0;
+        remainingSwivel[limbIndex] = 0;
       }
     } else {
-      this.swivel[value4] = 0;
-      left[value4] = 0;
+      this.swivel[limbIndex] = 0;
+      remainingSwivel[limbIndex] = 0;
     }
-    pole[0] = result3;
-    pole[1] = result4;
-    pole[2] = result5;
-    inverseRotateVector(was, value11, value10, value5 * 4, result3, result4, result5);
+    pole[0] = poleX;
+    pole[1] = poleY;
+    pole[2] = poleZ;
+    inverseRotateVector(prevPole, offset, rotations2, baseBone * 4, poleX, poleY, poleZ);
   }
   wants = new Float64Array(2);
-  knee(value4, value5, value6, value7, value8, value9, value10, value11, value12) {
+  knee(limbIndex, baseBone, axisX, axisY, axisZ, poleX, poleY, poleZ, hintWeight) {
     const {
-      v: value13,
-      G: value14,
+      v: vectors,
+      G: rotations2,
       pole,
-      was,
-      wants
+      was: prevPole,
+      wants: desired
     } = this;
-    const value15 = value4 * 3;
-    const value16 = value4 - 2;
+    const offset = limbIndex * 3;
+    const side = limbIndex - 2;
     const dt = this.dt;
-    inverseRotateVector(value13, 0, value14, value5 * 4, value6, value7, value8);
-    const ratio = 1 / Math.max(1 - value13[1], .05);
-    rotateVector(value13, 3, value14, value5 * 4, -value13[0] * value13[2] * ratio, value13[2], 1 - value13[2] * value13[2] * ratio);
-    let result2 = value13[3];
-    let result3 = value13[4];
-    let result4 = value13[5];
-    const value17 = result2 * value6 + result3 * value7 + result4 * value8;
-    result2 -= value17 * value6;
-    result3 -= value17 * value7;
-    result4 -= value17 * value8;
-    const ratio2 = 1 / (Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4) || 1);
-    result2 *= ratio2;
-    result3 *= ratio2;
-    result4 *= ratio2;
-    const value18 = value7 * result4 - value8 * result3;
-    const value19 = value8 * result2 - value6 * result4;
-    const value20 = value6 * result3 - value7 * result2;
-    let angle = Math.atan2(value9 * value18 + value10 * value19 + value11 * value20, value9 * result2 + value10 * result3 + value11 * result4);
-    if (Math.abs(angle) > 2.2 && dt >= 0 && angle * wants[value16] < 0) {
-      angle = -angle;
+    inverseRotateVector(vectors, 0, rotations2, baseBone * 4, axisX, axisY, axisZ);
+    const transportScale = 1 / Math.max(1 - vectors[1], .05);
+    rotateVector(vectors, 3, rotations2, baseBone * 4, -vectors[0] * vectors[2] * transportScale, vectors[2], 1 - vectors[2] * vectors[2] * transportScale);
+    let refX = vectors[3];
+    let refY = vectors[4];
+    let refZ = vectors[5];
+    const axial = refX * axisX + refY * axisY + refZ * axisZ;
+    refX -= axial * axisX;
+    refY -= axial * axisY;
+    refZ -= axial * axisZ;
+    const invLength = 1 / (Math.sqrt(refX * refX + refY * refY + refZ * refZ) || 1);
+    refX *= invLength;
+    refY *= invLength;
+    refZ *= invLength;
+    const tangentX = axisY * refZ - axisZ * refY;
+    const tangentY = axisZ * refX - axisX * refZ;
+    const tangentZ = axisX * refY - axisY * refX;
+    let targetAngle = Math.atan2(poleX * tangentX + poleY * tangentY + poleZ * tangentZ, poleX * refX + poleY * refY + poleZ * refZ);
+    if (Math.abs(targetAngle) > 2.2 && dt >= 0 && targetAngle * desired[side] < 0) {
+      targetAngle = -targetAngle;
     }
-    angle = motionClamp(angle, -maxBendAngle, maxBendAngle) * value12;
-    let angle2 = angle;
+    targetAngle = motionClamp(targetAngle, -maxBendAngle, maxBendAngle) * hintWeight;
+    let angle = targetAngle;
     if (dt >= 0) {
-      rotateVector(value13, 0, value14, value5 * 4, was[value15], was[value15 + 1], was[value15 + 2]);
-      const value21 = value13[0] * result2 + value13[1] * result3 + value13[2] * result4;
-      const value22 = value13[0] * value18 + value13[1] * value19 + value13[2] * value20;
+      rotateVector(vectors, 0, rotations2, baseBone * 4, prevPole[offset], prevPole[offset + 1], prevPole[offset + 2]);
+      const value4 = vectors[0] * refX + vectors[1] * refY + vectors[2] * refZ;
+      const value5 = vectors[0] * tangentX + vectors[1] * tangentY + vectors[2] * tangentZ;
       const swivel = this.swivel;
-      if (value21 * value21 + value22 * value22 > .02 && (angle2 = Math.atan2(value22, value21), dt > 1e-4)) {
-        const value23 = motionClamp((angle - wants[value16]) / dt, -9, 9);
-        const value24 = bendSpring[1];
-        const value25 = angle - angle2;
-        const minValue = Math.min(bendSpeed[1], Math.sqrt(1.3 * value24 * Math.abs(value25)));
-        const value26 = motionClamp((value23 + motionClamp(value25 * 19, -minValue, minValue) - swivel[value4]) * (1 - Math.exp(-76 * dt)), -value24 * dt, value24 * dt);
-        angle2 += (swivel[value4] + value26 * .5) * dt;
-        swivel[value4] += value26;
+      if (value4 * value4 + value5 * value5 > .02 && (angle = Math.atan2(value5, value4), dt > 1e-4)) {
+        const value6 = motionClamp((targetAngle - desired[side]) / dt, -9, 9);
+        const value7 = bendSpring[1];
+        const value8 = targetAngle - angle;
+        const minValue = Math.min(bendSpeed[1], Math.sqrt(1.3 * value7 * Math.abs(value8)));
+        const value9 = motionClamp((value6 + motionClamp(value8 * 19, -minValue, minValue) - swivel[limbIndex]) * (1 - Math.exp(-76 * dt)), -value7 * dt, value7 * dt);
+        angle += (swivel[limbIndex] + value9 * .5) * dt;
+        swivel[limbIndex] += value9;
       }
     } else {
-      this.swivel[value4] = 0;
+      this.swivel[limbIndex] = 0;
     }
-    wants[value16] = angle;
-    const cosine = Math.cos(angle2);
-    const sine = Math.sin(angle2);
-    value9 = result2 * cosine + value18 * sine;
-    value10 = result3 * cosine + value19 * sine;
-    value11 = result4 * cosine + value20 * sine;
-    pole[0] = value9;
-    pole[1] = value10;
-    pole[2] = value11;
-    inverseRotateVector(was, value15, value14, value5 * 4, value9, value10, value11);
+    desired[side] = targetAngle;
+    const cosAngle = Math.cos(angle);
+    const sinAngle = Math.sin(angle);
+    poleX = refX * cosAngle + tangentX * sinAngle;
+    poleY = refY * cosAngle + tangentY * sinAngle;
+    poleZ = refZ * cosAngle + tangentZ * sinAngle;
+    pole[0] = poleX;
+    pole[1] = poleY;
+    pole[2] = poleZ;
+    inverseRotateVector(prevPole, offset, rotations2, baseBone * 4, poleX, poleY, poleZ);
   }
-  torso(x, y, z) {
+  torso(pose, gazeYawRad, gazePitchRad) {
     const {
-      G: value4,
-      P: value5,
-      d: value6,
-      unit,
-      v: value7
+      G: rotations2,
+      P: positions2,
+      d: dims,
+      unit: metresPerUnit,
+      v: value4
     } = this;
-    writeQuaternion(value4, 0, 0, 0, 0, 1);
-    rotateLocalY(value4, 0, x[pelvisYaw] * toRadians);
-    rotateLocalX(value4, 0, x[pelvisPitch] * toRadians);
-    rotateLocalZ(value4, 0, -x[pelvisRoll] * toRadians);
-    value5[0] = x[hipX] * unit;
-    value5[1] = value6.hipsY + x[hipY] * this.rise;
-    value5[2] = x[hipZ] * unit;
-    this.joint(spineBone, hipsBone, 0, value6.spine, 0);
-    copyQuaternion(value4, 4, value4, 0);
-    rotateLocalY(value4, 4, x[spineYaw] * .42 * toRadians);
-    rotateLocalX(value4, 4, x[spinePitch] * .42 * toRadians);
-    rotateLocalZ(value4, 4, -x[spineRoll] * .42 * toRadians);
-    this.joint(chestBone, spineBone, 0, value6.chest, 0);
-    copyQuaternion(value4, 8, value4, 4);
-    rotateLocalY(value4, 8, x[spineYaw] * .58 * toRadians);
-    rotateLocalX(value4, 8, x[spinePitch] * .58 * toRadians);
-    rotateLocalZ(value4, 8, -x[spineRoll] * .58 * toRadians);
-    this.joint(neckBone, chestBone, 0, value6.neck, 0);
-    const value8 = x[lookWeight];
-    const cosine = Math.cos(z);
-    inverseRotateVector(value7, 0, value4, 8, Math.sin(y) * cosine, -Math.sin(z), Math.cos(y) * cosine);
-    const value9 = motionClamp(motionClamp(Math.atan2(value7[0], value7[2]), -1, 1) * motionSmoothstep(.1, .55, Math.hypot(value7[0], value7[2])) * value8 + x[headYaw] * toRadians, -1.35, 1.35);
-    inverseRotateVector(value7, 3, value4, 8, 0, 1, 0);
-    const value10 = value7[3] * Math.sin(value9) + value7[5] * Math.cos(value9);
-    const maxValue = Math.max(.3, Math.sqrt(value10 * value10 + value7[4] * value7[4]));
-    const value11 = 1.05 * Math.sqrt(Math.max(.1, 1 - value9 * value9 / 2.1));
-    const value12 = motionClamp(motionClamp(motionClamp(signedAngle(Math.acos(motionClamp(-Math.sin(z) / maxValue, -1, 1)) - Math.atan2(value7[4], value10)), -.95, .75) * value8 + x[headPitch] * toRadians, -1.05, .95), -value11, value11);
-    rotateVector(value7, 0, value4, 8, Math.cos(value9), 0, -Math.sin(value9));
-    rotateVector(value7, 3, value4, 8, 0, 1, 0);
-    const value13 = -x[headRoll] * toRadians - motionClamp(Math.asin(motionClamp(value7[1], -1, 1)), -.9, .9) * .95 * value8 * motionSmoothstep(.05, .35, value7[4]);
-    this.balance(value9, value12, value13);
-    copyQuaternion(value4, neckBone * 4, value4, 8);
-    rotateLocalY(value4, neckBone * 4, this.neck[0] * .42);
-    rotateLocalX(value4, neckBone * 4, this.neck[1] * .45);
-    rotateLocalZ(value4, neckBone * 4, this.neck[2] * .45);
-    this.joint(headBone, neckBone, 0, value6.head, 0);
-    copyQuaternion(value4, headBone * 4, this.skull, 0);
+    writeQuaternion(rotations2, 0, 0, 0, 0, 1);
+    rotateLocalY(rotations2, 0, pose[pelvisYaw] * toRadians);
+    rotateLocalX(rotations2, 0, pose[pelvisPitch] * toRadians);
+    rotateLocalZ(rotations2, 0, -pose[pelvisRoll] * toRadians);
+    positions2[0] = pose[hipX] * metresPerUnit;
+    positions2[1] = dims.hipsY + pose[hipY] * this.rise;
+    positions2[2] = pose[hipZ] * metresPerUnit;
+    this.joint(spineBone, hipsBone, 0, dims.spine, 0);
+    copyQuaternion(rotations2, 4, rotations2, 0);
+    rotateLocalY(rotations2, 4, pose[spineYaw] * .42 * toRadians);
+    rotateLocalX(rotations2, 4, pose[spinePitch] * .42 * toRadians);
+    rotateLocalZ(rotations2, 4, -pose[spineRoll] * .42 * toRadians);
+    this.joint(chestBone, spineBone, 0, dims.chest, 0);
+    copyQuaternion(rotations2, 8, rotations2, 4);
+    rotateLocalY(rotations2, 8, pose[spineYaw] * .58 * toRadians);
+    rotateLocalX(rotations2, 8, pose[spinePitch] * .58 * toRadians);
+    rotateLocalZ(rotations2, 8, -pose[spineRoll] * .58 * toRadians);
+    this.joint(neckBone, chestBone, 0, dims.neck, 0);
+    const gazeWeight = pose[lookWeight];
+    const cosine = Math.cos(gazePitchRad);
+    inverseRotateVector(value4, 0, rotations2, 8, Math.sin(gazeYawRad) * cosine, -Math.sin(gazePitchRad), Math.cos(gazeYawRad) * cosine);
+    const yaw = motionClamp(motionClamp(Math.atan2(value4[0], value4[2]), -1, 1) * motionSmoothstep(.1, .55, Math.hypot(value4[0], value4[2])) * gazeWeight + pose[headYaw] * toRadians, -1.35, 1.35);
+    inverseRotateVector(value4, 3, rotations2, 8, 0, 1, 0);
+    const value5 = value4[3] * Math.sin(yaw) + value4[5] * Math.cos(yaw);
+    const maxValue = Math.max(.3, Math.sqrt(value5 * value5 + value4[4] * value4[4]));
+    const pitchLimit = 1.05 * Math.sqrt(Math.max(.1, 1 - yaw * yaw / 2.1));
+    const pitch = motionClamp(motionClamp(motionClamp(signedAngle(Math.acos(motionClamp(-Math.sin(gazePitchRad) / maxValue, -1, 1)) - Math.atan2(value4[4], value5)), -.95, .75) * gazeWeight + pose[headPitch] * toRadians, -1.05, .95), -pitchLimit, pitchLimit);
+    rotateVector(value4, 0, rotations2, 8, Math.cos(yaw), 0, -Math.sin(yaw));
+    rotateVector(value4, 3, rotations2, 8, 0, 1, 0);
+    const roll = -pose[headRoll] * toRadians - motionClamp(Math.asin(motionClamp(value4[1], -1, 1)), -.9, .9) * .95 * gazeWeight * motionSmoothstep(.05, .35, value4[4]);
+    this.balance(yaw, pitch, roll);
+    copyQuaternion(rotations2, neckBone * 4, rotations2, 8);
+    rotateLocalY(rotations2, neckBone * 4, this.neck[0] * .42);
+    rotateLocalX(rotations2, neckBone * 4, this.neck[1] * .45);
+    rotateLocalZ(rotations2, neckBone * 4, this.neck[2] * .45);
+    this.joint(headBone, neckBone, 0, dims.head, 0);
+    copyQuaternion(rotations2, headBone * 4, this.skull, 0);
   }
-  balance(x, y, z) {
+  balance(yawRad, pitchRad, rollRad) {
     const {
       G: value4,
       v: value5,
@@ -495,9 +510,9 @@ class PoseSolver {
       q4
     } = this;
     copyQuaternion(q4, 0, value4, 8);
-    rotateLocalY(q4, 0, x);
-    rotateLocalX(q4, 0, y);
-    rotateLocalZ(q4, 0, z);
+    rotateLocalY(q4, 0, yawRad);
+    rotateLocalX(q4, 0, pitchRad);
+    rotateLocalZ(q4, 0, rollRad);
     if (dt < 0) {
       copyQuaternion(skull, 0, q4, 0);
       copyQuaternion(bid, 0, q4, 0);
@@ -561,17 +576,17 @@ class PoseSolver {
   bent() {
     const {
       q4,
-      nape
+      nape: rotationVector
     } = this;
     const value4 = q4[3] < 0 ? -1 : 1;
     const magnitude = Math.sqrt(q4[0] * q4[0] + q4[1] * q4[1] + q4[2] * q4[2]);
     const value5 = magnitude > 1e-9 ? 2 * value4 * Math.atan2(magnitude, q4[3] * value4) / magnitude : 2 * value4;
     for (let index16 = 0; index16 < 3; index16++) {
-      nape[index16] = q4[index16] * value5;
+      rotationVector[index16] = q4[index16] * value5;
     }
-    this.over = Math.sqrt((nape[0] / napeScale[0]) ** 2 + (nape[1] / napeScale[1]) ** 2 + (nape[2] / napeScale[2]) ** 2);
+    this.over = Math.sqrt((rotationVector[0] / napeScale[0]) ** 2 + (rotationVector[1] / napeScale[1]) ** 2 + (rotationVector[2] / napeScale[2]) ** 2);
   }
-  spare(first, second) {
+  spare(angularVelocity, dt) {
     const {
       G: value4,
       v: value5,
@@ -586,7 +601,7 @@ class PoseSolver {
       return;
     }
     rotationDelta(value5, 0, ribs, 0, value4, 8);
-    inverseRotateVector(value5, 3, value4, 8, first[0] - value5[0] / second, first[1] - value5[1] / second, first[2] - value5[2] / second);
+    inverseRotateVector(value5, 3, value4, 8, angularVelocity[0] - value5[0] / dt, angularVelocity[1] - value5[1] / dt, angularVelocity[2] - value5[2] / dt);
     const ratio = nape[0] / (napeScale[0] * napeScale[0] * over);
     const ratio2 = nape[1] / (napeScale[1] * napeScale[1] * over);
     const ratio3 = nape[2] / (napeScale[2] * napeScale[2] * over);
@@ -595,13 +610,13 @@ class PoseSolver {
     if (value6 <= value7) {
       return;
     }
-    const minValue = Math.min((value6 - value7) / (ratio * ratio + ratio2 * ratio2 + ratio3 * ratio3), 150 * second / Math.sqrt(ratio * ratio + ratio2 * ratio2 + ratio3 * ratio3));
+    const minValue = Math.min((value6 - value7) / (ratio * ratio + ratio2 * ratio2 + ratio3 * ratio3), 150 * dt / Math.sqrt(ratio * ratio + ratio2 * ratio2 + ratio3 * ratio3));
     rotateVector(value5, 0, value4, 8, ratio * minValue, ratio2 * minValue, ratio3 * minValue);
-    first[0] -= value5[0];
-    first[1] -= value5[1];
-    first[2] -= value5[2];
+    angularVelocity[0] -= value5[0];
+    angularVelocity[1] -= value5[1];
+    angularVelocity[2] -= value5[2];
   }
-  sway(first, second) {
+  sway(pose, chestDelta) {
     const {
       P: value4,
       d: value5,
@@ -610,35 +625,35 @@ class PoseSolver {
       q4
     } = this;
     writeQuaternion(q4, 0, 0, 0, 0, 1);
-    rotateLocalY(q4, 0, first[pelvisYaw] * toRadians);
-    rotateLocalX(q4, 0, first[pelvisPitch] * toRadians);
-    rotateLocalZ(q4, 0, -first[pelvisRoll] * toRadians);
+    rotateLocalY(q4, 0, pose[pelvisYaw] * toRadians);
+    rotateLocalX(q4, 0, pose[pelvisPitch] * toRadians);
+    rotateLocalZ(q4, 0, -pose[pelvisRoll] * toRadians);
     rotateVector(value6, 0, q4, 0, 0, value5.spine, 0);
-    let result2 = first[hipX] * unit + value6[0];
-    let result3 = value5.hipsY + first[hipY] * this.rise + value6[1];
-    let result4 = first[hipZ] * unit + value6[2];
-    rotateLocalY(q4, 0, first[spineYaw] * .42 * toRadians);
-    rotateLocalX(q4, 0, first[spinePitch] * .42 * toRadians);
-    rotateLocalZ(q4, 0, -first[spineRoll] * .42 * toRadians);
+    let result2 = pose[hipX] * unit + value6[0];
+    let result3 = value5.hipsY + pose[hipY] * this.rise + value6[1];
+    let result4 = pose[hipZ] * unit + value6[2];
+    rotateLocalY(q4, 0, pose[spineYaw] * .42 * toRadians);
+    rotateLocalX(q4, 0, pose[spinePitch] * .42 * toRadians);
+    rotateLocalZ(q4, 0, -pose[spineRoll] * .42 * toRadians);
     rotateVector(value6, 0, q4, 0, 0, value5.chest, 0);
     result2 += value6[0];
     result3 += value6[1];
     result4 += value6[2];
-    second[0] = value4[6] - result2;
-    second[1] = value4[7] - result3;
-    second[2] = value4[8] - result4;
+    chestDelta[0] = value4[6] - result2;
+    chestDelta[1] = value4[7] - result3;
+    chestDelta[2] = value4[8] - result4;
   }
   near = new Float64Array(6);
-  rest(x, y, z) {
+  rest(floorY, dt, reset) {
     const {
       P: value4,
       G: value5,
       v: value6,
       d: value7,
-      thick,
+      thick: radii,
       near
     } = this;
-    if (value4[1] - x > .55 * value7.hipsY + .4) {
+    if (value4[1] - floorY > .55 * value7.hipsY + .4) {
       near[0] = 9;
       this.up = this.upV = 0;
       return;
@@ -646,33 +661,33 @@ class PoseSolver {
     rotateVector(value6, 0, value5, 8, 0, value7.neck * .5, 0);
     rotateVector(value6, 3, value5, headBone * 4, 0, value7.headH * .5, 0);
     const gaps = this.gaps;
-    gaps[0] = value4[1] - thick[0] - x;
-    gaps[1] = value4[7] + value6[1] - thick[1] - x;
-    gaps[2] = value4[headBone * 3 + 1] + value6[4] - thick[2] - x;
-    if (near[0] === 9 || z) {
+    gaps[0] = value4[1] - radii[0] - floorY;
+    gaps[1] = value4[7] + value6[1] - radii[1] - floorY;
+    gaps[2] = value4[headBone * 3 + 1] + value6[4] - radii[2] - floorY;
+    if (near[0] === 9 || reset) {
       near.set(gaps);
       near[3] = near[4] = near[5] = 0;
     }
-    let up = 0;
+    let lift = 0;
     for (let index16 = 0; index16 < 3; index16++) {
-      const value8 = near[3 + index16] = Math.max(y > 1e-4 ? motionClamp((near[index16] - gaps[index16]) / y * .05, 0, .3) : 0, near[3 + index16] * Math.exp(-9 * y));
+      const value8 = near[3 + index16] = Math.max(dt > 1e-4 ? motionClamp((near[index16] - gaps[index16]) / dt * .05, 0, .3) : 0, near[3 + index16] * Math.exp(-9 * dt));
       const gap = gaps[index16];
-      if (y > 1e-4) {
+      if (dt > 1e-4) {
         near[index16] = gap;
       }
-      up = Math.max(up, gap >= value8 ? 0 : gap <= -value8 || value8 < 1e-4 ? -gap : (value8 - gap) * (value8 - gap) / (4 * value8));
+      lift = Math.max(lift, gap >= value8 ? 0 : gap <= -value8 || value8 < 1e-4 ? -gap : (value8 - gap) * (value8 - gap) / (4 * value8));
     }
-    if (this.up > up && y > 1e-4 && !z) {
-      const up2 = this.up;
+    if (this.up > lift && dt > 1e-4 && !reset) {
+      const up = this.up;
       const value9 = 24;
-      const value10 = Math.exp(-value9 * y);
-      const value11 = up2 - up;
+      const value10 = Math.exp(-value9 * dt);
+      const value11 = up - lift;
       const value12 = this.upV + value9 * value11;
-      this.up = Math.max(up, up + (value11 + value12 * y) * value10);
-      this.upV = Math.min(0, (this.up - up2) / y);
+      this.up = Math.max(lift, lift + (value11 + value12 * dt) * value10);
+      this.upV = Math.min(0, (this.up - up) / dt);
     } else {
-      if (this.up <= up || z) {
-        this.up = up;
+      if (this.up <= lift || reset) {
+        this.up = lift;
         this.upV = 0;
       }
     }
@@ -683,370 +698,370 @@ class PoseSolver {
   gaps = new Float64Array(3);
   up = 0;
   upV = 0;
-  shift(x, y, z) {
+  shift(dx, dy, dz) {
     const value4 = this.P;
     for (let index16 = 0; index16 < 5; index16++) {
-      value4[index16 * 3] += x;
-      value4[index16 * 3 + 1] += y;
-      value4[index16 * 3 + 2] += z;
+      value4[index16 * 3] += dx;
+      value4[index16 * 3 + 1] += dy;
+      value4[index16 * 3 + 2] += dz;
     }
   }
-  joint(value4, value5, value6, value7, value8) {
+  joint(child, parent, localX, localY, localZ) {
     const {
-      P: value9,
-      v: value10
+      P: positions2,
+      v: vectors
     } = this;
-    rotateVector(value10, 3, this.G, value5 * 4, value6, value7, value8);
-    value9[value4 * 3] = value9[value5 * 3] + value10[3];
-    value9[value4 * 3 + 1] = value9[value5 * 3 + 1] + value10[4];
-    value9[value4 * 3 + 2] = value9[value5 * 3 + 2] + value10[5];
+    rotateVector(vectors, 3, this.G, parent * 4, localX, localY, localZ);
+    positions2[child * 3] = positions2[parent * 3] + vectors[3];
+    positions2[child * 3 + 1] = positions2[parent * 3 + 1] + vectors[4];
+    positions2[child * 3 + 2] = positions2[parent * 3 + 2] + vectors[5];
   }
-  clavicle(x, y, z) {
-    const value4 = x ? -1 : 1;
-    const clavicleBone = clavicleBones[x];
+  clavicle(side, liftRad, forwardRad) {
+    const sign = side ? -1 : 1;
+    const bone = clavicleBones[side];
     const {
-      G: value5,
-      d: value6
+      G: value4,
+      d: value5
     } = this;
-    this.joint(clavicleBone, chestBone, value4 * value6.clavX, value6.clavY, value6.clavZ);
-    copyQuaternion(value5, clavicleBone * 4, value5, 8);
-    rotateLocalY(value5, clavicleBone * 4, -value4 * z);
-    rotateLocalZ(value5, clavicleBone * 4, value4 * y);
-    this.joint(clavicleBone + 1, clavicleBone, value4 * value6.clavLen, 0, 0);
+    this.joint(bone, chestBone, sign * value5.clavX, value5.clavY, value5.clavZ);
+    copyQuaternion(value4, bone * 4, value4, 8);
+    rotateLocalY(value4, bone * 4, -sign * forwardRad);
+    rotateLocalZ(value4, bone * 4, sign * liftRad);
+    this.joint(bone + 1, bone, sign * value5.clavLen, 0, 0);
   }
-  armPose(first, second) {
-    const value4 = first ? -1 : 1;
-    const armChannelOffset = armChannelOffsets[first];
-    const clavicleBone = clavicleBones[first];
+  armPose(side, pose) {
+    const sign = side ? -1 : 1;
+    const channel = armChannelOffsets[side];
+    const clavicle = clavicleBones[side];
     const {
-      G: value5,
-      P: value6,
-      d: value7,
-      t: value8,
-      v: value9,
-      rel
+      G: rotations2,
+      P: positions2,
+      d: dims,
+      t: quats,
+      v: vectors,
+      rel: wristDeltas
     } = this;
-    const point = this.hand[first];
-    this.clavicle(first, second[armChannelOffset + claviclePitch] * toRadians, second[armChannelOffset + clavicleRoll] * toRadians);
-    copyQuaternion(value8, 0, value5, 8);
-    appendRotation(value8, 0, -second[armChannelOffset + shoulderPitch] * toRadians, 0, value4 * second[armChannelOffset + shoulderSpread] * toRadians);
-    rotateLocalY(value8, 0, value4 * second[armChannelOffset + shoulderTwist] * toRadians);
-    rotateVector(value9, 0, value8, 0, 0, -value7.upperArm, 0);
-    rotateVector(value9, 3, value8, 0, 0, 0, -1);
-    point.px = value9[3];
-    point.py = value9[4];
-    point.pz = value9[5];
-    const value10 = first * 3;
-    rel[value10] = value9[0];
-    rel[value10 + 1] = value9[1];
-    rel[value10 + 2] = value9[2];
-    rotateLocalX(value8, 0, -second[armChannelOffset + elbowBend] * toRadians);
-    rotateVector(value9, 0, value8, 0, 0, -value7.foreArm, 0);
-    rel[value10] += value9[0];
-    rel[value10 + 1] += value9[1];
-    rel[value10 + 2] += value9[2];
-    rotateLocalY(value8, 0, -value4 * second[armChannelOffset + wristPitch] * toRadians);
-    rotateLocalZ(value8, 0, -value4 * second[armChannelOffset + wristYaw] * toRadians);
-    rotateLocalX(value8, 0, -second[armChannelOffset + wristRoll] * toRadians);
-    copyQuaternion(point.q, 0, value8, 0);
-    const value11 = (clavicleBone + 1) * 3;
-    this.liftFor(first, rel[value10], rel[value10 + 1], rel[value10 + 2], second);
-    point.x = value6[value11] + rel[value10];
-    point.y = value6[value11 + 1] + rel[value10 + 1];
-    point.z = value6[value11 + 2] + rel[value10 + 2];
-    this.ballInPalm(first, value9);
+    const hand = this.hand[side];
+    this.clavicle(side, pose[channel + claviclePitch] * toRadians, pose[channel + clavicleRoll] * toRadians);
+    copyQuaternion(quats, 0, rotations2, 8);
+    appendRotation(quats, 0, -pose[channel + shoulderPitch] * toRadians, 0, sign * pose[channel + shoulderSpread] * toRadians);
+    rotateLocalY(quats, 0, sign * pose[channel + shoulderTwist] * toRadians);
+    rotateVector(vectors, 0, quats, 0, 0, -dims.upperArm, 0);
+    rotateVector(vectors, 3, quats, 0, 0, 0, -1);
+    hand.px = vectors[3];
+    hand.py = vectors[4];
+    hand.pz = vectors[5];
+    const offset = side * 3;
+    wristDeltas[offset] = vectors[0];
+    wristDeltas[offset + 1] = vectors[1];
+    wristDeltas[offset + 2] = vectors[2];
+    rotateLocalX(quats, 0, -pose[channel + elbowBend] * toRadians);
+    rotateVector(vectors, 0, quats, 0, 0, -dims.foreArm, 0);
+    wristDeltas[offset] += vectors[0];
+    wristDeltas[offset + 1] += vectors[1];
+    wristDeltas[offset + 2] += vectors[2];
+    rotateLocalY(quats, 0, -sign * pose[channel + wristPitch] * toRadians);
+    rotateLocalZ(quats, 0, -sign * pose[channel + wristYaw] * toRadians);
+    rotateLocalX(quats, 0, -pose[channel + wristRoll] * toRadians);
+    copyQuaternion(hand.q, 0, quats, 0);
+    const shoulder = (clavicle + 1) * 3;
+    this.liftFor(side, wristDeltas[offset], wristDeltas[offset + 1], wristDeltas[offset + 2], pose);
+    hand.x = positions2[shoulder] + wristDeltas[offset];
+    hand.y = positions2[shoulder + 1] + wristDeltas[offset + 1];
+    hand.z = positions2[shoulder + 2] + wristDeltas[offset + 2];
+    this.ballInPalm(side, vectors);
     for (let index16 = 0; index16 < 3; index16++) {
-      this.meant[value10 + index16] = value9[index16];
+      this.meant[offset + index16] = vectors[index16];
     }
   }
-  liftFor(value4, value5, value6, value7, value8) {
-    const value9 = value4 ? -1 : 1;
-    const armChannelOffset = armChannelOffsets[value4];
+  liftFor(side, reachX, reachY, reachZ, pose) {
+    const sign = side ? -1 : 1;
+    const channel = armChannelOffsets[side];
     const {
-      v: value10,
-      G: value11
+      v: value4,
+      G: value5
     } = this;
-    inverseRotateVector(value10, 0, value11, 8, value5, value6, value7);
-    const value12 = Math.sqrt(value10[0] * value10[0] + value10[1] * value10[1] + value10[2] * value10[2]) || 1;
-    const value13 = motionUnit(value12 / this.armLen);
-    const ratio = Math.acos(motionClamp(-value10[1] / value12, -1, 1)) / toRadians;
-    const ratio2 = value10[2] / value12;
-    const maxValue = Math.max(0, -value9 * value10[0] / value12);
-    const value14 = 27 * motionSmoothstep(55, 165, ratio) * motionSmoothstep(.25, .8, value13);
-    const value15 = (ratio2 > 0 ? 15 * ratio2 : 11 * ratio2) * motionSmoothstep(.5, 1, value13) + 13 * maxValue * motionSmoothstep(.35, .9, value13);
-    this.blade[value4 * 2] = value8[armChannelOffset + claviclePitch] + value14;
-    this.blade[value4 * 2 + 1] = value8[armChannelOffset + clavicleRoll] + value15;
-    this.clavicle(value4, this.blade[value4 * 2] * toRadians, this.blade[value4 * 2 + 1] * toRadians);
+    inverseRotateVector(value4, 0, value5, 8, reachX, reachY, reachZ);
+    const distance = Math.sqrt(value4[0] * value4[0] + value4[1] * value4[1] + value4[2] * value4[2]) || 1;
+    const extension = motionUnit(distance / this.armLen);
+    const angleDeg = Math.acos(motionClamp(-value4[1] / distance, -1, 1)) / toRadians;
+    const forward = value4[2] / distance;
+    const inward = Math.max(0, -sign * value4[0] / distance);
+    const liftDeg = 27 * motionSmoothstep(55, 165, angleDeg) * motionSmoothstep(.25, .8, extension);
+    const forwardDeg = (forward > 0 ? 15 * forward : 11 * forward) * motionSmoothstep(.5, 1, extension) + 13 * inward * motionSmoothstep(.35, .9, extension);
+    this.blade[side * 2] = pose[channel + claviclePitch] + liftDeg;
+    this.blade[side * 2 + 1] = pose[channel + clavicleRoll] + forwardDeg;
+    this.clavicle(side, this.blade[side * 2] * toRadians, this.blade[side * 2 + 1] * toRadians);
   }
   blade = new Float64Array(4);
   blades = new Float64Array(16);
   bladesSeen = [0, 0];
-  shrug(first, second) {
+  shrug(side, stiffnessScale) {
     const {
-      blade,
-      blades,
+      blade: angles,
+      blades: springs,
       dt
     } = this;
-    const value4 = first * 2;
+    const value4 = side * 2;
     if (dt < 0) {
-      this.bladesSeen[first] = 0;
+      this.bladesSeen[side] = 0;
     }
     for (let index16 = value4; index16 < value4 + 2; index16++) {
       const value5 = index16 * 4;
-      const value6 = blade[index16];
-      if (dt <= 1e-4 && this.bladesSeen[first]) {
-        blade[index16] += blades[value5 + 2];
+      const angle = angles[index16];
+      if (dt <= 1e-4 && this.bladesSeen[side]) {
+        angles[index16] += springs[value5 + 2];
       } else {
-        if (this.bladesSeen[first] < 2) {
-          blades[value5 + 1] = this.bladesSeen[first] ? (value6 - blades[value5]) / dt : 0;
-          blades[value5] = value6;
-          blades[value5 + 2] = blades[value5 + 3] = 0;
+        if (this.bladesSeen[side] < 2) {
+          springs[value5 + 1] = this.bladesSeen[side] ? (angle - springs[value5]) / dt : 0;
+          springs[value5] = angle;
+          springs[value5 + 2] = springs[value5 + 3] = 0;
         } else {
-          blade[index16] = smoothPoseChannel(blades, value5, value6, bladeSpring[0] * second, bladeSpring[1], dt, 1 / dt);
+          angles[index16] = smoothPoseChannel(springs, value5, angle, bladeSpring[0] * stiffnessScale, bladeSpring[1], dt, 1 / dt);
         }
       }
     }
     if (dt > 1e-4 || dt < 0) {
-      this.bladesSeen[first] = Math.min(2, this.bladesSeen[first] + 1);
+      this.bladesSeen[side] = Math.min(2, this.bladesSeen[side] + 1);
     }
-    this.clavicle(first, blade[value4] * toRadians, blade[value4 + 1] * toRadians);
+    this.clavicle(side, angles[value4] * toRadians, angles[value4 + 1] * toRadians);
   }
-  reachGap(value4, value5, value6, value7, value8) {
+  reachGap(side, wristX, wristY, wristZ, pose) {
     const {
-      P: value9
+      P: positions2
     } = this;
-    const value10 = (clavicleBones[value4] + 1) * 3;
-    this.clavicle(value4, value8[armChannelOffsets[value4] + claviclePitch] * toRadians, value8[armChannelOffsets[value4] + clavicleRoll] * toRadians);
-    this.liftFor(value4, value5 - value9[value10], value6 - value9[value10 + 1], value7 - value9[value10 + 2], value8);
-    const value11 = value5 - value9[value10];
-    const value12 = value6 - value9[value10 + 1];
-    const value13 = value7 - value9[value10 + 2];
-    return Math.sqrt(value11 * value11 + value12 * value12 + value13 * value13) - this.armLen * .97;
+    const shoulder = (clavicleBones[side] + 1) * 3;
+    this.clavicle(side, pose[armChannelOffsets[side] + claviclePitch] * toRadians, pose[armChannelOffsets[side] + clavicleRoll] * toRadians);
+    this.liftFor(side, wristX - positions2[shoulder], wristY - positions2[shoulder + 1], wristZ - positions2[shoulder + 2], pose);
+    const value4 = wristX - positions2[shoulder];
+    const value5 = wristY - positions2[shoulder + 1];
+    const value6 = wristZ - positions2[shoulder + 2];
+    return Math.sqrt(value4 * value4 + value5 * value5 + value6 * value6) - this.armLen * .97;
   }
   pole = new Float64Array(3);
-  steady(value4, value5, value6, value7, value8, value9, value10) {
-    const value11 = value4 ? -1 : 1;
+  steady(side, reachX, reachY, reachZ, hintX, hintY, hintZ) {
+    const sign = side ? -1 : 1;
     const {
-      v: value12,
-      G: value13,
+      v: vectors,
+      G: rotations2,
       pole
     } = this;
-    const ratio = 1 / (Math.sqrt(value5 * value5 + value6 * value6 + value7 * value7) || 1);
-    value5 *= ratio;
-    value6 *= ratio;
-    value7 *= ratio;
-    inverseRotateVector(value12, 0, value13, 8, value5, value6, value7);
-    const value14 = value11 * value12[0];
-    const value15 = value12[1];
-    const value16 = value12[2];
-    const ratio2 = (value14 * forearmPole[0] + value15 * forearmPole[1] + value16 * forearmPole[2]) / Math.max(.05, 1 + value14 * upperArmPole[0] + value15 * upperArmPole[1] + value16 * upperArmPole[2]);
-    rotateVector(pole, 0, value13, 8, value11 * (forearmPole[0] - ratio2 * (upperArmPole[0] + value14)), forearmPole[1] - ratio2 * (upperArmPole[1] + value15), forearmPole[2] - ratio2 * (upperArmPole[2] + value16));
-    const value17 = value8 * value5 + value9 * value6 + value10 * value7;
-    const ratio3 = 1 / (Math.sqrt(value8 * value8 + value9 * value9 + value10 * value10) || 1);
-    value8 = (value8 - value17 * value5) * ratio3;
-    value9 = (value9 - value17 * value6) * ratio3;
-    value10 = (value10 - value17 * value7) * ratio3;
-    const value18 = motionSmoothstep(.12, .6, Math.sqrt(value8 * value8 + value9 * value9 + value10 * value10));
-    const ratio4 = 1 / (Math.sqrt(value8 * value8 + value9 * value9 + value10 * value10) || 1);
+    const invReach = 1 / (Math.sqrt(reachX * reachX + reachY * reachY + reachZ * reachZ) || 1);
+    reachX *= invReach;
+    reachY *= invReach;
+    reachZ *= invReach;
+    inverseRotateVector(vectors, 0, rotations2, 8, reachX, reachY, reachZ);
+    const outward = sign * vectors[0];
+    const up = vectors[1];
+    const forward = vectors[2];
+    const transportScale = (outward * forearmPole[0] + up * forearmPole[1] + forward * forearmPole[2]) / Math.max(.05, 1 + outward * upperArmPole[0] + up * upperArmPole[1] + forward * upperArmPole[2]);
+    rotateVector(pole, 0, rotations2, 8, sign * (forearmPole[0] - transportScale * (upperArmPole[0] + outward)), forearmPole[1] - transportScale * (upperArmPole[1] + up), forearmPole[2] - transportScale * (upperArmPole[2] + forward));
+    const axial = hintX * reachX + hintY * reachY + hintZ * reachZ;
+    const invHint = 1 / (Math.sqrt(hintX * hintX + hintY * hintY + hintZ * hintZ) || 1);
+    hintX = (hintX - axial * reachX) * invHint;
+    hintY = (hintY - axial * reachY) * invHint;
+    hintZ = (hintZ - axial * reachZ) * invHint;
+    const hintWeight = motionSmoothstep(.12, .6, Math.sqrt(hintX * hintX + hintY * hintY + hintZ * hintZ));
+    const invProjection = 1 / (Math.sqrt(hintX * hintX + hintY * hintY + hintZ * hintZ) || 1);
     for (let index16 = 0; index16 < 3; index16++) {
-      pole[index16] = motionLerp(pole[index16], (index16 === 0 ? value8 : index16 === 1 ? value9 : value10) * ratio4, value18);
+      pole[index16] = motionLerp(pole[index16], (index16 === 0 ? hintX : index16 === 1 ? hintY : hintZ) * invProjection, hintWeight);
     }
   }
   out = new Float64Array(6);
   rounds = [false, false];
-  around(value4) {
+  around(side) {
     const {
-      G: value5,
-      P: value6,
-      v: value7,
-      out
+      G: value4,
+      P: value5,
+      v: value6,
+      out: history
     } = this;
-    const point = this.hand[value4];
-    const value8 = (clavicleBones[value4] + 1) * 3;
-    const value9 = value4 * 3;
-    const value10 = point.x - value6[value8];
-    const value11 = point.y - value6[value8 + 1];
-    const value12 = point.z - value6[value8 + 2];
-    const value13 = Math.sqrt(value10 * value10 + value11 * value11 + value12 * value12) || 1e-6;
-    const value14 = armSnapRadius * this.armLen;
-    inverseRotateVector(value7, 0, value5, chestBone * 4, value10 / value13, value11 / value13, value12 / value13);
-    let enabled2 = false;
-    if (this.dt > 0 && (value13 < value14 * 2 || this.rounds[value4])) {
-      const value15 = motionClamp(value7[0] * out[value9] + value7[1] * out[value9 + 1] + value7[2] * out[value9 + 2], -1, 1);
-      const value16 = Math.acos(value15);
-      const ratio = wristBlendRate * this.dt / (1.001 - motionSmoothstep(value14, value14 * 2, value13));
-      const value17 = this.rounds[value4] ? Math.min(ratio, wristBlendRate * this.dt * value14 / Math.max(value13, value14) + value16 * .12) : ratio;
-      if (value16 > value17) {
-        const value18 = motionSmoothstep(-.8, -1, value15) * .5;
-        value7[0] += (value4 ? -.6 : .6) * value18;
-        value7[2] += .8 * value18;
-        const value19 = value7[0] * out[value9] + value7[1] * out[value9 + 1] + value7[2] * out[value9 + 2];
-        const value20 = value7[0] - value19 * out[value9];
-        const value21 = value7[1] - value19 * out[value9 + 1];
-        const value22 = value7[2] - value19 * out[value9 + 2];
-        const ratio2 = Math.sin(value17) / (Math.sqrt(value20 * value20 + value21 * value21 + value22 * value22) || 1);
-        const cosine = Math.cos(value17);
-        value7[0] = out[value9] * cosine + value20 * ratio2;
-        value7[1] = out[value9 + 1] * cosine + value21 * ratio2;
-        value7[2] = out[value9 + 2] * cosine + value22 * ratio2;
-        enabled2 = true;
+    const hand = this.hand[side];
+    const shoulder = (clavicleBones[side] + 1) * 3;
+    const value7 = side * 3;
+    const value8 = hand.x - value5[shoulder];
+    const value9 = hand.y - value5[shoulder + 1];
+    const value10 = hand.z - value5[shoulder + 2];
+    const distance = Math.sqrt(value8 * value8 + value9 * value9 + value10 * value10) || 1e-6;
+    const minReach = armSnapRadius * this.armLen;
+    inverseRotateVector(value6, 0, value4, chestBone * 4, value8 / distance, value9 / distance, value10 / distance);
+    let limited = false;
+    if (this.dt > 0 && (distance < minReach * 2 || this.rounds[side])) {
+      const value11 = motionClamp(value6[0] * history[value7] + value6[1] * history[value7 + 1] + value6[2] * history[value7 + 2], -1, 1);
+      const value12 = Math.acos(value11);
+      const ratio = wristBlendRate * this.dt / (1.001 - motionSmoothstep(minReach, minReach * 2, distance));
+      const value13 = this.rounds[side] ? Math.min(ratio, wristBlendRate * this.dt * minReach / Math.max(distance, minReach) + value12 * .12) : ratio;
+      if (value12 > value13) {
+        const value14 = motionSmoothstep(-.8, -1, value11) * .5;
+        value6[0] += (side ? -.6 : .6) * value14;
+        value6[2] += .8 * value14;
+        const value15 = value6[0] * history[value7] + value6[1] * history[value7 + 1] + value6[2] * history[value7 + 2];
+        const value16 = value6[0] - value15 * history[value7];
+        const value17 = value6[1] - value15 * history[value7 + 1];
+        const value18 = value6[2] - value15 * history[value7 + 2];
+        const ratio2 = Math.sin(value13) / (Math.sqrt(value16 * value16 + value17 * value17 + value18 * value18) || 1);
+        const cosine = Math.cos(value13);
+        value6[0] = history[value7] * cosine + value16 * ratio2;
+        value6[1] = history[value7 + 1] * cosine + value17 * ratio2;
+        value6[2] = history[value7 + 2] * cosine + value18 * ratio2;
+        limited = true;
       }
     }
     if (this.dt !== 0) {
-      this.rounds[value4] = enabled2;
+      this.rounds[side] = limited;
     }
-    out[value9] = value7[0];
-    out[value9 + 1] = value7[1];
-    out[value9 + 2] = value7[2];
-    if (!enabled2 && value13 >= value14) {
+    history[value7] = value6[0];
+    history[value7 + 1] = value6[1];
+    history[value7 + 2] = value6[2];
+    if (!limited && distance >= minReach) {
       return;
     }
-    const maxValue = Math.max(value13, value14);
-    rotateVector(value7, 0, value5, chestBone * 4, value7[0] * maxValue, value7[1] * maxValue, value7[2] * maxValue);
-    point.x = value6[value8] + value7[0];
-    point.y = value6[value8 + 1] + value7[1];
-    point.z = value6[value8 + 2] + value7[2];
+    const reach = Math.max(distance, minReach);
+    rotateVector(value6, 0, value4, chestBone * 4, value6[0] * reach, value6[1] * reach, value6[2] * reach);
+    hand.x = value5[shoulder] + value6[0];
+    hand.y = value5[shoulder + 1] + value6[1];
+    hand.z = value5[shoulder + 2] + value6[2];
   }
-  elbow(first, second) {
-    const point = this.hand[first];
+  elbow(side, out) {
+    const hand = this.hand[side];
     const {
       P: value4,
       d: value5,
       pole
     } = this;
-    const value6 = (clavicleBones[first] + 1) * 3;
-    this.steady(first, point.x - value4[value6], point.y - value4[value6 + 1], point.z - value4[value6 + 2], point.px, point.py, point.pz);
-    solveTwoBone(value4[value6], value4[value6 + 1], value4[value6 + 2], point.x, point.y, point.z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    second[0] = twoBoneSolution.ex;
-    second[1] = twoBoneSolution.ey;
-    second[2] = twoBoneSolution.ez;
-    second[3] = twoBoneSolution.ux;
-    second[4] = twoBoneSolution.uy;
-    second[5] = twoBoneSolution.uz;
-    second[6] = twoBoneSolution.k;
+    const shoulder = (clavicleBones[side] + 1) * 3;
+    this.steady(side, hand.x - value4[shoulder], hand.y - value4[shoulder + 1], hand.z - value4[shoulder + 2], hand.px, hand.py, hand.pz);
+    solveTwoBone(value4[shoulder], value4[shoulder + 1], value4[shoulder + 2], hand.x, hand.y, hand.z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
+    out[0] = twoBoneSolution.ex;
+    out[1] = twoBoneSolution.ey;
+    out[2] = twoBoneSolution.ez;
+    out[3] = twoBoneSolution.ux;
+    out[4] = twoBoneSolution.uy;
+    out[5] = twoBoneSolution.uz;
+    out[6] = twoBoneSolution.k;
   }
   armSolve(hand, pose, looseness = 0, response = 1) {
-    const value4 = hand ? -1 : 1;
-    const armChannelOffset = armChannelOffsets[hand];
-    const clavicleBone = clavicleBones[hand];
-    const value5 = clavicleBone + 1;
-    const value6 = clavicleBone + 2;
-    const value7 = clavicleBone + 3;
+    const sign = hand ? -1 : 1;
+    const channel = armChannelOffsets[hand];
+    const clavicle = clavicleBones[hand];
+    const arm = clavicle + 1;
+    const forearm = clavicle + 2;
+    const wrist = clavicle + 3;
     const {
-      G: value8,
-      P: value9,
-      d: value10,
-      t: value11
+      G: rotations2,
+      P: positions2,
+      d: dims,
+      t: quats
     } = this;
-    const point = this.hand[hand];
-    const value12 = value5 * 3;
-    this.clavicle(hand, pose[armChannelOffset + claviclePitch] * toRadians, pose[armChannelOffset + clavicleRoll] * toRadians);
-    this.liftFor(hand, point.x - value9[value12], point.y - value9[value12 + 1], point.z - value9[value12 + 2], pose);
+    const hand2 = this.hand[hand];
+    const shoulderOffset = arm * 3;
+    this.clavicle(hand, pose[channel + claviclePitch] * toRadians, pose[channel + clavicleRoll] * toRadians);
+    this.liftFor(hand, hand2.x - positions2[shoulderOffset], hand2.y - positions2[shoulderOffset + 1], hand2.z - positions2[shoulderOffset + 2], pose);
     this.shrug(hand, response);
     this.around(hand);
-    this.steady(hand, point.x - value9[value12], point.y - value9[value12 + 1], point.z - value9[value12 + 2], point.px, point.py, point.pz);
-    this.hinge(hand, chestBone, point.x - value9[value12], point.y - value9[value12 + 1], point.z - value9[value12 + 2]);
-    solveTwoBone(value9[value12], value9[value12 + 1], value9[value12 + 2], point.x, point.y, point.z, value10.upperArm, value10.foreArm, this.pole[0], this.pole[1], this.pole[2], .955);
-    if (liftElbowAbove(this.floor + value10.H * .026, this.elbowed, hand * 3)) {
+    this.steady(hand, hand2.x - positions2[shoulderOffset], hand2.y - positions2[shoulderOffset + 1], hand2.z - positions2[shoulderOffset + 2], hand2.px, hand2.py, hand2.pz);
+    this.hinge(hand, chestBone, hand2.x - positions2[shoulderOffset], hand2.y - positions2[shoulderOffset + 1], hand2.z - positions2[shoulderOffset + 2]);
+    solveTwoBone(positions2[shoulderOffset], positions2[shoulderOffset + 1], positions2[shoulderOffset + 2], hand2.x, hand2.y, hand2.z, dims.upperArm, dims.foreArm, this.pole[0], this.pole[1], this.pole[2], .955);
+    if (liftElbowAbove(this.floor + dims.H * .026, this.elbowed, hand * 3)) {
       this.leant(hand, chestBone);
     }
-    this.bend(value5, value6, 1);
-    const value13 = value7 * 3;
-    const value14 = value6 * 3;
-    const ratio = 1 / value10.upperArm;
-    inverseRotateVector(this.bow, hand * 3, value8, chestBone * 4, (value9[value14] - value9[value12]) * ratio, (value9[value14 + 1] - value9[value12 + 1]) * ratio, (value9[value14 + 2] - value9[value12 + 2]) * ratio);
+    this.bend(arm, forearm, 1);
+    const wristOffset = wrist * 3;
+    const elbowOffset = forearm * 3;
+    const invUpperArm = 1 / dims.upperArm;
+    inverseRotateVector(this.bow, hand * 3, rotations2, chestBone * 4, (positions2[elbowOffset] - positions2[shoulderOffset]) * invUpperArm, (positions2[elbowOffset + 1] - positions2[shoulderOffset + 1]) * invUpperArm, (positions2[elbowOffset + 2] - positions2[shoulderOffset + 2]) * invUpperArm);
     this.flung(hand, looseness, response);
     this.skims(hand);
     if (this.glass.on > 0) {
       this.glazed(hand);
     }
     this.swivels(hand);
-    if (!this.tame(value5, hand, value10.upperArm, value10.foreArm, false)) {
-      value9[value13] = twoBoneSolution.wx;
-      value9[value13 + 1] = twoBoneSolution.wy;
-      value9[value13 + 2] = twoBoneSolution.wz;
+    if (!this.tame(arm, hand, dims.upperArm, dims.foreArm, false)) {
+      positions2[wristOffset] = twoBoneSolution.wx;
+      positions2[wristOffset + 1] = twoBoneSolution.wy;
+      positions2[wristOffset + 2] = twoBoneSolution.wz;
     }
-    point.x = value9[value13];
-    point.y = value9[value13 + 1];
-    point.z = value9[value13 + 2];
-    relativeQuaternion(value11, 0, value8, value6 * 4, point.q, 0);
-    let result2 = signedAngle(2 * Math.atan2(value11[1], value11[3]));
+    hand2.x = positions2[wristOffset];
+    hand2.y = positions2[wristOffset + 1];
+    hand2.z = positions2[wristOffset + 2];
+    relativeQuaternion(quats, 0, rotations2, forearm * 4, hand2.q, 0);
+    let rawTwistRad = signedAngle(2 * Math.atan2(quats[1], quats[3]));
     if (this.dt >= 0) {
-      const value15 = this.turned[hand] + signedAngle(result2 - this.turned[hand]);
-      if (Math.abs(value15) < Math.PI + .7) {
-        result2 = value15;
+      const value4 = this.turned[hand] + signedAngle(rawTwistRad - this.turned[hand]);
+      if (Math.abs(value4) < Math.PI + .7) {
+        rawTwistRad = value4;
       }
     }
-    this.turned[hand] = result2;
-    let result3 = motionClamp(result2, -1.75, 1.75);
-    const wrist = this.wrist;
-    const value16 = hand * 3;
+    this.turned[hand] = rawTwistRad;
+    let twistRad = motionClamp(rawTwistRad, -1.75, 1.75);
+    const wristAngles = this.wrist;
+    const offset = hand * 3;
     const dt = this.dt;
     if (dt > 1e-4) {
-      const value17 = motionClamp((result3 - this.asked[value16]) / dt, -20, 20);
-      this.asked[value16] = result3;
-      followAxis(wrist, this.wristV, value16, result3, value17, 40, 30, 900, dt);
-      result3 = wrist[value16];
+      const value5 = motionClamp((twistRad - this.asked[offset]) / dt, -20, 20);
+      this.asked[offset] = twistRad;
+      followAxis(wristAngles, this.wristV, offset, twistRad, value5, 40, 30, 900, dt);
+      twistRad = wristAngles[offset];
     } else {
       if (dt < 0) {
-        wrist[value16] = this.asked[value16] = result3;
-        this.wristV[value16] = 0;
+        wristAngles[offset] = this.asked[offset] = twistRad;
+        this.wristV[offset] = 0;
       } else {
-        result3 = wrist[value16];
+        twistRad = wristAngles[offset];
       }
     }
-    writeQuaternion(value11, 4, 0, Math.sin(-result2 * .5), 0, Math.cos(result2 * .5));
-    multiplyQuaternion(value11, 0, value11, 0, value11, 4);
-    normalizeQuaternion(value11, 0);
-    if (value11[3] < 0) {
-      value11[0] = -value11[0];
-      value11[1] = -value11[1];
-      value11[2] = -value11[2];
-      value11[3] = -value11[3];
+    writeQuaternion(quats, 4, 0, Math.sin(-rawTwistRad * .5), 0, Math.cos(rawTwistRad * .5));
+    multiplyQuaternion(quats, 0, quats, 0, quats, 4);
+    normalizeQuaternion(quats, 0);
+    if (quats[3] < 0) {
+      quats[0] = -quats[0];
+      quats[1] = -quats[1];
+      quats[2] = -quats[2];
+      quats[3] = -quats[3];
     }
-    const value18 = 2 * Math.acos(Math.min(1, value11[3]));
-    const value19 = value18 > 1e-4 ? Math.min(value18, 1.4) / Math.sin(value18 * .5) : 2;
-    let result4 = value11[0] * value19;
-    let result5 = value11[2] * value19;
+    const swingRad = 2 * Math.acos(Math.min(1, quats[3]));
+    const swingScale = swingRad > 1e-4 ? Math.min(swingRad, 1.4) / Math.sin(swingRad * .5) : 2;
+    let bendX = quats[0] * swingScale;
+    let bendZ = quats[2] * swingScale;
     if (dt > 1e-4) {
       for (let index16 = 1; index16 < 3; index16++) {
-        const value20 = index16 === 1 ? result4 : result5;
-        const value21 = motionClamp((value20 - this.asked[value16 + index16]) / dt, -20, 20);
-        this.asked[value16 + index16] = value20;
-        followAxis(wrist, this.wristV, value16 + index16, value20, value21, 40, 30, 900, dt);
+        const value6 = index16 === 1 ? bendX : bendZ;
+        const value7 = motionClamp((value6 - this.asked[offset + index16]) / dt, -20, 20);
+        this.asked[offset + index16] = value6;
+        followAxis(wristAngles, this.wristV, offset + index16, value6, value7, 40, 30, 900, dt);
       }
-      result4 = wrist[value16 + 1];
-      result5 = wrist[value16 + 2];
-      const ratio2 = Math.hypot(result4, result5) / 1.42;
-      if (ratio2 > 1) {
-        result4 = wrist[value16 + 1] = result4 / ratio2;
-        result5 = wrist[value16 + 2] = result5 / ratio2;
+      bendX = wristAngles[offset + 1];
+      bendZ = wristAngles[offset + 2];
+      const ratio = Math.hypot(bendX, bendZ) / 1.42;
+      if (ratio > 1) {
+        bendX = wristAngles[offset + 1] = bendX / ratio;
+        bendZ = wristAngles[offset + 2] = bendZ / ratio;
       }
     } else {
       if (dt < 0) {
-        wrist[value16 + 1] = this.asked[value16 + 1] = result4;
-        wrist[value16 + 2] = this.asked[value16 + 2] = result5;
-        this.wristV[value16 + 1] = this.wristV[value16 + 2] = 0;
+        wristAngles[offset + 1] = this.asked[offset + 1] = bendX;
+        wristAngles[offset + 2] = this.asked[offset + 2] = bendZ;
+        this.wristV[offset + 1] = this.wristV[offset + 2] = 0;
       } else {
-        result4 = wrist[value16 + 1];
-        result5 = wrist[value16 + 2];
+        bendX = wristAngles[offset + 1];
+        bendZ = wristAngles[offset + 2];
       }
     }
-    const distance = Math.hypot(result4, result5);
-    const value22 = distance > 1e-4 ? Math.sin(distance * .5) / distance : .5;
-    writeQuaternion(value11, 0, result4 * value22, 0, result5 * value22, Math.cos(distance * .5));
-    writeQuaternion(value11, 4, 0, Math.sin(result3 * .5), 0, Math.cos(result3 * .5));
-    multiplyQuaternion(value11, 0, value11, 0, value11, 4);
-    multiplyQuaternion(value8, value7 * 4, value8, value6 * 4, value11, 0);
-    rotateLocalY(value8, value6 * 4, result3 * .62);
-    copyQuaternion(point.q, 0, value8, value7 * 4);
-    const value23 = pose[armChannelOffset + fingerCurl] * toRadians;
-    const value24 = pose[armChannelOffset + thumbCurl] * toRadians;
-    copyQuaternion(value8, (value7 + 1) * 4, value8, value7 * 4);
-    rotateLocalZ(value8, (value7 + 1) * 4, -value4 * value23);
-    copyQuaternion(value8, (value7 + 2) * 4, value8, value7 * 4);
-    rotateLocalX(value8, (value7 + 2) * 4, Math.min(0, value24));
-    rotateLocalZ(value8, (value7 + 2) * 4, -value4 * Math.max(0, value24));
+    const bendRad = Math.hypot(bendX, bendZ);
+    const bendScale = bendRad > 1e-4 ? Math.sin(bendRad * .5) / bendRad : .5;
+    writeQuaternion(quats, 0, bendX * bendScale, 0, bendZ * bendScale, Math.cos(bendRad * .5));
+    writeQuaternion(quats, 4, 0, Math.sin(twistRad * .5), 0, Math.cos(twistRad * .5));
+    multiplyQuaternion(quats, 0, quats, 0, quats, 4);
+    multiplyQuaternion(rotations2, wrist * 4, rotations2, forearm * 4, quats, 0);
+    rotateLocalY(rotations2, forearm * 4, twistRad * .62);
+    copyQuaternion(hand2.q, 0, rotations2, wrist * 4);
+    const curlRad = pose[channel + fingerCurl] * toRadians;
+    const thumbRad = pose[channel + thumbCurl] * toRadians;
+    copyQuaternion(rotations2, (wrist + 1) * 4, rotations2, wrist * 4);
+    rotateLocalZ(rotations2, (wrist + 1) * 4, -sign * curlRad);
+    copyQuaternion(rotations2, (wrist + 2) * 4, rotations2, wrist * 4);
+    rotateLocalX(rotations2, (wrist + 2) * 4, Math.min(0, thumbRad));
+    rotateLocalZ(rotations2, (wrist + 2) * 4, -sign * Math.max(0, thumbRad));
   }
   arms = new Float64Array(48);
   armsSeen = [0, 0];
@@ -1054,79 +1069,79 @@ class PoseSolver {
   skin = new Float64Array(6);
   skinV = new Float64Array(6);
   skinWas = new Float64Array(6);
-  skims(value4) {
+  skims(side) {
     const {
-      P: value5,
-      d: value6,
-      h2,
-      skin,
-      skinV,
-      skinWas,
+      P: value4,
+      d: value5,
+      h2: point,
+      skin: shifts,
+      skinV: velocity,
+      skinWas: previous,
       dt
     } = this;
-    const value7 = clavicleBones[value4] + 1;
-    const value8 = value7 * 3;
-    const value9 = value4 * 3;
-    const value10 = this.loose[value4];
+    const value6 = clavicleBones[side] + 1;
+    const shoulder = value6 * 3;
+    const value7 = side * 3;
+    const loose = this.loose[side];
     let {
-      ex,
-      ey,
-      ez,
-      wx,
-      wy,
-      wz
+      ex: elbowX,
+      ey: elbowY,
+      ez: elbowZ,
+      wx: wristX,
+      wy: wristY,
+      wz: wristZ
     } = twoBoneSolution;
-    if (value10 > 0) {
-      const ratio = .8 * value6.palm / value6.foreArm;
-      const value11 = h2[0] = wx + (wx - ex) * ratio;
-      const value12 = h2[1] = wy + (wy - ey) * ratio;
-      const value13 = h2[2] = wz + (wz - ez) * ratio;
-      this.clear(h2, 0, value6.H * .012, false);
-      wx += (h2[0] - value11) * value10;
-      wy += (h2[1] - value12) * value10;
-      wz += (h2[2] - value13) * value10;
+    if (loose > 0) {
+      const ratio = .8 * value5.palm / value5.foreArm;
+      const value8 = point[0] = wristX + (wristX - elbowX) * ratio;
+      const value9 = point[1] = wristY + (wristY - elbowY) * ratio;
+      const value10 = point[2] = wristZ + (wristZ - elbowZ) * ratio;
+      this.clear(point, 0, value5.H * .012, false);
+      wristX += (point[0] - value8) * loose;
+      wristY += (point[1] - value9) * loose;
+      wristZ += (point[2] - value10) * loose;
     }
-    const value14 = h2[0] = ex + (wx - ex) * .55;
-    const value15 = h2[1] = ey + (wy - ey) * .55;
-    const value16 = h2[2] = ez + (wz - ez) * .55;
-    this.clear(h2, 0, value6.H * .016, false);
-    const value17 = h2[0] - value14;
-    const value18 = h2[1] - value15;
-    const value19 = h2[2] - value16;
-    const value20 = 2.2 - 1.2 * value10;
-    const value21 = value17 + (wx - twoBoneSolution.wx);
-    const value22 = value18 + (wy - twoBoneSolution.wy);
-    const value23 = value19 + (wz - twoBoneSolution.wz);
+    const value11 = point[0] = elbowX + (wristX - elbowX) * .55;
+    const value12 = point[1] = elbowY + (wristY - elbowY) * .55;
+    const value13 = point[2] = elbowZ + (wristZ - elbowZ) * .55;
+    this.clear(point, 0, value5.H * .016, false);
+    const value14 = point[0] - value11;
+    const value15 = point[1] - value12;
+    const value16 = point[2] - value13;
+    const leverage = 2.2 - 1.2 * loose;
+    const shiftX = value14 + (wristX - twoBoneSolution.wx);
+    const shiftY = value15 + (wristY - twoBoneSolution.wy);
+    const shiftZ = value16 + (wristZ - twoBoneSolution.wz);
     if (dt < 0) {
-      skin[value9] = skinWas[value9] = value21;
-      skin[value9 + 1] = skinWas[value9 + 1] = value22;
-      skin[value9 + 2] = skinWas[value9 + 2] = value23;
-      skinV.fill(0, value9, value9 + 3);
+      shifts[value7] = previous[value7] = shiftX;
+      shifts[value7 + 1] = previous[value7 + 1] = shiftY;
+      shifts[value7 + 2] = previous[value7 + 2] = shiftZ;
+      velocity.fill(0, value7, value7 + 3);
     } else if (dt > 1e-4) {
-      if (Math.abs(value21) + Math.abs(value22) + Math.abs(value23) + Math.abs(skin[value9]) + Math.abs(skin[value9 + 1]) + Math.abs(skin[value9 + 2]) < 1e-4) {
-        skin.fill(0, value9, value9 + 3);
-        skinV.fill(0, value9, value9 + 3);
-        skinWas.fill(0, value9, value9 + 3);
+      if (Math.abs(shiftX) + Math.abs(shiftY) + Math.abs(shiftZ) + Math.abs(shifts[value7]) + Math.abs(shifts[value7 + 1]) + Math.abs(shifts[value7 + 2]) < 1e-4) {
+        shifts.fill(0, value7, value7 + 3);
+        velocity.fill(0, value7, value7 + 3);
+        previous.fill(0, value7, value7 + 3);
         return;
       }
-      const value24 = twoBoneSolution.wx - value5[value8] + skin[value9] * value10;
-      const value25 = twoBoneSolution.wy - value5[value8 + 1] + skin[value9 + 1] * value10;
-      const value26 = twoBoneSolution.wz - value5[value8 + 2] + skin[value9 + 2] * value10;
-      const value27 = motionLerp(minimumSkinResponse, 1, motionSmoothstep(armSnapRadius * .8, .75, Math.sqrt(value24 * value24 + value25 * value25 + value26 * value26) / this.armLen));
-      followPoint(skin, skinV, skinWas, value9, value21, value22, value23, skinSpring[0] * value27, skinSpring[1] * value27, skinSpring[2] * value27, dt);
+      const value17 = twoBoneSolution.wx - value4[shoulder] + shifts[value7] * loose;
+      const value18 = twoBoneSolution.wy - value4[shoulder + 1] + shifts[value7 + 1] * loose;
+      const value19 = twoBoneSolution.wz - value4[shoulder + 2] + shifts[value7 + 2] * loose;
+      const value20 = motionLerp(minimumSkinResponse, 1, motionSmoothstep(armSnapRadius * .8, .75, Math.sqrt(value17 * value17 + value18 * value18 + value19 * value19) / this.armLen));
+      followPoint(shifts, velocity, previous, value7, shiftX, shiftY, shiftZ, skinSpring[0] * value20, skinSpring[1] * value20, skinSpring[2] * value20, dt);
     }
-    wx = twoBoneSolution.wx + skin[value9] * value10;
-    wy = twoBoneSolution.wy + skin[value9 + 1] * value10;
-    wz = twoBoneSolution.wz + skin[value9 + 2] * value10;
-    ex += skin[value9] * value20 - value5[value8];
-    ey += skin[value9 + 1] * value20 - value5[value8 + 1];
-    ez += skin[value9 + 2] * value20 - value5[value8 + 2];
-    const value28 = wx - value5[value8];
-    const value29 = wy - value5[value8 + 1];
-    const value30 = wz - value5[value8 + 2];
-    const ratio2 = (ex * value28 + ey * value29 + ez * value30) / (value28 * value28 + value29 * value29 + value30 * value30);
-    solveTwoBone(value5[value8], value5[value8 + 1], value5[value8 + 2], wx, wy, wz, value6.upperArm, value6.foreArm, ex - ratio2 * value28, ey - ratio2 * value29, ez - ratio2 * value30, .985);
-    this.bend(value7, value7 + 1, 1);
+    wristX = twoBoneSolution.wx + shifts[value7] * loose;
+    wristY = twoBoneSolution.wy + shifts[value7 + 1] * loose;
+    wristZ = twoBoneSolution.wz + shifts[value7 + 2] * loose;
+    elbowX += shifts[value7] * leverage - value4[shoulder];
+    elbowY += shifts[value7 + 1] * leverage - value4[shoulder + 1];
+    elbowZ += shifts[value7 + 2] * leverage - value4[shoulder + 2];
+    const value21 = wristX - value4[shoulder];
+    const value22 = wristY - value4[shoulder + 1];
+    const value23 = wristZ - value4[shoulder + 2];
+    const ratio2 = (elbowX * value21 + elbowY * value22 + elbowZ * value23) / (value21 * value21 + value22 * value22 + value23 * value23);
+    solveTwoBone(value4[shoulder], value4[shoulder + 1], value4[shoulder + 2], wristX, wristY, wristZ, value5.upperArm, value5.foreArm, elbowX - ratio2 * value21, elbowY - ratio2 * value22, elbowZ - ratio2 * value23, .985);
+    this.bend(value6, value6 + 1, 1);
   }
   glass = {
     on: 0,
@@ -1138,53 +1153,53 @@ class PoseSolver {
     low: 0,
     high: 0
   };
-  pane(x, y, z, w) {
+  pane(x, y, z, radius) {
     const glass = this.glass;
     const value4 = Math.abs(glass.side + z * glass.nx - x * glass.nz);
-    return glass.on * smoothMax(x * glass.nx + z * glass.nz + w - glass.at, 0, .03) * (1 - motionSmoothstep(glass.half, glass.half + .12, value4)) * motionSmoothstep(glass.low - .15, glass.low, y) * (1 - motionSmoothstep(glass.high, glass.high + .12, y));
+    return glass.on * smoothMax(x * glass.nx + z * glass.nz + radius - glass.at, 0, .03) * (1 - motionSmoothstep(glass.half, glass.half + .12, value4)) * motionSmoothstep(glass.low - .15, glass.low, y) * (1 - motionSmoothstep(glass.high, glass.high + .12, y));
   }
-  glazed(value4) {
+  glazed(side) {
     const {
-      P: value5,
-      d: value6,
-      glass
+      P: value4,
+      d: value5,
+      glass: board
     } = this;
-    const value7 = clavicleBones[value4] + 1;
-    const value8 = value7 * 3;
-    const value9 = this.loose[value4];
-    let result2 = value9 * this.pane(twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value6.palm * .8);
-    let result3 = twoBoneSolution.wx - glass.nx * result2;
-    let result4 = twoBoneSolution.wz - glass.nz * result2;
-    let matches = result2 > 1e-4;
+    const value6 = clavicleBones[side] + 1;
+    const value7 = value6 * 3;
+    const loose = this.loose[side];
+    let depth = loose * this.pane(twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value5.palm * .8);
+    let result2 = twoBoneSolution.wx - board.nx * depth;
+    let result3 = twoBoneSolution.wz - board.nz * depth;
+    let retry = depth > 1e-4;
     const wy = twoBoneSolution.wy;
     for (let index16 = 0; index16 < 3; index16++) {
-      const value10 = this.pane(twoBoneSolution.ex, twoBoneSolution.ey, twoBoneSolution.ez, .05);
-      if (value10 < 1e-4 && !matches) {
+      const value8 = this.pane(twoBoneSolution.ex, twoBoneSolution.ey, twoBoneSolution.ez, .05);
+      if (value8 < 1e-4 && !retry) {
         return;
       }
-      solveTwoBone(value5[value8], value5[value8 + 1], value5[value8 + 2], result3, wy, result4, value6.upperArm, value6.foreArm, twoBoneSolution.ex - value5[value8] - glass.nx * value10 * 1.6, twoBoneSolution.ey - value5[value8 + 1], twoBoneSolution.ez - value5[value8 + 2] - glass.nz * value10 * 1.6, .985);
-      result2 = value9 * this.pane(twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value6.palm * .8);
-      result3 = twoBoneSolution.wx - glass.nx * result2;
-      result4 = twoBoneSolution.wz - glass.nz * result2;
-      matches = value10 > .004 || result2 > .004;
-      if (!matches) {
+      solveTwoBone(value4[value7], value4[value7 + 1], value4[value7 + 2], result2, wy, result3, value5.upperArm, value5.foreArm, twoBoneSolution.ex - value4[value7] - board.nx * value8 * 1.6, twoBoneSolution.ey - value4[value7 + 1], twoBoneSolution.ez - value4[value7 + 2] - board.nz * value8 * 1.6, .985);
+      depth = loose * this.pane(twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value5.palm * .8);
+      result2 = twoBoneSolution.wx - board.nx * depth;
+      result3 = twoBoneSolution.wz - board.nz * depth;
+      retry = value8 > .004 || depth > .004;
+      if (!retry) {
         break;
       }
     }
-    this.bend(value7, value7 + 1, 1);
+    this.bend(value6, value6 + 1, 1);
   }
   elbowed = new Float64Array(6);
-  swivels(value4) {
+  swivels(side) {
     const {
-      P: value5,
-      d: value6,
-      elbowed,
+      P: value4,
+      d: value5,
+      elbowed: prevPole,
       dt
     } = this;
-    const value7 = clavicleBones[value4] + 1;
-    const value8 = value7 * 3;
-    const value9 = value4 * 3;
-    let enabled2 = false;
+    const value6 = clavicleBones[side] + 1;
+    const shoulder = value6 * 3;
+    const value7 = side * 3;
+    let changed = false;
     if (dt > 1e-4) {
       const {
         ux,
@@ -1194,51 +1209,51 @@ class PoseSolver {
         dy,
         dz
       } = twoBoneSolution;
-      const value10 = elbowed[value9] * dx + elbowed[value9 + 1] * dy + elbowed[value9 + 2] * dz;
-      let result2 = elbowed[value9] - value10 * dx;
-      let result3 = elbowed[value9 + 1] - value10 * dy;
-      let result4 = elbowed[value9 + 2] - value10 * dz;
+      const value8 = prevPole[value7] * dx + prevPole[value7 + 1] * dy + prevPole[value7 + 2] * dz;
+      let result2 = prevPole[value7] - value8 * dx;
+      let result3 = prevPole[value7 + 1] - value8 * dy;
+      let result4 = prevPole[value7 + 2] - value8 * dz;
       const magnitude = Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4);
       if (magnitude > .3) {
         result2 /= magnitude;
         result3 /= magnitude;
         result4 /= magnitude;
-        const value11 = dy * result4 - dz * result3;
-        const value12 = dz * result2 - dx * result4;
-        const value13 = dx * result3 - dy * result2;
-        const angle = Math.atan2(value11 * ux + value12 * uy + value13 * uz, result2 * ux + result3 * uy + result4 * uz);
-        const value14 = elbowTurnRate * dt * Math.max(1, .4 * value6.upperArm / Math.max(.001, twoBoneSolution.k));
-        if (Math.abs(angle) > value14) {
-          const cosine = Math.cos(value14);
-          const value15 = Math.sin(value14) * Math.sign(angle);
-          solveTwoBone(value5[value8], value5[value8 + 1], value5[value8 + 2], twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value6.upperArm, value6.foreArm, result2 * cosine + value11 * value15, result3 * cosine + value12 * value15, result4 * cosine + value13 * value15, .998);
-          enabled2 = true;
+        const value9 = dy * result4 - dz * result3;
+        const value10 = dz * result2 - dx * result4;
+        const value11 = dx * result3 - dy * result2;
+        const angle = Math.atan2(value9 * ux + value10 * uy + value11 * uz, result2 * ux + result3 * uy + result4 * uz);
+        const value12 = elbowTurnRate * dt * Math.max(1, .4 * value5.upperArm / Math.max(.001, twoBoneSolution.k));
+        if (Math.abs(angle) > value12) {
+          const cosine = Math.cos(value12);
+          const value13 = Math.sin(value12) * Math.sign(angle);
+          solveTwoBone(value4[shoulder], value4[shoulder + 1], value4[shoulder + 2], twoBoneSolution.wx, twoBoneSolution.wy, twoBoneSolution.wz, value5.upperArm, value5.foreArm, result2 * cosine + value9 * value13, result3 * cosine + value10 * value13, result4 * cosine + value11 * value13, .998);
+          changed = true;
         }
       }
     }
-    if (liftElbowAbove(this.floor + value6.H * .026, elbowed, value9)) {
-      enabled2 = true;
+    if (liftElbowAbove(this.floor + value5.H * .026, prevPole, value7)) {
+      changed = true;
     }
-    if (enabled2) {
-      this.bend(value7, value7 + 1, 1);
+    if (changed) {
+      this.bend(value6, value6 + 1, 1);
     }
     if (dt !== 0) {
-      elbowed[value9] = twoBoneSolution.ux;
-      elbowed[value9 + 1] = twoBoneSolution.uy;
-      elbowed[value9 + 2] = twoBoneSolution.uz;
+      prevPole[value7] = twoBoneSolution.ux;
+      prevPole[value7 + 1] = twoBoneSolution.uy;
+      prevPole[value7 + 2] = twoBoneSolution.uz;
     }
   }
-  flung(x, y, z) {
+  flung(side, looseWeight, stiffnessScale) {
     const {
       P: value4,
       d: value5,
-      arms,
-      loose,
+      arms: springs,
+      loose: looseness,
       dt
     } = this;
-    const value6 = clavicleBones[x] + 1;
+    const value6 = clavicleBones[side] + 1;
     const value7 = value6 * 3;
-    const value8 = x * 24;
+    const value8 = side * 24;
     const sine = Math.sin(this.face);
     const cosine = Math.cos(this.face);
     const ratio = 1 / value5.upperArm;
@@ -1255,37 +1270,37 @@ class PoseSolver {
     let result3 = (twoBoneSolution.wy - twoBoneSolution.ey) * ratio2;
     let result4 = value13 * cosine - value12 * sine;
     if (dt < 0) {
-      this.armsSeen[x] = 0;
-      loose[x] = y;
+      this.armsSeen[side] = 0;
+      looseness[side] = looseWeight;
     }
     if (dt > 1e-4) {
-      loose[x] = y > loose[x] ? Math.min(y, loose[x] + dt * 9) : Math.max(y, loose[x] - dt * 14);
-      if (this.armsSeen[x] < 2) {
-        const value16 = this.armsSeen[x]++ ? 1 / dt : 0;
-        arms[value8 + 3] = (value14 - arms[value8]) * value16;
-        arms[value8 + 4] = (value102 - arms[value8 + 1]) * value16;
-        arms[value8 + 5] = (value15 - arms[value8 + 2]) * value16;
-        arms[value8 + 15] = (result2 - arms[value8 + 12]) * value16;
-        arms[value8 + 16] = (result3 - arms[value8 + 13]) * value16;
-        arms[value8 + 17] = (result4 - arms[value8 + 14]) * value16;
-        arms[value8] = value14;
-        arms[value8 + 1] = value102;
-        arms[value8 + 2] = value15;
-        arms[value8 + 12] = result2;
-        arms[value8 + 13] = result3;
-        arms[value8 + 14] = result4;
-        arms.fill(0, value8 + 6, value8 + 12);
-        arms.fill(0, value8 + 18, value8 + 24);
+      looseness[side] = looseWeight > looseness[side] ? Math.min(looseWeight, looseness[side] + dt * 9) : Math.max(looseWeight, looseness[side] - dt * 14);
+      if (this.armsSeen[side] < 2) {
+        const value16 = this.armsSeen[side]++ ? 1 / dt : 0;
+        springs[value8 + 3] = (value14 - springs[value8]) * value16;
+        springs[value8 + 4] = (value102 - springs[value8 + 1]) * value16;
+        springs[value8 + 5] = (value15 - springs[value8 + 2]) * value16;
+        springs[value8 + 15] = (result2 - springs[value8 + 12]) * value16;
+        springs[value8 + 16] = (result3 - springs[value8 + 13]) * value16;
+        springs[value8 + 17] = (result4 - springs[value8 + 14]) * value16;
+        springs[value8] = value14;
+        springs[value8 + 1] = value102;
+        springs[value8 + 2] = value15;
+        springs[value8 + 12] = result2;
+        springs[value8 + 13] = result3;
+        springs[value8 + 14] = result4;
+        springs.fill(0, value8 + 6, value8 + 12);
+        springs.fill(0, value8 + 18, value8 + 24);
         return;
       }
-      smoothPoseVector(arms, value8, value14, value102, value15, armSpring[0] * z, armSpring[1], dt);
-    } else if (this.armsSeen[x] < 2) {
+      smoothPoseVector(springs, value8, value14, value102, value15, armSpring[0] * stiffnessScale, armSpring[1], dt);
+    } else if (this.armsSeen[side] < 2) {
       return;
     }
-    let result5 = vectorLength(arms[value8 + 6], arms[value8 + 7], arms[value8 + 8]);
-    let result6 = value14 + arms[value8 + 6] * result5;
-    let result7 = value102 + arms[value8 + 7] * result5;
-    let result8 = value15 + arms[value8 + 8] * result5;
+    let result5 = vectorLength(springs[value8 + 6], springs[value8 + 7], springs[value8 + 8]);
+    let result6 = value14 + springs[value8 + 6] * result5;
+    let result7 = value102 + springs[value8 + 7] * result5;
+    let result8 = value15 + springs[value8 + 8] * result5;
     let ratio3 = 1 / Math.sqrt(result6 * result6 + result7 * result7 + result8 * result8);
     result6 *= ratio3;
     result7 *= ratio3;
@@ -1302,20 +1317,20 @@ class PoseSolver {
     result3 = value22;
     result4 = value23;
     if (dt > 1e-4) {
-      smoothPoseVector(arms, value8 + 12, result2, result3, result4, armSpring[2] * z, armSpring[3], dt);
+      smoothPoseVector(springs, value8 + 12, result2, result3, result4, armSpring[2] * stiffnessScale, armSpring[3], dt);
     }
-    const value24 = loose[x];
-    if (Math.abs(arms[value8 + 6]) + Math.abs(arms[value8 + 7]) + Math.abs(arms[value8 + 8]) + (Math.abs(arms[value8 + 18]) + Math.abs(arms[value8 + 19]) + Math.abs(arms[value8 + 20])) * value24 < 1e-4) {
+    const value24 = looseness[side];
+    if (Math.abs(springs[value8 + 6]) + Math.abs(springs[value8 + 7]) + Math.abs(springs[value8 + 8]) + (Math.abs(springs[value8 + 18]) + Math.abs(springs[value8 + 19]) + Math.abs(springs[value8 + 20])) * value24 < 1e-4) {
       return;
     }
     result5 = result2 * result6 + result3 * result7 + result4 * result8;
     const value25 = result2 - result5 * result6;
     const value26 = result3 - result5 * result7;
     const value27 = result4 - result5 * result8;
-    result5 = vectorLength(arms[value8 + 18], arms[value8 + 19], arms[value8 + 20]);
-    result2 += arms[value8 + 18] * result5;
-    result3 += arms[value8 + 19] * result5;
-    result4 += arms[value8 + 20] * result5;
+    result5 = vectorLength(springs[value8 + 18], springs[value8 + 19], springs[value8 + 20]);
+    result2 += springs[value8 + 18] * result5;
+    result3 += springs[value8 + 19] * result5;
+    result4 += springs[value8 + 20] * result5;
     const pair = this.pair;
     pair[0] = result6 * cosine - result8 * sine;
     pair[1] = result7;
@@ -1336,7 +1351,7 @@ class PoseSolver {
         crookV,
         crookWas
       } = this;
-      const value28 = x * 3;
+      const value28 = side * 3;
       const value29 = pair[3];
       const value30 = pair[4];
       const value31 = pair[5];
@@ -1347,7 +1362,7 @@ class PoseSolver {
       const value35 = value32 * cosine + value34 * sine;
       const value36 = value34 * cosine - value32 * sine;
       if (dt > 1e-4) {
-        if (this.crookAt[x] === this.pictures - 1) {
+        if (this.crookAt[side] === this.pictures - 1) {
           followPoint(crook, crookV, crookWas, value28, value35, value33, value36, elbowSpring[0], elbowSpring[1], elbowSpring[2], dt);
         } else {
           crook[value28] = crookWas[value28] = value35;
@@ -1355,7 +1370,7 @@ class PoseSolver {
           crook[value28 + 2] = crookWas[value28 + 2] = value36;
           crookV.fill(0, value28, value28 + 3);
         }
-        this.crookAt[x] = this.pictures;
+        this.crookAt[side] = this.pictures;
       }
       pair[3] = value29 + crook[value28] * cosine - crook[value28 + 2] * sine;
       pair[4] = value30 + crook[value28 + 1];
@@ -1379,862 +1394,862 @@ class PoseSolver {
     result10 += twoBoneSolution.uy * value39;
     result11 += twoBoneSolution.uz * value39;
     solveTwoBone(value4[value7], value4[value7 + 1], value4[value7 + 2], value4[value7] + result12, Math.max(value4[value7 + 1] + result13, this.floor + value5.H * .026), value4[value7 + 2] + result14, value5.upperArm, value5.foreArm, result9, result10, result11, .985);
-    liftElbowAbove(this.floor + value5.H * .026, this.elbowed, x * 3);
+    liftElbowAbove(this.floor + value5.H * .026, this.elbowed, side * 3);
     this.bend(value6, value6 + 1, 1);
   }
   crook = new Float64Array(6);
   crookV = new Float64Array(6);
   crookWas = new Float64Array(6);
   crookAt = [-9, -9];
-  frame(value4, value5, value6, value7, value8, value9, value10) {
-    const value11 = value4 ? -1 : 1;
-    const value12 = value8 * value5 + value9 * value6 + value10 * value7;
-    value8 -= value12 * value5;
-    value9 -= value12 * value6;
-    value10 -= value12 * value7;
-    let magnitude = Math.sqrt(value8 * value8 + value9 * value9 + value10 * value10);
-    if (magnitude < .001) {
-      value8 = 0;
-      value9 = -value7;
-      value10 = value6;
-      magnitude = Math.sqrt(value9 * value9 + value10 * value10) || 1;
+  frame(side, normalX, normalY, normalZ, fingerX, fingerY, fingerZ) {
+    const sign = side ? -1 : 1;
+    const axial = fingerX * normalX + fingerY * normalY + fingerZ * normalZ;
+    fingerX -= axial * normalX;
+    fingerY -= axial * normalY;
+    fingerZ -= axial * normalZ;
+    let length = Math.sqrt(fingerX * fingerX + fingerY * fingerY + fingerZ * fingerZ);
+    if (length < .001) {
+      fingerX = 0;
+      fingerY = -normalZ;
+      fingerZ = normalY;
+      length = Math.sqrt(fingerY * fingerY + fingerZ * fingerZ) || 1;
     }
-    value8 /= magnitude;
-    value9 /= magnitude;
-    value10 /= magnitude;
-    const value13 = value11 * value5;
-    const value14 = value11 * value6;
-    const value15 = value11 * value7;
-    basisQuaternion(this.t, 0, value13, value14, value15, -value8, -value9, -value10, -(value14 * value10 - value15 * value9), -(value15 * value8 - value13 * value10), -(value13 * value9 - value14 * value8));
+    fingerX /= length;
+    fingerY /= length;
+    fingerZ /= length;
+    const xAxisX = sign * normalX;
+    const xAxisY = sign * normalY;
+    const xAxisZ = sign * normalZ;
+    basisQuaternion(this.t, 0, xAxisX, xAxisY, xAxisZ, -fingerX, -fingerY, -fingerZ, -(xAxisY * fingerZ - xAxisZ * fingerY), -(xAxisZ * fingerX - xAxisX * fingerZ), -(xAxisX * fingerY - xAxisY * fingerX));
   }
-  wristOn(value4, value5, value6, value7, value8, value9, value10, value11) {
-    const value12 = this.palm[value4];
-    const ratio = 1 / (Math.hypot(value8[value10], value8[value10 + 1], value8[value10 + 2]) || 1);
-    this.frame(value4, value8[value10] * ratio, value8[value10 + 1] * ratio, value8[value10 + 2] * ratio, value9[value10], value9[value10 + 1], value9[value10 + 2]);
-    rotateVector(value11, 0, this.t, 0, value12[0], value12[1], value12[2]);
-    value11[0] = value5 - value11[0];
-    value11[1] = value6 - value11[1];
-    value11[2] = value7 - value11[2];
+  wristOn(side, ballX, ballY, ballZ, normals, fingerDirs, offset, out) {
+    const palmOffset = this.palm[side];
+    const invNormal = 1 / (Math.hypot(normals[offset], normals[offset + 1], normals[offset + 2]) || 1);
+    this.frame(side, normals[offset] * invNormal, normals[offset + 1] * invNormal, normals[offset + 2] * invNormal, fingerDirs[offset], fingerDirs[offset + 1], fingerDirs[offset + 2]);
+    rotateVector(out, 0, this.t, 0, palmOffset[0], palmOffset[1], palmOffset[2]);
+    out[0] = ballX - out[0];
+    out[1] = ballY - out[1];
+    out[2] = ballZ - out[2];
   }
-  hook(value4, value5, value6, value7, value8, value9, value10) {
-    const value11 = this.hand[value4];
+  hook(side, rimX, rimY, rimZ, outwardX, outwardZ, weight) {
+    const hand = this.hand[side];
     const {
-      G: value12,
-      t: value13,
-      v: value14
+      G: value4,
+      t: value5,
+      v: value6
     } = this;
-    const value15 = value4 ? -1 : 1;
-    this.frame(value4, value8, 0, value9, 0, 1, 0);
-    rotateVector(value14, 0, value12, 8, value15 * .75, 0, .5);
-    this.carry(value4, value5, value6 - this.d.palm, value7, value13, motionLerp(value11.px, value14[0], .6), motionLerp(value11.py, value14[1] - .2, .6), motionLerp(value11.pz, value14[2], .6), value10);
+    const value7 = side ? -1 : 1;
+    this.frame(side, outwardX, 0, outwardZ, 0, 1, 0);
+    rotateVector(value6, 0, value4, 8, value7 * .75, 0, .5);
+    this.carry(side, rimX, rimY - this.d.palm, rimZ, value5, motionLerp(hand.px, value6[0], .6), motionLerp(hand.py, value6[1] - .2, .6), motionLerp(hand.pz, value6[2], .6), weight);
   }
-  grip(value4, value5, value6, value7, value8, value9, value10, value11, value12) {
-    const value13 = this.hand[value4];
-    const value14 = this.palm[value4];
+  grip(side, ballX, ballY, ballZ, normals, fingerDirs, offset, weight, poleWeight) {
+    const hand = this.hand[side];
+    const palmOffset = this.palm[side];
     const {
-      P: value15,
-      d: value16,
-      t: value17,
-      v: value18
+      P: positions2,
+      d: dims,
+      t: quats,
+      v: vectors
     } = this;
-    const value19 = (clavicleBones[value4] + 1) * 3;
-    let result2 = value8[value10];
-    let result3 = value8[value10 + 1];
-    let result4 = value8[value10 + 2];
-    const ratio = 1 / (Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4) || 1);
-    result2 *= ratio;
-    result3 *= ratio;
-    result4 *= ratio;
-    this.steady(value4, value5 - value15[value19], value6 - value15[value19 + 1], value7 - value15[value19 + 2], 0, 0, 0);
-    let result5 = motionLerp(value13.px, this.pole[0], value12);
-    let result6 = motionLerp(value13.py, this.pole[1], value12);
-    let result7 = motionLerp(value13.pz, this.pole[2], value12);
-    inverseRotateVector(value18, 0, this.G, 8, value5 - value15[value19], value6 - value15[value19 + 1], value7 - value15[value19 + 2]);
-    const ratio2 = 1 / (Math.sqrt(value18[0] * value18[0] + value18[1] * value18[1] + value18[2] * value18[2]) || 1);
-    const value20 = motionSmoothstep(.05, .4, -value18[2] * ratio2) * motionSmoothstep(-.35, .1, value18[1] * ratio2);
-    if (value20 > 0) {
-      rotateVector(value18, 0, this.G, 8, value4 ? -.85 : .85, .5, .25);
-      result5 = motionLerp(result5, value18[0], value20);
-      result6 = motionLerp(result6, value18[1], value20);
-      result7 = motionLerp(result7, value18[2], value20);
+    const shoulder = (clavicleBones[side] + 1) * 3;
+    let normalX = normals[offset];
+    let normalY = normals[offset + 1];
+    let normalZ = normals[offset + 2];
+    const invNormal = 1 / (Math.sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ) || 1);
+    normalX *= invNormal;
+    normalY *= invNormal;
+    normalZ *= invNormal;
+    this.steady(side, ballX - positions2[shoulder], ballY - positions2[shoulder + 1], ballZ - positions2[shoulder + 2], 0, 0, 0);
+    let poleX = motionLerp(hand.px, this.pole[0], poleWeight);
+    let poleY = motionLerp(hand.py, this.pole[1], poleWeight);
+    let poleZ = motionLerp(hand.pz, this.pole[2], poleWeight);
+    inverseRotateVector(vectors, 0, this.G, 8, ballX - positions2[shoulder], ballY - positions2[shoulder + 1], ballZ - positions2[shoulder + 2]);
+    const invReach = 1 / (Math.sqrt(vectors[0] * vectors[0] + vectors[1] * vectors[1] + vectors[2] * vectors[2]) || 1);
+    const behindWeight = motionSmoothstep(.05, .4, -vectors[2] * invReach) * motionSmoothstep(-.35, .1, vectors[1] * invReach);
+    if (behindWeight > 0) {
+      rotateVector(vectors, 0, this.G, 8, side ? -.85 : .85, .5, .25);
+      poleX = motionLerp(poleX, vectors[0], behindWeight);
+      poleY = motionLerp(poleY, vectors[1], behindWeight);
+      poleZ = motionLerp(poleZ, vectors[2], behindWeight);
     }
-    const magnitude = Math.sqrt(value9[value10] * value9[value10] + value9[value10 + 1] * value9[value10 + 1] + value9[value10 + 2] * value9[value10 + 2]);
-    const value21 = motionSmoothstep(.02, .6, magnitude);
-    let result8 = value15[value19];
-    let result9 = value15[value19 + 1];
-    let result10 = value15[value19 + 2];
-    let value52 = value5;
-    let value62 = value6;
-    let value72 = value7;
-    const ahead = this.ahead;
-    rotateVector(ahead, 0, this.G, 8, 0, 0, .35);
+    const fingerHintLength = Math.sqrt(fingerDirs[offset] * fingerDirs[offset] + fingerDirs[offset + 1] * fingerDirs[offset + 1] + fingerDirs[offset + 2] * fingerDirs[offset + 2]);
+    const fingerWeight = motionSmoothstep(.02, .6, fingerHintLength);
+    let pivotX = positions2[shoulder];
+    let pivotY = positions2[shoulder + 1];
+    let pivotZ = positions2[shoulder + 2];
+    let wristX = ballX;
+    let wristY = ballY;
+    let wristZ = ballZ;
+    const forwardBias = this.ahead;
+    rotateVector(forwardBias, 0, this.G, 8, 0, 0, .35);
     for (let index16 = 0; index16 < 3; index16++) {
-      let result11 = value9[value10];
-      let result12 = value9[value10 + 1];
-      let result13 = value9[value10 + 2];
-      if (value21 < 1) {
-        result11 = value5 - result8;
-        result12 = value6 - result9;
-        result13 = value7 - result10;
-        const ratio3 = 1 / (Math.sqrt(result11 * result11 + result12 * result12 + result13 * result13) || 1);
-        result11 = result11 * ratio3 + ahead[0];
-        result12 = result12 * ratio3 + ahead[1] + .42;
-        result13 = result13 * ratio3 + ahead[2];
-        if (value21 > 0) {
-          const ratio4 = (1 - value21) / (Math.sqrt(result11 * result11 + result12 * result12 + result13 * result13) || 1);
-          const ratio5 = value21 / magnitude;
-          result11 = result11 * ratio4 + value9[value10] * ratio5;
-          result12 = result12 * ratio4 + value9[value10 + 1] * ratio5;
-          result13 = result13 * ratio4 + value9[value10 + 2] * ratio5;
+      let fingerDir = fingerDirs[offset];
+      let fingerDir2 = fingerDirs[offset + 1];
+      let fingerDir3 = fingerDirs[offset + 2];
+      if (fingerWeight < 1) {
+        fingerDir = ballX - pivotX;
+        fingerDir2 = ballY - pivotY;
+        fingerDir3 = ballZ - pivotZ;
+        const ratio = 1 / (Math.sqrt(fingerDir * fingerDir + fingerDir2 * fingerDir2 + fingerDir3 * fingerDir3) || 1);
+        fingerDir = fingerDir * ratio + forwardBias[0];
+        fingerDir2 = fingerDir2 * ratio + forwardBias[1] + .42;
+        fingerDir3 = fingerDir3 * ratio + forwardBias[2];
+        if (fingerWeight > 0) {
+          const ratio2 = (1 - fingerWeight) / (Math.sqrt(fingerDir * fingerDir + fingerDir2 * fingerDir2 + fingerDir3 * fingerDir3) || 1);
+          const ratio3 = fingerWeight / fingerHintLength;
+          fingerDir = fingerDir * ratio2 + fingerDirs[offset] * ratio3;
+          fingerDir2 = fingerDir2 * ratio2 + fingerDirs[offset + 1] * ratio3;
+          fingerDir3 = fingerDir3 * ratio2 + fingerDirs[offset + 2] * ratio3;
         }
       }
-      this.frame(value4, result2, result3, result4, result11, result12, result13);
-      rotateVector(value18, 0, value17, 0, value14[0], value14[1], value14[2]);
-      value52 = value5 - value18[0];
-      value62 = value6 - value18[1];
-      value72 = value7 - value18[2];
-      if (value21 >= 1 || index16 === 2) {
+      this.frame(side, normalX, normalY, normalZ, fingerDir, fingerDir2, fingerDir3);
+      rotateVector(vectors, 0, quats, 0, palmOffset[0], palmOffset[1], palmOffset[2]);
+      wristX = ballX - vectors[0];
+      wristY = ballY - vectors[1];
+      wristZ = ballZ - vectors[2];
+      if (fingerWeight >= 1 || index16 === 2) {
         break;
       }
-      this.steady(value4, value52 - value15[value19], value62 - value15[value19 + 1], value72 - value15[value19 + 2], result5, result6, result7);
-      solveTwoBone(value15[value19], value15[value19 + 1], value15[value19 + 2], value52, value62, value72, value16.upperArm, value16.foreArm, this.pole[0], this.pole[1], this.pole[2], .955);
-      result8 = twoBoneSolution.ex;
-      result9 = twoBoneSolution.ey;
-      result10 = twoBoneSolution.ez;
-      const value22 = .85 * (1 - value21) * motionSmoothstep(.7, 1, -((twoBoneSolution.wx - result8) * result2 + (twoBoneSolution.wy - result9) * result3 + (twoBoneSolution.wz - result10) * result4) / value16.foreArm);
-      if (value22 > 0) {
-        rotateVector(value18, 0, this.G, 8, value4 ? -.85 : .85, 0, -.3);
-        result2 += value18[0] * value22;
-        result3 += value18[1] * value22;
-        result4 += value18[2] * value22;
-        const ratio6 = 1 / Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4);
-        result2 *= ratio6;
-        result3 *= ratio6;
-        result4 *= ratio6;
+      this.steady(side, wristX - positions2[shoulder], wristY - positions2[shoulder + 1], wristZ - positions2[shoulder + 2], poleX, poleY, poleZ);
+      solveTwoBone(positions2[shoulder], positions2[shoulder + 1], positions2[shoulder + 2], wristX, wristY, wristZ, dims.upperArm, dims.foreArm, this.pole[0], this.pole[1], this.pole[2], .955);
+      pivotX = twoBoneSolution.ex;
+      pivotY = twoBoneSolution.ey;
+      pivotZ = twoBoneSolution.ez;
+      const value4 = .85 * (1 - fingerWeight) * motionSmoothstep(.7, 1, -((twoBoneSolution.wx - pivotX) * normalX + (twoBoneSolution.wy - pivotY) * normalY + (twoBoneSolution.wz - pivotZ) * normalZ) / dims.foreArm);
+      if (value4 > 0) {
+        rotateVector(vectors, 0, this.G, 8, side ? -.85 : .85, 0, -.3);
+        normalX += vectors[0] * value4;
+        normalY += vectors[1] * value4;
+        normalZ += vectors[2] * value4;
+        const ratio4 = 1 / Math.sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
+        normalX *= ratio4;
+        normalY *= ratio4;
+        normalZ *= ratio4;
       }
     }
-    this.carry(value4, value52, value62, value72, value17, result5, result6, result7, value11, carryGrip);
+    this.carry(side, wristX, wristY, wristZ, quats, poleX, poleY, poleZ, weight, carryGrip);
   }
-  strike(value4, value5, value6, value7, value8, value9, value10, value11) {
+  strike(side, ballX, ballY, ballZ, normals, fingerDirs, offset, weight) {
     const {
-      P: value12,
-      v: value13,
+      P: value4,
+      v: value5,
       pole,
-      t: value14
+      t: value6
     } = this;
-    const value15 = (clavicleBones[value4] + 1) * 3;
-    this.wristOn(value4, value5, value6, value7, value8, value9, value10, value13);
-    const value16 = this.armLen * .965;
-    const value17 = motionLerp(Math.min(1, value16 / (Math.hypot(value13[0] - value12[value15], value13[1] - value12[value15 + 1], value13[2] - value12[value15 + 2]) || 1)), 1, motionSmoothstep(.8, 1, value11));
-    const value18 = motionLerp(value12[value15], value13[0], value17);
-    const value19 = motionLerp(value12[value15 + 1], value13[1], value17);
-    const value20 = motionLerp(value12[value15 + 2], value13[2], value17);
-    this.steady(value4, value18 - value12[value15], value19 - value12[value15 + 1], value20 - value12[value15 + 2], 0, 0, 0);
+    const shoulder = (clavicleBones[side] + 1) * 3;
+    this.wristOn(side, ballX, ballY, ballZ, normals, fingerDirs, offset, value5);
+    const softReach = this.armLen * .965;
+    const scale = motionLerp(Math.min(1, softReach / (Math.hypot(value5[0] - value4[shoulder], value5[1] - value4[shoulder + 1], value5[2] - value4[shoulder + 2]) || 1)), 1, motionSmoothstep(.8, 1, weight));
+    const wristX = motionLerp(value4[shoulder], value5[0], scale);
+    const wristY = motionLerp(value4[shoulder + 1], value5[1], scale);
+    const wristZ = motionLerp(value4[shoulder + 2], value5[2], scale);
+    this.steady(side, wristX - value4[shoulder], wristY - value4[shoulder + 1], wristZ - value4[shoulder + 2], 0, 0, 0);
     this.throws = true;
-    this.carry(value4, value18, value19, value20, value14, pole[0], pole[1], pole[2], value11, carryStrike);
+    this.carry(side, wristX, wristY, wristZ, value6, pole[0], pole[1], pole[2], weight, carryStrike);
     this.throws = false;
   }
   throws = false;
   palms = new Float64Array(8);
   palmsAt = [-9, -9];
-  sameWay(first, second) {
+  sameWay(side, weight) {
     const {
       q4,
-      palms
+      palms: history
     } = this;
-    const value4 = first * 4;
+    const value4 = side * 4;
     relativeQuaternion(q4, 12, q4, 4, q4, 8);
-    const value5 = this.pictures - this.palmsAt[first];
-    if ((second > .1 && value5 >= 0 && value5 < 3 ? q4[12] * palms[value4] + q4[13] * palms[value4 + 1] + q4[14] * palms[value4 + 2] + q4[15] * palms[value4 + 3] : q4[15]) < 0) {
+    const ageFrames = this.pictures - this.palmsAt[side];
+    if ((weight > .1 && ageFrames >= 0 && ageFrames < 3 ? q4[12] * history[value4] + q4[13] * history[value4 + 1] + q4[14] * history[value4 + 2] + q4[15] * history[value4 + 3] : q4[15]) < 0) {
       for (let index16 = 8; index16 < 16; index16++) {
         q4[index16] = -q4[index16];
       }
     }
-    copyQuaternion(palms, value4, q4, 12);
-    this.palmsAt[first] = this.pictures;
+    copyQuaternion(history, value4, q4, 12);
+    this.palmsAt[side] = this.pictures;
   }
   carry(hand, x, y, z, rotation, poleX, poleY, poleZ, weight, mode = carryDefault) {
-    const point = this.hand[hand];
+    const hand2 = this.hand[hand];
     const {
-      P: value4,
-      d: value5,
-      v: value6,
-      q4,
+      P: positions2,
+      d: dims,
+      v: vectors,
+      q4: quats,
       pole
     } = this;
-    const value7 = (clavicleBones[hand] + 1) * 3;
-    const value8 = value4[value7];
-    const value9 = value4[value7 + 1];
-    const value10 = value4[value7 + 2];
+    const shoulder = (clavicleBones[hand] + 1) * 3;
+    const rootX = positions2[shoulder];
+    const rootY = positions2[shoulder + 1];
+    const rootZ = positions2[shoulder + 2];
     if (weight <= 0) {
       return;
     }
     if (weight >= .9995) {
-      point.x = x;
-      point.y = y;
-      point.z = z;
-      point.px = poleX;
-      point.py = poleY;
-      point.pz = poleZ;
-      copyQuaternion(point.q, 0, rotation, 0);
+      hand2.x = x;
+      hand2.y = y;
+      hand2.z = z;
+      hand2.px = poleX;
+      hand2.py = poleY;
+      hand2.pz = poleZ;
+      copyQuaternion(hand2.q, 0, rotation, 0);
       return;
     }
-    copyQuaternion(q4, 8, rotation, 0);
-    let result2 = point.x - value8;
-    let result3 = point.y - value9;
-    let result4 = point.z - value10;
-    this.steady(hand, result2, result3, result4, point.px, point.py, point.pz);
-    const value11 = pole[0];
-    const value12 = pole[1];
-    const value13 = pole[2];
-    solveTwoBone(value8, value9, value10, point.x, point.y, point.z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    this.frames(value8, value9, value10, 1, q4, -1, 0);
-    relativeQuaternion(q4, 4, q4, 0, point.q, 0);
-    let result5 = x - value8;
-    let result6 = y - value9;
-    let result7 = z - value10;
-    this.steady(hand, result5, result6, result7, poleX, poleY, poleZ);
+    copyQuaternion(quats, 8, rotation, 0);
+    let fromX = hand2.x - rootX;
+    let fromY = hand2.y - rootY;
+    let fromZ = hand2.z - rootZ;
+    this.steady(hand, fromX, fromY, fromZ, hand2.px, hand2.py, hand2.pz);
+    const fromPoleX = pole[0];
+    const fromPoleY = pole[1];
+    const fromPoleZ = pole[2];
+    solveTwoBone(rootX, rootY, rootZ, hand2.x, hand2.y, hand2.z, dims.upperArm, dims.foreArm, pole[0], pole[1], pole[2], .955);
+    this.frames(rootX, rootY, rootZ, 1, quats, -1, 0);
+    relativeQuaternion(quats, 4, quats, 0, hand2.q, 0);
+    let toX = x - rootX;
+    let toY = y - rootY;
+    let toZ = z - rootZ;
+    this.steady(hand, toX, toY, toZ, poleX, poleY, poleZ);
     poleX = pole[0];
     poleY = pole[1];
     poleZ = pole[2];
-    solveTwoBone(value8, value9, value10, x, y, z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    this.frames(value8, value9, value10, 1, q4, -1, 0);
-    relativeQuaternion(q4, 8, q4, 0, q4, 8);
+    solveTwoBone(rootX, rootY, rootZ, x, y, z, dims.upperArm, dims.foreArm, pole[0], pole[1], pole[2], .955);
+    this.frames(rootX, rootY, rootZ, 1, quats, -1, 0);
+    relativeQuaternion(quats, 8, quats, 0, quats, 8);
     if (this.throws) {
       this.sameWay(hand, weight);
-      blendDirections(q4, 4, q4, 4, q4, 8, weight);
+      blendDirections(quats, 4, quats, 4, quats, 8, weight);
     } else {
-      blendQuaternion(q4, 4, q4, 4, q4, 8, weight);
+      blendQuaternion(quats, 4, quats, 4, quats, 8, weight);
     }
-    const value14 = Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4) || 1;
-    const value15 = Math.sqrt(result5 * result5 + result6 * result6 + result7 * result7) || 1;
-    result2 /= value14;
-    result3 /= value14;
-    result4 /= value14;
-    result5 /= value15;
-    result6 /= value15;
-    result7 /= value15;
-    let result8 = result2 + result5;
-    let result9 = result3 + result6;
-    let result10 = result4 + result7;
-    const value16 = motionSmoothstep(1.1, .25, Math.sqrt(result8 * result8 + result9 * result9 + result10 * result10));
-    if (value16 > 0) {
+    const fromLength = Math.sqrt(fromX * fromX + fromY * fromY + fromZ * fromZ) || 1;
+    const toLength = Math.sqrt(toX * toX + toY * toY + toZ * toZ) || 1;
+    fromX /= fromLength;
+    fromY /= fromLength;
+    fromZ /= fromLength;
+    toX /= toLength;
+    toY /= toLength;
+    toZ /= toLength;
+    let midX = fromX + toX;
+    let midY = fromY + toY;
+    let midZ = fromZ + toZ;
+    const oppositeWeight = motionSmoothstep(1.1, .25, Math.sqrt(midX * midX + midY * midY + midZ * midZ));
+    if (oppositeWeight > 0) {
       if (this.throws) {
-        rotateVector(value6, 0, this.G, 8, (hand ? -1 : 1) * .35, .95, -.2);
+        rotateVector(vectors, 0, this.G, 8, (hand ? -1 : 1) * .35, .95, -.2);
       } else {
-        rotateVector(value6, 0, this.G, 8, (hand ? -1 : 1) * .5, -.55, .67);
+        rotateVector(vectors, 0, this.G, 8, (hand ? -1 : 1) * .5, -.55, .67);
       }
-      const value17 = result2 - result5;
-      const value18 = result3 - result6;
-      const value19 = result4 - result7;
-      const ratio = (value6[0] * value17 + value6[1] * value18 + value6[2] * value19) / (value17 * value17 + value18 * value18 + value19 * value19);
-      result8 += (value6[0] - ratio * value17) * value16;
-      result9 += (value6[1] - ratio * value18) * value16;
-      result10 += (value6[2] - ratio * value19) * value16;
+      const value4 = fromX - toX;
+      const value5 = fromY - toY;
+      const value6 = fromZ - toZ;
+      const ratio = (vectors[0] * value4 + vectors[1] * value5 + vectors[2] * value6) / (value4 * value4 + value5 * value5 + value6 * value6);
+      midX += (vectors[0] - ratio * value4) * oppositeWeight;
+      midY += (vectors[1] - ratio * value5) * oppositeWeight;
+      midZ += (vectors[2] - ratio * value6) * oppositeWeight;
     }
-    let ratio2 = 1 / (Math.sqrt(result8 * result8 + result9 * result9 + result10 * result10) || 1);
-    const value20 = 1 - weight;
-    const value21 = value20 * value20;
-    const value22 = weight * weight;
-    const value23 = 2 * value20 * weight * ratio2;
-    let result11 = value21 * result2 + value23 * result8 + value22 * result5;
-    let result12 = value21 * result3 + value23 * result9 + value22 * result6;
-    let result13 = value21 * result4 + value23 * result10 + value22 * result7;
-    ratio2 = 1 / (Math.sqrt(result11 * result11 + result12 * result12 + result13 * result13) || 1);
-    result11 *= ratio2;
-    result12 *= ratio2;
-    result13 *= ratio2;
-    ratio2 = motionLerp(value14, value15, weight);
-    point.x = value8 + result11 * ratio2;
-    point.y = value9 + result12 * ratio2;
-    point.z = value10 + result13 * ratio2;
-    let ratio3 = (value11 * result11 + value12 * result12 + value13 * result13) / Math.max(.05, 1 + result2 * result11 + result3 * result12 + result4 * result13);
-    let result14 = value11 - ratio3 * (result2 + result11);
-    let result15 = value12 - ratio3 * (result3 + result12);
-    let result16 = value13 - ratio3 * (result4 + result13);
-    ratio3 = (poleX * result11 + poleY * result12 + poleZ * result13) / Math.max(.05, 1 + result5 * result11 + result6 * result12 + result7 * result13);
-    poleX -= ratio3 * (result5 + result11);
-    poleY -= ratio3 * (result6 + result12);
-    poleZ -= ratio3 * (result7 + result13);
-    const value24 = result12 * result16 - result13 * result15;
-    const value25 = result13 * result14 - result11 * result16;
-    const value26 = result11 * result15 - result12 * result14;
-    const value27 = mode * 2 + hand;
-    const value28 = this.pictures - this.roundAt[value27];
-    let angle = Math.atan2(value24 * poleX + value25 * poleY + value26 * poleZ, result14 * poleX + result15 * poleY + result16 * poleZ);
-    if (value28 >= 0 && value28 < 3 && Math.abs(angle) > 2 && angle * this.round[value27] < 0 && Math.abs(angle) > 2 * Math.PI - 4.3) {
-      angle -= 2 * Math.PI * Math.sign(angle);
+    let scale = 1 / (Math.sqrt(midX * midX + midY * midY + midZ * midZ) || 1);
+    const remaining = 1 - weight;
+    const startWeight = remaining * remaining;
+    const endWeight = weight * weight;
+    const midWeight = 2 * remaining * weight * scale;
+    let dirX = startWeight * fromX + midWeight * midX + endWeight * toX;
+    let dirY = startWeight * fromY + midWeight * midY + endWeight * toY;
+    let dirZ = startWeight * fromZ + midWeight * midZ + endWeight * toZ;
+    scale = 1 / (Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ) || 1);
+    dirX *= scale;
+    dirY *= scale;
+    dirZ *= scale;
+    scale = motionLerp(fromLength, toLength, weight);
+    hand2.x = rootX + dirX * scale;
+    hand2.y = rootY + dirY * scale;
+    hand2.z = rootZ + dirZ * scale;
+    let factor = (fromPoleX * dirX + fromPoleY * dirY + fromPoleZ * dirZ) / Math.max(.05, 1 + fromX * dirX + fromY * dirY + fromZ * dirZ);
+    let bendX = fromPoleX - factor * (fromX + dirX);
+    let bendY = fromPoleY - factor * (fromY + dirY);
+    let bendZ = fromPoleZ - factor * (fromZ + dirZ);
+    factor = (poleX * dirX + poleY * dirY + poleZ * dirZ) / Math.max(.05, 1 + toX * dirX + toY * dirY + toZ * dirZ);
+    poleX -= factor * (toX + dirX);
+    poleY -= factor * (toY + dirY);
+    poleZ -= factor * (toZ + dirZ);
+    const tangentX = dirY * bendZ - dirZ * bendY;
+    const tangentY = dirZ * bendX - dirX * bendZ;
+    const tangentZ = dirX * bendY - dirY * bendX;
+    const historyIndex = mode * 2 + hand;
+    const ageFrames = this.pictures - this.roundAt[historyIndex];
+    let swivelRad = Math.atan2(tangentX * poleX + tangentY * poleY + tangentZ * poleZ, bendX * poleX + bendY * poleY + bendZ * poleZ);
+    if (ageFrames >= 0 && ageFrames < 3 && Math.abs(swivelRad) > 2 && swivelRad * this.round[historyIndex] < 0 && Math.abs(swivelRad) > 2 * Math.PI - 4.3) {
+      swivelRad -= 2 * Math.PI * Math.sign(swivelRad);
     }
-    this.round[value27] = angle;
-    this.roundAt[value27] = this.pictures;
-    angle *= weight;
-    ratio3 = Math.cos(angle);
-    const sine = Math.sin(angle);
-    result14 = result14 * ratio3 + value24 * sine;
-    result15 = result15 * ratio3 + value25 * sine;
-    result16 = result16 * ratio3 + value26 * sine;
-    point.px = result14;
-    point.py = result15;
-    point.pz = result16;
-    this.steady(hand, point.x - value8, point.y - value9, point.z - value10, point.px, point.py, point.pz);
-    solveTwoBone(value8, value9, value10, point.x, point.y, point.z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    this.frames(value8, value9, value10, 1, q4, -1, 0);
-    multiplyQuaternion(point.q, 0, q4, 0, q4, 4);
+    this.round[historyIndex] = swivelRad;
+    this.roundAt[historyIndex] = this.pictures;
+    swivelRad *= weight;
+    factor = Math.cos(swivelRad);
+    const sinSwivel = Math.sin(swivelRad);
+    bendX = bendX * factor + tangentX * sinSwivel;
+    bendY = bendY * factor + tangentY * sinSwivel;
+    bendZ = bendZ * factor + tangentZ * sinSwivel;
+    hand2.px = bendX;
+    hand2.py = bendY;
+    hand2.pz = bendZ;
+    this.steady(hand, hand2.x - rootX, hand2.y - rootY, hand2.z - rootZ, hand2.px, hand2.py, hand2.pz);
+    solveTwoBone(rootX, rootY, rootZ, hand2.x, hand2.y, hand2.z, dims.upperArm, dims.foreArm, pole[0], pole[1], pole[2], .955);
+    this.frames(rootX, rootY, rootZ, 1, quats, -1, 0);
+    multiplyQuaternion(hand2.q, 0, quats, 0, quats, 4);
   }
   round = new Float64Array(carryModeCount * 2);
   roundAt = new Int32Array(carryModeCount * 2).fill(-9);
-  keep(value4, value5, value6, value7, value8, value9, value10, value11, value12) {
-    const {
-      G: value13,
-      P: value14,
-      old
-    } = this;
-    const value15 = value4 * 13;
-    inverseRotateVector(old, value15, value13, 8, value5 - value14[6], value6 - value14[7], value7 - value14[8]);
-    inverseRotateVector(old, value15 + 3, value13, 8, value10, value11, value12);
-    relativeQuaternion(old, value15 + 6, value13, 8, value8, value9);
-    old[value15 + 10] = this.was[value4 * 3];
-    old[value15 + 11] = this.was[value4 * 3 + 1];
-    old[value15 + 12] = this.was[value4 * 3 + 2];
-  }
-  recall(x, y, z) {
+  keep(side, wristX, wristY, wristZ, rotations2, quatOffset, velocityX, velocityY, velocityZ) {
     const {
       G: value4,
       P: value5,
-      old,
+      old: history
+    } = this;
+    const value6 = side * 13;
+    inverseRotateVector(history, value6, value4, 8, wristX - value5[6], wristY - value5[7], wristZ - value5[8]);
+    inverseRotateVector(history, value6 + 3, value4, 8, velocityX, velocityY, velocityZ);
+    relativeQuaternion(history, value6 + 6, value4, 8, rotations2, quatOffset);
+    history[value6 + 10] = this.was[side * 3];
+    history[value6 + 11] = this.was[side * 3 + 1];
+    history[value6 + 12] = this.was[side * 3 + 2];
+  }
+  recall(side, elapsedSeconds, weight) {
+    const {
+      G: value4,
+      P: value5,
+      old: history,
       v: value6
     } = this;
-    const value7 = x * 13;
-    const value8 = .05 * (1 - Math.exp(-y / .05));
-    rotateVector(value6, 0, value4, 8, old[value7] + old[value7 + 3] * value8, old[value7 + 1] + old[value7 + 4] * value8, old[value7 + 2] + old[value7 + 5] * value8);
-    const value9 = value5[6] + value6[0];
-    const value10 = value5[7] + value6[1];
-    const value11 = value5[8] + value6[2];
-    rotateVector(value6, 3, value4, 8, old[value7 + 10], old[value7 + 11], old[value7 + 12]);
-    multiplyQuaternion(this.t, 0, value4, 8, old, value7 + 6);
-    this.carry(x, value9, value10, value11, this.t, value6[3], value6[4], value6[5], z, carryRecalled);
+    const value7 = side * 13;
+    const predictionTime = .05 * (1 - Math.exp(-elapsedSeconds / .05));
+    rotateVector(value6, 0, value4, 8, history[value7] + history[value7 + 3] * predictionTime, history[value7 + 1] + history[value7 + 4] * predictionTime, history[value7 + 2] + history[value7 + 5] * predictionTime);
+    const value8 = value5[6] + value6[0];
+    const value9 = value5[7] + value6[1];
+    const value10 = value5[8] + value6[2];
+    rotateVector(value6, 3, value4, 8, history[value7 + 10], history[value7 + 11], history[value7 + 12]);
+    multiplyQuaternion(this.t, 0, value4, 8, history, value7 + 6);
+    this.carry(side, value8, value9, value10, this.t, value6[3], value6[4], value6[5], weight, carryRecalled);
   }
-  lay(value4, value5, value6, value7, value8) {
+  lay(side, touch, progress, mirror, weight) {
     const {
-      G: value9,
-      P: value10,
-      v: value11,
-      h2,
-      t: value12,
-      unit,
-      d: value13
+      G: value4,
+      P: value5,
+      v: value6,
+      h2: delta,
+      t: value7,
+      unit: metresPerUnit,
+      d: value8
     } = this;
-    const value14 = this.hand[value4];
-    const value15 = value7 ? -1 : 1;
-    const value16 = this.palm[value4];
-    const [bodySegment, bodySegment2] = bodySegments[value7 ? contactSegments[value5.on] : value5.on];
-    const value17 = value5.at.length - 1;
-    const minValue = Math.min(value17, Math.floor(value6 * value17));
-    const minValue2 = Math.min(value17, minValue + 1);
-    const value18 = motionSmoothstep(0, 1, value6 * value17 - minValue);
-    const value19 = value5.at[minValue];
-    const value20 = value5.at[minValue2];
-    rotateVector(h2, 0, value9, bodySegment2 * 4, motionLerp(value19[0], value20[0], value18) * value15 * unit, motionLerp(value19[1], value20[1], value18) * unit, motionLerp(value19[2], value20[2], value18) * unit);
-    const value21 = value10[bodySegment * 3] + h2[0];
-    const value22 = value10[bodySegment * 3 + 1] + h2[1];
-    const value23 = value10[bodySegment * 3 + 2] + h2[2];
-    rotateVector(value11, 0, value9, bodySegment2 * 4, value5.n[0] * value15, value5.n[1], value5.n[2]);
-    rotateVector(value11, 3, value9, bodySegment2 * 4, value5.f[0] * value15, value5.f[1], value5.f[2]);
-    const ratio = 1 / (Math.sqrt(value11[0] * value11[0] + value11[1] * value11[1] + value11[2] * value11[2]) || 1);
-    this.frame(value4, value11[0] * ratio, value11[1] * ratio, value11[2] * ratio, value11[3], value11[4], value11[5]);
-    rotateVector(h2, 0, value12, 0, value16[0] + (value4 ? -ballRadius : ballRadius), -value13.palm * .6, 0);
-    const value24 = value5.e;
-    if (value24) {
-      rotateVector(value11, 0, value9, chestBone * 4, value24[0] * value15, value24[1], value24[2]);
+    const value9 = this.hand[side];
+    const sign = mirror ? -1 : 1;
+    const palmOffset = this.palm[side];
+    const [originBone, frameBone] = bodySegments[mirror ? contactSegments[touch.on] : touch.on];
+    const value10 = touch.at.length - 1;
+    const minValue = Math.min(value10, Math.floor(progress * value10));
+    const minValue2 = Math.min(value10, minValue + 1);
+    const value11 = motionSmoothstep(0, 1, progress * value10 - minValue);
+    const value12 = touch.at[minValue];
+    const value13 = touch.at[minValue2];
+    rotateVector(delta, 0, value4, frameBone * 4, motionLerp(value12[0], value13[0], value11) * sign * metresPerUnit, motionLerp(value12[1], value13[1], value11) * metresPerUnit, motionLerp(value12[2], value13[2], value11) * metresPerUnit);
+    const contactX = value5[originBone * 3] + delta[0];
+    const contactY = value5[originBone * 3 + 1] + delta[1];
+    const contactZ = value5[originBone * 3 + 2] + delta[2];
+    rotateVector(value6, 0, value4, frameBone * 4, touch.n[0] * sign, touch.n[1], touch.n[2]);
+    rotateVector(value6, 3, value4, frameBone * 4, touch.f[0] * sign, touch.f[1], touch.f[2]);
+    const ratio = 1 / (Math.sqrt(value6[0] * value6[0] + value6[1] * value6[1] + value6[2] * value6[2]) || 1);
+    this.frame(side, value6[0] * ratio, value6[1] * ratio, value6[2] * ratio, value6[3], value6[4], value6[5]);
+    rotateVector(delta, 0, value7, 0, palmOffset[0] + (side ? -ballRadius : ballRadius), -value8.palm * .6, 0);
+    const elbowHint = touch.e;
+    if (elbowHint) {
+      rotateVector(value6, 0, value4, chestBone * 4, elbowHint[0] * sign, elbowHint[1], elbowHint[2]);
     } else {
-      value11[0] = value14.px;
-      value11[1] = value14.py;
-      value11[2] = value14.pz;
+      value6[0] = value9.px;
+      value6[1] = value9.py;
+      value6[2] = value9.pz;
     }
-    this.carry(value4, value21 - h2[0], value22 - h2[1], value23 - h2[2], value12, value11[0], value11[1], value11[2], value8, carryLay);
+    this.carry(side, contactX - delta[0], contactY - delta[1], contactZ - delta[2], value7, value6[0], value6[1], value6[2], weight, carryLay);
   }
   reach(hand, dx, dy, dz, weight) {
-    const point = this.hand[hand];
+    const hand2 = this.hand[hand];
     const {
-      P: value4,
-      d: value5,
-      t: value6,
-      q4,
+      P: positions2,
+      d: dims,
+      t: quats,
+      q4: frames,
       pole
     } = this;
-    const value7 = (clavicleBones[hand] + 1) * 3;
-    const value8 = value4[value7];
-    const value9 = value4[value7 + 1];
-    const value10 = value4[value7 + 2];
-    const value11 = value8 + dx;
-    const value12 = value9 + dy;
-    const value13 = value10 + dz;
-    this.steady(hand, point.x - value8, point.y - value9, point.z - value10, point.px, point.py, point.pz);
-    solveTwoBone(value8, value9, value10, point.x, point.y, point.z, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    this.frames(value8, value9, value10, 1, q4, -1, 0);
-    relativeQuaternion(q4, 4, q4, 0, point.q, 0);
-    this.steady(hand, value11 - value8, value12 - value9, value13 - value10, point.px, point.py, point.pz);
-    solveTwoBone(value8, value9, value10, value11, value12, value13, value5.upperArm, value5.foreArm, pole[0], pole[1], pole[2], .955);
-    this.frames(value8, value9, value10, 1, q4, -1, 0);
-    multiplyQuaternion(value6, 0, q4, 0, q4, 4);
-    this.carry(hand, value11, value12, value13, value6, point.px, point.py, point.pz, weight, carryReach);
+    const shoulder = (clavicleBones[hand] + 1) * 3;
+    const rootX = positions2[shoulder];
+    const rootY = positions2[shoulder + 1];
+    const rootZ = positions2[shoulder + 2];
+    const wristX = rootX + dx;
+    const wristY = rootY + dy;
+    const wristZ = rootZ + dz;
+    this.steady(hand, hand2.x - rootX, hand2.y - rootY, hand2.z - rootZ, hand2.px, hand2.py, hand2.pz);
+    solveTwoBone(rootX, rootY, rootZ, hand2.x, hand2.y, hand2.z, dims.upperArm, dims.foreArm, pole[0], pole[1], pole[2], .955);
+    this.frames(rootX, rootY, rootZ, 1, frames, -1, 0);
+    relativeQuaternion(frames, 4, frames, 0, hand2.q, 0);
+    this.steady(hand, wristX - rootX, wristY - rootY, wristZ - rootZ, hand2.px, hand2.py, hand2.pz);
+    solveTwoBone(rootX, rootY, rootZ, wristX, wristY, wristZ, dims.upperArm, dims.foreArm, pole[0], pole[1], pole[2], .955);
+    this.frames(rootX, rootY, rootZ, 1, frames, -1, 0);
+    multiplyQuaternion(quats, 0, frames, 0, frames, 4);
+    this.carry(hand, wristX, wristY, wristZ, quats, hand2.px, hand2.py, hand2.pz, weight, carryReach);
   }
   together() {
-    const meant = this.meant;
-    return motionSmoothstep(.85, .5, Math.hypot(meant[0] - meant[3], meant[1] - meant[4], meant[2] - meant[5]));
+    const ballCenters = this.meant;
+    return motionSmoothstep(.85, .5, Math.hypot(ballCenters[0] - ballCenters[3], ballCenters[1] - ballCenters[4], ballCenters[2] - ballCenters[5]));
   }
-  assist(value4, value5, value6, value7, value8, value9) {
+  assist(primarySide, ballX, ballY, ballZ, normals, offset) {
     const {
-      G: value10,
-      v: value11,
-      h2
+      G: rotations2,
+      v: vectors,
+      h2: normal
     } = this;
-    const value12 = 1 - value4;
-    const value13 = value12 ? -1 : 1;
-    if (Math.abs(value8[value9]) + Math.abs(value8[value9 + 1]) + Math.abs(value8[value9 + 2]) > .001) {
-      rotateVector(h2, 0, value10, 8, value8[value9], value8[value9 + 1], value8[value9 + 2]);
+    const supportSide = 1 - primarySide;
+    const sign = supportSide ? -1 : 1;
+    if (Math.abs(normals[offset]) + Math.abs(normals[offset + 1]) + Math.abs(normals[offset + 2]) > .001) {
+      rotateVector(normal, 0, rotations2, 8, normals[offset], normals[offset + 1], normals[offset + 2]);
     } else {
-      const value14 = this.palm[value4];
-      rotateVector(value11, 0, this.hand[value4].q, 0, -value14[0], 0, 0);
-      inverseRotateVector(value11, 0, value10, 8, value11[0], value11[1], value11[2]);
-      const ratio = 1 / (Math.hypot(value11[0], value11[1], value11[2]) || 1);
-      rotateVector(h2, 0, value10, 8, value13 * Math.max(Math.abs(value11[0] * ratio), .6), value11[1] * ratio * .6, value11[2] * ratio * .6);
+      const value4 = this.palm[primarySide];
+      rotateVector(vectors, 0, this.hand[primarySide].q, 0, -value4[0], 0, 0);
+      inverseRotateVector(vectors, 0, rotations2, 8, vectors[0], vectors[1], vectors[2]);
+      const ratio = 1 / (Math.hypot(vectors[0], vectors[1], vectors[2]) || 1);
+      rotateVector(normal, 0, rotations2, 8, sign * Math.max(Math.abs(vectors[0] * ratio), .6), vectors[1] * ratio * .6, vectors[2] * ratio * .6);
     }
-    this.grip(value12, value5, value6, value7, h2, gripOffsetScratch, 0, 1, .6);
+    this.grip(supportSide, ballX, ballY, ballZ, normal, gripOffsetScratch, 0, 1, .6);
   }
-  save(first, second) {
-    const point = this.hand[first];
-    const own = this.own;
-    const value4 = second * 10;
-    own[value4] = point.x;
-    own[value4 + 1] = point.y;
-    own[value4 + 2] = point.z;
-    copyQuaternion(own, value4 + 3, point.q, 0);
-    own[value4 + 7] = point.px;
-    own[value4 + 8] = point.py;
-    own[value4 + 9] = point.pz;
+  save(side, slot) {
+    const point = this.hand[side];
+    const targets = this.own;
+    const value4 = slot * 10;
+    targets[value4] = point.x;
+    targets[value4 + 1] = point.y;
+    targets[value4 + 2] = point.z;
+    copyQuaternion(targets, value4 + 3, point.q, 0);
+    targets[value4 + 7] = point.px;
+    targets[value4 + 8] = point.py;
+    targets[value4 + 9] = point.pz;
   }
-  load(x, y, z) {
-    const own = this.own;
-    const value4 = y * 10;
-    copyQuaternion(this.t, 0, own, value4 + 3);
-    this.carry(x, own[value4], own[value4 + 1], own[value4 + 2], this.t, own[value4 + 7], own[value4 + 8], own[value4 + 9], z);
+  load(side, slot, weight) {
+    const targets = this.own;
+    const value4 = slot * 10;
+    copyQuaternion(this.t, 0, targets, value4 + 3);
+    this.carry(side, targets[value4], targets[value4 + 1], targets[value4 + 2], this.t, targets[value4 + 7], targets[value4 + 8], targets[value4 + 9], weight);
   }
-  onFingertip(x, y, z) {
+  onFingertip(side, radius, out) {
     const {
       G: value4,
       P: value5,
       d: value6
     } = this;
-    const value7 = clavicleBones[x] + 3;
-    rotateVector(z, 0, value4, value7 * 4, 0, -value6.palm, 0);
-    const value8 = value5[value7 * 3] + z[0];
-    const value9 = value5[value7 * 3 + 1] + z[1];
-    const value10 = value5[value7 * 3 + 2] + z[2];
-    rotateVector(z, 0, value4, (value7 + 1) * 4, 0, -value6.fingers * .92, 0);
-    z[0] += value8;
-    z[1] += value9 + y * .98;
-    z[2] += value10;
+    const wrist = clavicleBones[side] + 3;
+    rotateVector(out, 0, value4, wrist * 4, 0, -value6.palm, 0);
+    const value7 = value5[wrist * 3] + out[0];
+    const value8 = value5[wrist * 3 + 1] + out[1];
+    const value9 = value5[wrist * 3 + 2] + out[2];
+    rotateVector(out, 0, value4, (wrist + 1) * 4, 0, -value6.fingers * .92, 0);
+    out[0] += value7;
+    out[1] += value8 + radius * .98;
+    out[2] += value9;
   }
-  onArms(x, y, z) {
-    const value4 = motionUnit(x) * (handChain.length - 1);
-    const minValue = Math.min(handChain.length - 2, Math.floor(value4));
-    const value5 = value4 - minValue;
-    this.rollPoint(minValue, z, 0);
-    this.rollPoint(minValue + 1, z, 3);
-    for (let index16 = 0; index16 < 3; index16++) {
-      z[index16] = motionLerp(z[index16], z[index16 + 3], value5);
+  onArms(progress, radius, out) {
+    const index16 = motionUnit(progress) * (handChain.length - 1);
+    const segment = Math.min(handChain.length - 2, Math.floor(index16));
+    const blend = index16 - segment;
+    this.rollPoint(segment, out, 0);
+    this.rollPoint(segment + 1, out, 3);
+    for (let index17 = 0; index17 < 3; index17++) {
+      out[index17] = motionLerp(out[index17], out[index17 + 3], blend);
     }
-    z[1] += y;
+    out[1] += radius;
   }
-  rollPoint(x, y, z) {
+  rollPoint(index16, out, offset) {
     const {
       P: value4,
       G: value5,
       d: value6
     } = this;
-    const value7 = handChain[x];
-    const value8 = x === 0 || x === handChain.length - 1;
-    const matches = value7 === neckBone;
-    const value9 = value6.H * .034;
-    rotateVector(y, z, value5, value7 * 4, 0, value8 ? -value6.palm * .8 : 0, 0);
-    y[z] += value4[value7 * 3];
-    y[z + 1] += value4[value7 * 3 + 1] + value9 * (value8 ? .35 : matches ? .4 : 1);
-    y[z + 2] += value4[value7 * 3 + 2] - (matches ? value9 * 2.6 : 0);
+    const bone = handChain[index16];
+    const atHand = index16 === 0 || index16 === handChain.length - 1;
+    const atNeck = bone === neckBone;
+    const clearance = value6.H * .034;
+    rotateVector(out, offset, value5, bone * 4, 0, atHand ? -value6.palm * .8 : 0, 0);
+    out[offset] += value4[bone * 3];
+    out[offset + 1] += value4[bone * 3 + 1] + clearance * (atHand ? .35 : atNeck ? .4 : 1);
+    out[offset + 2] += value4[bone * 3 + 2] - (atNeck ? clearance * 2.6 : 0);
   }
-  shoulder(value4) {
-    return (clavicleBones[value4] + 1) * 3;
+  shoulder(side) {
+    return (clavicleBones[side] + 1) * 3;
   }
-  ballInPalm(first, second) {
-    const value4 = this.palm[first];
-    const point = this.hand[first];
-    rotateVector(second, 0, point.q, 0, value4[0], value4[1], value4[2]);
-    second[0] += point.x;
-    second[1] += point.y;
-    second[2] += point.z;
+  ballInPalm(side, out) {
+    const palmOffset = this.palm[side];
+    const hand = this.hand[side];
+    rotateVector(out, 0, hand.q, 0, palmOffset[0], palmOffset[1], palmOffset[2]);
+    out[0] += hand.x;
+    out[1] += hand.y;
+    out[2] += hand.z;
   }
-  bend(x, y, z) {
+  bend(upperBone, lowerBone, bendSign) {
     const {
-      P: value4,
-      G: value5
+      P: positions2,
+      G: rotations2
     } = this;
-    const value6 = x * 3;
-    const value7 = y * 3;
-    this.frames(value4[value6], value4[value6 + 1], value4[value6 + 2], z, value5, x * 4, y * 4);
-    value4[value7] = twoBoneSolution.ex;
-    value4[value7 + 1] = twoBoneSolution.ey;
-    value4[value7 + 2] = twoBoneSolution.ez;
+    const root = upperBone * 3;
+    const joint = lowerBone * 3;
+    this.frames(positions2[root], positions2[root + 1], positions2[root + 2], bendSign, rotations2, upperBone * 4, lowerBone * 4);
+    positions2[joint] = twoBoneSolution.ex;
+    positions2[joint + 1] = twoBoneSolution.ey;
+    positions2[joint + 2] = twoBoneSolution.ez;
   }
-  tame(value4, value5, value6, value7, value8) {
+  tame(upperBone, historySlot, upperLength, lowerLength, bypass) {
     const {
-      G: value9,
-      l: value10,
-      kept
+      G: rotations2,
+      l: localQuat,
+      kept: previous
     } = this;
-    const value11 = twistRate * this.dt;
-    let enabled2 = false;
+    const maxAngle = twistRate * this.dt;
+    let limited = false;
     for (let index16 = 0; index16 < 2; index16++) {
-      const value12 = value4 + index16;
-      const value13 = boneParentIndices[value12] * 4;
-      const value14 = (value5 * 2 + index16) * 4;
-      relativeQuaternion(value10, 0, value9, value13, value9, value12 * 4);
-      if (this.dt >= 0 && !value8) {
-        const value15 = 2 * Math.acos(Math.min(1, Math.abs(value10[0] * kept[value14] + value10[1] * kept[value14 + 1] + value10[2] * kept[value14 + 2] + value10[3] * kept[value14 + 3])));
-        if (value15 > value11) {
-          blendQuaternion(value10, 0, kept, value14, value10, 0, value11 / value15);
-          enabled2 = true;
+      const value4 = upperBone + index16;
+      const value5 = boneParentIndices[value4] * 4;
+      const value6 = (historySlot * 2 + index16) * 4;
+      relativeQuaternion(localQuat, 0, rotations2, value5, rotations2, value4 * 4);
+      if (this.dt >= 0 && !bypass) {
+        const value7 = 2 * Math.acos(Math.min(1, Math.abs(localQuat[0] * previous[value6] + localQuat[1] * previous[value6 + 1] + localQuat[2] * previous[value6 + 2] + localQuat[3] * previous[value6 + 3])));
+        if (value7 > maxAngle) {
+          blendQuaternion(localQuat, 0, previous, value6, localQuat, 0, maxAngle / value7);
+          limited = true;
         }
       }
-      copyQuaternion(kept, value14, value10, 0);
-      if (enabled2) {
-        multiplyQuaternion(value9, value12 * 4, value9, value13, value10, 0);
+      copyQuaternion(previous, value6, localQuat, 0);
+      if (limited) {
+        multiplyQuaternion(rotations2, value4 * 4, rotations2, value5, localQuat, 0);
       }
     }
-    if (enabled2) {
-      this.joint(value4 + 1, value4, 0, -value6, 0);
-      this.joint(value4 + 2, value4 + 1, 0, -value7, 0);
+    if (limited) {
+      this.joint(upperBone + 1, upperBone, 0, -upperLength, 0);
+      this.joint(upperBone + 2, upperBone + 1, 0, -lowerLength, 0);
     }
-    return enabled2;
+    return limited;
   }
-  frames(value4, value5, value6, value7, value8, value9, value10) {
-    let result2 = twoBoneSolution.ex - value4;
-    let result3 = twoBoneSolution.ey - value5;
-    let result4 = twoBoneSolution.ez - value6;
-    let ratio = 1 / Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4);
-    result2 *= ratio;
-    result3 *= ratio;
-    result4 *= ratio;
-    let result5 = twoBoneSolution.wx - twoBoneSolution.ex;
-    let result6 = twoBoneSolution.wy - twoBoneSolution.ey;
-    let result7 = twoBoneSolution.wz - twoBoneSolution.ez;
-    ratio = 1 / Math.sqrt(result5 * result5 + result6 * result6 + result7 * result7);
-    result5 *= ratio;
-    result6 *= ratio;
-    result7 *= ratio;
-    let result8 = -value7 * twoBoneSolution.ux;
-    let result9 = -value7 * twoBoneSolution.uy;
-    let result10 = -value7 * twoBoneSolution.uz;
-    const value11 = result8 * result2 + result9 * result3 + result10 * result4;
-    result8 -= value11 * result2;
-    result9 -= value11 * result3;
-    result10 -= value11 * result4;
-    ratio = 1 / Math.sqrt(result8 * result8 + result9 * result9 + result10 * result10);
-    result8 *= ratio;
-    result9 *= ratio;
-    result10 *= ratio;
-    const value12 = -(result3 * result10 - result4 * result9);
-    const value13 = -(result4 * result8 - result2 * result10);
-    const value14 = -(result2 * result9 - result3 * result8);
-    if (value9 >= 0) {
-      basisQuaternion(value8, value9, value12, value13, value14, -result2, -result3, -result4, result8, result9, result10);
+  frames(rootX, rootY, rootZ, bendSign, out, upperOffset, lowerOffset) {
+    let upperX = twoBoneSolution.ex - rootX;
+    let upperY = twoBoneSolution.ey - rootY;
+    let upperZ = twoBoneSolution.ez - rootZ;
+    let invLength = 1 / Math.sqrt(upperX * upperX + upperY * upperY + upperZ * upperZ);
+    upperX *= invLength;
+    upperY *= invLength;
+    upperZ *= invLength;
+    let lowerX = twoBoneSolution.wx - twoBoneSolution.ex;
+    let lowerY = twoBoneSolution.wy - twoBoneSolution.ey;
+    let lowerZ = twoBoneSolution.wz - twoBoneSolution.ez;
+    invLength = 1 / Math.sqrt(lowerX * lowerX + lowerY * lowerY + lowerZ * lowerZ);
+    lowerX *= invLength;
+    lowerY *= invLength;
+    lowerZ *= invLength;
+    let zAxisX = -bendSign * twoBoneSolution.ux;
+    let zAxisY = -bendSign * twoBoneSolution.uy;
+    let zAxisZ = -bendSign * twoBoneSolution.uz;
+    const axial = zAxisX * upperX + zAxisY * upperY + zAxisZ * upperZ;
+    zAxisX -= axial * upperX;
+    zAxisY -= axial * upperY;
+    zAxisZ -= axial * upperZ;
+    invLength = 1 / Math.sqrt(zAxisX * zAxisX + zAxisY * zAxisY + zAxisZ * zAxisZ);
+    zAxisX *= invLength;
+    zAxisY *= invLength;
+    zAxisZ *= invLength;
+    const xAxisX = -(upperY * zAxisZ - upperZ * zAxisY);
+    const xAxisY = -(upperZ * zAxisX - upperX * zAxisZ);
+    const xAxisZ = -(upperX * zAxisY - upperY * zAxisX);
+    if (upperOffset >= 0) {
+      basisQuaternion(out, upperOffset, xAxisX, xAxisY, xAxisZ, -upperX, -upperY, -upperZ, zAxisX, zAxisY, zAxisZ);
     }
-    basisQuaternion(value8, value10, value12, value13, value14, -result5, -result6, -result7, -(value13 * result7 - value14 * result6), -(value14 * result5 - value12 * result7), -(value12 * result6 - value13 * result5));
+    basisQuaternion(out, lowerOffset, xAxisX, xAxisY, xAxisZ, -lowerX, -lowerY, -lowerZ, -(xAxisY * lowerZ - xAxisZ * lowerY), -(xAxisZ * lowerX - xAxisX * lowerZ), -(xAxisX * lowerY - xAxisY * lowerX));
   }
-  hip(value4) {
-    const value5 = this.d;
-    this.joint(thighBones[value4], hipsBone, (value4 ? -1 : 1) * value5.hipHalf, -value5.hipDrop, 0);
+  hip(side) {
+    const value4 = this.d;
+    this.joint(thighBones[side], hipsBone, (side ? -1 : 1) * value4.hipHalf, -value4.hipDrop, 0);
   }
-  legPose(first, second) {
-    const value4 = first ? -1 : 1;
-    const legChannelOffset = legChannelOffsets[first];
-    const thighBone = thighBones[first];
+  legPose(side, pose) {
+    const sign = side ? -1 : 1;
+    const channel = legChannelOffsets[side];
+    const thigh = thighBones[side];
     const {
-      G: value5,
-      P: value6,
-      d: value7,
-      t: value8,
-      v: value9
+      G: value4,
+      P: value5,
+      d: value6,
+      t: value7,
+      v: value8
     } = this;
-    const point = this.foot[first];
-    this.hip(first);
-    copyQuaternion(value8, 0, value5, 0);
-    appendRotation(value8, 0, -second[legChannelOffset + thighPitch] * toRadians, 0, value4 * second[legChannelOffset + thighSpread] * toRadians);
-    rotateLocalY(value8, 0, value4 * second[legChannelOffset + thighTwist] * toRadians);
-    rotateVector(value9, 0, value8, 0, 0, -value7.thigh, 0);
-    rotateVector(value9, 3, value8, 0, 0, 0, 1);
-    point.px = value9[3];
-    point.py = value9[4];
-    point.pz = value9[5];
-    point.x = value6[thighBone * 3] + value9[0];
-    point.y = value6[thighBone * 3 + 1] + value9[1];
-    point.z = value6[thighBone * 3 + 2] + value9[2];
-    rotateLocalX(value8, 0, second[legChannelOffset + kneeBend] * toRadians);
-    rotateVector(value9, 0, value8, 0, 0, -value7.shin, 0);
-    point.x += value9[0];
-    point.y += value9[1];
-    point.z += value9[2];
-    rotateLocalX(value8, 0, second[legChannelOffset + anklePitch] * toRadians);
-    rotateLocalZ(value8, 0, value4 * second[legChannelOffset + ankleRoll] * toRadians);
-    copyQuaternion(point.q, 0, value8, 0);
+    const foot = this.foot[side];
+    this.hip(side);
+    copyQuaternion(value7, 0, value4, 0);
+    appendRotation(value7, 0, -pose[channel + thighPitch] * toRadians, 0, sign * pose[channel + thighSpread] * toRadians);
+    rotateLocalY(value7, 0, sign * pose[channel + thighTwist] * toRadians);
+    rotateVector(value8, 0, value7, 0, 0, -value6.thigh, 0);
+    rotateVector(value8, 3, value7, 0, 0, 0, 1);
+    foot.px = value8[3];
+    foot.py = value8[4];
+    foot.pz = value8[5];
+    foot.x = value5[thigh * 3] + value8[0];
+    foot.y = value5[thigh * 3 + 1] + value8[1];
+    foot.z = value5[thigh * 3 + 2] + value8[2];
+    rotateLocalX(value7, 0, pose[channel + kneeBend] * toRadians);
+    rotateVector(value8, 0, value7, 0, 0, -value6.shin, 0);
+    foot.x += value8[0];
+    foot.y += value8[1];
+    foot.z += value8[2];
+    rotateLocalX(value7, 0, pose[channel + anklePitch] * toRadians);
+    rotateLocalZ(value7, 0, sign * pose[channel + ankleRoll] * toRadians);
+    copyQuaternion(foot.q, 0, value7, 0);
   }
   led = new Float64Array(12);
   ledAt = [-1, -1];
   pictures = 0;
-  passes(first, second) {
+  passes(side, constraintWeight) {
     const {
       G: value4,
       P: value5,
       d: value6,
       v: value7,
-      led
+      led: history
     } = this;
-    const point = this.foot[first];
-    const value8 = thighBones[first] * 3;
-    const value9 = first * 6;
-    const value10 = point.x - value5[value8];
-    const value11 = point.y - value5[value8 + 1];
-    const value12 = point.z - value5[value8 + 2];
-    const value13 = Math.sqrt(value10 * value10 + value11 * value11 + value12 * value12) || 1e-6;
-    const value14 = legSnapScale * Math.sqrt(value6.thigh * value6.thigh + value6.shin * value6.shin - value6.thigh * value6.shin * kneeFlexionLimit);
-    inverseRotateVector(value7, 0, value4, hipsBone * 4, value10 / value13, value11 / value13, value12 / value13);
-    if (this.ledAt[first] !== this.pictures) {
-      led.copyWithin(value9 + 3, value9, value9 + 3);
-      if (this.ledAt[first] < 0 || this.dt < 0) {
-        led.set([value7[0], value7[1], value7[2]], value9 + 3);
+    const foot = this.foot[side];
+    const hip = thighBones[side] * 3;
+    const value8 = side * 6;
+    const value9 = foot.x - value5[hip];
+    const value10 = foot.y - value5[hip + 1];
+    const value11 = foot.z - value5[hip + 2];
+    const distance = Math.sqrt(value9 * value9 + value10 * value10 + value11 * value11) || 1e-6;
+    const minReach = legSnapScale * Math.sqrt(value6.thigh * value6.thigh + value6.shin * value6.shin - value6.thigh * value6.shin * kneeFlexionLimit);
+    inverseRotateVector(value7, 0, value4, hipsBone * 4, value9 / distance, value10 / distance, value11 / distance);
+    if (this.ledAt[side] !== this.pictures) {
+      history.copyWithin(value8 + 3, value8, value8 + 3);
+      if (this.ledAt[side] < 0 || this.dt < 0) {
+        history.set([value7[0], value7[1], value7[2]], value8 + 3);
       }
-      this.ledAt[first] = this.pictures;
+      this.ledAt[side] = this.pictures;
     }
-    if (this.dt > 1e-4 && second > 0 && value13 < value14 * 2) {
-      const value15 = value9 + 3;
-      const value16 = motionClamp(value7[0] * led[value15] + value7[1] * led[value15 + 1] + value7[2] * led[value15 + 2], -1, 1);
-      const value17 = Math.acos(value16);
-      const ratio = kneeBlendRate * this.dt / (1.001 - motionSmoothstep(value14, value14 * 2, value13));
-      if (value17 > ratio) {
-        const value18 = motionSmoothstep(-.8, -1, value16) * .5;
-        value7[1] -= .4 * value18;
-        value7[2] -= .9 * value18;
-        const value19 = value7[0] * led[value15] + value7[1] * led[value15 + 1] + value7[2] * led[value15 + 2];
-        const value20 = value7[0] - value19 * led[value15];
-        const value21 = value7[1] - value19 * led[value15 + 1];
-        const value22 = value7[2] - value19 * led[value15 + 2];
-        const ratio2 = Math.sin(ratio) / (Math.sqrt(value20 * value20 + value21 * value21 + value22 * value22) || 1);
+    if (this.dt > 1e-4 && constraintWeight > 0 && distance < minReach * 2) {
+      const value12 = value8 + 3;
+      const value13 = motionClamp(value7[0] * history[value12] + value7[1] * history[value12 + 1] + value7[2] * history[value12 + 2], -1, 1);
+      const value14 = Math.acos(value13);
+      const ratio = kneeBlendRate * this.dt / (1.001 - motionSmoothstep(minReach, minReach * 2, distance));
+      if (value14 > ratio) {
+        const value15 = motionSmoothstep(-.8, -1, value13) * .5;
+        value7[1] -= .4 * value15;
+        value7[2] -= .9 * value15;
+        const value16 = value7[0] * history[value12] + value7[1] * history[value12 + 1] + value7[2] * history[value12 + 2];
+        const value17 = value7[0] - value16 * history[value12];
+        const value18 = value7[1] - value16 * history[value12 + 1];
+        const value19 = value7[2] - value16 * history[value12 + 2];
+        const ratio2 = Math.sin(ratio) / (Math.sqrt(value17 * value17 + value18 * value18 + value19 * value19) || 1);
         const cosine = Math.cos(ratio);
-        const value23 = Math.max(value13, value14) * second + value13 * (1 - second);
-        value7[0] = led[value15] * cosine + value20 * ratio2;
-        value7[1] = led[value15 + 1] * cosine + value21 * ratio2;
-        value7[2] = led[value15 + 2] * cosine + value22 * ratio2;
-        led[value9] = value7[0];
-        led[value9 + 1] = value7[1];
-        led[value9 + 2] = value7[2];
-        rotateVector(value7, 0, value4, hipsBone * 4, value7[0] * value23, value7[1] * value23, value7[2] * value23);
-        point.x = value5[value8] + value7[0];
-        point.y = value5[value8 + 1] + value7[1];
-        point.z = value5[value8 + 2] + value7[2];
+        const value20 = Math.max(distance, minReach) * constraintWeight + distance * (1 - constraintWeight);
+        value7[0] = history[value12] * cosine + value17 * ratio2;
+        value7[1] = history[value12 + 1] * cosine + value18 * ratio2;
+        value7[2] = history[value12 + 2] * cosine + value19 * ratio2;
+        history[value8] = value7[0];
+        history[value8 + 1] = value7[1];
+        history[value8 + 2] = value7[2];
+        rotateVector(value7, 0, value4, hipsBone * 4, value7[0] * value20, value7[1] * value20, value7[2] * value20);
+        foot.x = value5[hip] + value7[0];
+        foot.y = value5[hip + 1] + value7[1];
+        foot.z = value5[hip + 2] + value7[2];
         return;
       }
     }
-    led[value9] = value7[0];
-    led[value9 + 1] = value7[1];
-    led[value9 + 2] = value7[2];
+    history[value8] = value7[0];
+    history[value8 + 1] = value7[1];
+    history[value8 + 2] = value7[2];
   }
-  legSolve(first, second) {
-    const thighBone = thighBones[first];
+  legSolve(side, constraintWeight) {
+    const thigh = thighBones[side];
     const {
       G: value4,
-      P: value5,
-      d: value6,
-      t: value7
+      P: positions2,
+      d: dims,
+      t: value5
     } = this;
-    const point = this.foot[first];
-    this.hip(first);
-    this.passes(first, second);
-    const value8 = point.x - value5[thighBone * 3];
-    const value9 = point.z - value5[thighBone * 3 + 2];
-    let result2 = point.y - value5[thighBone * 3 + 1];
-    if (second > 0 && result2 < 0) {
-      const value10 = 1.2 * Math.sqrt(value6.thigh * value6.thigh + value6.shin * value6.shin - value6.thigh * value6.shin * kneeFlexionLimit);
-      const magnitude = Math.sqrt(Math.max(0, value10 * value10 - value8 * value8 - value9 * value9));
-      const value11 = motionSmoothstep(.45, .7, (value5[thighBone * 3 + 1] - this.floor) / value6.hipsY);
-      if (magnitude > 0 && value11 > 0) {
-        result2 -= (smoothMax(-result2, magnitude, .3 * value10) + result2) * value11;
-        point.y = value5[thighBone * 3 + 1] + result2;
+    const foot = this.foot[side];
+    this.hip(side);
+    this.passes(side, constraintWeight);
+    const dx = foot.x - positions2[thigh * 3];
+    const dz = foot.z - positions2[thigh * 3 + 2];
+    let dy = foot.y - positions2[thigh * 3 + 1];
+    if (constraintWeight > 0 && dy < 0) {
+      const value6 = 1.2 * Math.sqrt(dims.thigh * dims.thigh + dims.shin * dims.shin - dims.thigh * dims.shin * kneeFlexionLimit);
+      const magnitude = Math.sqrt(Math.max(0, value6 * value6 - dx * dx - dz * dz));
+      const value7 = motionSmoothstep(.45, .7, (positions2[thigh * 3 + 1] - this.floor) / dims.hipsY);
+      if (magnitude > 0 && value7 > 0) {
+        dy -= (smoothMax(-dy, magnitude, .3 * value6) + dy) * value7;
+        foot.y = positions2[thigh * 3 + 1] + dy;
       }
     }
-    this.pole[0] = point.px;
-    this.pole[1] = point.py;
-    this.pole[2] = point.pz;
-    this.hinge(2 + first, hipsBone, value8, result2, value9);
-    solveTwoBone(value5[thighBone * 3], value5[thighBone * 3 + 1], value5[thighBone * 3 + 2], point.x, point.y, point.z, value6.thigh, value6.shin, this.pole[0], this.pole[1], this.pole[2], .975);
+    this.pole[0] = foot.px;
+    this.pole[1] = foot.py;
+    this.pole[2] = foot.pz;
+    this.hinge(2 + side, hipsBone, dx, dy, dz);
+    solveTwoBone(positions2[thigh * 3], positions2[thigh * 3 + 1], positions2[thigh * 3 + 2], foot.x, foot.y, foot.z, dims.thigh, dims.shin, this.pole[0], this.pole[1], this.pole[2], .975);
     if (liftElbowAbove(this.floor + this.shinR * .9)) {
-      this.leant(2 + first, hipsBone);
+      this.leant(2 + side, hipsBone);
     }
-    this.bend(thighBone, thighBone + 1, -1);
-    const value12 = (thighBone + 2) * 3;
-    if (!this.tame(thighBone, 2 + first, value6.thigh, value6.shin, second <= 0)) {
-      value5[value12] = twoBoneSolution.wx;
-      value5[value12 + 1] = twoBoneSolution.wy;
-      value5[value12 + 2] = twoBoneSolution.wz;
+    this.bend(thigh, thigh + 1, -1);
+    const ankleOffset = (thigh + 2) * 3;
+    if (!this.tame(thigh, 2 + side, dims.thigh, dims.shin, constraintWeight <= 0)) {
+      positions2[ankleOffset] = twoBoneSolution.wx;
+      positions2[ankleOffset + 1] = twoBoneSolution.wy;
+      positions2[ankleOffset + 2] = twoBoneSolution.wz;
     }
-    this.shoe(first, second);
+    this.shoe(side, constraintWeight);
   }
-  shoe(first, second) {
-    const thighBone = thighBones[first];
+  shoe(side, constraintWeight) {
+    const thigh = thighBones[side];
     const {
       G: value4,
       d: value5,
       t: value6
     } = this;
-    const value7 = this.foot[first];
-    copyQuaternion(value4, (thighBone + 2) * 4, value7.q, 0);
-    if (second > 0) {
-      relativeQuaternion(value6, 0, value4, (thighBone + 1) * 4, value7.q, 0);
-      const value8 = 2 * Math.acos(Math.min(1, Math.abs(value6[3])));
-      if (value8 > twistLimit) {
-        const value9 = motionLerp(1, Math.sin(twistLimit * .5) / Math.sin(value8 * .5), second);
-        const value10 = value6[3] < 0 ? -1 : 1;
-        writeQuaternion(value6, 0, value6[0] * value9 * value10, value6[1] * value9 * value10, value6[2] * value9 * value10, motionLerp(Math.abs(value6[3]), Math.cos(twistLimit * .5), second));
+    const foot = this.foot[side];
+    copyQuaternion(value4, (thigh + 2) * 4, foot.q, 0);
+    if (constraintWeight > 0) {
+      relativeQuaternion(value6, 0, value4, (thigh + 1) * 4, foot.q, 0);
+      const value7 = 2 * Math.acos(Math.min(1, Math.abs(value6[3])));
+      if (value7 > twistLimit) {
+        const value8 = motionLerp(1, Math.sin(twistLimit * .5) / Math.sin(value7 * .5), constraintWeight);
+        const value9 = value6[3] < 0 ? -1 : 1;
+        writeQuaternion(value6, 0, value6[0] * value8 * value9, value6[1] * value8 * value9, value6[2] * value8 * value9, motionLerp(Math.abs(value6[3]), Math.cos(twistLimit * .5), constraintWeight));
         normalizeQuaternion(value6, 0);
-        multiplyQuaternion(value4, (thighBone + 2) * 4, value4, (thighBone + 1) * 4, value6, 0);
-        copyQuaternion(value7.q, 0, value4, (thighBone + 2) * 4);
+        multiplyQuaternion(value4, (thigh + 2) * 4, value4, (thigh + 1) * 4, value6, 0);
+        copyQuaternion(foot.q, 0, value4, (thigh + 2) * 4);
       }
     }
-    this.joint(thighBone + 3, thighBone + 2, 0, -value5.toeDrop, value5.toeFwd);
-    copyQuaternion(value4, (thighBone + 3) * 4, value7.q, 0);
-    rotateLocalX(value4, (thighBone + 3) * 4, -this.toe[first]);
+    this.joint(thigh + 3, thigh + 2, 0, -value5.toeDrop, value5.toeFwd);
+    copyQuaternion(value4, (thigh + 3) * 4, foot.q, 0);
+    rotateLocalX(value4, (thigh + 3) * 4, -this.toe[side]);
   }
   pair = new Float64Array(6);
-  hinged(value4, value5, value6, value7, value8, value9, value10) {
-    const value11 = value7 * value4[0] + value8 * value4[1] + value9 * value4[2];
-    const value12 = value4[0] * value4[3] + value4[1] * value4[4] + value4[2] * value4[5];
-    let result2 = value7 + value10 * (value4[3] - value12 * value4[0]) - (1 - value10) * value11 * value4[0];
-    let result3 = value8 + value10 * (value4[4] - value12 * value4[1]) - (1 - value10) * value11 * value4[1];
-    let result4 = value9 + value10 * (value4[5] - value12 * value4[2]) - (1 - value10) * value11 * value4[2];
+  hinged(directions, minRad, maxRad, hintX, hintY, hintZ, lowerBoneWeight) {
+    const hintDot = hintX * directions[0] + hintY * directions[1] + hintZ * directions[2];
+    const axial = directions[0] * directions[3] + directions[1] * directions[4] + directions[2] * directions[5];
+    let result2 = hintX + lowerBoneWeight * (directions[3] - axial * directions[0]) - (1 - lowerBoneWeight) * hintDot * directions[0];
+    let result3 = hintY + lowerBoneWeight * (directions[4] - axial * directions[1]) - (1 - lowerBoneWeight) * hintDot * directions[1];
+    let result4 = hintZ + lowerBoneWeight * (directions[5] - axial * directions[2]) - (1 - lowerBoneWeight) * hintDot * directions[2];
     let ratio = 1 / (Math.sqrt(result2 * result2 + result3 * result3 + result4 * result4) || 1);
     result2 *= ratio;
     result3 *= ratio;
     result4 *= ratio;
-    const value13 = result2 * value4[3] + result3 * value4[4] + result4 * value4[5];
-    const magnitude = Math.sqrt(value12 * value12 + value13 * value13);
-    const value14 = value13 < 0 && value12 < 0 ? Math.PI : Math.atan2(value13, value12);
-    const value15 = -smoothMax(-smoothMax(value14, value5, .08), -value6, .12);
-    const value16 = magnitude * Math.cos(value15) - value12;
-    const value17 = magnitude * Math.sin(value15) - value13;
+    const lateral = result2 * directions[3] + result3 * directions[4] + result4 * directions[5];
+    const projectedLength = Math.sqrt(axial * axial + lateral * lateral);
+    const angle = lateral < 0 && axial < 0 ? Math.PI : Math.atan2(lateral, axial);
+    const clamped = -smoothMax(-smoothMax(angle, minRad, .08), -maxRad, .12);
+    const axialDelta = projectedLength * Math.cos(clamped) - axial;
+    const lateralDelta = projectedLength * Math.sin(clamped) - lateral;
     for (let index16 = 0; index16 < 3; index16++) {
-      value4[3 + index16] += value4[index16] * value16 + (index16 === 0 ? result2 : index16 === 1 ? result3 : result4) * value17;
+      directions[3 + index16] += directions[index16] * axialDelta + (index16 === 0 ? result2 : index16 === 1 ? result3 : result4) * lateralDelta;
     }
-    ratio = 1 / (Math.sqrt(value4[3] * value4[3] + value4[4] * value4[4] + value4[5] * value4[5]) || 1);
-    value4[3] *= ratio;
-    value4[4] *= ratio;
-    value4[5] *= ratio;
+    ratio = 1 / (Math.sqrt(directions[3] * directions[3] + directions[4] * directions[4] + directions[5] * directions[5]) || 1);
+    directions[3] *= ratio;
+    directions[4] *= ratio;
+    directions[5] *= ratio;
   }
   heavy = new Float64Array(48);
   face = 0;
   known = [0, 0];
   swings = [false, false];
-  swung(value4, value5, value6, value7, value8, value9) {
+  swung(side, inSwing, verticalWeight, constraintWeight, dt, trail) {
     const {
-      P: value10,
-      d: value11,
-      heavy,
-      was,
-      G: value12
+      P: value4,
+      d: value5,
+      heavy: springs,
+      was: prevPole,
+      G: value6
     } = this;
-    const point = this.foot[value4];
-    const thighBone = thighBones[value4];
-    const value13 = thighBone * 3;
-    const value14 = value4 * 24;
+    const foot = this.foot[side];
+    const thigh = thighBones[side];
+    const value7 = thigh * 3;
+    const value8 = side * 24;
     const sine = Math.sin(this.face);
     const cosine = Math.cos(this.face);
-    const ratio = 1 / value11.thigh;
-    const ratio2 = 1 / value11.shin;
-    let result2 = (value10[value13 + 3] - value10[value13]) * ratio;
-    let result3 = (value10[value13 + 4] - value10[value13 + 1]) * ratio;
-    let result4 = (value10[value13 + 5] - value10[value13 + 2]) * ratio;
-    let result5 = (value10[value13 + 6] - value10[value13 + 3]) * ratio2;
-    let result6 = (value10[value13 + 8] - value10[value13 + 5]) * ratio2;
-    let result7 = (value10[value13 + 7] - value10[value13 + 4]) * ratio2;
+    const ratio = 1 / value5.thigh;
+    const ratio2 = 1 / value5.shin;
+    let result2 = (value4[value7 + 3] - value4[value7]) * ratio;
+    let result3 = (value4[value7 + 4] - value4[value7 + 1]) * ratio;
+    let result4 = (value4[value7 + 5] - value4[value7 + 2]) * ratio;
+    let result5 = (value4[value7 + 6] - value4[value7 + 3]) * ratio2;
+    let result6 = (value4[value7 + 8] - value4[value7 + 5]) * ratio2;
+    let result7 = (value4[value7 + 7] - value4[value7 + 4]) * ratio2;
     let result8 = result2 * cosine + result4 * sine;
     let result9 = result4 * cosine - result2 * sine;
     let result10 = result5 * cosine + result6 * sine;
     let result11 = result6 * cosine - result5 * sine;
     if (this.dt < 0) {
-      this.known[value4] = 0;
+      this.known[side] = 0;
     }
-    if (value8 < 1e-4) {
-      if (this.known[value4] < 2 || value5 <= 0) {
+    if (dt < 1e-4) {
+      if (this.known[side] < 2 || inSwing <= 0) {
         return;
       }
-    } else if (this.known[value4] < 2 || value5 <= 0) {
-      const value15 = this.known[value4] ? 1 / value8 : 0;
-      heavy[value14 + 3] = (result8 - heavy[value14]) * value15;
-      heavy[value14 + 4] = (result3 - heavy[value14 + 1]) * value15;
-      heavy[value14 + 5] = (result9 - heavy[value14 + 2]) * value15;
-      heavy[value14 + 15] = (result10 - heavy[value14 + 12]) * value15;
-      heavy[value14 + 16] = (result7 - heavy[value14 + 13]) * value15;
-      heavy[value14 + 17] = (result11 - heavy[value14 + 14]) * value15;
-      heavy[value14] = result8;
-      heavy[value14 + 1] = result3;
-      heavy[value14 + 2] = result9;
-      heavy[value14 + 12] = result10;
-      heavy[value14 + 13] = result7;
-      heavy[value14 + 14] = result11;
-      heavy.fill(0, value14 + 6, value14 + 12);
-      heavy.fill(0, value14 + 18, value14 + 24);
-      this.swings[value4] = false;
-      this.kept.copyWithin(32 + value4 * 8, 16 + value4 * 8, 24 + value4 * 8);
-      this.known[value4] = Math.min(2, this.known[value4] + 1);
-      value9[value4 * 2] = value9[value4 * 2 + 1] = 0;
+    } else if (this.known[side] < 2 || inSwing <= 0) {
+      const value9 = this.known[side] ? 1 / dt : 0;
+      springs[value8 + 3] = (result8 - springs[value8]) * value9;
+      springs[value8 + 4] = (result3 - springs[value8 + 1]) * value9;
+      springs[value8 + 5] = (result9 - springs[value8 + 2]) * value9;
+      springs[value8 + 15] = (result10 - springs[value8 + 12]) * value9;
+      springs[value8 + 16] = (result7 - springs[value8 + 13]) * value9;
+      springs[value8 + 17] = (result11 - springs[value8 + 14]) * value9;
+      springs[value8] = result8;
+      springs[value8 + 1] = result3;
+      springs[value8 + 2] = result9;
+      springs[value8 + 12] = result10;
+      springs[value8 + 13] = result7;
+      springs[value8 + 14] = result11;
+      springs.fill(0, value8 + 6, value8 + 12);
+      springs.fill(0, value8 + 18, value8 + 24);
+      this.swings[side] = false;
+      this.kept.copyWithin(32 + side * 8, 16 + side * 8, 24 + side * 8);
+      this.known[side] = Math.min(2, this.known[side] + 1);
+      trail[side * 2] = trail[side * 2 + 1] = 0;
       return;
     } else {
-      if (!this.swings[value4]) {
-        for (let index16 = value14 + 3; index16 < value14 + 18; index16 += 12) {
-          const magnitude = Math.sqrt(heavy[index16] * heavy[index16] + heavy[index16 + 1] * heavy[index16 + 1] + heavy[index16 + 2] * heavy[index16 + 2]);
-          const value16 = magnitude > velocityLimit ? velocityLimit / magnitude : 1;
-          heavy[index16] *= value16;
-          heavy[index16 + 1] *= value16;
-          heavy[index16 + 2] *= value16;
+      if (!this.swings[side]) {
+        for (let index16 = value8 + 3; index16 < value8 + 18; index16 += 12) {
+          const magnitude = Math.sqrt(springs[index16] * springs[index16] + springs[index16 + 1] * springs[index16 + 1] + springs[index16 + 2] * springs[index16 + 2]);
+          const value10 = magnitude > velocityLimit ? velocityLimit / magnitude : 1;
+          springs[index16] *= value10;
+          springs[index16 + 1] *= value10;
+          springs[index16 + 2] *= value10;
         }
-        this.swings[value4] = true;
+        this.swings[side] = true;
       }
-      const value17 = 1 + massStiffnessBoost * (1 - value6);
-      smoothPoseVector(heavy, value14, result8, result3, result9, massSpring[0] * value17, massSpring[1] * value17, value8);
-      smoothPoseVector(heavy, value14 + 12, result10, result7, result11, massSpring[2] * value17, massSpring[3] * value17, value8);
-      for (let index17 = value14 + 6; index17 < value14 + 24; index17 += 12) {
-        const magnitude2 = Math.sqrt(heavy[index17] * heavy[index17] + heavy[index17 + 1] * heavy[index17 + 1] + heavy[index17 + 2] * heavy[index17 + 2]);
+      const value11 = 1 + massStiffnessBoost * (1 - verticalWeight);
+      smoothPoseVector(springs, value8, result8, result3, result9, massSpring[0] * value11, massSpring[1] * value11, dt);
+      smoothPoseVector(springs, value8 + 12, result10, result7, result11, massSpring[2] * value11, massSpring[3] * value11, dt);
+      for (let index17 = value8 + 6; index17 < value8 + 24; index17 += 12) {
+        const magnitude2 = Math.sqrt(springs[index17] * springs[index17] + springs[index17 + 1] * springs[index17 + 1] + springs[index17 + 2] * springs[index17 + 2]);
         if (magnitude2 > 1) {
-          heavy[index17] /= magnitude2;
-          heavy[index17 + 1] /= magnitude2;
-          heavy[index17 + 2] /= magnitude2;
+          springs[index17] /= magnitude2;
+          springs[index17 + 1] /= magnitude2;
+          springs[index17 + 2] /= magnitude2;
         }
       }
     }
-    if (Math.abs(heavy[value14 + 6]) + Math.abs(heavy[value14 + 7]) + Math.abs(heavy[value14 + 8]) + Math.abs(heavy[value14 + 18]) + Math.abs(heavy[value14 + 19]) + Math.abs(heavy[value14 + 20]) < 1e-4) {
-      this.kept.copyWithin(32 + value4 * 8, 16 + value4 * 8, 24 + value4 * 8);
+    if (Math.abs(springs[value8 + 6]) + Math.abs(springs[value8 + 7]) + Math.abs(springs[value8 + 8]) + Math.abs(springs[value8 + 18]) + Math.abs(springs[value8 + 19]) + Math.abs(springs[value8 + 20]) < 1e-4) {
+      this.kept.copyWithin(32 + side * 8, 16 + side * 8, 24 + side * 8);
       return;
     }
-    const value18 = result2 * twoBoneSolution.dx + result3 * twoBoneSolution.dy + result4 * twoBoneSolution.dz;
-    const value19 = result2 * twoBoneSolution.ux + result3 * twoBoneSolution.uy + result4 * twoBoneSolution.uz;
-    const value20 = twoBoneSolution.dx * value19 - twoBoneSolution.ux * value18;
-    const value21 = twoBoneSolution.dy * value19 - twoBoneSolution.uy * value18;
-    const value22 = twoBoneSolution.dz * value19 - twoBoneSolution.uz * value18;
-    const value23 = vectorLength(heavy[value14 + 6], heavy[value14 + 7], heavy[value14 + 8]);
-    const value24 = vectorLength(heavy[value14 + 18], heavy[value14 + 19], heavy[value14 + 20]);
-    result8 += heavy[value14 + 6] * value23;
-    result3 += heavy[value14 + 7] * value23;
-    result9 += heavy[value14 + 8] * value23;
-    result10 += heavy[value14 + 18] * value24;
-    result7 += heavy[value14 + 19] * value24;
-    result11 += heavy[value14 + 20] * value24;
+    const value12 = result2 * twoBoneSolution.dx + result3 * twoBoneSolution.dy + result4 * twoBoneSolution.dz;
+    const value13 = result2 * twoBoneSolution.ux + result3 * twoBoneSolution.uy + result4 * twoBoneSolution.uz;
+    const value14 = twoBoneSolution.dx * value13 - twoBoneSolution.ux * value12;
+    const value15 = twoBoneSolution.dy * value13 - twoBoneSolution.uy * value12;
+    const value16 = twoBoneSolution.dz * value13 - twoBoneSolution.uz * value12;
+    const value17 = vectorLength(springs[value8 + 6], springs[value8 + 7], springs[value8 + 8]);
+    const value18 = vectorLength(springs[value8 + 18], springs[value8 + 19], springs[value8 + 20]);
+    result8 += springs[value8 + 6] * value17;
+    result3 += springs[value8 + 7] * value17;
+    result9 += springs[value8 + 8] * value17;
+    result10 += springs[value8 + 18] * value18;
+    result7 += springs[value8 + 19] * value18;
+    result11 += springs[value8 + 20] * value18;
     let ratio3 = 1 / Math.sqrt(result8 * result8 + result3 * result3 + result9 * result9);
     result2 = (result8 * cosine - result9 * sine) * ratio3;
     result3 *= ratio3;
@@ -2250,23 +2265,23 @@ class PoseSolver {
     pair[3] = result5;
     pair[4] = result7;
     pair[5] = result6;
-    this.hinged(pair, .32, 2.55, value20, value21, value22, 0);
+    this.hinged(pair, .32, 2.55, value14, value15, value16, 0);
     result5 = pair[3];
     result7 = pair[4];
     result6 = pair[5];
-    twoBoneSolution.ex = value10[value13] + result2 * value11.thigh;
-    twoBoneSolution.ey = value10[value13 + 1] + result3 * value11.thigh;
-    twoBoneSolution.ez = value10[value13 + 2] + result4 * value11.thigh;
-    twoBoneSolution.wx = twoBoneSolution.ex + result5 * value11.shin;
-    twoBoneSolution.wy = twoBoneSolution.ey + result7 * value11.shin;
-    twoBoneSolution.wz = twoBoneSolution.ez + result6 * value11.shin;
-    const value25 = twoBoneSolution.wx - point.x;
-    const value26 = twoBoneSolution.wz - point.z;
-    value9[value4 * 2] = value25 * cosine + value26 * sine;
-    value9[value4 * 2 + 1] = value26 * cosine - value25 * sine;
-    let result12 = result2 * value11.thigh + result5 * value11.shin;
-    let result13 = result3 * value11.thigh + result7 * value11.shin;
-    let result14 = result4 * value11.thigh + result6 * value11.shin;
+    twoBoneSolution.ex = value4[value7] + result2 * value5.thigh;
+    twoBoneSolution.ey = value4[value7 + 1] + result3 * value5.thigh;
+    twoBoneSolution.ez = value4[value7 + 2] + result4 * value5.thigh;
+    twoBoneSolution.wx = twoBoneSolution.ex + result5 * value5.shin;
+    twoBoneSolution.wy = twoBoneSolution.ey + result7 * value5.shin;
+    twoBoneSolution.wz = twoBoneSolution.ez + result6 * value5.shin;
+    const value19 = twoBoneSolution.wx - foot.x;
+    const value20 = twoBoneSolution.wz - foot.z;
+    trail[side * 2] = value19 * cosine + value20 * sine;
+    trail[side * 2 + 1] = value20 * cosine - value19 * sine;
+    let result12 = result2 * value5.thigh + result5 * value5.shin;
+    let result13 = result3 * value5.thigh + result7 * value5.shin;
+    let result14 = result4 * value5.thigh + result6 * value5.shin;
     ratio3 = 1 / Math.sqrt(result12 * result12 + result13 * result13 + result14 * result14);
     result12 *= ratio3;
     result13 *= ratio3;
@@ -2274,248 +2289,248 @@ class PoseSolver {
     let result15 = result2 - result5;
     let result16 = result3 - result7;
     let result17 = result4 - result6;
-    const value27 = result15 * result12 + result16 * result13 + result17 * result14;
-    result15 -= value27 * result12;
-    result16 -= value27 * result13;
-    result17 -= value27 * result14;
+    const value21 = result15 * result12 + result16 * result13 + result17 * result14;
+    result15 -= value21 * result12;
+    result16 -= value21 * result13;
+    result17 -= value21 * result14;
     ratio3 = 1 / (Math.sqrt(result15 * result15 + result16 * result16 + result17 * result17) || 1);
     twoBoneSolution.ux = result15 * ratio3;
     twoBoneSolution.uy = result16 * ratio3;
     twoBoneSolution.uz = result17 * ratio3;
-    if (value6 < 1) {
-      solveTwoBone(value10[value13], value10[value13 + 1], value10[value13 + 2], twoBoneSolution.wx, motionLerp(point.y, twoBoneSolution.wy, value6), twoBoneSolution.wz, value11.thigh, value11.shin, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz, .975);
+    if (verticalWeight < 1) {
+      solveTwoBone(value4[value7], value4[value7 + 1], value4[value7 + 2], twoBoneSolution.wx, motionLerp(foot.y, twoBoneSolution.wy, verticalWeight), twoBoneSolution.wz, value5.thigh, value5.shin, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz, .975);
     }
-    inverseRotateVector(was, (2 + value4) * 3, value12, hipsBone * 4, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz);
-    this.bend(thighBone, thighBone + 1, -1);
-    if (!this.tame(thighBone, 4 + value4, value11.thigh, value11.shin, false)) {
-      value10[value13 + 6] = twoBoneSolution.wx;
-      value10[value13 + 7] = twoBoneSolution.wy;
-      value10[value13 + 8] = twoBoneSolution.wz;
+    inverseRotateVector(prevPole, (2 + side) * 3, value6, hipsBone * 4, twoBoneSolution.ux, twoBoneSolution.uy, twoBoneSolution.uz);
+    this.bend(thigh, thigh + 1, -1);
+    if (!this.tame(thigh, 4 + side, value5.thigh, value5.shin, false)) {
+      value4[value7 + 6] = twoBoneSolution.wx;
+      value4[value7 + 7] = twoBoneSolution.wy;
+      value4[value7 + 8] = twoBoneSolution.wz;
     }
-    point.x = value10[value13 + 6];
-    point.y = value10[value13 + 7];
-    point.z = value10[value13 + 8];
-    point.px = twoBoneSolution.ux;
-    point.py = twoBoneSolution.uy;
-    point.pz = twoBoneSolution.uz;
+    foot.x = value4[value7 + 6];
+    foot.y = value4[value7 + 7];
+    foot.z = value4[value7 + 8];
+    foot.px = twoBoneSolution.ux;
+    foot.py = twoBoneSolution.uy;
+    foot.pz = twoBoneSolution.uz;
     for (let index18 = 0; index18 < 2; index18++) {
-      copyQuaternion(this.kept, ((2 + value4) * 2 + index18) * 4, this.kept, ((4 + value4) * 2 + index18) * 4);
+      copyQuaternion(this.kept, ((2 + side) * 2 + index18) * 4, this.kept, ((4 + side) * 2 + index18) * 4);
     }
-    this.shoe(value4, value7);
+    this.shoe(side, constraintWeight);
   }
-  footOn(value4, value5, value6, value7, value8, value9, value10, point, value11) {
-    const value12 = this.d;
-    const value13 = this.t;
-    let result2;
-    let result3;
-    const sine = Math.sin(value9);
-    const cosine = Math.cos(value9);
-    if (value9 >= 0) {
-      result2 = value12.ankleH - value12.toeDrop + value12.toeDrop * cosine + value12.toeFwd * sine;
-      result3 = value12.toeFwd + value12.toeDrop * sine - value12.toeFwd * cosine;
+  footOn(side, groundX, groundY, groundZ, yawRad, pitchRad, rollRad, foot, weight) {
+    const value4 = this.d;
+    const value5 = this.t;
+    let lift;
+    let advance;
+    const sine = Math.sin(pitchRad);
+    const cosine = Math.cos(pitchRad);
+    if (pitchRad >= 0) {
+      lift = value4.ankleH - value4.toeDrop + value4.toeDrop * cosine + value4.toeFwd * sine;
+      advance = value4.toeFwd + value4.toeDrop * sine - value4.toeFwd * cosine;
     } else {
-      result2 = value12.ankleH * cosine - this.heelBack * sine;
-      result3 = -this.heelBack + value12.ankleH * sine + this.heelBack * cosine;
+      lift = value4.ankleH * cosine - this.heelBack * sine;
+      advance = -this.heelBack + value4.ankleH * sine + this.heelBack * cosine;
     }
-    const sine2 = Math.sin(value8);
-    const cosine2 = Math.cos(value8);
-    writeQuaternion(value13, 0, 0, 0, 0, 1);
-    rotateLocalY(value13, 0, value8);
-    rotateLocalX(value13, 0, value9);
-    rotateLocalZ(value13, 0, (value4 ? -1 : 1) * value10);
-    if (value11 >= 1) {
-      point.x = value5 + sine2 * result3;
-      point.y = value6 + result2;
-      point.z = value7 + cosine2 * result3;
-      copyQuaternion(point.q, 0, value13, 0);
+    const sine2 = Math.sin(yawRad);
+    const cosine2 = Math.cos(yawRad);
+    writeQuaternion(value5, 0, 0, 0, 0, 1);
+    rotateLocalY(value5, 0, yawRad);
+    rotateLocalX(value5, 0, pitchRad);
+    rotateLocalZ(value5, 0, (side ? -1 : 1) * rollRad);
+    if (weight >= 1) {
+      foot.x = groundX + sine2 * advance;
+      foot.y = groundY + lift;
+      foot.z = groundZ + cosine2 * advance;
+      copyQuaternion(foot.q, 0, value5, 0);
     } else {
-      point.x = motionLerp(point.x, value5 + sine2 * result3, value11);
-      point.y = motionLerp(point.y, value6 + result2, value11);
-      point.z = motionLerp(point.z, value7 + cosine2 * result3, value11);
-      blendQuaternion(point.q, 0, point.q, 0, value13, 0, value11);
+      foot.x = motionLerp(foot.x, groundX + sine2 * advance, weight);
+      foot.y = motionLerp(foot.y, groundY + lift, weight);
+      foot.z = motionLerp(foot.z, groundZ + cosine2 * advance, weight);
+      blendQuaternion(foot.q, 0, foot.q, 0, value5, 0, weight);
     }
   }
-  edge(first, point) {
+  edge(side, foot) {
     const {
       P: value4,
       d: value5,
       v: value6,
       t: value7
     } = this;
-    const value8 = thighBones[first] * 3;
-    solveTwoBone(value4[value8], value4[value8 + 1], value4[value8 + 2], point.x, point.y, point.z, value5.thigh, value5.shin, point.px, point.py, point.pz, .975);
-    inverseRotateVector(value6, 0, point.q, 0, twoBoneSolution.ex - twoBoneSolution.wx, twoBoneSolution.ey - twoBoneSolution.wy, twoBoneSolution.ez - twoBoneSolution.wz);
-    const magnitude = Math.sqrt(value6[0] * value6[0] + value6[2] * value6[2]);
-    const value9 = Math.atan2(magnitude, value6[1]) - .72;
-    if (value9 <= 0) {
+    const value8 = thighBones[side] * 3;
+    solveTwoBone(value4[value8], value4[value8 + 1], value4[value8 + 2], foot.x, foot.y, foot.z, value5.thigh, value5.shin, foot.px, foot.py, foot.pz, .975);
+    inverseRotateVector(value6, 0, foot.q, 0, twoBoneSolution.ex - twoBoneSolution.wx, twoBoneSolution.ey - twoBoneSolution.wy, twoBoneSolution.ez - twoBoneSolution.wz);
+    const horizontal = Math.sqrt(value6[0] * value6[0] + value6[2] * value6[2]);
+    const excessAngle = Math.atan2(horizontal, value6[1]) - .72;
+    if (excessAngle <= 0) {
       return false;
     }
-    const value10 = Math.min(value9 * .9, .8) * .5;
-    const ratio = Math.sin(value10) / (magnitude || 1);
-    writeQuaternion(value7, 0, value6[2] * ratio, 0, -value6[0] * ratio, Math.cos(value10));
-    const value11 = (value6[0] > 0 ? .17 : -.17) * value5.footLen;
-    const value12 = value6[2] > 0 ? value5.toeFwd : -this.heelBack;
-    rotateVector(value6, 0, point.q, 0, value11, -value5.ankleH, value12);
-    multiplyQuaternion(point.q, 0, point.q, 0, value7, 0);
-    rotateVector(value6, 3, point.q, 0, value11, -value5.ankleH, value12);
-    point.x += value6[0] - value6[3];
-    point.z += value6[2] - value6[5];
+    const halfAngle = Math.min(excessAngle * .9, .8) * .5;
+    const ratio = Math.sin(halfAngle) / (horizontal || 1);
+    writeQuaternion(value7, 0, value6[2] * ratio, 0, -value6[0] * ratio, Math.cos(halfAngle));
+    const pivotX = (value6[0] > 0 ? .17 : -.17) * value5.footLen;
+    const pivotZ = value6[2] > 0 ? value5.toeFwd : -this.heelBack;
+    rotateVector(value6, 0, foot.q, 0, pivotX, -value5.ankleH, pivotZ);
+    multiplyQuaternion(foot.q, 0, foot.q, 0, value7, 0);
+    rotateVector(value6, 3, foot.q, 0, pivotX, -value5.ankleH, pivotZ);
+    foot.x += value6[0] - value6[3];
+    foot.z += value6[2] - value6[5];
     return true;
   }
-  sole(x, y, z = false) {
+  sole(foot, floorY, checkEdges = false) {
     const value4 = this.d;
     const value5 = this.v;
-    let ratio = 1 / 0;
-    for (let index16 = z ? 0 : 1; index16 < 3; index16 += z ? 2 : 3) {
-      const value6 = z ? (index16 - 1) * value4.footLen * .17 : 0;
-      rotateVector(value5, 0, x.q, 0, value6, -value4.ankleH, -this.heelBack);
-      rotateVector(value5, 3, x.q, 0, value6, -value4.ankleH, value4.toeFwd);
-      ratio = Math.min(ratio, value5[1], value5[4]);
+    let lowestY = 1 / 0;
+    for (let index16 = checkEdges ? 0 : 1; index16 < 3; index16 += checkEdges ? 2 : 3) {
+      const value6 = checkEdges ? (index16 - 1) * value4.footLen * .17 : 0;
+      rotateVector(value5, 0, foot.q, 0, value6, -value4.ankleH, -this.heelBack);
+      rotateVector(value5, 3, foot.q, 0, value6, -value4.ankleH, value4.toeFwd);
+      lowestY = Math.min(lowestY, value5[1], value5[4]);
     }
-    return y - (x.y + ratio);
+    return floorY - (foot.y + lowestY);
   }
-  toeJoint(first, second) {
+  toeJoint(foot, floorY) {
     const value4 = this.d;
     const value5 = this.v;
-    const value6 = value4.ankleH - value4.toeDrop;
-    const value7 = value4.footLen * .25;
-    rotateVector(value5, 0, first.q, 0, 0, -value4.toeDrop, value4.toeFwd);
-    const value8 = value5[1];
-    rotateVector(value5, 0, first.q, 0, 0, 1, 0);
-    rotateVector(value5, 3, first.q, 0, 0, 0, 1);
-    const value9 = value6 * value5[1] - value7 * value5[4];
-    const value10 = value7 * value5[1] + value6 * value5[4];
-    value5[0] = first.y + value8 - second;
-    value5[1] = Math.atan2(value9, value10);
-    value5[2] = Math.sqrt(value9 * value9 + value10 * value10) + 1e-6;
+    const height = value4.ankleH - value4.toeDrop;
+    const length = value4.footLen * .25;
+    rotateVector(value5, 0, foot.q, 0, 0, -value4.toeDrop, value4.toeFwd);
+    const jointY = value5[1];
+    rotateVector(value5, 0, foot.q, 0, 0, 1, 0);
+    rotateVector(value5, 3, foot.q, 0, 0, 0, 1);
+    const vertical = height * value5[1] - length * value5[4];
+    const forward = length * value5[1] + height * value5[4];
+    value5[0] = foot.y + jointY - floorY;
+    value5[1] = Math.atan2(vertical, forward);
+    value5[2] = Math.sqrt(vertical * vertical + forward * forward) + 1e-6;
   }
-  tiptoe(first, second) {
+  tiptoe(foot, floorY) {
     const value4 = this.v;
-    this.toeJoint(first, second);
+    this.toeJoint(foot, floorY);
     return value4[1] - Math.asin(motionUnit(value4[0] / value4[2]));
   }
-  surface(first, second) {
-    const value4 = this.foot[first];
-    const value5 = this.v;
-    const value6 = this.sole(value4, second);
-    this.toeJoint(value4, second);
-    if (value6 < .002 && value5[2] * Math.sin(value5[1] - this.toe[first]) - value5[0] < .002) {
+  surface(side, floorY) {
+    const foot = this.foot[side];
+    const value4 = this.v;
+    const penetration2 = this.sole(foot, floorY);
+    this.toeJoint(foot, floorY);
+    if (penetration2 < .002 && value4[2] * Math.sin(value4[1] - this.toe[side]) - value4[0] < .002) {
       return false;
     }
-    if (value6 > 0) {
-      value4.y += value6;
+    if (penetration2 > 0) {
+      foot.y += penetration2;
     }
-    this.toe[first] = motionClamp(this.tiptoe(value4, second), this.toe[first], 1.15);
-    this.clearToe(value4, this.toe[first], second);
+    this.toe[side] = motionClamp(this.tiptoe(foot, floorY), this.toe[side], 1.15);
+    this.clearToe(foot, this.toe[side], floorY);
     return true;
   }
-  clearToe(x, y, z) {
+  clearToe(foot, toeRad, floorY) {
     const value4 = this.v;
-    this.toeJoint(x, z);
-    const value5 = value4[0] - value4[2] * Math.sin(value4[1] - y);
-    if (value5 < 0) {
-      x.y -= value5;
+    this.toeJoint(foot, floorY);
+    const gap = value4[0] - value4[2] * Math.sin(value4[1] - toeRad);
+    if (gap < 0) {
+      foot.y -= gap;
     }
   }
-  clear(x, y, z, w) {
+  clear(points, offset, radius, includeLegs) {
     const {
-      P: value4,
-      G: value5,
-      v: value6,
-      egg
+      P: positions2,
+      G: rotations2,
+      v: vectors,
+      egg: ellipsoids
     } = this;
     for (let index16 = 0; index16 < 4; index16++) {
-      const value7 = index16 < 3 ? index16 : headBone;
-      const value8 = index16 * 5;
-      const value9 = egg[value8 + 2] + z;
-      const value10 = egg[value8 + 3] + z;
-      const value11 = egg[value8 + 4] + z;
-      const value12 = x[y] - value4[value7 * 3];
-      const value13 = x[y + 1] - value4[value7 * 3 + 1];
-      const value14 = x[y + 2] - value4[value7 * 3 + 2];
-      if (value12 * value12 + value13 * value13 + value14 * value14 > .6) {
+      const value4 = index16 < 3 ? index16 : headBone;
+      const value5 = index16 * 5;
+      const value6 = ellipsoids[value5 + 2] + radius;
+      const value7 = ellipsoids[value5 + 3] + radius;
+      const value8 = ellipsoids[value5 + 4] + radius;
+      const value9 = points[offset] - positions2[value4 * 3];
+      const value10 = points[offset + 1] - positions2[value4 * 3 + 1];
+      const value11 = points[offset + 2] - positions2[value4 * 3 + 2];
+      if (value9 * value9 + value10 * value10 + value11 * value11 > .6) {
         continue;
       }
-      inverseRotateVector(value6, 0, value5, value7 * 4, value12, value13, value14);
-      const ratio = value6[0] / value9;
-      const ratio2 = (value6[1] - egg[value8]) / value10;
-      const ratio3 = (value6[2] - egg[value8 + 1]) / value11;
+      inverseRotateVector(vectors, 0, rotations2, value4 * 4, value9, value10, value11);
+      const ratio = vectors[0] / value6;
+      const ratio2 = (vectors[1] - ellipsoids[value5]) / value7;
+      const ratio3 = (vectors[2] - ellipsoids[value5 + 1]) / value8;
       const magnitude = Math.sqrt(ratio * ratio + ratio2 * ratio2 + ratio3 * ratio3);
       if (magnitude >= 1 + collisionMargin) {
         continue;
       }
       const ratio4 = smoothMax(magnitude, 1, collisionMargin) / Math.max(magnitude, .05);
-      rotateVector(value6, 3, value5, value7 * 4, value6[0] * ratio4, egg[value8] + (value6[1] - egg[value8]) * ratio4, egg[value8 + 1] + (value6[2] - egg[value8 + 1]) * ratio4);
-      x[y] = value4[value7 * 3] + value6[3];
-      x[y + 1] = value4[value7 * 3 + 1] + value6[4];
-      x[y + 2] = value4[value7 * 3 + 2] + value6[5];
+      rotateVector(vectors, 3, rotations2, value4 * 4, vectors[0] * ratio4, ellipsoids[value5] + (vectors[1] - ellipsoids[value5]) * ratio4, ellipsoids[value5 + 1] + (vectors[2] - ellipsoids[value5 + 1]) * ratio4);
+      points[offset] = positions2[value4 * 3] + vectors[3];
+      points[offset + 1] = positions2[value4 * 3 + 1] + vectors[4];
+      points[offset + 2] = positions2[value4 * 3 + 2] + vectors[5];
     }
-    if (w) {
+    if (includeLegs) {
       for (let index17 = 0; index17 < 4; index17++) {
-        const value15 = (thighBones[index17 & 1] + (index17 >> 1)) * 3;
-        const value16 = value15 + 3;
-        const value17 = (index17 > 1 ? this.shinR : this.thighR) + z;
-        const value18 = value4[value16] - value4[value15];
-        const value19 = value4[value16 + 1] - value4[value15 + 1];
-        const value20 = value4[value16 + 2] - value4[value15 + 2];
-        const value21 = motionUnit(((x[y] - value4[value15]) * value18 + (x[y + 1] - value4[value15 + 1]) * value19 + (x[y + 2] - value4[value15 + 2]) * value20) / (value18 * value18 + value19 * value19 + value20 * value20));
-        const value22 = x[y] - value4[value15] - value18 * value21;
-        const value23 = x[y + 1] - value4[value15 + 1] - value19 * value21;
-        const value24 = x[y + 2] - value4[value15 + 2] - value20 * value21;
-        const magnitude2 = Math.sqrt(value22 * value22 + value23 * value23 + value24 * value24);
-        if (magnitude2 >= value17 + .03) {
+        const value12 = (thighBones[index17 & 1] + (index17 >> 1)) * 3;
+        const value13 = value12 + 3;
+        const value14 = (index17 > 1 ? this.shinR : this.thighR) + radius;
+        const value15 = positions2[value13] - positions2[value12];
+        const value16 = positions2[value13 + 1] - positions2[value12 + 1];
+        const value17 = positions2[value13 + 2] - positions2[value12 + 2];
+        const value18 = motionUnit(((points[offset] - positions2[value12]) * value15 + (points[offset + 1] - positions2[value12 + 1]) * value16 + (points[offset + 2] - positions2[value12 + 2]) * value17) / (value15 * value15 + value16 * value16 + value17 * value17));
+        const value19 = points[offset] - positions2[value12] - value15 * value18;
+        const value20 = points[offset + 1] - positions2[value12 + 1] - value16 * value18;
+        const value21 = points[offset + 2] - positions2[value12 + 2] - value17 * value18;
+        const magnitude2 = Math.sqrt(value19 * value19 + value20 * value20 + value21 * value21);
+        if (magnitude2 >= value14 + .03) {
           continue;
         }
-        const value25 = smoothMax(magnitude2, value17, .03);
-        const value26 = value25 / Math.max(magnitude2, .01) - 1;
-        const ratio5 = 1 / Math.sqrt(value18 * value18 + value19 * value19 + value20 * value20);
-        const value27 = value20 * ratio5;
-        const value28 = 1 - value27 * value27;
-        const ratio6 = 1 / Math.sqrt(Math.max(value28, .001));
-        const value29 = -value18 * ratio5 * value27 * ratio6;
-        const value30 = -value19 * ratio5 * value27 * ratio6;
-        const value31 = (1 - value27 * value27) * ratio6;
-        const value32 = value22 * value29 + value23 * value30 + value24 * value31;
-        const maxValue = Math.max(0, magnitude2 * magnitude2 - value32 * value32);
-        const value33 = ((value32 > -.03 ? 1 : -1) * Math.sqrt(Math.max(0, value25 * value25 - maxValue)) - value32) * value28 * value28;
-        const value34 = 1 - value28 * value28;
-        x[y] += value22 * value26 * value34 + value29 * value33;
-        x[y + 1] += value23 * value26 * value34 + value30 * value33;
-        x[y + 2] += value24 * value26 * value34 + value31 * value33;
+        const value22 = smoothMax(magnitude2, value14, .03);
+        const value23 = value22 / Math.max(magnitude2, .01) - 1;
+        const ratio5 = 1 / Math.sqrt(value15 * value15 + value16 * value16 + value17 * value17);
+        const value24 = value17 * ratio5;
+        const value25 = 1 - value24 * value24;
+        const ratio6 = 1 / Math.sqrt(Math.max(value25, .001));
+        const value26 = -value15 * ratio5 * value24 * ratio6;
+        const value27 = -value16 * ratio5 * value24 * ratio6;
+        const value28 = (1 - value24 * value24) * ratio6;
+        const value29 = value19 * value26 + value20 * value27 + value21 * value28;
+        const maxValue = Math.max(0, magnitude2 * magnitude2 - value29 * value29);
+        const value30 = ((value29 > -.03 ? 1 : -1) * Math.sqrt(Math.max(0, value22 * value22 - maxValue)) - value29) * value25 * value25;
+        const value31 = 1 - value25 * value25;
+        points[offset] += value19 * value23 * value31 + value26 * value30;
+        points[offset + 1] += value20 * value23 * value31 + value27 * value30;
+        points[offset + 2] += value21 * value23 * value31 + value28 * value30;
       }
     }
   }
-  clearHand(value4) {
-    const point = this.hand[value4];
+  clearHand(side) {
+    const hand = this.hand[side];
     const {
-      h2,
-      d: value5
+      h2: point,
+      d: value4
     } = this;
-    rotateVector(h2, 0, point.q, 0, 0, -value5.palm * .8, 0);
-    const value6 = point.x + h2[0];
-    const value7 = point.y + h2[1];
-    const value8 = point.z + h2[2];
-    h2[0] = value6;
-    h2[1] = value7;
-    h2[2] = value8;
-    this.clear(h2, 0, value5.H * .011, false);
-    point.x += h2[0] - value6;
-    point.y += h2[1] - value7;
-    point.z += h2[2] - value8;
+    rotateVector(point, 0, hand.q, 0, 0, -value4.palm * .8, 0);
+    const value5 = hand.x + point[0];
+    const value6 = hand.y + point[1];
+    const value7 = hand.z + point[2];
+    point[0] = value5;
+    point[1] = value6;
+    point[2] = value7;
+    this.clear(point, 0, value4.H * .011, false);
+    hand.x += point[0] - value5;
+    hand.y += point[1] - value6;
+    hand.z += point[2] - value7;
   }
   apply() {
     const {
       rig,
-      G: value4,
-      P: value5,
-      l: value6
+      G: rotations2,
+      P: positions2,
+      l: localQuat
     } = this;
-    const list = rig.list;
-    list[0].position.set(value5[0], value5[1], value5[2]);
-    list[0].quaternion.set(value4[0], value4[1], value4[2], value4[3]);
+    const bones = rig.list;
+    bones[0].position.set(positions2[0], positions2[1], positions2[2]);
+    bones[0].quaternion.set(rotations2[0], rotations2[1], rotations2[2], rotations2[3]);
     for (let index16 = 1; index16 < jointCount; index16++) {
-      relativeQuaternion(value6, 0, value4, boneParentIndices[index16] * 4, value4, index16 * 4);
-      list[index16].quaternion.set(value6[0], value6[1], value6[2], value6[3]);
+      relativeQuaternion(localQuat, 0, rotations2, boneParentIndices[index16] * 4, rotations2, index16 * 4);
+      bones[index16].quaternion.set(localQuat[0], localQuat[1], localQuat[2], localQuat[3]);
     }
   }
 }

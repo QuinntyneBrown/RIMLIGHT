@@ -37,8 +37,8 @@ class LoadingStore {
       ...this.s,
       ...patch
     };
-    for (const item28 of [...this.subs]) {
-      item28();
+    for (const item26 of [...this.subs]) {
+      item26();
     }
   }
 }

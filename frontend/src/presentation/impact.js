@@ -54,6 +54,7 @@ class ImpactSpring {
     }
   }
 }
+// Cap the spring step at 1/30 second and scale the camera kick so zero shake removes translation and roll while retaining 35 percent of the clamped field-of-view change.
 class ScreenImpact {
   kick = {
     x: 0,
@@ -96,18 +97,18 @@ class ScreenImpact {
       });
     }
   }
-  at(x, y, z) {
-    this.focus.set(x, y, z);
+  at(worldX, worldY, worldZ) {
+    this.focus.set(worldX, worldY, worldZ);
     return this;
   }
   shake(amount) {
     this.trauma = saturate(Math.max(this.trauma, amount) + Math.min(this.trauma, amount) * .35);
     return this;
   }
-  shove(x, y, z = 0) {
-    this.jx.hit(x);
-    this.jy.hit(y);
-    this.jr.hit(z);
+  shove(horizontalImpulse, verticalImpulse, rollImpulse = 0) {
+    this.jx.hit(horizontalImpulse);
+    this.jy.hit(verticalImpulse);
+    this.jr.hit(rollImpulse);
     return this;
   }
   lens(amount) {
@@ -210,28 +211,28 @@ class ScreenImpact {
     this.white.step(dt);
     this.lines.step(dt);
     this.grey.step(dt);
-    const minValue = Math.min(dt, 1 / 30);
-    this.jx.step(minValue);
-    this.jy.step(minValue);
-    this.jr.step(minValue);
-    this.jf.step(minValue);
+    const springStepSeconds = Math.min(dt, 1 / 30);
+    this.jx.step(springStepSeconds);
+    this.jy.step(springStepSeconds);
+    this.jr.step(springStepSeconds);
+    this.jf.step(springStepSeconds);
     this.trauma = Math.max(0, this.trauma - dt * 1.7);
     this.tension = damp(this.tension, this.wantTension, this.wantTension > this.tension ? 9 : 22, dt);
     this.wantTension = 0;
-    const point = this.kick;
-    const value4 = this.trauma * this.trauma * options2.shake;
-    const value5 = this.clock * 21;
-    point.x = clamp(this.jx.x * options2.shake, -.4, .4) + value4 * .17 * jitter(value5, 1);
-    point.y = clamp(this.jy.x * options2.shake, -.4, .4) + value4 * .14 * jitter(value5, 2);
-    point.roll = clamp(this.jr.x * options2.shake, -.08, .08) + value4 * .024 * jitter(value5 * .8, 3);
-    point.fov = clamp(this.jf.x, -.2, .2) * (.35 + .65 * options2.shake);
+    const kick = this.kick;
+    const shakeAmplitude = this.trauma * this.trauma * options2.shake;
+    const noiseTime = this.clock * 21;
+    kick.x = clamp(this.jx.x * options2.shake, -.4, .4) + shakeAmplitude * .17 * jitter(noiseTime, 1);
+    kick.y = clamp(this.jy.x * options2.shake, -.4, .4) + shakeAmplitude * .14 * jitter(noiseTime, 2);
+    kick.roll = clamp(this.jr.x * options2.shake, -.08, .08) + shakeAmplitude * .024 * jitter(noiseTime * .8, 3);
+    kick.fov = clamp(this.jf.x, -.2, .2) * (.35 + .65 * options2.shake);
     this.ndc.copy(this.focus).project(camera);
-    const matches = this.ndc.z < 1;
-    post.radialX = matches ? clamp(this.ndc.x * .5 + .5, -.2, 1.2) : .5;
-    post.radialY = matches ? clamp(this.ndc.y * .5 + .5, -.2, 1.2) : .5;
-    const value6 = .4 + .6 * options2.flash;
-    post.radial = Math.max(post.radial, saturate(this.blur.v * value6 + this.tension * .22));
-    post.aberration = Math.max(post.aberration, this.split.v * value6);
+    const isBeforeFarPlane = this.ndc.z < 1;
+    post.radialX = isBeforeFarPlane ? clamp(this.ndc.x * .5 + .5, -.2, 1.2) : .5;
+    post.radialY = isBeforeFarPlane ? clamp(this.ndc.y * .5 + .5, -.2, 1.2) : .5;
+    const flashScale = .4 + .6 * options2.flash;
+    post.radial = Math.max(post.radial, saturate(this.blur.v * flashScale + this.tension * .22));
+    post.aberration = Math.max(post.aberration, this.split.v * flashScale);
     post.flash = Math.max(post.flash, this.white.v * options2.flash);
     post.lines = Math.max(this.lines.v, this.tension * .55) * (.3 + .7 * options2.flash);
     post.saturation *= 1 - this.grey.v * .92;
@@ -267,8 +268,8 @@ class ScreenImpact {
     }
   }
   clear() {
-    for (const item28 of [this.blur, this.split, this.white, this.lines, this.grey]) {
-      item28.v = 0;
+    for (const item26 of [this.blur, this.split, this.white, this.lines, this.grey]) {
+      item26.v = 0;
     }
     this.trauma = 0;
     this.planN = 0;

@@ -1,11 +1,155 @@
-// Facial parameters and athlete overrides. See issues 074.
+// Face presets, per-athlete variations and head proportions. See issues 074.
 
-import { AppearanceRandom, proportionsHelper3, proportionsHelper32, proportionsHelper4, proportionsHelper5, proportionsHelper6, proportionsSettings4, proportionsSettings5, proportionsSettings6, proportionsSettings7, proportionsSettings8 } from './proportions.js'
+import { AppearanceRandom, clampBodyValue, mixBodyValue, smoothBodyStep, unitBodyValue } from './fields.js'
 import { getAthlete } from '../catalog/lookups.js'
-import { boneIndex, boneOrder } from './rig.js'
-import facesTable2 from '../data/athletes/faces/facesTable2.json' with {type:'json'}
+import { chestBlendForBody } from './proportions.js'
+import defaultFaceParameters from '../data/athletes/faces/defaultFaceParameters.json' with {type:'json'}
+import jawPresets from '../data/athletes/faces/jawPresets.json' with {type:'json'}
+import faceVariationAmplitudes from '../data/athletes/faces/faceVariationAmplitudes.json' with {type:'json'}
 
-const facesSettings1 = {
+const eyePresets = {
+  round: {
+    ew: 1.75,
+    eu: 1.2,
+    el: .86,
+    ei: .5,
+    eo: .5,
+    tilt: -.03,
+    open: 1
+  },
+  almond: {
+    ew: 2.05,
+    eu: .95,
+    el: .52,
+    ei: .7,
+    eo: .95,
+    tilt: .13
+  },
+  narrow: {
+    ew: 2,
+    eu: .63,
+    el: .35,
+    ei: .62,
+    eo: .8,
+    ep: .05,
+    tilt: .08
+  },
+  hooded: {
+    ew: 1.85,
+    eu: .86,
+    el: .52,
+    ei: .55,
+    eo: .6,
+    tilt: -.07,
+    ci: .36,
+    co: -.34,
+    open: .82
+  },
+  wide: {
+    ew: 2.25,
+    eu: 1.34,
+    el: .86,
+    ei: .5,
+    eo: .58,
+    tilt: .04,
+    open: 1
+  }
+};
+const nosePresets = {
+  straight: {
+    nr: 8.9,
+    nb: .48,
+    ny: 7.85,
+    nt: .8,
+    nx: 1.42
+  },
+  broad: {
+    nr: 8.4,
+    nb: .76,
+    ny: 7.85,
+    nz: 10.65,
+    nt: 1.32,
+    nx: 2.3,
+    nw: 7.55
+  },
+  button: {
+    nr: 8.15,
+    nb: .46,
+    hump: -.4,
+    ny: 8.75,
+    nz: 10.25,
+    nt: .86,
+    nx: 1.3,
+    nw: 8.1
+  },
+  hook: {
+    ry: 12.5,
+    nr: 9.1,
+    nb: .46,
+    hump: .65,
+    ny: 7.2,
+    nz: 11.8,
+    nt: .8,
+    nx: 1.5,
+    nw: 7.65
+  },
+  flat: {
+    ry: 11.8,
+    nr: 7.85,
+    nb: .85,
+    hump: -.15,
+    ny: 8.25,
+    nz: 9.85,
+    nt: 1.15,
+    nx: 2.05,
+    nw: 7.8
+  }
+};
+const browPresets = {
+  straight: {
+    by: 13.35,
+    bY: 13.5,
+    arch: .08,
+    bt: .8,
+    taper: .5
+  },
+  arched: {
+    by: 13.35,
+    bY: 13.5,
+    arch: .85,
+    bt: .64,
+    taper: .22
+  },
+  thick: {
+    bx: .98,
+    by: 13.25,
+    bY: 13.35,
+    arch: .32,
+    bt: 1.2,
+    taper: .6,
+    bush: .75
+  },
+  thin: {
+    by: 13.6,
+    bY: 13.65,
+    arch: .42,
+    bt: .38
+  },
+  angry: {
+    bx: .98,
+    by: 12.85,
+    bY: 14.25,
+    arch: .14,
+    bt: .94
+  },
+  slit: {
+    by: 13.2,
+    bY: 13.8,
+    arch: .28,
+    bt: .8
+  }
+};
+const sharedTwinFacePreset = {
   temple: 6.65,
   cheekW: 6.45,
   cheekY: 9.95,
@@ -770,8 +914,8 @@ const faceOverridesByAthleteId = {
     shine: 1.15,
     fresh: 0
   },
-  matinee: facesSettings1,
-  midnight: facesSettings1,
+  matinee: sharedTwinFacePreset,
+  midnight: sharedTwinFacePreset,
   tumbleweed: {
     ruddy: 1.5,
     deep: .2,
@@ -1388,7 +1532,7 @@ const faceOverridesByAthleteId = {
     shine: 1.2
   }
 };
-const facesSettings2 = {
+const facePresetByHead = {
   ball: "cannonball",
   oval: "lanes",
   tortoise: "whistle",
@@ -1419,59 +1563,59 @@ const facesSettings2 = {
   drop: "filament",
   cube: "ohm"
 };
-const facesTable1 = [["eyes", ["ew", "eu", "el", "ei", "eo", "ep", "tilt", "open", "ci", "co", "deep", "wing"]], ["brows", ["bx", "bX", "by", "bY", "arch", "bt", "taper", "bush"]], ["nose", ["ry", "nr", "nb", "hump", "ny", "nz", "nt", "nx", "nw", "bend"]]];
-const facesHelper1 = value => !!faceOverridesByAthleteId[value];
-const facesHelper2 = value => {
-  let result = 11;
-  for (const item of value) {
-    result = (result * 31 + item.charCodeAt(0)) % 9973;
+const facialFeatureGroups = [["eyes", ["ew", "eu", "el", "ei", "eo", "ep", "tilt", "open", "ci", "co", "deep", "wing"]], ["brows", ["bx", "bX", "by", "bY", "arch", "bt", "taper", "bush"]], ["nose", ["ry", "nr", "nb", "hump", "ny", "nz", "nt", "nx", "nw", "bend"]]];
+const hasFaceOverride = athleteId => !!faceOverridesByAthleteId[athleteId];
+const appearanceSeedForId = athleteId => {
+  let hash = 11;
+  for (const item of athleteId) {
+    hash = (hash * 31 + item.charCodeAt(0)) % 9973;
   }
-  return result;
+  return hash;
 };
-function facesHelper3({
-  id: value,
+function resolveFaceMoles({
+  id: athleteId,
   look: {
-    face: value2
+    face
   }
 }) {
-  if (value2.moles || faceOverridesByAthleteId[value]) {
-    return value2.moles ?? [];
+  if (face.moles || faceOverridesByAthleteId[athleteId]) {
+    return face.moles ?? [];
   }
-  const appearanceRandom = new AppearanceRandom(facesHelper2(value) + .5);
-  const value3 = appearanceRandom.next();
+  const random = new AppearanceRandom(appearanceSeedForId(athleteId) + .5);
+  const roll = random.next();
   return Array.from({
-    length: value3 < .45 ? 0 : value3 < .85 ? 1 : 2
-  }, () => [(appearanceRandom.next() < .5 ? -1 : 1) * appearanceRandom.range(1.9, 4.8), appearanceRandom.range(5.8, 9.4), appearanceRandom.range(.11, .17)]);
+    length: roll < .45 ? 0 : roll < .85 ? 1 : 2
+  }, () => [(random.next() < .5 ? -1 : 1) * random.range(1.9, 4.8), random.range(5.8, 9.4), random.range(.11, .17)]);
 }
-const facesHelper4 = ({
-  lines: value = 0
+const faceYouthfulness = ({
+  lines = 0
 }, {
-  head: value2
-}) => proportionsHelper4((1.06 - value) * (value2 - .94) * 4);
+  head
+}) => unitBodyValue((1.06 - lines) * (head - .94) * 4);
 // Combine jaw, eye, nose and brow presets with lip thickness before adjusting for body shape, facial lines and head size.
 function buildBaseFaceParameters(face, body, femininity) {
   const {
     bulk
   } = body;
   const lines = face.lines ?? 0;
-  const creaseStrength = proportionsHelper6(.2, .8, lines);
+  const creaseStrength = smoothBodyStep(.2, .8, lines);
   const params = {
-    ...proportionsSettings4,
-    ...proportionsSettings5[face.jaw],
-    ...proportionsSettings6[face.eyes],
-    ...proportionsSettings7[face.nose],
-    ...proportionsSettings8[face.brows]
+    ...defaultFaceParameters,
+    ...jawPresets[face.jaw],
+    ...eyePresets[face.eyes],
+    ...nosePresets[face.nose],
+    ...browPresets[face.brows]
   };
-  const youthfulness = facesHelper4(face, body);
-  const heavyBlend = proportionsHelper4((bulk - .55) / .45);
-  const leanBlend = proportionsHelper4((.4 - bulk) / .4);
+  const youthfulness = faceYouthfulness(face, body);
+  const heavyBlend = unitBodyValue((bulk - .55) / .45);
+  const leanBlend = unitBodyValue((.4 - bulk) / .4);
   const adjust = (x, y, z = 0) => {
     params[x] = params[x] * y + z;
   };
-  params.lu = proportionsHelper5(.18, .72, face.lips);
-  params.ll = proportionsHelper5(.34, 1.02, face.lips);
+  params.lu = mixBodyValue(.18, .72, face.lips);
+  params.ll = mixBodyValue(.34, 1.02, face.lips);
   if (femininity > 0) {
-    const apply = value => proportionsHelper5(1, value, femininity);
+    const apply = value => mixBodyValue(1, value, femininity);
     adjust("temple", 1, -.2 * femininity);
     adjust("cheekW", 1, -.22 * femininity);
     adjust("cheekY", 1, .2 * femininity);
@@ -1524,7 +1668,7 @@ function buildBaseFaceParameters(face, body, femininity) {
   adjust("bag", 1, .95 * creaseStrength);
   adjust("crow", 1, .95 * creaseStrength);
   adjust("line", 1, creaseStrength);
-  adjust("fresh", 1, (1 - proportionsHelper6(.1, .5, lines)) * proportionsHelper5(.6, 1, Math.max(femininity, youthfulness)));
+  adjust("fresh", 1, (1 - smoothBodyStep(.1, .5, lines)) * mixBodyValue(.6, 1, Math.max(femininity, youthfulness)));
   adjust("co", 1, -.35 * lines);
   adjust("tilt", 1, -.08 * lines);
   adjust("bush", 1, .6 * lines);
@@ -1551,21 +1695,21 @@ function resolveFaceParameters(athlete, femininity) {
   } = athlete.look;
   const lines = face.lines ?? 0;
   const params = buildBaseFaceParameters(face, athlete.body, femininity);
-  const youthfulness = facesHelper4(face, athlete.body);
+  const youthfulness = faceYouthfulness(face, athlete.body);
   const adjust = (x, y, z = 0) => {
     params[x] = params[x] * y + z;
   };
   if (faceOverridesByAthleteId[athlete.id]) {
     Object.assign(params, faceOverridesByAthleteId[athlete.id]);
   } else if (face.head) {
-    blendHeadPreset(params, athlete, femininity, facesSettings2[face.head]);
+    blendHeadPreset(params, athlete, femininity, facePresetByHead[face.head]);
   } else {
-    const appearanceRandom = new AppearanceRandom(facesHelper2(athlete.id));
+    const appearanceRandom = new AppearanceRandom(appearanceSeedForId(athlete.id));
     const apply = value => {
       const value2 = appearanceRandom.range(-1, 1);
       const value3 = Math.sign(value2) * Math.sqrt(Math.abs(value2));
-      for (const item4 of Object.keys(value)) {
-        params[item4] += value3 * value[item4];
+      for (const item2 of Object.keys(value)) {
+        params[item2] += value3 * value[item2];
       }
     };
     apply({
@@ -1586,8 +1730,8 @@ function resolveFaceParameters(athlete, femininity) {
       temple: -.25,
       skull: -.15
     });
-    for (const [item, item2] of facesTable2) {
-      params[item] += appearanceRandom.range(-item2, item2);
+    for (const [faceVariationAmplitude, faceVariationAmplitude2] of faceVariationAmplitudes) {
+      params[faceVariationAmplitude] += appearanceRandom.range(-faceVariationAmplitude2, faceVariationAmplitude2);
     }
     const apply2 = (x, y, z, w) => {
       const value = appearanceRandom.next();
@@ -1603,11 +1747,11 @@ function resolveFaceParameters(athlete, femininity) {
     apply2("swell", .15 * (1 - femininity), .4, .9);
     apply2("gap", .12, 1, 1);
     apply2("chip", .08, 1, 1);
-    for (const item3 of ["hollow", "bone", "notch", "ruddy", "bush"]) {
-      params[item3] = Math.max(0, params[item3]);
+    for (const item of ["hollow", "bone", "notch", "ruddy", "bush"]) {
+      params[item] = Math.max(0, params[item]);
     }
   }
-  params.fresh = proportionsHelper4(params.fresh);
+  params.fresh = unitBodyValue(params.fresh);
   adjust("deep", 1 - .6 * params.fresh);
   const softening = Math.max(.85 * femininity, youthfulness) * (1 - lines);
   if (softening > 0) {
@@ -1627,7 +1771,7 @@ function resolveFaceParameters(athlete, femininity) {
     adjust("lu", 1 + .08 * softening);
     adjust("ll", 1 + .08 * softening);
   }
-  const creaseMask = proportionsHelper6(.2, .36, lines);
+  const creaseMask = smoothBodyStep(.2, .36, lines);
   adjust("fold", creaseMask);
   adjust("bag", creaseMask);
   adjust("crow", creaseMask);
@@ -1645,7 +1789,7 @@ function resolveFaceParameters(athlete, femininity) {
     adjust("cheekW", 1, .25 * fullerCheeks - .12 * hollowerCheeks);
   }
   if (eyeGap) {
-    params.ex = proportionsHelper3(params.ex + .34 * eyeGap, 2.95, 3.95);
+    params.ex = clampBodyValue(params.ex + .34 * eyeGap, 2.95, 3.95);
   }
   adjust("ear", 1 + .26 * ears);
   adjust("out", 1 + .4 * ears);
@@ -1670,15 +1814,15 @@ function blendHeadPreset(params, {
   const donor = getAthlete(donorId);
   const donorFace = donor.look.face;
   const donorOverrides = faceOverridesByAthleteId[donorId];
-  const donorBase = buildBaseFaceParameters(donorFace, donor.body, proportionsHelper32(donor.body));
+  const donorBase = buildBaseFaceParameters(donorFace, donor.body, chestBlendForBody(donor.body));
   const adaptedBase = buildBaseFaceParameters({
     ...donorFace,
     lines: face.lines,
     lips: face.lips
   }, body, femininity);
-  const changedFeatureKeys = new Set(facesTable1.flatMap(([value, value2]) => face[value] === donorFace[value] ? [] : value2));
+  const changedFeatureKeys = new Set(facialFeatureGroups.flatMap(([value, value2]) => face[value] === donorFace[value] ? [] : value2));
   const featuresAndJawMatch = !changedFeatureKeys.size && face.jaw === donorFace.jaw;
-  const random = new AppearanceRandom(facesHelper2(athleteId));
+  const random = new AppearanceRandom(appearanceSeedForId(athleteId));
   for (const item of Object.keys(params)) {
     if (!changedFeatureKeys.has(item)) {
       params[item] = (donorOverrides[item] ?? donorBase[item]) + adaptedBase[item] - donorBase[item] + .5 * (params[item] - adaptedBase[item]);
@@ -1686,50 +1830,13 @@ function blendHeadPreset(params, {
   }
   params.ruddy = Math.min(params.ruddy, .8);
   if (!featuresAndJawMatch) {
-    for (const [item2, item3] of facesTable2) {
-      params[item2] += (changedFeatureKeys.has(item2) ? 1 : .6) * random.range(-item3, item3);
+    for (const [faceVariationAmplitude, faceVariationAmplitude2] of faceVariationAmplitudes) {
+      params[faceVariationAmplitude] += (changedFeatureKeys.has(faceVariationAmplitude) ? 1 : .6) * random.range(-faceVariationAmplitude2, faceVariationAmplitude2);
     }
-    for (const item4 of ["hollow", "bone", "notch", "ruddy", "bush"]) {
-      params[item4] = Math.max(0, params[item4]);
+    for (const item2 of ["hollow", "bone", "notch", "ruddy", "bush"]) {
+      params[item2] = Math.max(0, params[item2]);
     }
   }
 }
-const facesValue1 = boneIndex;
-const facesSettings3 = {
-  shoL: 25,
-  elbL: 26,
-  twiL: 27,
-  fi2L: 28,
-  hipL: 29,
-  kneL: 30,
-  shoR: 31,
-  elbR: 32,
-  twiR: 33,
-  fi2R: 34,
-  hipR: 35,
-  kneR: 36,
-  girL: 37,
-  girR: 38,
-  sprL: 39,
-  sprR: 40
-};
-const facesLimit1 = 41;
-const facesLimit2 = 14;
-const facesValue2 = facesLimit1 + facesLimit2 * 2;
-const facesTable3 = [];
-for (const item22 of boneOrder) {
-  facesTable3[facesValue1[item22]] = item22.endsWith("L") ? facesValue1[item22.slice(0, -1) + "R"] : item22.endsWith("R") ? facesValue1[item22.slice(0, -1) + "L"] : facesValue1[item22];
-}
-for (const item23 of ["sho", "elb", "twi", "fi2", "hip", "kne", "gir", "spr"]) {
-  facesTable3[facesSettings3[`${item23}L`]] = facesSettings3[`${item23}R`];
-  facesTable3[facesSettings3[`${item23}R`]] = facesSettings3[`${item23}L`];
-}
-for (let index14 = 0; index14 < facesLimit2; index14++) {
-  facesTable3[facesLimit1 + index14] = facesLimit1 + facesLimit2 + index14;
-  facesTable3[facesLimit1 + facesLimit2 + index14] = facesLimit1 + index14;
-}
-const facesHelper5 = value => facesTable3[value] ?? value;
-const facesTable4 = [-.2, -.045, .12, .29];
-const facesTable5 = [-.24, -.08, .1, .27];
 
-export { facesHelper1, facesHelper2, facesHelper3, facesHelper5, facesLimit1, facesLimit2, facesSettings3, facesTable4, facesTable5, facesValue1, facesValue2, resolveFaceParameters }
+export { appearanceSeedForId, hasFaceOverride, resolveFaceMoles, resolveFaceParameters }

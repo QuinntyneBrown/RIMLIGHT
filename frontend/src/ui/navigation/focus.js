@@ -147,8 +147,8 @@ class MenuFocusManager {
       pop: () => {
         const value4 = this.layers.indexOf(layer);
         if (!(value4 < 0)) {
-          for (const item28 of new Set(layer.cur.values())) {
-            item28.removeAttribute("data-on");
+          for (const item26 of new Set(layer.cur.values())) {
+            item26.removeAttribute("data-on");
           }
           this.layers.splice(value4, 1);
           this.changed();
@@ -287,10 +287,10 @@ class MenuFocusManager {
     return !!element && element.isConnected && layer.root.contains(element) && element.dataset.f !== undefined && element.offsetWidth + element.offsetHeight > 0;
   }
   all(layer) {
-    return [...layer.root.querySelectorAll("[data-f]")].filter(item28 => this.valid(layer, item28));
+    return [...layer.root.querySelectorAll("[data-f]")].filter(item26 => this.valid(layer, item26));
   }
   focusId(layer, focusId, cursorId, silent) {
-    const element = this.all(layer).find(item28 => item28.dataset.f === focusId);
+    const element = this.all(layer).find(item26 => item26.dataset.f === focusId);
     if (element) {
       this.set(layer, cursorId, element, true);
       if (!silent) {
@@ -328,7 +328,7 @@ class MenuFocusManager {
     layer.rect.set(cursorId, element.getBoundingClientRect());
   }
   mark(layer, element) {
-    const cursorIds = [...layer.cur].filter(([, item28]) => item28 === element).map(([item28]) => item28);
+    const cursorIds = [...layer.cur].filter(([, item26]) => item26 === element).map(([item26]) => item26);
     if (cursorIds.length) {
       element.dataset.on = cursorIds.join(" ");
     } else {
@@ -386,8 +386,8 @@ class MenuFocusManager {
       const value5 = value4?.dataset.f;
       const value6 = layer.rect.get(cursorId);
       const value7 = value6 && items.reduce((first, second) => distanceToCenter(value6, first) <= distanceToCenter(value6, second) ? first : second);
-      const value8 = items.find(item28 => item28.dataset.f === layer.o.initial) ?? items.find(geometry => geometry.getAttribute("aria-disabled") !== "true") ?? items[0];
-      this.set(layer, cursorId, items.find(item28 => item28.dataset.f === value5) ?? value7 ?? value8, true);
+      const value8 = items.find(item26 => item26.dataset.f === layer.o.initial) ?? items.find(geometry => geometry.getAttribute("aria-disabled") !== "true") ?? items[0];
+      this.set(layer, cursorId, items.find(item26 => item26.dataset.f === value5) ?? value7 ?? value8, true);
     }
   }
   move(layer, cursorId, direction, isRepeat) {
@@ -399,40 +399,40 @@ class MenuFocusManager {
     }
     const originRect = currentElement.getBoundingClientRect();
     const explicitTargetId = currentElement.dataset[direction];
-    let targetElement = explicitTargetId && elements.find(item29 => item29.dataset.f === explicitTargetId) || null;
+    let targetElement = explicitTargetId && elements.find(item27 => item27.dataset.f === explicitTargetId) || null;
     let bestRect = null;
-    for (const item28 of targetElement ? [] : elements) {
-      if (item28 === currentElement) {
+    for (const item26 of targetElement ? [] : elements) {
+      if (item26 === currentElement) {
         continue;
       }
-      const boundingClientRect = item28.getBoundingClientRect();
+      const boundingClientRect = item26.getBoundingClientRect();
       if (!(!extendsInFocusDirection(direction, originRect, boundingClientRect) || isTooFarOffAxis(direction, originRect, boundingClientRect))) {
         if (!bestRect || preferFocusCandidate(direction, originRect, boundingClientRect, bestRect)) {
-          targetElement = item28;
+          targetElement = item26;
           bestRect = boundingClientRect;
         }
       }
     }
     if (!targetElement && !isRepeat) {
       const value4 = currentElement.parentElement?.closest(`[data-${direction}]`)?.dataset[direction];
-      targetElement = value4 && elements.find(item29 => item29.dataset.f === value4) || null;
+      targetElement = value4 && elements.find(item27 => item27.dataset.f === value4) || null;
     }
     const wrapGroup = currentElement.closest("[data-wrap]");
     if (!targetElement && wrapGroup && !isRepeat && (wrapGroup.dataset.wrap || "xy").includes(isHorizontalDirection(direction) ? "x" : "y")) {
       const apply3 = value6 => direction === "down" ? value6.top : direction === "up" ? -value6.bottom : direction === "right" ? value6.left : -value6.right;
-      targetElement = elements.filter(item29 => item29 !== currentElement && wrapGroup.contains(item29)).map(item29 => ({
-        e: item29,
-        r: item29.getBoundingClientRect()
+      targetElement = elements.filter(item27 => item27 !== currentElement && wrapGroup.contains(item27)).map(item27 => ({
+        e: item27,
+        r: item27.getBoundingClientRect()
       })).filter(({
-        r: item29
-      }) => overlapsFocusBand(direction, originRect, item29)).sort((left, right) => apply3(left.r) - apply3(right.r))[0]?.e ?? null;
+        r: item27
+      }) => overlapsFocusBand(direction, originRect, item27)).sort((left, right) => apply3(left.r) - apply3(right.r))[0]?.e ?? null;
     }
     if (!targetElement) {
       return;
     }
     const keepGroup = targetElement.closest("[data-keep]");
     if (keepGroup && !keepGroup.contains(currentElement) && keepGroup.dataset.keep) {
-      const value5 = elements.find(item29 => keepGroup.contains(item29) && item29.dataset.f === keepGroup.dataset.keep);
+      const value5 = elements.find(item27 => keepGroup.contains(item27) && item27.dataset.f === keepGroup.dataset.keep);
       if (value5) {
         targetElement = value5;
       }

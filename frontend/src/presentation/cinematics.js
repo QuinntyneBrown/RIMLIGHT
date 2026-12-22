@@ -13,11 +13,11 @@ function lookAt(rig, pose, x, y, z, targetX, targetY, targetZ, fov, roll = 0) {
   pose.z = z;
   pose.roll = roll;
   pose.fov = fov;
-  const value4 = targetX - x;
-  const value5 = targetY - y;
-  const value6 = targetZ - z;
-  pose.yaw = Math.atan2(value4, value6);
-  pose.pitch = Math.atan2(value5, lengthXZ(value4, value6));
+  const deltaX = targetX - x;
+  const deltaY = targetY - y;
+  const deltaZ = targetZ - z;
+  pose.yaw = Math.atan2(deltaX, deltaZ);
+  pose.pitch = Math.atan2(deltaY, lengthXZ(deltaX, deltaZ));
 }
 function adjustFov(rig, fieldOfView) {
   return 2 * Math.atan(Math.tan(fieldOfView * radiansPerDegree * .5) / aspectScale(rig)) / radiansPerDegree;
@@ -26,24 +26,24 @@ function aspectScale(rig) {
   return Math.pow(clamp(rig.aspect, 1.3, 3.8) / 1.7778, .42);
 }
 function openingShot(rig, pose, target) {
-  const value4 = saturate(rig.cineT / cinematicDuration.intro);
-  const point = rig.landmark;
-  const value5 = point.x < 0 ? -1 : 1;
-  const value6 = .2 * value4 * (2 - value4) + .8 * smootherStep(saturate((value4 - .12) / .88));
-  const value7 = 1 - value6;
-  const value8 = value7 * value7 * value7;
-  const value9 = 3 * value7 * value7 * value6;
-  const value10 = 3 * value7 * value6 * value6;
-  const value11 = value6 * value6 * value6;
-  const value12 = value8 * -value5 * 12 + value9 * -value5 * 6 + value10 * (target.x - value5 * 4.5) + value11 * target.x;
-  const value13 = value8 * 8.3 + value9 * 8.4 + value10 * Math.max(minimumCameraHeight, target.y - .5) + value11 * target.y;
-  const value14 = value8 * 15.8 + value9 * 15.2 + value10 * target.z + value11 * target.z;
-  const value15 = lerp(.3, 1, smootherStep(saturate((value4 - .16) / .56)));
-  lookAt(rig, pose, value12, value13, value14, lerp(point.x, 0, value15), lerp(point.y, 1.4, value15), lerp(point.z, 0, value15), lerp(adjustFov(rig, 43), target.fov, smootherStep(saturate((value4 - .2) / .8))), -value5 * .06 * Math.sin(value6 * Math.PI));
-  const value16 = smootherStep(saturate((value4 - .66) / .34));
-  pose.yaw += angleDelta(pose.yaw, target.yaw) * value16;
-  pose.pitch = lerp(pose.pitch, target.pitch, value16);
-  pose.roll *= 1 - value16;
+  const progress = saturate(rig.cineT / cinematicDuration.intro);
+  const landmark = rig.landmark;
+  const landmarkSide = landmark.x < 0 ? -1 : 1;
+  const pathProgress = .2 * progress * (2 - progress) + .8 * smootherStep(saturate((progress - .12) / .88));
+  const remaining = 1 - pathProgress;
+  const value4 = remaining * remaining * remaining;
+  const value5 = 3 * remaining * remaining * pathProgress;
+  const value6 = 3 * remaining * pathProgress * pathProgress;
+  const value7 = pathProgress * pathProgress * pathProgress;
+  const cameraX = value4 * -landmarkSide * 12 + value5 * -landmarkSide * 6 + value6 * (target.x - landmarkSide * 4.5) + value7 * target.x;
+  const cameraY = value4 * 8.3 + value5 * 8.4 + value6 * Math.max(minimumCameraHeight, target.y - .5) + value7 * target.y;
+  const cameraZ = value4 * 15.8 + value5 * 15.2 + value6 * target.z + value7 * target.z;
+  const lookWeight2 = lerp(.3, 1, smootherStep(saturate((progress - .16) / .56)));
+  lookAt(rig, pose, cameraX, cameraY, cameraZ, lerp(landmark.x, 0, lookWeight2), lerp(landmark.y, 1.4, lookWeight2), lerp(landmark.z, 0, lookWeight2), lerp(adjustFov(rig, 43), target.fov, smootherStep(saturate((progress - .2) / .8))), -landmarkSide * .06 * Math.sin(pathProgress * Math.PI));
+  const alignment = smootherStep(saturate((progress - .66) / .34));
+  pose.yaw += angleDelta(pose.yaw, target.yaw) * alignment;
+  pose.pitch = lerp(pose.pitch, target.pitch, alignment);
+  pose.roll *= 1 - alignment;
 }
 function occlusionPenalty(rig, state, config, athleteId, eyeX, eyeY, eyeZ, x, y, z, clearance, width) {
   const value4 = x - eyeX;
@@ -86,7 +86,7 @@ function sampleSpline(rig, points, time, target) {
 }
 function smoothPath(rig, points, iterations) {
   for (let index16 = 0; index16 < iterations; index16++) {
-    points = points.map((item28, index17) => accumulateSpline(rig, points, accumulateSpline(rig, points, accumulateSpline(rig, points, new Vector3(), index17 - 1, .25), index17, .5), index17 + 1, .25));
+    points = points.map((item26, index17) => accumulateSpline(rig, points, accumulateSpline(rig, points, accumulateSpline(rig, points, new Vector3(), index17 - 1, .25), index17, .5), index17 + 1, .25));
   }
   return points;
 }
@@ -111,7 +111,7 @@ function planReplay(rig, star, config, {
   const value11 = value8 || lengthXZ(value10 - point.x, point.z) < 3.2;
   rig.trail = smoothPath(rig, values2.map(state => new Vector3(state.athletes[star].x, state.athletes[star].y, state.athletes[star].z)), 2);
   rig.heads = smoothPath(rig, value4, 2);
-  const items = values2.map((item28, index20) => sampleSpline(rig, rig.trail, index20 * cameraStep, new Vector3()));
+  const items = values2.map((item26, index20) => sampleSpline(rig, rig.trail, index20 * cameraStep, new Vector3()));
   const length2 = Math.ceil(length / 2);
   const maxValue = Math.max(1, length - 1);
   let result2 = 0;
@@ -207,11 +207,11 @@ function followReplay(rig, pose, scene, dt) {
     rig.hand.set(0);
     for (const {
       athletes: {
-        [value4]: item28
+        [value4]: item26
       }
     } of value5.states.slice(value5.face.length)) {
-      value5.head.push(new Vector3(item28.x, item28.y + scene.cfg.athletes[value4].body.height * .88, item28.z));
-      value5.face.push(new Vector3(Math.sin(item28.yaw), 0, Math.cos(item28.yaw)));
+      value5.head.push(new Vector3(item26.x, item26.y + scene.cfg.athletes[value4].body.height * .88, item26.z));
+      value5.face.push(new Vector3(Math.sin(item26.yaw), 0, Math.cos(item26.yaw)));
     }
     planReplay(rig, value4, scene.cfg, value5);
   }
@@ -465,22 +465,22 @@ function winningShot(rig, pose, scene, dt) {
   pose.fov = 2 * Math.atan(Math.exp(aim[2].to(value16, 6, dt))) / radiansPerDegree;
 }
 function blendShot(rig, pose, source, fraction) {
-  const apply3 = (point, second) => {
+  const targetComponent = (point, second) => {
     const distance = Math.hypot(rig.cx.x - point.x, rig.cy.x + 1 - point.y, rig.cz.x - point.z);
-    const value8 = Math.cos(point.pitch) * distance;
+    const value4 = Math.cos(point.pitch) * distance;
     if (second === 0) {
-      return point.x + Math.sin(point.yaw) * value8;
+      return point.x + Math.sin(point.yaw) * value4;
     }
     if (second === 1) {
       return point.y + Math.sin(point.pitch) * distance;
     }
-    return point.z + Math.cos(point.yaw) * value8;
+    return point.z + Math.cos(point.yaw) * value4;
   };
-  const value4 = lerp(apply3(source, 0), apply3(pose, 0), fraction);
-  const value5 = lerp(apply3(source, 1), apply3(pose, 1), fraction);
-  const value6 = lerp(apply3(source, 2), apply3(pose, 2), fraction);
-  const value7 = Math.log(Math.tan(source.fov * radiansPerDegree / 2));
-  lookAt(rig, pose, lerp(source.x, pose.x, fraction), lerp(source.y, pose.y, fraction * fraction), lerp(source.z, pose.z, fraction), value4, value5, value6, 2 * Math.atan(Math.exp(lerp(value7, Math.log(Math.tan(pose.fov * radiansPerDegree / 2)), fraction))) / radiansPerDegree, pose.roll * fraction);
+  const targetX = lerp(targetComponent(source, 0), targetComponent(pose, 0), fraction);
+  const targetY = lerp(targetComponent(source, 1), targetComponent(pose, 1), fraction);
+  const targetZ = lerp(targetComponent(source, 2), targetComponent(pose, 2), fraction);
+  const fromLogTanHalfFov = Math.log(Math.tan(source.fov * radiansPerDegree / 2));
+  lookAt(rig, pose, lerp(source.x, pose.x, fraction), lerp(source.y, pose.y, fraction * fraction), lerp(source.z, pose.z, fraction), targetX, targetY, targetZ, 2 * Math.atan(Math.exp(lerp(fromLogTanHalfFov, Math.log(Math.tan(pose.fov * radiansPerDegree / 2)), fraction))) / radiansPerDegree, pose.roll * fraction);
 }
 
 export { blendShot, followReplay, openingShot, winningShot }

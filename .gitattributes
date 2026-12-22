@@ -3,4 +3,6 @@ legacy/** -text
 frontend/tools/reference/declarations.tsv text eol=lf
 frontend/tools/reference/manifest.json text eol=lf
 frontend/docs/*.tsv text eol=lf
-frontend/public/licences.txt -text
+# Public files and fonts must retain the exact bytes recorded in the export inventory.
+frontend/public/** -text
+frontend/src/assets/fonts/** -text

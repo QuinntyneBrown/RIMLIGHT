@@ -5,34 +5,35 @@ import { randomUnit } from '../../match/math.js'
 import { rivalryFor } from './rivalries.js'
 import { athleteLines } from './scripts.js'
 
-function chooseDuel(left, right, seed, recent = new Set(), value = false) {
+// Use a seeded draw to prefer unheard rival exchanges over paired solo lines, filtering leg and footwear references from both paths when a player wears a blade.
+function chooseDuel(left, right, seed, recent = new Set(), hasBlade2 = false) {
   if (!left.length || !right.length) {
     return null;
   }
-  const state = {
+  const randomState = {
     rng: seed >>> 0
   };
-  const apply = (first, second = "") => {
-    const items2 = (first ?? []).filter(record3 => record3.id !== second && !record3.text.includes("{") && !(value && refersToLegs(record3)));
-    const values = items2.filter(record3 => !recent.has(record3.id));
-    const values2 = values.length ? values : items2;
+  const pickSoloLine = (first, second = "") => {
+    const items = (first ?? []).filter(record => record.id !== second && !record.text.includes("{") && !(hasBlade2 && refersToLegs(record)));
+    const values = items.filter(record => !recent.has(record.id));
+    const values2 = values.length ? values : items;
     if (values2.length) {
-      return values2[Math.floor(randomUnit(state) * values2.length)];
+      return values2[Math.floor(randomUnit(randomState) * values2.length)];
     }
     return null;
   };
-  const items = [];
+  const rivalExchanges = [];
   for (const item of left) {
     for (const item2 of right) {
-      const value2 = rivalryFor(item, item2);
-      if (value2) {
+      const value = rivalryFor(item, item2);
+      if (value) {
         for (const item3 of ["a", "b"]) {
-          for (const item4 of value2.lines()[`${item3}.tip`] ?? []) {
-            if (item4.back && !recent.has(item4.id) && !(value && refersToLegs(item4))) {
-              items.push({
-                a: item3 === "a" ? value2.a : value2.b,
-                b: item3 === "a" ? value2.b : value2.a,
-                about: value2.about,
+          for (const item4 of value.lines()[`${item3}.tip`] ?? []) {
+            if (item4.back && !recent.has(item4.id) && !(hasBlade2 && refersToLegs(item4))) {
+              rivalExchanges.push({
+                a: item3 === "a" ? value.a : value.b,
+                b: item3 === "a" ? value.b : value.a,
+                about: value.about,
                 lines: [item4.text, item4.back],
                 ids: [item4.id]
               });
@@ -42,33 +43,34 @@ function chooseDuel(left, right, seed, recent = new Set(), value = false) {
       }
     }
   }
-  if (items.length) {
-    return items[Math.floor(randomUnit(state) * items.length)];
+  if (rivalExchanges.length) {
+    return rivalExchanges[Math.floor(randomUnit(randomState) * rivalExchanges.length)];
   }
-  const apply2 = values => {
-    const values2 = values.filter(item5 => athleteLines(item5).tip?.some(record3 => !recent.has(record3.id)));
-    return (values2.length ? values2 : values)[Math.floor(randomUnit(state) * (values2.length || values.length))];
+  const pickSpeaker = values => {
+    const values2 = values.filter(item5 => athleteLines(item5).tip?.some(record => !recent.has(record.id)));
+    return (values2.length ? values2 : values)[Math.floor(randomUnit(randomState) * (values2.length || values.length))];
   };
-  let result = apply2(left);
-  let result2 = apply2(right);
-  if (randomUnit(state) < .5) {
-    [result, result2] = [result2, result];
+  let openerId = pickSpeaker(left);
+  let responderId = pickSpeaker(right);
+  if (randomUnit(randomState) < .5) {
+    [openerId, responderId] = [responderId, openerId];
   }
-  const record = apply(athleteLines(result).tip);
-  const record2 = apply(athleteLines(result2).back) ?? apply(athleteLines(result2).tip, record?.id);
-  if (record && record2) {
+  const openingLine = pickSoloLine(athleteLines(openerId).tip);
+  const responseLine = pickSoloLine(athleteLines(responderId).back) ?? pickSoloLine(athleteLines(responderId).tip, openingLine?.id);
+  if (openingLine && responseLine) {
     return {
-      a: result,
-      b: result2,
+      a: openerId,
+      b: responderId,
       about: null,
-      lines: [record.text, record2.text],
-      ids: [record.id, record2.id]
+      lines: [openingLine.text, responseLine.text],
+      ids: [openingLine.id, responseLine.id]
     };
   }
   return null;
 }
 const recentLinesKey = "rimlight.hud.said";
 const recentLinesLimit = 180;
+// Read rimlight.hud.said into a set from the last 180 strings shorter than 12 characters, returning an empty set for malformed or unavailable storage.
 function readRecentLines() {
   try {
     const value = JSON.parse(localStorage.getItem(recentLinesKey) ?? "[]");
@@ -77,13 +79,14 @@ function readRecentLines() {
     return new Set();
   }
 }
+// Move reused IDs to the end in batch order and persist only the newest 180 entries without interrupting play on a failed write.
 function rememberLines(recent) {
   if (!recent.size) {
     return;
   }
-  const items = [...readRecentLines()].filter(item => !recent.has(item));
+  const olderIds = [...readRecentLines()].filter(item => !recent.has(item));
   try {
-    localStorage.setItem(recentLinesKey, JSON.stringify([...items, ...recent].slice(-recentLinesLimit)));
+    localStorage.setItem(recentLinesKey, JSON.stringify([...olderIds, ...recent].slice(-recentLinesLimit)));
   } catch {}
 }
 

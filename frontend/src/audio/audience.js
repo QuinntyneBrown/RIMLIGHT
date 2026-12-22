@@ -40,9 +40,9 @@ class CrowdMixer {
     if (this.place) {
       this.bank.request("crowd", this.kit.jobs, 60);
     } else {
-      for (const item28 of Object.keys(this.loops)) {
-        this.voices.stop(this.loops[item28].v, .25);
-        delete this.loops[item28];
+      for (const item26 of Object.keys(this.loops)) {
+        this.voices.stop(this.loops[item26].v, .25);
+        delete this.loops[item26];
       }
     }
     this.push = this.tension = this.hold = this.awe = this.down = 0;
@@ -137,9 +137,9 @@ class CrowdMixer {
     this.back = 1 / 0;
   }
   holdHands() {
-    for (const item28 of this.due.splice(0)) {
-      if (item28.at > this.ctx.currentTime) {
-        this.voices.stop(item28.v, .005);
+    for (const item26 of this.due.splice(0)) {
+      if (item26.at > this.ctx.currentTime) {
+        this.voices.stop(item26.v, .005);
       }
     }
   }
@@ -154,7 +154,7 @@ class CrowdMixer {
     }
     const startTime = beatTime - clapLeadSeconds + .008 + Math.random() * .012;
     const clapVoice = this.solo("claps", startTime, clamp(.3 + (energy - .6) * 1.5, .3, 1));
-    this.due = this.due.filter(item28 => item28.at > this.ctx.currentTime);
+    this.due = this.due.filter(item26 => item26.at > this.ctx.currentTime);
     if (clapVoice) {
       this.due.push({
         v: clapVoice,

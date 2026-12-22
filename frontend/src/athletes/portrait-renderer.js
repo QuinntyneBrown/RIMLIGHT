@@ -78,6 +78,7 @@ const portraitRadians = Math.PI / 180;
 const portraitFov = 17;
 const portraitEyeLine = .36;
 const portraitBorder = .025;
+// Sample the silhouette alpha every four pixels to fit the second render, flip its rows for WebP output and use finally to restore render state and release the temporary model, lights and render targets.
 function renderPortrait(athlete, model, renderer, width, height) {
   const scene = new Scene();
   const savedUniforms = {

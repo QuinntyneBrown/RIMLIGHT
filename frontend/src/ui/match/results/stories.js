@@ -150,55 +150,56 @@ const awardCategories = {
 };
 const occurrences = count => count === 1 ? "once" : count === 2 ? "twice" : `${spokenNumber(count)} times`;
 const capitalizeStory = text => text[0].toUpperCase() + text.slice(1);
+// Try a positive award and a negative award before choosing the best remaining candidate, using seeded rankings and distinct athletes and categories.
 function giveAwards(stats, nights, winner, star, seed, hasProsthesis = false) {
-  const state = {
+  const randomState = {
     rng: seed >>> 0
   };
-  const items = [];
-  const value = awardLabel(standoutStats(stats[star], hasProsthesis).head.of, hasProsthesis);
-  const value2 = [...stats.keys()].sort((left, right) => +(teamOf(left) === winner) - +(teamOf(right) === winner) || performanceRating(stats[left]) - performanceRating(stats[right]));
+  const candidates = [];
+  const featuredTitle = awardLabel(standoutStats(stats[star], hasProsthesis).head.of, hasProsthesis);
+  const losersFirstByRating = [...stats.keys()].sort((left, right) => +(teamOf(left) === winner) - +(teamOf(right) === winner) || performanceRating(stats[left]) - performanceRating(stats[right]));
   for (const [id, item] of Object.entries(awardCategories)) {
     const values = filterHeadlines(item.lines, hasProsthesis);
     const title = hasProsthesis && item.other || item.title;
     for (let who = 0; who < athleteCount; who++) {
-      const value3 = item.of(stats[who], nights[who]);
-      const value4 = randomUnit(state);
-      const value5 = values[Math.floor(randomUnit(state) * values.length)];
-      if (value3 <= 0) {
+      const value = item.of(stats[who], nights[who]);
+      const value2 = randomUnit(randomState);
+      const value3 = values[Math.floor(randomUnit(randomState) * values.length)];
+      if (value <= 0) {
         continue;
       }
-      const value6 = item.n(stats[who], nights[who]);
-      items.push({
+      const value4 = item.n(stats[who], nights[who]);
+      candidates.push({
         id,
         who,
-        w: id === "quiet" ? .05 - value2.indexOf(who) * .005 : title === value ? .02 : value3 * (who === star ? .45 : 1) * (item.bad ? 1.2 : 1) + value4 * .12,
+        w: id === "quiet" ? .05 - losersFirstByRating.indexOf(who) * .005 : title === featuredTitle ? .02 : value * (who === star ? .45 : 1) * (item.bad ? 1.2 : 1) + value2 * .12,
         bad: !!item.bad,
         title,
-        text: capitalizeStory(fillHeadline(value5, {
-          n: spokenNumber(value6),
-          d: Math.round(value6).toLocaleString("en"),
+        text: capitalizeStory(fillHeadline(value3, {
+          n: spokenNumber(value4),
+          d: Math.round(value4).toLocaleString("en"),
           a: String(stats[who].fga),
-          t: occurrences(value6),
+          t: occurrences(value4),
           p: spokenNumber(stats[who].pts)
         }))
       });
     }
   }
-  items.sort((left, right) => right.w - left.w);
-  const items2 = [];
-  const apply = value8 => {
-    const value9 = items.find(record => record.bad === value8 && !items2.some(record2 => record2.who === record.who || record2.id === record.id));
-    if (value9) {
-      items2.push(value9);
+  candidates.sort((left, right) => right.w - left.w);
+  const selectedAwards = [];
+  const addBestEligibleAward = value5 => {
+    const value6 = candidates.find(record => record.bad === value5 && !selectedAwards.some(record2 => record2.who === record.who || record2.id === record.id));
+    if (value6) {
+      selectedAwards.push(value6);
     }
   };
-  apply(false);
-  apply(true);
-  const value7 = items.find(record => !items2.some(record2 => record2.who === record.who || record2.id === record.id));
-  if (value7) {
-    items2.push(value7);
+  addBestEligibleAward(false);
+  addBestEligibleAward(true);
+  const remainingCandidate = candidates.find(record => !selectedAwards.some(record2 => record2.who === record.who || record2.id === record.id));
+  if (remainingCandidate) {
+    selectedAwards.push(remainingCandidate);
   }
-  return items2.sort((left, right) => Number(left.bad) - Number(right.bad)).map(({
+  return selectedAwards.sort((left, right) => Number(left.bad) - Number(right.bad)).map(({
     id: id2,
     who: who2,
     title: title2,
@@ -230,17 +231,18 @@ const nightFromStats = stats => ({
   said: 0
 });
 const chooseLine = (lines, stream) => lines[Math.floor(randomUnit(stream) * lines.length)];
+// Pick a seeded headline in order of precedence from wins by at least eight, comebacks from at least five down, finishes within two and ordinary wins.
 function writeHeadline(score, winner, comeback, teams, court, seed, hasProsthesis = false) {
-  const state = {
+  const randomState = {
     rng: (seed ^ 20973) >>> 0
   };
-  const value = Math.abs(score[0] - score[1]);
-  const value2 = value >= 8 ? "blow" : comeback >= 5 ? "back" : value <= 2 ? "close" : "plain";
-  return fillHeadline(chooseLine(filterHeadlines(headlinePatterns[value2], hasProsthesis), state), {
+  const margin = Math.abs(score[0] - score[1]);
+  const headlineCategory = margin >= 8 ? "blow" : comeback >= 5 ? "back" : margin <= 2 ? "close" : "plain";
+  return fillHeadline(chooseLine(filterHeadlines(headlinePatterns[headlineCategory], hasProsthesis), randomState), {
     c: teams[winner],
     o: teams[1 - winner],
     k: court,
-    n: String(value2 === "back" ? comeback : value)
+    n: String(headlineCategory === "back" ? comeback : margin)
   });
 }
 const closingLine = (outcome, seed, hasProsthesis = false) => chooseLine(filterHeadlines(postgameLines[outcome], hasProsthesis), {

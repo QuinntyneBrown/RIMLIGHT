@@ -29,7 +29,7 @@ class RoomReverb {
       d3: thirdReflectionMeters
     } = space.ir;
     const reflectionSum = createGain(1);
-    const delayTimesSeconds = delayLineSeconds.map(item28 => item28 + (thirdReflectionMeters / 343 - item28) * (space.flutter ?? 0));
+    const delayTimesSeconds = delayLineSeconds.map(item26 => item26 + (thirdReflectionMeters / 343 - item26) * (space.flutter ?? 0));
     this.in = forceMono(context.createConvolver());
     this.in.normalize = false;
     this.in.buffer = impulse;
@@ -44,9 +44,9 @@ class RoomReverb {
     let normalizationEnergy = 1;
     let cumulativeSquaredGain = 1;
     const firstDelay = createMonoDelay(delayTimesSeconds[0]);
-    delayTimesSeconds.forEach((item28, index16) => {
-      const value4 = index16 ? createMonoDelay(item28) : firstDelay;
-      const value5 = Math.pow(10, -3 * item28 / decaySeconds);
+    delayTimesSeconds.forEach((item26, index16) => {
+      const value4 = index16 ? createMonoDelay(item26) : firstDelay;
+      const value5 = Math.pow(10, -3 * item26 / decaySeconds);
       const gain = createGain(value5);
       previousStage.connect(value4).connect(gain).connect(reflectionSum);
       previousStage = gain;
@@ -119,9 +119,9 @@ class AudioMixer {
       first.connect(createGain(second)).connect(this.verbIn);
     };
     this.zones = [createGain(), createGain(), createGain()];
-    this.zones.forEach((item28, index16) => {
-      item28.connect(this.world);
-      connectReverbSend(item28, [.1, .17, .27][index16]);
+    this.zones.forEach((item26, index16) => {
+      item26.connect(this.world);
+      connectReverbSend(item26, [.1, .17, .27][index16]);
     });
     this.voice = createGain();
     this.voice.connect(this.world);
@@ -190,10 +190,10 @@ class AudioMixer {
     }
     const nowSeconds = this.ctx.currentTime;
     const nextRoom = new RoomReverb(this.ctx, impulseBuffer, space);
-    for (const item28 of this.rooms.splice(0)) {
-      this.verbIn.disconnect(item28.in);
-      smoothParameter(item28.out.gain, 0, nowSeconds + .4, .3);
-      setTimeout(() => item28.out.disconnect(), 3e3);
+    for (const item26 of this.rooms.splice(0)) {
+      this.verbIn.disconnect(item26.in);
+      smoothParameter(item26.out.gain, 0, nowSeconds + .4, .3);
+      setTimeout(() => item26.out.disconnect(), 3e3);
     }
     this.verbIn.connect(nextRoom.in);
     nextRoom.out.connect(this.world);

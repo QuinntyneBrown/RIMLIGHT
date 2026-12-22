@@ -45,6 +45,7 @@ const newNight = () => ({
   broke: 0,
   said: 0
 });
+// Seed dialogue choices per event, exclude lines already used this match and schedule athlete exchanges and announcer lines independently in 60 Hz ticks according to speech level and priority.
 class CommentaryDirector {
   constructor(config, crews2, settings) {
     this.cfg = config;
@@ -53,24 +54,24 @@ class CommentaryDirector {
     this.heard = settings.heard ?? new Set();
     this.athletes = config.athletes;
     this.ids = config.athletes.map(record => record.id);
-    this.nick = config.athletes.map(item30 => item30.nick.toUpperCase());
+    this.nick = config.athletes.map(item28 => item28.nick.toUpperCase());
     this.blade = hasBlade(config.athletes);
     this.seed(24301);
     if (this.level === 0) {
       return;
     }
-    for (const item28 of this.ids) {
-      athleteLines(item28);
-      for (const item29 of this.ids) {
-        rivalryFor(item28, item29)?.lines();
-        friendshipFor(item28, item29)?.lines();
+    for (const item26 of this.ids) {
+      athleteLines(item26);
+      for (const item27 of this.ids) {
+        rivalryFor(item26, item27)?.lines();
+        friendshipFor(item26, item27)?.lines();
       }
     }
-    const value4 = this.coin(.5) ? 0 : 1;
-    const value5 = settings.again ? ["again", `open.${config.court}`, "open"] : this.coin(.55) ? [`open.${config.court}`, "open"] : ["open", `open.${config.court}`];
-    this.tell(value5, 70, 0, 0, 9 * speechTicks, {
-      c: crews2[value4],
-      o: crews2[1 - value4]
+    const openingTeam = this.coin(.5) ? 0 : 1;
+    const openingTopics = settings.again ? ["again", `open.${config.court}`, "open"] : this.coin(.55) ? [`open.${config.court}`, "open"] : ["open", `open.${config.court}`];
+    this.tell(openingTopics, 70, 0, 0, 9 * speechTicks, {
+      c: crews2[openingTeam],
+      o: crews2[1 - openingTeam]
     });
   }
   nights = Array.from({
@@ -125,53 +126,53 @@ class CommentaryDirector {
   dark = 12;
   athletes;
   blade;
-  tune(level) {
+  tune(speechLevel2) {
     if (!this.cfg.rules.practice) {
-      this.level = level;
-      if (level === 0) {
+      this.level = speechLevel2;
+      if (speechLevel2 === 0) {
         this.scene = null;
         this.mc = null;
       }
     }
   }
-  seed(value4) {
-    this.rng.rng = (this.cfg.seed ^ value4) >>> 0;
+  seed(salt) {
+    this.rng.rng = (this.cfg.seed ^ salt) >>> 0;
   }
   roll() {
     return randomUnit(this.rng);
   }
-  coin(value4) {
-    return this.roll() < value4;
+  coin(probability) {
+    return this.roll() < probability;
   }
   pick(choices, vars, includeRecent) {
-    let result2 = null;
-    let result3 = -1;
-    for (const item28 of choices ?? []) {
+    let chosen = null;
+    let bestRoll = -1;
+    for (const item26 of choices ?? []) {
       const value4 = this.roll();
-      if (!(this.used.has(item28.id) || !includeRecent && this.heard.has(item28.id) || item28.text.includes("{b}") && !vars.b || item28.text.includes("{a}") && !vars.a || this.blade && refersToLegs(item28))) {
-        if (value4 > result3) {
-          result3 = value4;
-          result2 = item28;
+      if (!(this.used.has(item26.id) || !includeRecent && this.heard.has(item26.id) || item26.text.includes("{b}") && !vars.b || item26.text.includes("{a}") && !vars.a || this.blade && refersToLegs(item26))) {
+        if (value4 > bestRoll) {
+          bestRoll = value4;
+          chosen = item26;
         }
       }
     }
-    return result2;
+    return chosen;
   }
   say(who, category, other, allowRecent = false, preview = false) {
-    const value4 = other >= 0 ? {
+    const values2 = other >= 0 ? {
       b: this.nick[other]
     } : {};
-    const value5 = athleteLines(this.ids[who]);
-    for (const item28 of allowRecent ? [false, true] : [false]) {
+    const script = athleteLines(this.ids[who]);
+    for (const item26 of allowRecent ? [false, true] : [false]) {
       for (let index16 = category; index16; index16 = fallbackLines[index16]) {
-        const record = this.pick(value5[index16], value4, item28);
+        const record = this.pick(script[index16], values2, item26);
         if (record) {
           if (!preview) {
             this.used.add(record.id);
           }
           return {
             who,
-            text: fillLine(record.text, value4),
+            text: fillLine(record.text, values2),
             id: record.id
           };
         }
@@ -179,22 +180,22 @@ class CommentaryDirector {
     }
     return null;
   }
-  reply(x, y, z = -1) {
-    return this.say(x, "back", z) ?? this.say(x, y, z);
+  reply(speaker, fallbackTopic, otherAthlete = -1) {
+    return this.say(speaker, "back", otherAthlete) ?? this.say(speaker, fallbackTopic, otherAthlete);
   }
   exchange(pair, tag, source, who, other) {
-    const value4 = pair.a === this.ids[source] ? "a" : "b";
-    const record = this.pick(pair.lines()[`${value4}.${tag}`], {}, false);
-    if (!record || !record.back) {
+    const subjectKey = pair.a === this.ids[source] ? "a" : "b";
+    const exchangeLine = this.pick(pair.lines()[`${subjectKey}.${tag}`], {}, false);
+    if (!exchangeLine || !exchangeLine.back) {
       return null;
     }
-    this.used.add(record.id);
+    this.used.add(exchangeLine.id);
     return [{
       who,
-      text: record.text
+      text: exchangeLine.text
     }, {
       who: other,
-      text: record.back
+      text: exchangeLine.back
     }];
   }
   open(tick, start, weight) {
@@ -207,8 +208,8 @@ class CommentaryDirector {
     return start >= this.free + lineCooldown(this.level, weight) * speechTicks;
   }
   stage(tick, phrases2, weight, start, lifetime) {
-    const values2 = phrases2.filter(item29 => item29 !== null);
-    if (!values2.length) {
+    const lines = phrases2.filter(item26 => item26 !== null);
+    if (!lines.length) {
       return false;
     }
     this.drop(tick);
@@ -216,19 +217,19 @@ class CommentaryDirector {
       weight,
       from: start,
       until: start + lifetime,
-      lines: values2
+      lines
     };
     this.soon = start;
     this.heavy = weight;
-    this.words = values2;
-    for (const item28 of values2) {
-      this.nights[item28.who].said++;
+    this.words = lines;
+    for (const line of lines) {
+      this.nights[line.who].said++;
     }
-    this.free = start + (values2.length > 1 ? replyDelayTicks + phraseTicks(values2[1].text) : phraseTicks(values2[0].text));
+    this.free = start + (lines.length > 1 ? replyDelayTicks + phraseTicks(lines[1].text) : phraseTicks(lines[0].text));
     return true;
   }
-  drop(value4) {
-    if (value4 < this.soon) {
+  drop(tick) {
+    if (tick < this.soon) {
       for (const word of this.words) {
         this.nights[word.who].said--;
       }
@@ -238,158 +239,158 @@ class CommentaryDirector {
     this.words = [];
   }
   moment(kind, star, other, tick) {
-    const momentRule = momentRules[kind];
-    const value4 = tick + momentRule.wait;
-    if (!this.open(tick, value4, momentRule.weight)) {
+    const rule = momentRules[kind];
+    const startTick = tick + rule.wait;
+    if (!this.open(tick, startTick, rule.weight)) {
       return false;
     }
-    const value5 = (momentRule.weight >= 80 ? 5 : 3) * speechTicks;
-    if (momentRule.feud) {
-      const value6 = this.foe(star, other, momentRule.feud);
-      const value7 = value6 < 0 ? null : rivalryFor(this.ids[star], this.ids[value6]);
-      if (value7 && this.coin(value6 === other ? .85 : .4)) {
-        const value8 = this.exchange(value7, momentRule.feud, star, star, value6) ?? (momentRule.feud === "down" ? this.exchange(value7, "score", star, star, value6) : null);
-        if (value8) {
-          return this.stage(tick, value8, momentRule.weight + 8, value4, value5);
+    const windowTicks = (rule.weight >= 80 ? 5 : 3) * speechTicks;
+    if (rule.feud) {
+      const value4 = this.foe(star, other, rule.feud);
+      const value5 = value4 < 0 ? null : rivalryFor(this.ids[star], this.ids[value4]);
+      if (value5 && this.coin(value4 === other ? .85 : .4)) {
+        const value6 = this.exchange(value5, rule.feud, star, star, value4) ?? (rule.feud === "down" ? this.exchange(value5, "score", star, star, value4) : null);
+        if (value6) {
+          return this.stage(tick, value6, rule.weight + 8, startTick, windowTicks);
         }
       }
     }
-    const value9 = this.roll();
-    const value10 = this.coin(momentRule.back);
-    const value11 = value9 < momentRule.first[2] ? [2, 0, 1] : value9 < momentRule.first[2] + momentRule.first[1] ? [1, 0, 2] : [0, 1, 2];
-    for (const item28 of momentRule.weight >= 70 ? [false, true] : [false]) {
-      for (const item29 of value11) {
-        const items = item29 === 2 ? this.aside(kind, star, other, item28) : item29 === 1 ? other < 0 ? [] : [this.say(other, momentRule.theirs, star, item28)] : [this.say(star, momentRule.own, other, item28)];
-        if (item29 === 0 && items[0] && other >= 0 && value10) {
-          items.push(momentRule.theirs !== "flat" && this.coin(.5) ? this.reply(other, momentRule.theirs, star) : this.say(other, momentRule.theirs, star));
+    const speakerRoll = this.roll();
+    const inviteReply = this.coin(rule.back);
+    const speakerOrder = speakerRoll < rule.first[2] ? [2, 0, 1] : speakerRoll < rule.first[2] + rule.first[1] ? [1, 0, 2] : [0, 1, 2];
+    for (const item26 of rule.weight >= 70 ? [false, true] : [false]) {
+      for (const item27 of speakerOrder) {
+        const items = item27 === 2 ? this.aside(kind, star, other, item26) : item27 === 1 ? other < 0 ? [] : [this.say(other, rule.theirs, star, item26)] : [this.say(star, rule.own, other, item26)];
+        if (item27 === 0 && items[0] && other >= 0 && inviteReply) {
+          items.push(rule.theirs !== "flat" && this.coin(.5) ? this.reply(other, rule.theirs, star) : this.say(other, rule.theirs, star));
         }
-        if (this.stage(tick, items, momentRule.weight, value4, value5)) {
+        if (this.stage(tick, items, rule.weight, startTick, windowTicks)) {
           return true;
         }
       }
     }
     return false;
   }
-  aside(x, y, z, w) {
-    const value4 = x !== "brick" && x !== "air" && x !== "clank";
-    const value5 = value4 ? y : z;
-    if (value5 < 0) {
+  aside(kind, actor, opponent, retryRecent) {
+    const positive = kind !== "brick" && kind !== "air" && kind !== "clank";
+    const subject = positive ? actor : opponent;
+    if (subject < 0) {
       return [];
     }
-    return this.friends(value5, value4 ? "good" : "bad") ?? [this.say(this.mate(value5), value4 ? "yes" : "no", -1, w)];
+    return this.friends(subject, positive ? "good" : "bad") ?? [this.say(this.mate(subject), positive ? "yes" : "no", -1, retryRecent)];
   }
-  foe(x, y, z) {
-    if (y >= 0 && rivalryFor(this.ids[x], this.ids[y])) {
-      return y;
+  foe(actor, opponent, topic) {
+    if (opponent >= 0 && rivalryFor(this.ids[actor], this.ids[opponent])) {
+      return opponent;
     }
-    if (z !== "score") {
+    if (topic !== "score") {
       return -1;
     }
-    const value4 = (1 - teamOf(x)) * teamSize;
-    for (let index16 = value4; index16 < value4 + teamSize; index16++) {
-      if (rivalryFor(this.ids[x], this.ids[index16])) {
+    const opposingStart = (1 - teamOf(actor)) * teamSize;
+    for (let index16 = opposingStart; index16 < opposingStart + teamSize; index16++) {
+      if (rivalryFor(this.ids[actor], this.ids[index16])) {
         return index16;
       }
     }
     return -1;
   }
-  friends(first, second) {
-    const value4 = teamOf(first) * teamSize;
-    for (let index16 = value4; index16 < value4 + teamSize; index16++) {
-      const value5 = index16 === first ? undefined : friendshipFor(this.ids[first], this.ids[index16]);
-      const value6 = value5 && this.exchange(value5, second, first, index16, first);
-      if (value6) {
-        return value6;
+  friends(subject, topic) {
+    const teamStart = teamOf(subject) * teamSize;
+    for (let index16 = teamStart; index16 < teamStart + teamSize; index16++) {
+      const value4 = index16 === subject ? undefined : friendshipFor(this.ids[subject], this.ids[index16]);
+      const value5 = value4 && this.exchange(value4, topic, subject, index16, subject);
+      if (value5) {
+        return value5;
       }
     }
     return null;
   }
-  mate(value4) {
-    const value5 = teamOf(value4) * teamSize;
-    return value5 + (value4 - value5 + 1 + Math.floor(this.roll() * (teamSize - 1))) % teamSize;
+  mate(athleteIndex) {
+    const teamStart = teamOf(athleteIndex) * teamSize;
+    return teamStart + (athleteIndex - teamStart + 1 + Math.floor(this.roll() * (teamSize - 1))) % teamSize;
   }
-  any(value4) {
-    return value4 * teamSize + Math.floor(this.roll() * teamSize);
+  any(team) {
+    return team * teamSize + Math.floor(this.roll() * teamSize);
   }
-  near(state, second) {
-    const value4 = (1 - teamOf(second)) * teamSize;
-    const point = state.athletes[second];
-    let result2 = -1;
-    let result3 = 7;
-    for (let index16 = value4; index16 < value4 + teamSize; index16++) {
-      const value5 = lengthXZ(state.athletes[index16].x - point.x, state.athletes[index16].z - point.z);
-      if (value5 < result3) {
-        result3 = value5;
-        result2 = index16;
+  near(view, athleteIndex) {
+    const opposingStart = (1 - teamOf(athleteIndex)) * teamSize;
+    const athlete = view.athletes[athleteIndex];
+    let nearest = -1;
+    let bestDistance = 7;
+    for (let index16 = opposingStart; index16 < opposingStart + teamSize; index16++) {
+      const value4 = lengthXZ(view.athletes[index16].x - athlete.x, view.athletes[index16].z - athlete.z);
+      if (value4 < bestDistance) {
+        bestDistance = value4;
+        nearest = index16;
       }
     }
-    return result2;
+    return nearest;
   }
   texts() {
-    const six = [];
-    const mc = [];
-    const apply3 = (items, second = {}) => {
-      for (const item32 of Object.values(second).flat()) {
-        if (item32) {
-          items.push(item32.text, item32.back ?? "");
+    const athleteTexts = [];
+    const announcerTexts = [];
+    const collectLines = (items, second = {}) => {
+      for (const item30 of Object.values(second).flat()) {
+        if (item30) {
+          items.push(item30.text, item30.back ?? "");
         }
       }
     };
-    for (const item28 of this.ids) {
-      apply3(six, athleteLines(item28));
-      for (const item29 of this.ids) {
-        apply3(six, rivalryFor(item28, item29)?.lines());
-        apply3(six, friendshipFor(item28, item29)?.lines());
+    for (const item26 of this.ids) {
+      collectLines(athleteTexts, athleteLines(item26));
+      for (const item27 of this.ids) {
+        collectLines(athleteTexts, rivalryFor(item26, item27)?.lines());
+        collectLines(athleteTexts, friendshipFor(item26, item27)?.lines());
       }
     }
-    apply3(mc, announcerLines());
-    for (const item30 of this.nick) {
-      for (const item31 of ["", ",", ".", "!", "?", "’s"]) {
-        six.push(item30 + item31);
-        mc.push(item30 + item31);
+    collectLines(announcerTexts, announcerLines());
+    for (const item28 of this.nick) {
+      for (const item29 of ["", ",", ".", "!", "?", "’s"]) {
+        athleteTexts.push(item28 + item29);
+        announcerTexts.push(item28 + item29);
       }
     }
     return {
-      six,
-      mc
+      six: athleteTexts,
+      mc: announcerTexts
     };
   }
-  called(first, second = false) {
-    if (first < 0) {
+  called(athleteIndex, allowAlias = false) {
+    if (athleteIndex < 0) {
       return "";
     }
-    if (second && this.names[first] && this.coin(.75)) {
-      return this.names[first];
+    if (allowAlias && this.names[athleteIndex] && this.coin(.75)) {
+      return this.names[athleteIndex];
     }
-    return this.nick[first];
+    return this.nick[athleteIndex];
   }
-  due(first, second) {
-    if (this.level === 0 || this.level === 1 && second < 70) {
+  due(tick, priority) {
+    if (this.level === 0 || this.level === 1 && priority < 70) {
       return false;
     }
-    const ratio = (first - this.mcAt) / speechTicks;
-    const value4 = this.level === 1 ? 2.2 : 1;
-    return ratio >= (second >= 80 ? 7 : second >= 60 ? 11 : this.mcRest) * value4;
+    const secondsSinceCue = (tick - this.mcAt) / speechTicks;
+    const intervalScale = this.level === 1 ? 2.2 : 1;
+    return secondsSinceCue >= (priority >= 80 ? 7 : priority >= 60 ? 11 : this.mcRest) * intervalScale;
   }
-  tell(value4, weight, value5, value6, value7, value8) {
+  tell(topics, priority, tick, delayTicks, windowTicks, values2) {
     if (this.level === 0) {
       return false;
     }
-    for (const kind of value4) {
-      const record = this.pick(announcerLines()[kind], value8, false);
+    for (const kind of topics) {
+      const record = this.pick(announcerLines()[kind], values2, false);
       if (!record) {
         continue;
       }
       this.used.add(record.id);
-      const values2 = fillLine(record.text, value8);
+      const values3 = fillLine(record.text, values2);
       this.mc = {
         kind,
-        weight,
-        from: value5 + value6,
-        until: value5 + value6 + value7,
-        text: values2[0].toUpperCase() + values2.slice(1)
+        weight: priority,
+        from: tick + delayTicks,
+        until: tick + delayTicks + windowTicks,
+        text: values3[0].toUpperCase() + values3.slice(1)
       };
-      this.mcAt = value5 + value6;
+      this.mcAt = tick + delayTicks;
       if (kind.endsWith(".n")) {
         this.counted = this.mcAt;
       }
@@ -398,56 +399,56 @@ class CommentaryDirector {
     }
     return false;
   }
-  vars(value4, value5, value6, value7, value8 = 0, value9 = true) {
-    const value10 = this.called(value4, value9);
+  vars(actor, otherAthlete, team, view, count = 0, allowAliases = true) {
+    const actorName = this.called(actor, allowAliases);
     return {
-      ...(value4 >= 0 ? {
-        a: value10
+      ...(actor >= 0 ? {
+        a: actorName
       } : {}),
-      ...(value5 >= 0 ? {
-        b: this.called(value5, value9 && (value4 < 0 || value10 === this.nick[value4]))
+      ...(otherAthlete >= 0 ? {
+        b: this.called(otherAthlete, allowAliases && (actor < 0 || actorName === this.nick[actor]))
       } : {}),
-      c: this.crews[value6],
-      o: this.crews[1 - value6],
-      n: spokenNumber(value8),
-      d: String(value8),
-      s: `${value7.score[value6]}–${value7.score[1 - value6]}`
+      c: this.crews[team],
+      o: this.crews[1 - team],
+      n: spokenNumber(count),
+      d: String(count),
+      s: `${view.score[team]}–${view.score[1 - team]}`
     };
   }
-  counts(first, second) {
-    return first && second - this.counted >= 60 * speechTicks;
+  counts(milestone, tick) {
+    return milestone && tick - this.counted >= 60 * speechTicks;
   }
-  christen(x, y, z, lastName) {
-    if (!z || x < 0 || this.names[x] || this.level === 0 || lastName - this.lastName < 40 * speechTicks || !this.due(lastName, 80)) {
+  christen(athleteIndex, category, eligible, tick) {
+    if (!eligible || athleteIndex < 0 || this.names[athleteIndex] || this.level === 0 || tick - this.lastName < 40 * speechTicks || !this.due(tick, 80)) {
       return false;
     }
-    const values2 = nicknames[y].filter(item28 => !this.names.includes(item28));
-    if (!values2.length) {
+    const available = nicknames[category].filter(item26 => !this.names.includes(item26));
+    if (!available.length) {
       return false;
     }
-    const values3 = values2.filter(item28 => !this.heard.has(lineId(item28)));
-    const values4 = values3.length ? values3 : values2;
-    const value4 = values4[Math.floor(this.roll() * values4.length)];
-    if (this.tell(["name"], 88, lastName, 100, 7 * speechTicks, {
-      b: this.nick[x],
-      x: value4
+    const unheard = available.filter(item26 => !this.heard.has(lineId(item26)));
+    const pool = unheard.length ? unheard : available;
+    const alias = pool[Math.floor(this.roll() * pool.length)];
+    if (this.tell(["name"], 88, tick, 100, 7 * speechTicks, {
+      b: this.nick[athleteIndex],
+      x: alias
     })) {
-      this.names[x] = value4;
-      this.used.add(lineId(value4));
-      this.lastName = lastName;
+      this.names[athleteIndex] = alias;
+      this.used.add(lineId(alias));
+      this.lastName = tick;
       return true;
     }
     return false;
   }
-  event(event, state) {
+  event(event, view) {
     switch (event.type) {
       case "release":
       case "dunkStart":
         {
           this.touched[event.a] = false;
-          const point = state.athletes[event.a];
+          const point = view.athletes[event.a];
           this.far[event.a] = event.type === "release" && lengthXZ(attackSign(teamOf(event.a)) * courtDimensions.hoopX - point.x, point.z) > courtDimensions.arcR;
-          this.guard[event.a] = event.b >= 0 && teamOf(event.b) !== teamOf(event.a) ? event.b : this.near(state, event.a);
+          this.guard[event.a] = event.b >= 0 && teamOf(event.b) !== teamOf(event.a) ? event.b : this.near(view, event.a);
           return;
         }
       case "rim":
@@ -466,7 +467,7 @@ class CommentaryDirector {
         this.lobAt = event.tick;
         this.flew[event.a] = event.tick;
         if (this.posterBy !== event.a || event.tick - this.posterAt > speechTicks) {
-          this.guard[event.a] = this.near(state, event.a);
+          this.guard[event.a] = this.near(view, event.a);
         }
         return;
       case "dunk":
@@ -477,31 +478,31 @@ class CommentaryDirector {
         return;
       case "score":
         this.seed(eventSeed(event));
-        this.onScore(event, state);
+        this.onScore(event, view);
         return;
       case "miss":
         this.seed(eventSeed(event));
-        this.onMiss(event, state);
+        this.onMiss(event, view);
         return;
       case "ankles":
         this.seed(eventSeed(event));
-        this.onAnkles(event, state);
+        this.onAnkles(event, view);
         return;
       case "block":
         this.seed(eventSeed(event));
-        this.onBlock(event, state);
+        this.onBlock(event, view);
         return;
       case "steal":
       case "intercept":
         this.seed(eventSeed(event));
-        this.onSteal(event, state);
+        this.onSteal(event, view);
         return;
       case "dunkMiss":
         {
           this.seed(eventSeed(event));
           this.clanked[event.a] = event.tick;
-          const value4 = event.b >= 0 ? event.b : this.near(state, event.a);
-          if (!(this.due(event.tick, 76) && this.tell(["clank"], 76, event.tick, 90, 5 * speechTicks, this.vars(-1, event.a, teamOf(event.a), state)))) {
+          const value4 = event.b >= 0 ? event.b : this.near(view, event.a);
+          if (!(this.due(event.tick, 76) && this.tell(["clank"], 76, event.tick, 90, 5 * speechTicks, this.vars(-1, event.a, teamOf(event.a), view)))) {
             this.moment("clank", value4, event.a, event.tick);
           }
           return;
@@ -521,7 +522,7 @@ class CommentaryDirector {
           this.seed(eventSeed(event));
           const value5 = event.k === 1 ? 1 : 0;
           if (this.due(event.tick, 70)) {
-            this.tell(["clock"], 70, event.tick, 50, 4 * speechTicks, this.vars(-1, -1, value5, state, this.cfg.rules.shotClock));
+            this.tell(["clock"], 70, event.tick, 50, 4 * speechTicks, this.vars(-1, -1, value5, view, this.cfg.rules.shotClock));
           }
           return;
         }
@@ -529,14 +530,14 @@ class CommentaryDirector {
         {
           this.seed(eventSeed(event));
           if (this.coin(.45)) {
-            this.tell(["tip"], 40, event.tick, 40, 4 * speechTicks, this.vars(event.a, this.near(state, event.a), teamOf(event.a), state));
+            this.tell(["tip"], 40, event.tick, 40, 4 * speechTicks, this.vars(event.a, this.near(view, event.a), teamOf(event.a), view));
           }
           return;
         }
       case "gamePoint":
         if (event.v !== 2) {
           this.seed(eventSeed(event));
-          this.onPoint(event, state);
+          this.onPoint(event, view);
         }
         return;
       case "lightsOut":
@@ -545,7 +546,7 @@ class CommentaryDirector {
           this.total.lights++;
           this.dark = Math.round(event.v);
           const value6 = event.k === 1 ? 1 : 0;
-          if (!(this.due(event.tick, 80) && this.coin(.5) && this.tell(["lights"], 80, event.tick, 130, 5 * speechTicks, this.vars(-1, -1, value6, state))) && event.a >= 0 && this.open(event.tick, event.tick + 110, 84)) {
+          if (!(this.due(event.tick, 80) && this.coin(.5) && this.tell(["lights"], 80, event.tick, 130, 5 * speechTicks, this.vars(-1, -1, value6, view))) && event.a >= 0 && this.open(event.tick, event.tick + 110, 84)) {
             this.stage(event.tick, [this.say(event.a, "lights", -1, true), this.coin(.6) ? this.say(this.any(1 - value6), "dark", -1) : null], 84, event.tick + 110, 4 * speechTicks);
           }
           return;
@@ -556,40 +557,40 @@ class CommentaryDirector {
           this.total.lights++;
           const value7 = [null, "fire", "air.up", "freeze", "quake"][event.v];
           if (value7 && this.due(event.tick, 80)) {
-            this.tell([value7], 80, event.tick, 130, 5 * speechTicks, this.vars(-1, -1, event.k === 1 ? 1 : 0, state));
+            this.tell([value7], 80, event.tick, 130, 5 * speechTicks, this.vars(-1, -1, event.k === 1 ? 1 : 0, view));
           }
           return;
         }
       case "specialEnd":
         {
-          if (state.phase === matchPhases.GameOver || event.a < 0) {
+          if (view.phase === matchPhases.GameOver || event.a < 0) {
             return;
           }
           this.seed(eventSeed(event));
           if (this.due(event.tick, 80)) {
-            this.tell(["plug"], 80, event.tick, 110, 5 * speechTicks, this.vars(event.a, -1, event.k === 1 ? 0 : 1, state));
+            this.tell(["plug"], 80, event.tick, 110, 5 * speechTicks, this.vars(event.a, -1, event.k === 1 ? 0 : 1, view));
           }
           return;
         }
       case "lightsOn":
         {
-          if (state.phase === matchPhases.GameOver) {
+          if (view.phase === matchPhases.GameOver) {
             return;
           }
           this.seed(eventSeed(event));
           const value8 = event.k === 1 ? 1 : 0;
           if (event.v >= .5 && this.due(event.tick, 80)) {
-            this.tell(["snap"], 80, event.tick, 110, 5 * speechTicks, this.vars(event.a, -1, 1 - value8, state));
+            this.tell(["snap"], 80, event.tick, 110, 5 * speechTicks, this.vars(event.a, -1, 1 - value8, view));
           } else {
             if (event.v < .5 && this.due(event.tick, 50)) {
-              this.tell(["dawn"], 50, event.tick, 30, 4 * speechTicks, this.vars(-1, -1, value8, state, this.dark));
+              this.tell(["dawn"], 50, event.tick, 30, 4 * speechTicks, this.vars(-1, -1, value8, view, this.dark));
             }
           }
           return;
         }
       case "emote":
         {
-          if (event.a < 0 || state.athletes[event.a].slot < 0 || state.phase === matchPhases.GameOver || !this.open(event.tick, event.tick + 8, 72)) {
+          if (event.a < 0 || view.athletes[event.a].slot < 0 || view.phase === matchPhases.GameOver || !this.open(event.tick, event.tick + 8, 72)) {
             return;
           }
           this.seed(eventSeed(event));
@@ -599,114 +600,114 @@ class CommentaryDirector {
       case "phase":
         if (event.k === matchPhases.Inbound) {
           this.seed(eventSeed(event));
-          this.between(event.tick, state);
+          this.between(event.tick, view);
         }
         return;
       case "win":
         this.seed(eventSeed(event));
-        this.onWin(event, state);
+        this.onWin(event, view);
         return;
       default:
         return;
     }
   }
   onScore(event, state) {
-    const value4 = event.a;
-    if (value4 < 0) {
+    const scorer = event.a;
+    if (scorer < 0) {
       return;
     }
-    const value5 = event.k === 1 ? 1 : 0;
-    const value6 = 1 - value5;
-    const night = this.nights[value4];
-    night.makes++;
-    night.misses = 0;
-    night.pts += event.v;
-    const value7 = this.guard[value4];
-    const matches = event.tick - this.flew[value4] < 40;
-    const value8 = matches && this.posterBy === value4 && event.tick - this.posterAt < 1.5 * speechTicks;
-    const value9 = !matches && this.far[value4];
-    const lobBy = this.lobBy;
-    const value10 = matches && lobBy >= 0 && lobBy !== value4 && event.tick - this.lobAt < 2 * speechTicks && teamOf(lobBy) === value5;
+    const team = event.k === 1 ? 1 : 0;
+    const opponentTeam = 1 - team;
+    const scorerStats = this.nights[scorer];
+    scorerStats.makes++;
+    scorerStats.misses = 0;
+    scorerStats.pts += event.v;
+    const defender = this.guard[scorer];
+    const wasDunk = event.tick - this.flew[scorer] < 40;
+    const wasPoster = wasDunk && this.posterBy === scorer && event.tick - this.posterAt < 1.5 * speechTicks;
+    const wasDeep = !wasDunk && this.far[scorer];
+    const lobPasser = this.lobBy;
+    const wasAlleyOop = wasDunk && lobPasser >= 0 && lobPasser !== scorer && event.tick - this.lobAt < 2 * speechTicks && teamOf(lobPasser) === team;
     this.lobBy = -1;
-    if (value9) {
-      night.deep++;
+    if (wasDeep) {
+      scorerStats.deep++;
     }
-    if (matches) {
-      night.dunks++;
+    if (wasDunk) {
+      scorerStats.dunks++;
     }
-    if (value8) {
-      night.over++;
+    if (wasPoster) {
+      scorerStats.over++;
       this.total.posters++;
-      if (value7 >= 0) {
-        this.nights[value7].under++;
+      if (defender >= 0) {
+        this.nights[defender].under++;
       }
     }
-    this.far[value4] = false;
+    this.far[scorer] = false;
     this.lastScore = event.tick;
     this.toldDull = 0;
     if (state.phase === matchPhases.GameOver) {
       return;
     }
-    const value11 = state.score[value5];
-    const value12 = state.score[value6];
-    const value13 = value11 + value12;
+    const teamScore = state.score[team];
+    const opponentScore = state.score[opponentTeam];
+    const combinedScore = teamScore + opponentScore;
     const target = this.cfg.rules.target;
-    this.behind[value6] = Math.max(this.behind[value6], value11 - value12);
-    const value14 = Math.sign(state.score[0] - state.score[1]);
-    const value15 = value14 !== 0 && this.leader !== -1 && this.leader !== (value14 > 0 ? 0 : 1) && value13 >= 6;
-    if (value14 !== 0) {
-      this.leader = value14 > 0 ? 0 : 1;
+    this.behind[opponentTeam] = Math.max(this.behind[opponentTeam], teamScore - opponentScore);
+    const leadSign = Math.sign(state.score[0] - state.score[1]);
+    const leadChanged = leadSign !== 0 && this.leader !== -1 && this.leader !== (leadSign > 0 ? 0 : 1) && combinedScore >= 6;
+    if (leadSign !== 0) {
+      this.leader = leadSign > 0 ? 0 : 1;
     }
-    if (state.run[value6] === 0 && state.run[value5] <= event.v) {
+    if (state.run[opponentTeam] === 0 && state.run[team] <= event.v) {
       this.toldRun = 0;
     }
     const tick = event.tick;
-    const value16 = this.vars(value4, value7, value5, state);
-    const value17 = this.behind[value5];
-    let enabled2 = false;
-    if (value8) {
+    const values2 = this.vars(scorer, defender, team, state);
+    const priorDeficit = this.behind[team];
+    let announced = false;
+    if (wasPoster) {
       const posters = this.total.posters;
-      enabled2 = this.christen(value7, "under", value7 >= 0 && this.nights[value7].under >= 2, tick) || this.due(tick, 90) && this.tell(this.counts(posters === 3 || posters % 5 === 0, tick) ? ["poster.n", "poster"] : ["poster"], 90, tick, 150, 6 * speechTicks, {
-        ...value16,
+      announced = this.christen(defender, "under", defender >= 0 && this.nights[defender].under >= 2, tick) || this.due(tick, 90) && this.tell(this.counts(posters === 3 || posters % 5 === 0, tick) ? ["poster.n", "poster"] : ["poster"], 90, tick, 150, 6 * speechTicks, {
+        ...values2,
         n: spokenNumber(posters)
       });
-      this.moment("poster", value4, value7, tick);
+      this.moment("poster", scorer, defender, tick);
       return;
     }
-    const toldGap = value11 - value12;
-    if (this.christen(value4, "hot", night.makes >= 5, tick) || this.christen(value4, "dunk", night.dunks >= 4, tick) || this.christen(value4, "deep", night.deep >= 3, tick)) {
-      enabled2 = true;
+    const margin = teamScore - opponentScore;
+    if (this.christen(scorer, "hot", scorerStats.makes >= 5, tick) || this.christen(scorer, "dunk", scorerStats.dunks >= 4, tick) || this.christen(scorer, "deep", scorerStats.deep >= 3, tick)) {
+      announced = true;
     } else {
-      if (value17 >= 5 && toldGap >= -1 && toldGap <= 1 && this.due(tick, 82)) {
-        enabled2 = this.tell(["back"], 82, tick, 60, 6 * speechTicks, {
-          ...value16,
-          n: spokenNumber(value17)
+      if (priorDeficit >= 5 && margin >= -1 && margin <= 1 && this.due(tick, 82)) {
+        announced = this.tell(["back"], 82, tick, 60, 6 * speechTicks, {
+          ...values2,
+          n: spokenNumber(priorDeficit)
         });
-        this.behind[value5] = 0;
+        this.behind[team] = 0;
       } else {
-        if (state.run[value5] >= 6 && state.run[value5] >= this.toldRun + 3 && this.due(tick, 70)) {
-          enabled2 = this.tell(["run"], 70, tick, 80, 6 * speechTicks, this.vars(value4, value7, value5, state, state.run[value5]));
-          this.toldRun = state.run[value5];
+        if (state.run[team] >= 6 && state.run[team] >= this.toldRun + 3 && this.due(tick, 70)) {
+          announced = this.tell(["run"], 70, tick, 80, 6 * speechTicks, this.vars(scorer, defender, team, state, state.run[team]));
+          this.toldRun = state.run[team];
         } else {
-          if (toldGap >= 8 && toldGap >= this.toldGap + 4 && this.due(tick, 72)) {
-            enabled2 = this.tell(["blow"], 72, tick, 70, 6 * speechTicks, value16);
-            this.toldGap = toldGap;
+          if (margin >= 8 && margin >= this.toldGap + 4 && this.due(tick, 72)) {
+            announced = this.tell(["blow"], 72, tick, 70, 6 * speechTicks, values2);
+            this.toldGap = margin;
           } else {
-            if (!this.toldClose && Math.min(value11, value12) >= target - 5 && Math.abs(toldGap) <= 1 && this.due(tick, 66)) {
-              enabled2 = this.tell(["close"], 66, tick, 60, 5 * speechTicks, value16);
+            if (!this.toldClose && Math.min(teamScore, opponentScore) >= target - 5 && Math.abs(margin) <= 1 && this.due(tick, 66)) {
+              announced = this.tell(["close"], 66, tick, 60, 5 * speechTicks, values2);
               this.toldClose = true;
             } else {
-              if (night.makes >= 3 && this.coin(.6) && this.due(tick, 68)) {
-                enabled2 = this.tell(["hot"], 68, tick, 60, 5 * speechTicks, this.vars(value4, value7, value5, state, night.makes));
+              if (scorerStats.makes >= 3 && this.coin(.6) && this.due(tick, 68)) {
+                announced = this.tell(["hot"], 68, tick, 60, 5 * speechTicks, this.vars(scorer, defender, team, state, scorerStats.makes));
               } else {
-                if (value15 && this.coin(.6) && this.due(tick, 62)) {
-                  enabled2 = this.tell(["lead"], 62, tick, 90, 5 * speechTicks, value16);
+                if (leadChanged && this.coin(.6) && this.due(tick, 62)) {
+                  announced = this.tell(["lead"], 62, tick, 90, 5 * speechTicks, values2);
                 } else {
-                  if (toldGap === 0 && value13 >= 8 && this.coin(.5) && this.due(tick, 58)) {
-                    enabled2 = this.tell(["tie"], 58, tick, 60, 5 * speechTicks, value16);
+                  if (margin === 0 && combinedScore >= 8 && this.coin(.5) && this.due(tick, 58)) {
+                    announced = this.tell(["tie"], 58, tick, 60, 5 * speechTicks, values2);
                   } else {
                     if (this.due(tick, 48) && this.coin(.7)) {
-                      enabled2 = this.tell(value10 ? ["oop", "dunk"] : matches ? ["dunk"] : value9 ? ["deep", "score"] : this.coin(.4) ? ["rhyme", "score"] : ["score", "rhyme"], 48, tick, 60, 5 * speechTicks, value10 ? this.vars(value4, lobBy, value5, state) : value16);
+                      announced = this.tell(wasAlleyOop ? ["oop", "dunk"] : wasDunk ? ["dunk"] : wasDeep ? ["deep", "score"] : this.coin(.4) ? ["rhyme", "score"] : ["score", "rhyme"], 48, tick, 60, 5 * speechTicks, wasAlleyOop ? this.vars(scorer, lobPasser, team, state) : values2);
                     }
                   }
                 }
@@ -716,61 +717,61 @@ class CommentaryDirector {
         }
       }
     }
-    if (!enabled2 || this.foe(value4, value7, "score") >= 0) {
-      this.moment(matches ? "dunk" : value9 ? "deep" : "score", value4, value7, tick);
+    if (!announced || this.foe(scorer, defender, "score") >= 0) {
+      this.moment(wasDunk ? "dunk" : wasDeep ? "deep" : "score", scorer, defender, tick);
     }
   }
   onMiss(event, state) {
-    const value4 = event.a;
-    if (value4 < 0 || event.tick - this.clanked[value4] < 90) {
+    const shooter = event.a;
+    if (shooter < 0 || event.tick - this.clanked[shooter] < 90) {
       return;
     }
-    const night = this.nights[value4];
-    const enabled2 = !this.touched[value4];
-    night.makes = 0;
-    night.misses++;
-    if (enabled2) {
-      night.airs++;
+    const shooterStats = this.nights[shooter];
+    const airball = !this.touched[shooter];
+    shooterStats.makes = 0;
+    shooterStats.misses++;
+    if (airball) {
+      shooterStats.airs++;
       this.total.airs++;
     } else {
-      night.bricks++;
+      shooterStats.bricks++;
       this.total.bricks++;
     }
-    const bricks = this.total.bricks;
+    const totalBricks = this.total.bricks;
     const tick = event.tick;
-    const value5 = this.vars(this.guard[value4], value4, teamOf(value4), state);
-    let enabled3 = false;
-    if (this.christen(value4, "brick", night.bricks + night.airs >= 4 && night.misses >= 2, tick)) {
-      enabled3 = true;
+    const values2 = this.vars(this.guard[shooter], shooter, teamOf(shooter), state);
+    let announced = false;
+    if (this.christen(shooter, "brick", shooterStats.bricks + shooterStats.airs >= 4 && shooterStats.misses >= 2, tick)) {
+      announced = true;
     } else {
-      if (enabled2 && this.due(tick, 78)) {
-        enabled3 = this.tell(["air"], 78, tick, 40, 4 * speechTicks, value5);
+      if (airball && this.due(tick, 78)) {
+        announced = this.tell(["air"], 78, tick, 40, 4 * speechTicks, values2);
       } else {
-        if (night.misses >= 4 && this.coin(.7) && this.due(tick, 64)) {
-          enabled3 = this.tell(["cold"], 64, tick, 40, 5 * speechTicks, {
-            ...value5,
-            n: spokenNumber(night.misses)
+        if (shooterStats.misses >= 4 && this.coin(.7) && this.due(tick, 64)) {
+          announced = this.tell(["cold"], 64, tick, 40, 5 * speechTicks, {
+            ...values2,
+            n: spokenNumber(shooterStats.misses)
           });
         } else {
-          if (!enabled2 && this.counts(bricks % 10 === 0, tick) && this.due(tick, 60)) {
-            enabled3 = this.tell(["brick.n"], 60, tick, 40, 5 * speechTicks, {
-              ...value5,
-              n: spokenNumber(bricks)
+          if (!airball && this.counts(totalBricks % 10 === 0, tick) && this.due(tick, 60)) {
+            announced = this.tell(["brick.n"], 60, tick, 40, 5 * speechTicks, {
+              ...values2,
+              n: spokenNumber(totalBricks)
             });
           } else {
-            if (night.misses >= 2 && this.due(tick, 40) && this.coin(.5)) {
-              enabled3 = this.tell(["brick"], 40, tick, 36, 4 * speechTicks, value5);
+            if (shooterStats.misses >= 2 && this.due(tick, 40) && this.coin(.5)) {
+              announced = this.tell(["brick"], 40, tick, 36, 4 * speechTicks, values2);
             }
           }
         }
       }
     }
-    if (!enabled3) {
-      if (enabled2) {
-        this.moment("air", this.guard[value4], value4, tick);
+    if (!announced) {
+      if (airball) {
+        this.moment("air", this.guard[shooter], shooter, tick);
       } else {
-        if (this.guard[value4] >= 0 && this.coin(night.misses >= 2 ? .8 : .4)) {
-          this.moment("brick", this.guard[value4], value4, tick);
+        if (this.guard[shooter] >= 0 && this.coin(shooterStats.misses >= 2 ? .8 : .4)) {
+          this.moment("brick", this.guard[shooter], shooter, tick);
         }
       }
     }
@@ -784,16 +785,16 @@ class CommentaryDirector {
     if (event.a >= 0) {
       this.nights[event.a].broke++;
     }
-    const ankles = this.total.ankles;
+    const totalAnkleBreaks = this.total.ankles;
     const tick = event.tick;
-    const value4 = this.vars(event.a, event.b, teamOf(event.b) === 0 ? 1 : 0, state);
+    const values2 = this.vars(event.a, event.b, teamOf(event.b) === 0 ? 1 : 0, state);
     if (event.a < 0) {
       return;
     }
     if (!this.christen(event.b, "floor", this.nights[event.b].fell >= 2, tick) && this.due(tick, 84)) {
-      this.tell(this.counts(ankles === 3 || ankles % 5 === 0, tick) ? ["ankles.n", "ankles"] : ["ankles"], 84, tick, 150, 6 * speechTicks, {
-        ...value4,
-        n: spokenNumber(ankles)
+      this.tell(this.counts(totalAnkleBreaks === 3 || totalAnkleBreaks % 5 === 0, tick) ? ["ankles.n", "ankles"] : ["ankles"], 84, tick, 150, 6 * speechTicks, {
+        ...values2,
+        n: spokenNumber(totalAnkleBreaks)
       });
     }
     this.moment("ankles", event.a, event.b, tick);
@@ -805,192 +806,192 @@ class CommentaryDirector {
       this.nights[event.b].makes = 0;
       this.nights[event.b].misses++;
     }
-    const blocks2 = this.total.blocks;
+    const totalBlocks = this.total.blocks;
     const tick = event.tick;
-    const value4 = this.vars(event.a, event.b, teamOf(event.a), state);
-    let result2 = this.christen(event.a, "block", this.nights[event.a].blocks >= 3, tick);
-    if (!result2 && this.due(tick, 64) && this.coin(.55)) {
-      result2 = this.tell(this.counts(blocks2 === 3 || blocks2 % 5 === 0, tick) ? ["block.n", "block"] : ["block"], 64, tick, 100, 5 * speechTicks, {
-        ...value4,
-        n: spokenNumber(blocks2)
+    const values2 = this.vars(event.a, event.b, teamOf(event.a), state);
+    let announced = this.christen(event.a, "block", this.nights[event.a].blocks >= 3, tick);
+    if (!announced && this.due(tick, 64) && this.coin(.55)) {
+      announced = this.tell(this.counts(totalBlocks === 3 || totalBlocks % 5 === 0, tick) ? ["block.n", "block"] : ["block"], 64, tick, 100, 5 * speechTicks, {
+        ...values2,
+        n: spokenNumber(totalBlocks)
       });
     }
-    if (!result2 || event.b >= 0 && rivalryFor(this.ids[event.a], this.ids[event.b])) {
+    if (!announced || event.b >= 0 && rivalryFor(this.ids[event.a], this.ids[event.b])) {
       this.moment("block", event.a, event.b, tick);
     }
   }
   onSteal(event, state) {
     this.nights[event.a].steals++;
     this.total.steals++;
-    const steals = this.total.steals;
+    const totalSteals = this.total.steals;
     const tick = event.tick;
-    const value4 = this.vars(event.a, event.b, teamOf(event.a), state);
-    let result2 = this.christen(event.a, "steal", this.nights[event.a].steals >= 3, tick);
-    if (!result2 && event.b >= 0 && this.due(tick, 50) && this.coin(.5)) {
-      result2 = this.tell(this.counts(steals % 5 === 0, tick) ? ["steal.n", "steal"] : ["steal"], 50, tick, 70, 4 * speechTicks, {
-        ...value4,
-        n: spokenNumber(steals)
+    const values2 = this.vars(event.a, event.b, teamOf(event.a), state);
+    let announced = this.christen(event.a, "steal", this.nights[event.a].steals >= 3, tick);
+    if (!announced && event.b >= 0 && this.due(tick, 50) && this.coin(.5)) {
+      announced = this.tell(this.counts(totalSteals % 5 === 0, tick) ? ["steal.n", "steal"] : ["steal"], 50, tick, 70, 4 * speechTicks, {
+        ...values2,
+        n: spokenNumber(totalSteals)
       });
     }
-    if (!result2 || event.b >= 0 && rivalryFor(this.ids[event.a], this.ids[event.b])) {
+    if (!announced || event.b >= 0 && rivalryFor(this.ids[event.a], this.ids[event.b])) {
       this.moment("steal", event.a, event.b, tick);
     }
   }
-  onPoint(first, second) {
-    const value4 = first.k === 1 ? 1 : 0;
-    const value5 = this.vars(-1, -1, value4, second);
-    if (Math.min(second.score[0], second.score[1]) >= this.cfg.rules.target - 1) {
-      if (this.due(first.tick, 84)) {
-        this.tell(["both"], 84, first.tick, 120, 5 * speechTicks, value5);
+  onPoint(event, view) {
+    const team = event.k === 1 ? 1 : 0;
+    const values2 = this.vars(-1, -1, team, view);
+    if (Math.min(view.score[0], view.score[1]) >= this.cfg.rules.target - 1) {
+      if (this.due(event.tick, 84)) {
+        this.tell(["both"], 84, event.tick, 120, 5 * speechTicks, values2);
       }
       return;
     }
-    if (this.coin(.5) && this.due(first.tick, 80)) {
-      this.tell(["point"], 80, first.tick, 110, 5 * speechTicks, value5);
-      this.drop(first.tick);
+    if (this.coin(.5) && this.due(event.tick, 80)) {
+      this.tell(["point"], 80, event.tick, 110, 5 * speechTicks, values2);
+      this.drop(event.tick);
       return;
     }
-    if (!this.open(first.tick, first.tick + 110, 88)) {
+    if (!this.open(event.tick, event.tick + 110, 88)) {
       return;
     }
-    const value6 = second.scorer >= 0 && teamOf(second.scorer) === value4 ? second.scorer : this.any(value4);
-    this.stage(first.tick, [this.say(value6, "point", -1, true), this.coin(.5) ? this.say(this.any(1 - value4), "down", -1) : null], 88, first.tick + 110, 4 * speechTicks);
+    const speaker = view.scorer >= 0 && teamOf(view.scorer) === team ? view.scorer : this.any(team);
+    this.stage(event.tick, [this.say(speaker, "point", -1, true), this.coin(.5) ? this.say(this.any(1 - team), "down", -1) : null], 88, event.tick + 110, 4 * speechTicks);
   }
   onWin(event, state) {
-    const value4 = event.k === 1 ? 1 : 0;
+    const winningTeam = event.k === 1 ? 1 : 0;
     if (this.level === 0) {
       return;
     }
     this.mc = null;
-    const value5 = state.scorer >= 0 && teamOf(state.scorer) === value4 ? state.scorer : this.any(value4);
-    const value6 = (1 - value4) * teamSize;
-    let result2 = -1;
-    let result3 = -1;
-    for (let index16 = value6; index16 < value6 + teamSize; index16++) {
+    const winnerSpeaker = state.scorer >= 0 && teamOf(state.scorer) === winningTeam ? state.scorer : this.any(winningTeam);
+    const losingStart = (1 - winningTeam) * teamSize;
+    let loserSpeaker = -1;
+    let bestWeight = -1;
+    for (let index16 = losingStart; index16 < losingStart + teamSize; index16++) {
       const night = this.nights[index16];
-      const value7 = (rivalryFor(this.ids[value5], this.ids[index16]) ? 100 : 0) + night.under * 4 + night.fell * 3 + night.bricks + night.airs * 2 + this.roll();
-      if (value7 > result3) {
-        result3 = value7;
-        result2 = index16;
+      const value4 = (rivalryFor(this.ids[winnerSpeaker], this.ids[index16]) ? 100 : 0) + night.under * 4 + night.fell * 3 + night.bricks + night.airs * 2 + this.roll();
+      if (value4 > bestWeight) {
+        bestWeight = value4;
+        loserSpeaker = index16;
       }
     }
-    const value8 = rivalryFor(this.ids[value5], this.ids[result2]);
-    const value9 = value8 && this.exchange(value8, "won", value5, value5, result2);
-    if (!this.stage(event.tick, value9 ?? [this.say(value5, "won", result2, true), this.say(result2, "lost", value5, true)], 100, event.tick + 110, 12 * speechTicks)) {
+    const rivalry = rivalryFor(this.ids[winnerSpeaker], this.ids[loserSpeaker]);
+    const exchange = rivalry && this.exchange(rivalry, "won", winnerSpeaker, winnerSpeaker, loserSpeaker);
+    if (!this.stage(event.tick, exchange ?? [this.say(winnerSpeaker, "won", loserSpeaker, true), this.say(loserSpeaker, "lost", winnerSpeaker, true)], 100, event.tick + 110, 12 * speechTicks)) {
       return;
     }
-    const items = [];
+    const alternateLines = [];
     for (let index17 = 0; index17 < athleteCount; index17++) {
-      if (this.scene.lines.some(item28 => item28.who === index17)) {
+      if (this.scene.lines.some(item26 => item26.who === index17)) {
         continue;
       }
-      const value10 = teamOf(index17) === value4 ? this.say(index17, "won", result2, true, true) : this.say(index17, "lost", value5, true, true);
-      if (value10) {
-        items.push(value10);
+      const value5 = teamOf(index17) === winningTeam ? this.say(index17, "won", loserSpeaker, true, true) : this.say(index17, "lost", winnerSpeaker, true, true);
+      if (value5) {
+        alternateLines.push(value5);
       }
     }
-    this.scene.spare = items;
+    this.scene.spare = alternateLines;
   }
-  between(lastPlain, second) {
-    if (this.level === 0 || second.score[0] + second.score[1] === 0) {
+  between(tick, view) {
+    if (this.level === 0 || view.score[0] + view.score[1] === 0) {
       return;
     }
-    const value4 = second.score[0] - second.score[1];
-    if (this.due(lastPlain, 20) && lastPlain >= this.soon) {
-      const value5 = this.idler(second);
-      const value6 = this.coin(.5) ? 0 : 1;
-      const value7 = this.any(value6);
+    const scoreGap = view.score[0] - view.score[1];
+    if (this.due(tick, 20) && tick >= this.soon) {
+      const value4 = this.idler(view);
+      const value5 = this.coin(.5) ? 0 : 1;
+      const value6 = this.any(value5);
       const options2 = {
-        ...this.vars(-1, this.worst(1 - value6), value6, second, 0, false),
-        a: this.called(value7)
+        ...this.vars(-1, this.worst(1 - value5), value5, view, 0, false),
+        a: this.called(value6)
       };
-      if (value5 >= 0 && this.christen(value5, "none", this.coin(.6), lastPlain) || value5 >= 0 && this.coin(.3) && this.tell(["none"], 30, lastPlain, 10, 4 * speechTicks, {
+      if (value4 >= 0 && this.christen(value4, "none", this.coin(.6), tick) || value4 >= 0 && this.coin(.3) && this.tell(["none"], 30, tick, 10, 4 * speechTicks, {
         ...options2,
-        b: this.called(value5)
+        b: this.called(value4)
       })) {
         return;
       }
-      const crew = this.athletes[value6 * teamSize].crew;
-      const value8 = this.athletes.slice(value6 * teamSize, (value6 + 1) * teamSize).every(item28 => item28.crew === crew);
-      const values2 = [[`who.${this.ids[value7]}`], ["self"], ["rhyme"], [`court.${this.cfg.court}`], value8 ? [`crew.${crew}`] : ["self"], [`who.${this.ids[this.any(1 - value6)]}`], ["rhyme"]];
-      const value9 = this.topics++ % values2.length;
-      const value10 = values2[value9];
-      if (value10[0].startsWith("who.")) {
-        options2.a = this.called(this.ids.indexOf(value10[0].slice(4)));
+      const crew = this.athletes[value5 * teamSize].crew;
+      const value7 = this.athletes.slice(value5 * teamSize, (value5 + 1) * teamSize).every(item26 => item26.crew === crew);
+      const values2 = [[`who.${this.ids[value6]}`], ["self"], ["rhyme"], [`court.${this.cfg.court}`], value7 ? [`crew.${crew}`] : ["self"], [`who.${this.ids[this.any(1 - value5)]}`], ["rhyme"]];
+      const value8 = this.topics++ % values2.length;
+      const value9 = values2[value8];
+      if (value9[0].startsWith("who.")) {
+        options2.a = this.called(this.ids.indexOf(value9[0].slice(4)));
       }
-      if (value10[0] === "rhyme") {
-        options2.b = this.called(this.worst(1 - value6));
+      if (value9[0] === "rhyme") {
+        options2.b = this.called(this.worst(1 - value5));
       }
-      if (this.tell(value10, 30, lastPlain, 10, 4.5 * speechTicks, options2)) {
+      if (this.tell(value9, 30, tick, 10, 4.5 * speechTicks, options2)) {
         return;
       }
     }
-    if (!this.open(lastPlain, lastPlain + 10, 28) || lastPlain - this.lastPlain < 9 * speechTicks) {
+    if (!this.open(tick, tick + 10, 28) || tick - this.lastPlain < 9 * speechTicks) {
       return;
     }
-    this.lastPlain = lastPlain;
-    const value11 = value4 === 0 ? this.coin(.5) ? 0 : 1 : this.coin(.66) === value4 > 0 ? 0 : 1;
-    const value12 = value4 === 0 || value11 === 0 == value4 > 0;
-    const value13 = this.any(value11);
-    const value14 = this.any(1 - value11);
-    const value15 = value12 ? "down" : "up";
-    this.stage(lastPlain, [this.say(value13, value12 ? "up" : "down", -1), this.coin(.3) ? this.coin(.5) ? this.reply(value14, value15) : this.say(value14, value15, -1) : null], 28, lastPlain + 10, 2.5 * speechTicks);
+    this.lastPlain = tick;
+    const team = scoreGap === 0 ? this.coin(.5) ? 0 : 1 : this.coin(.66) === scoreGap > 0 ? 0 : 1;
+    const tiedOrAhead = scoreGap === 0 || team === 0 == scoreGap > 0;
+    const speaker = this.any(team);
+    const opponent = this.any(1 - team);
+    const replyTopic = tiedOrAhead ? "down" : "up";
+    this.stage(tick, [this.say(speaker, tiedOrAhead ? "up" : "down", -1), this.coin(.3) ? this.coin(.5) ? this.reply(opponent, replyTopic) : this.say(opponent, replyTopic, -1) : null], 28, tick + 10, 2.5 * speechTicks);
   }
-  idler(value4) {
-    if (Math.max(value4.score[0], value4.score[1]) < 9) {
+  idler(view) {
+    if (Math.max(view.score[0], view.score[1]) < 9) {
       return -1;
     }
-    let result2 = -1;
+    let scorelessAthlete = -1;
     for (let index16 = 0; index16 < athleteCount; index16++) {
-      if (value4.stats[index16].pts === 0 && !this.names[index16]) {
-        if (result2 >= 0) {
+      if (view.stats[index16].pts === 0 && !this.names[index16]) {
+        if (scorelessAthlete >= 0) {
           return -1;
         }
-        result2 = index16;
+        scorelessAthlete = index16;
       }
     }
-    return result2;
+    return scorelessAthlete;
   }
-  worst(value4) {
-    let result2 = value4 * teamSize;
-    let result3 = -1;
-    for (let index16 = result2; index16 < (value4 + 1) * teamSize; index16++) {
+  worst(team) {
+    let athleteIndex = team * teamSize;
+    let bestWeight = -1;
+    for (let index16 = athleteIndex; index16 < (team + 1) * teamSize; index16++) {
       const night = this.nights[index16];
-      const value5 = night.fell * 2 + night.under * 3 + night.bricks + night.airs * 2 + this.roll();
-      if (value5 > result3) {
-        result3 = value5;
-        result2 = index16;
+      const value4 = night.fell * 2 + night.under * 3 + night.bricks + night.airs * 2 + this.roll();
+      if (value4 > bestWeight) {
+        bestWeight = value4;
+        athleteIndex = index16;
       }
     }
-    return result2;
+    return athleteIndex;
   }
   update(state) {
     if (this.level === 0 || (this.scene && state.tick > this.scene.until && (this.scene = null), this.mc && state.tick > this.mc.until && (this.mc = null), state.phase !== matchPhases.Live)) {
       return;
     }
-    const value4 = state.tick - state.tick % 30;
-    const toldDull = value4 - Math.max(this.lastScore, 0);
-    if (!(toldDull < 38 * speechTicks || toldDull < this.toldDull + 30 * speechTicks || !this.due(value4, 60))) {
-      this.toldDull = toldDull;
-      this.seed(value4);
-      this.tell(["dull"], 60, value4, 0, 4 * speechTicks, this.vars(-1, -1, 0, state));
+    const halfSecondTick = state.tick - state.tick % 30;
+    const scorelessTicks = halfSecondTick - Math.max(this.lastScore, 0);
+    if (!(scorelessTicks < 38 * speechTicks || scorelessTicks < this.toldDull + 30 * speechTicks || !this.due(halfSecondTick, 60))) {
+      this.toldDull = scorelessTicks;
+      this.seed(halfSecondTick);
+      this.tell(["dull"], 60, halfSecondTick, 0, 4 * speechTicks, this.vars(-1, -1, 0, state));
     }
   }
   hold(tick) {
     const {
       scene,
-      mc
+      mc: announcerLine
     } = this;
-    const value4 = tick + 18;
-    if (scene && scene.from < value4) {
-      const value5 = value4 - scene.from;
-      scene.from += value5;
-      scene.until += value5;
+    const earliestTick = tick + 18;
+    if (scene && scene.from < earliestTick) {
+      const value4 = earliestTick - scene.from;
+      scene.from += value4;
+      scene.until += value4;
     }
-    if (mc && mc.from < value4) {
-      const value6 = value4 - mc.from;
-      mc.from += value6;
-      mc.until += value6;
+    if (announcerLine && announcerLine.from < earliestTick) {
+      const value5 = earliestTick - announcerLine.from;
+      announcerLine.from += value5;
+      announcerLine.until += value5;
     }
   }
   get next() {
@@ -1005,27 +1006,27 @@ class CommentaryDirector {
     return this.mc;
   }
   takeMc() {
-    const mc = this.mc;
+    const announcerLine = this.mc;
     this.mc = null;
-    return mc;
+    return announcerLine;
   }
-  swap(record) {
-    if (record?.id) {
-      this.used.add(record.id);
+  swap(substituteLine) {
+    if (substituteLine?.id) {
+      this.used.add(substituteLine.id);
     }
   }
-  lastWord(first, second) {
-    const value4 = first.winner === 1 ? 1 : 0;
-    const value5 = first.score[value4] - first.score[1 - value4];
-    const value6 = value5 >= 8 ? "won.blow" : second >= 5 ? "won.back" : value5 <= 2 ? "won.close" : "won";
-    this.seed(hashText(`${first.score[0]}-${first.score[1]}`));
-    const value7 = this.vars(-1, -1, value4, first);
-    const record = this.pick(announcerLines()[value6], value7, false) ?? this.pick(announcerLines().won, value7, false) ?? this.pick(announcerLines()[value6], value7, true);
-    if (record) {
-      this.used.add(record.id);
+  lastWord(results, winnerMaxDeficit) {
+    const winningTeam = results.winner === 1 ? 1 : 0;
+    const margin = results.score[winningTeam] - results.score[1 - winningTeam];
+    const topic = margin >= 8 ? "won.blow" : winnerMaxDeficit >= 5 ? "won.back" : margin <= 2 ? "won.close" : "won";
+    this.seed(hashText(`${results.score[0]}-${results.score[1]}`));
+    const values2 = this.vars(-1, -1, winningTeam, results);
+    const closingLine2 = this.pick(announcerLines()[topic], values2, false) ?? this.pick(announcerLines().won, values2, false) ?? this.pick(announcerLines()[topic], values2, true);
+    if (closingLine2) {
+      this.used.add(closingLine2.id);
     }
-    if (record) {
-      return fillLine(record.text, value7);
+    if (closingLine2) {
+      return fillLine(closingLine2.text, values2);
     }
     return "";
   }

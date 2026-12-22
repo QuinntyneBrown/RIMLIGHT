@@ -16,13 +16,14 @@ const introSeconds = 3.45;
 const introEasing = "cubic-bezier(.12,.86,.24,1)";
 const introInMs = 340;
 const introOutMs = 190;
+// Present the court, rules, crews and optional exchange for up to 3.45 seconds of the intro phase, then fade for 160 ms when the window ends.
 class MatchIntroduction {
-  constructor(first, env) {
-    this.env = env;
-    this.root = htmlElement("in", first);
+  constructor(parent, hud) {
+    this.env = hud;
+    this.root = htmlElement("in", parent);
     this.vis = new Visibility(this.root);
     this.vis.set(0);
-    this.dispose = env.app.onChange(() => this.hang());
+    this.dispose = hud.app.onChange(() => this.hang());
   }
   root;
   vis;
@@ -37,147 +38,147 @@ class MatchIntroduction {
   }
   build(scene, second) {
     const {
-      env
+      env: hud
     } = this;
     const {
-      cfg
+      cfg: config
     } = scene;
     const {
       app
-    } = env;
-    const entry = app.courts.find(record => record.id === cfg.court);
+    } = hud;
+    const court = app.courts.find(record => record.id === config.court);
     this.root.replaceChildren();
-    const value4 = this.duel = this.quarrel(cfg, second);
-    const value5 = htmlElement("in-court", this.root);
-    const value6 = (entry?.name ?? "").toUpperCase();
-    const value7 = /^(THE)\s+(.+)$/.exec(value6);
-    htmlElement("in-when", value5, "div", entry ? `${entry.time}. ${entry.place}.` : "");
-    if (value7) {
-      htmlElement("in-the", value5, "div", value7[1]);
+    const exchange = this.duel = this.quarrel(config, second);
+    const courtPanel = htmlElement("in-court", this.root);
+    const courtName = (court?.name ?? "").toUpperCase();
+    const leadingArticle = /^(THE)\s+(.+)$/.exec(courtName);
+    htmlElement("in-when", courtPanel, "div", court ? `${court.time}. ${court.place}.` : "");
+    if (leadingArticle) {
+      htmlElement("in-the", courtPanel, "div", leadingArticle[1]);
     }
-    const items = value7 ? [value7[2]] : fitLabel(value6, 860, 62) >= 170 || !value6.includes(" ") ? [value6] : splitComment(value6);
-    const value8 = (value4 && (env.w < env.h * 1.55 || env.h < 560) ? .76 : 1) * Math.min(value7 ? 250 : 230, ...items.map(item30 => fitLabel(item30, 860, 62)));
-    const value9 = htmlElement("in-name", value5);
-    value9.style.setProperty("--fs", value8.toFixed(1));
-    for (const item28 of items) {
-      htmlElement("", value9, "span", item28);
+    const titleRows = leadingArticle ? [leadingArticle[2]] : fitLabel(courtName, 860, 62) >= 170 || !courtName.includes(" ") ? [courtName] : splitComment(courtName);
+    const titleSize = (exchange && (hud.w < hud.h * 1.55 || hud.h < 560) ? .76 : 1) * Math.min(leadingArticle ? 250 : 230, ...titleRows.map(item27 => fitLabel(item27, 860, 62)));
+    const titleNode = htmlElement("in-name", courtPanel);
+    titleNode.style.setProperty("--fs", titleSize.toFixed(1));
+    for (const titleRow of titleRows) {
+      htmlElement("", titleNode, "span", titleRow);
     }
-    const value10 = htmlElement("in-rule", value5);
-    if (cfg.rules.houseRule && entry) {
-      htmlElement("in-rulename rl-tag", value10, "b", entry.rule.name);
-      htmlElement("", value10, "span", entry.rule.text);
+    const rulePanel = htmlElement("in-rule", courtPanel);
+    if (config.rules.houseRule && court) {
+      htmlElement("in-rulename rl-tag", rulePanel, "b", court.rule.name);
+      htmlElement("", rulePanel, "span", court.rule.text);
     } else {
-      htmlElement("in-rulename rl-tag", value10, "b", cfg.rules.practice ? "Open run" : "Street rules");
-      htmlElement("", value10, "span", cfg.rules.practice ? "Nobody is counting." : `First to ${cfg.rules.target}${cfg.rules.winByTwo ? ", by two" : ""}. No fouls, no crying.`);
+      htmlElement("in-rulename rl-tag", rulePanel, "b", config.rules.practice ? "Open run" : "Street rules");
+      htmlElement("", rulePanel, "span", config.rules.practice ? "Nobody is counting." : `First to ${config.rules.target}${config.rules.winByTwo ? ", by two" : ""}. No fouls, no crying.`);
     }
-    if (!cfg.rules.practice) {
-      for (const item29 of [0, 1]) {
-        const value11 = htmlElement(`in-crew in-c${item29}${value4 ? " is-duel" : ""}`, this.root);
-        const value12 = htmlElement("in-list", value11);
-        if (value4) {
-          this.stepAside(value11, cfg, item29, scene);
+    if (!config.rules.practice) {
+      for (const item26 of [0, 1]) {
+        const value4 = htmlElement(`in-crew in-c${item26}${exchange ? " is-duel" : ""}`, this.root);
+        const value5 = htmlElement("in-list", value4);
+        if (exchange) {
+          this.stepAside(value4, config, item26, scene);
         }
-        htmlElement("in-crewname", value12, "div", teamCaption(app, cfg, item29));
+        htmlElement("in-crewname", value5, "div", teamCaption(app, config, item26));
         for (let index16 = 0; index16 < teamSize; index16++) {
-          const value13 = item29 * teamSize + index16;
-          const value14 = htmlElement("in-man", value12);
-          const value15 = htmlElement("", value14, "b", athleteCaption(cfg, value13));
-          const index17 = scene.view.slots.findIndex(item30 => item30.athlete === value13);
+          const value6 = item26 * teamSize + index16;
+          const value7 = htmlElement("in-man", value5);
+          const value8 = htmlElement("", value7, "b", athleteCaption(config, value6));
+          const index17 = scene.view.slots.findIndex(item27 => item27.athlete === value6);
           if (index17 >= 0) {
-            const value16 = htmlElement("in-who", value14, "i", cfg.slots[index17].name);
-            value16.style.color = seatColor(env, cfg, index17);
+            const value9 = htmlElement("in-who", value7, "i", config.slots[index17].name);
+            value9.style.color = seatColor(hud, config, index17);
           }
-          const value17 = value4?.who.indexOf(value13) ?? -1;
-          if (value4 && value17 >= 0) {
-            this.speak(value11, value15, cfg, value13, value4.lines[value17], value17);
+          const value10 = exchange?.who.indexOf(value6) ?? -1;
+          if (exchange && value10 >= 0) {
+            this.speak(value4, value8, config, value6, exchange.lines[value10], value10);
           }
         }
       }
     }
-    const values2 = localSeatIds(scene);
-    if (values2.length) {
-      const value18 = htmlElement("in-skip", this.root);
-      value18.innerHTML = `${actionGlyph(app, "shoot", playerDevice(app, scene, values2[0]))}<span>Skip</span>`;
+    const localSlots = localSeatIds(scene);
+    if (localSlots.length) {
+      const value11 = htmlElement("in-skip", this.root);
+      value11.innerHTML = `${actionGlyph(app, "shoot", playerDevice(app, scene, localSlots[0]))}<span>Skip</span>`;
     }
   }
-  quarrel(config, second) {
+  quarrel(config, rehearsing) {
     const {
       app
     } = this.env;
     if (config.rules.practice || app.profile.settings.trash === "off") {
       return null;
     }
-    const matches = app.match?.mode === "online";
-    const values2 = config.athletes.map(record => record.id);
-    const value4 = values2.slice(0, teamSize);
-    const value5 = values2.slice(teamSize);
-    const value6 = chooseDuel(value4, value5, config.seed, matches ? undefined : readRecentLines(), hasBlade(config.athletes));
-    if (value6) {
-      if (!matches && !second) {
-        rememberLines(new Set(value6.ids));
+    const online = app.match?.mode === "online";
+    const athleteIds = config.athletes.map(record => record.id);
+    const firstCrewIds = athleteIds.slice(0, teamSize);
+    const secondCrewIds = athleteIds.slice(teamSize);
+    const exchange = chooseDuel(firstCrewIds, secondCrewIds, config.seed, online ? undefined : readRecentLines(), hasBlade(config.athletes));
+    if (exchange) {
+      if (!online && !rehearsing) {
+        rememberLines(new Set(exchange.ids));
       }
       return {
-        who: value4.includes(value6.a) && value5.includes(value6.b) ? [value4.indexOf(value6.a), teamSize + value5.indexOf(value6.b)] : [teamSize + value5.indexOf(value6.a), value4.indexOf(value6.b)],
-        lines: value6.lines
+        who: firstCrewIds.includes(exchange.a) && secondCrewIds.includes(exchange.b) ? [firstCrewIds.indexOf(exchange.a), teamSize + secondCrewIds.indexOf(exchange.b)] : [teamSize + secondCrewIds.indexOf(exchange.a), firstCrewIds.indexOf(exchange.b)],
+        lines: exchange.lines
       };
     }
     return null;
   }
-  stepAside(element, y, z, w) {
+  stepAside(crewPanel, config, team, frame) {
     const {
-      w: env,
-      h: env2,
-      u: env3
+      w: width,
+      h: height,
+      u: scale
     } = this.env;
-    const ratio = (env / (env2 < 560 ? env2 / 900 : env3) - (env < env2 * 1.55 ? 1384 : 1512)) / 2;
-    let result2 = 0;
-    let result3 = 0;
-    for (let index16 = z * teamSize; index16 < (z + 1) * teamSize; index16++) {
-      const value4 = measuredWidth(athleteCaption(y, index16), 62) * 74;
-      const entry = y.slots[w.view.slots.findIndex(item28 => item28.athlete === index16)];
-      result2 = Math.max(result2, value4);
-      result3 = Math.max(result3, value4 + (entry ? 30 + Math.min(introOutMs, measuredWidth(entry.name, 100, 750) * 19) : 0));
+    const sideRoom = (width / (height < 560 ? height / 900 : scale) - (width < height * 1.55 ? 1384 : 1512)) / 2;
+    let widestNick = 0;
+    let widestRow = 0;
+    for (let index16 = team * teamSize; index16 < (team + 1) * teamSize; index16++) {
+      const value4 = measuredWidth(athleteCaption(config, index16), 62) * 74;
+      const entry = config.slots[frame.view.slots.findIndex(item26 => item26.athlete === index16)];
+      widestNick = Math.max(widestNick, value4);
+      widestRow = Math.max(widestRow, value4 + (entry ? 30 + Math.min(introOutMs, measuredWidth(entry.name, 100, 750) * 19) : 0));
     }
-    const maxValue = Math.max(0, Math.min(ratio, result3 - introInMs));
-    const value5 = introInMs + maxValue;
-    const matches = value5 < result3 * .8;
-    element.classList.toggle("is-stacked", matches);
-    element.style.setProperty("--more", maxValue.toFixed(0));
-    element.style.setProperty("--fit", (matches ? Math.min(.72, value5 / result2) : Math.min(1, value5 / result3)).toFixed(3));
+    const extraWidth = Math.max(0, Math.min(sideRoom, widestRow - introInMs));
+    const availableWidth = introInMs + extraWidth;
+    const stackLabels = availableWidth < widestRow * .8;
+    crewPanel.classList.toggle("is-stacked", stackLabels);
+    crewPanel.style.setProperty("--more", extraWidth.toFixed(0));
+    crewPanel.style.setProperty("--fit", (stackLabels ? Math.min(.72, availableWidth / widestNick) : Math.min(1, availableWidth / widestRow)).toFixed(3));
   }
-  speak(value4, value5, state, value6, value7, value8) {
-    htmlElement(`in-face in-f${value8}`, value4).dataset.who = state.athletes[value6].id;
+  speak(crewPanel, nickNode, config, athleteIndex, text, lineIndex) {
+    htmlElement(`in-face in-f${lineIndex}`, crewPanel).dataset.who = config.athletes[athleteIndex].id;
     this.hang();
-    this.marks[value8] = new BrushStroke(value5, "under", "in-under");
-    const value9 = htmlElement(`tt-free in-said in-s${value8}`, value4);
-    const value10 = htmlElement("tt-in", value9);
+    this.marks[lineIndex] = new BrushStroke(nickNode, "under", "in-under");
+    const bubble = htmlElement(`tt-free in-said in-s${lineIndex}`, crewPanel);
+    const inner = htmlElement("tt-in", bubble);
     const {
-      size,
+      size: fontSize,
       rows
-    } = layoutSpeech(value7);
-    value10.style.setProperty("--fs", String(size));
-    htmlElement("tt-name", value10, "div", athleteCaption(state, value6));
-    const value11 = htmlElement("tt-text rl-tag", value10);
+    } = layoutSpeech(text);
+    inner.style.setProperty("--fs", String(fontSize));
+    htmlElement("tt-name", inner, "div", athleteCaption(config, athleteIndex));
+    const textNode = htmlElement("tt-text rl-tag", inner);
     for (const row of rows) {
-      htmlElement("", value11, "span", row);
+      htmlElement("", textNode, "span", row);
     }
-    htmlElement("tt-tail", value10, "i");
+    htmlElement("tt-tail", inner, "i");
   }
   hang() {
-    for (const item28 of this.root.querySelectorAll(".in-face:empty")) {
-      const value4 = this.env.app.portrait(item28.dataset.who);
+    for (const item26 of this.root.querySelectorAll(".in-face:empty")) {
+      const value4 = this.env.app.portrait(item26.dataset.who);
       if (value4) {
-        const value5 = htmlElement("", item28, "img");
+        const value5 = htmlElement("", item26, "img");
         value5.src = value4;
         value5.alt = "";
       }
     }
   }
-  run(value4, value5, duration, delay = 0, easing = introEasing) {
-    if (value4) {
-      this.live.push(value4.animate(value5, {
-        duration,
-        delay,
+  run(element, keyframes, durationMs, delayMs = 0, easing = introEasing) {
+    if (element) {
+      this.live.push(element.animate(keyframes, {
+        duration: durationMs,
+        delay: delayMs,
         easing,
         fill: "backwards"
       }));
@@ -192,8 +193,8 @@ class MatchIntroduction {
       }], 160, 0, "linear");
       return;
     }
-    const apply3 = value4 => [...this.root.querySelectorAll(value4)];
-    const items = [{
+    const findAll = value4 => [...this.root.querySelectorAll(value4)];
+    const flickerFrames = [{
       opacity: 0
     }, {
       opacity: .9,
@@ -213,29 +214,29 @@ class MatchIntroduction {
     }, {
       opacity: 1
     }];
-    for (const item28 of [...apply3(".in-the"), ...apply3(".in-name")]) {
-      this.run(item28, items, 330, 80, "linear");
+    for (const item26 of [...findAll(".in-the"), ...findAll(".in-name")]) {
+      this.run(item26, flickerFrames, 330, 80, "linear");
     }
-    apply3(".in-when").forEach(item30 => this.run(item30, [{
+    findAll(".in-when").forEach(item28 => this.run(item28, [{
       opacity: 0,
       transform: "translateX(-24px)"
     }, {
       opacity: 1,
       transform: "none"
     }], 200, 380));
-    apply3(".in-rule").forEach(item30 => this.run(item30, [{
+    findAll(".in-rule").forEach(item28 => this.run(item28, [{
       clipPath: "inset(0 100% 0 0)"
     }, {
       clipPath: "inset(0 0 0 0)"
     }], 260, 620));
-    apply3(".in-crew").forEach((item30, index16) => {
+    findAll(".in-crew").forEach((item28, index16) => {
       const value4 = index16 ? 1 : -1;
-      this.run(item30, [{
+      this.run(item28, [{
         transform: `translateX(${value4 * 110}%)`
       }, {
         transform: "none"
       }], 240, 900 + index16 * 120);
-      item30.querySelectorAll(".in-man").forEach((item31, index17) => this.run(item31, [{
+      item28.querySelectorAll(".in-man").forEach((item29, index17) => this.run(item29, [{
         transform: `translateX(${value4 * 60}%)`,
         opacity: 0
       }, {
@@ -245,17 +246,17 @@ class MatchIntroduction {
     });
     if (this.duel) {
       let result2 = 1120;
-      for (const item29 of [0, 1]) {
-        const matches = this.duel.who[item29] < teamSize;
-        const [items2, items3] = [apply3(`.in-f${item29}`)[0], apply3(`.in-s${item29} .tt-in`)[0]];
-        this.run(items2, [{
+      for (const item27 of [0, 1]) {
+        const matches = this.duel.who[item27] < teamSize;
+        const [items, items2] = [findAll(`.in-f${item27}`)[0], findAll(`.in-s${item27} .tt-in`)[0]];
+        this.run(items, [{
           transform: `translate(${matches ? -60 : 60}%,30%)`,
           opacity: 0
         }, {
           transform: "none",
           opacity: 1
-        }], 210, 1010 + item29 * 110);
-        this.run(items3, [{
+        }], 210, 1010 + item27 * 110);
+        this.run(items2, [{
           transform: "scale(1.7) rotate(9deg)",
           opacity: 0
         }, {
@@ -269,20 +270,20 @@ class MatchIntroduction {
           transform: "none",
           opacity: 1
         }], 190, result2, "cubic-bezier(.5,0,.6,1)");
-        this.marks[item29].draw((value4, value5, value6, value7 = 0, value8) => this.run(value4, value5, value6 * 1e3, value7 * 1e3, value8), result2 / 1e3 + .1, .13);
-        result2 += Math.min(1e3, readSeconds(this.duel.lines[item29]) * 1e3);
+        this.marks[item27].draw((value4, value5, value6, value7 = 0, value8) => this.run(value4, value5, value6 * 1e3, value7 * 1e3, value8), result2 / 1e3 + .1, .13);
+        result2 += Math.min(1e3, readSeconds(this.duel.lines[item27]) * 1e3);
       }
     }
-    apply3(".in-skip").forEach(item30 => this.run(item30, [{
+    findAll(".in-skip").forEach(item28 => this.run(item28, [{
       opacity: 0
     }, {
       opacity: 1
     }], 200, 1500, "linear"));
   }
-  open(first, second = false) {
+  open(frame, rehearsing = false) {
     this.clear();
     this.up = true;
-    this.build(first, second);
+    this.build(frame, rehearsing);
     this.vis.set(1);
     this.enter();
   }
@@ -293,8 +294,8 @@ class MatchIntroduction {
     this.open(value4, true);
   }
   clear() {
-    for (const item28 of this.live) {
-      item28.cancel();
+    for (const item26 of this.live) {
+      item26.cancel();
     }
     this.live = [];
     this.vis.set(0);
@@ -305,18 +306,18 @@ class MatchIntroduction {
     this.duel = null;
     this.marks.length = 0;
   }
-  update(first, second) {
-    const state = second.view;
-    const value4 = state.phase === matchPhases.Intro && state.phaseT < introSeconds;
-    if (value4 && !this.up) {
-      this.open(second);
+  update(elapsedSeconds, frame) {
+    const view = frame.view;
+    const inIntroWindow = view.phase === matchPhases.Intro && view.phaseT < introSeconds;
+    if (inIntroWindow && !this.up) {
+      this.open(frame);
     }
     if (this.up) {
-      this.t += first;
-      if (!value4 && this.going === 0) {
+      this.t += elapsedSeconds;
+      if (!inIntroWindow && this.going === 0) {
         this.going = .16;
         if (!this.env.calm) {
-          this.root.querySelectorAll(".in-crew").forEach((item28, index16) => this.live.push(item28.animate([{
+          this.root.querySelectorAll(".in-crew").forEach((item26, index16) => this.live.push(item26.animate([{
             transform: "none"
           }, {
             transform: `translateX(${index16 ? 110 : -110}%)`
@@ -328,7 +329,7 @@ class MatchIntroduction {
         }
       }
       if (this.going > 0) {
-        this.going -= first;
+        this.going -= elapsedSeconds;
         this.vis.set(Math.max(0, this.going / .16));
         if (this.going <= 0) {
           this.clear();

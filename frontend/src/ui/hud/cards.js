@@ -60,8 +60,8 @@ class CalloutCard {
       const value6 = this.same(value5, value4);
       const value7 = this.moves.get(value6);
       if (value7) {
-        for (const item28 of value7) {
-          item28.play();
+        for (const item26 of value7) {
+          item26.play();
         }
         this.live.push(...value7);
       } else {
@@ -82,8 +82,8 @@ class CalloutCard {
     return .09;
   }
   stop() {
-    for (const item28 of this.live) {
-      item28.cancel();
+    for (const item26 of this.live) {
+      item26.cancel();
     }
     this.live.length = 0;
     this.root.classList.remove("on");
@@ -99,9 +99,9 @@ class CalloutCard {
   };
   enter(value4, value5, value6, value7 = 0, easing = cardEnter) {
     const options2 = {};
-    for (const item28 of Object.keys(value5)) {
-      if (item28 !== "easing" && item28 !== "offset") {
-        options2[item28] = item28 === "opacity" ? 1 : item28 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
+    for (const item26 of Object.keys(value5)) {
+      if (item26 !== "easing" && item26 !== "offset") {
+        options2[item26] = item26 === "opacity" ? 1 : item26 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
       }
     }
     const value8 = value4.animate([value5, options2], {
@@ -114,8 +114,8 @@ class CalloutCard {
   }
   leave(value4, value5, value6, value7, easing = "cubic-bezier(.6,0,1,.5)") {
     const options2 = {};
-    for (const item28 of Object.keys(value5)) {
-      options2[item28] = item28 === "opacity" ? 1 : item28 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
+    for (const item26 of Object.keys(value5)) {
+      options2[item26] = item26 === "opacity" ? 1 : item26 === "clipPath" ? "inset(-60% -60% -60% -60%)" : "none";
     }
     this.live.push(value4.animate([options2, value5], {
       duration: value7 * 1e3,
@@ -141,7 +141,7 @@ class PosterCard extends CalloutCard {
     this.cloud = look === "spray" || look === "stencil" ? new PaintCloud(this.inner) : null;
     const apply3 = () => look === "tape" ? htmlElement("st-row", htmlElement("st-strip", this.inner)) : inkNode(this.inner, look === "marker" ? "st-row rl-tag" : "st-row");
     this.rows = [apply3(), apply3()];
-    this.drips = look === "spray" ? this.rows.map(item28 => new PaintDrips(item28)) : [];
+    this.drips = look === "spray" ? this.rows.map(item26 => new PaintDrips(item26)) : [];
     this.mark = new BrushStroke(this.inner, flourishes[look], `st-mark st-${flourishes[look]}`);
     this.say = inkNode(this.inner, "st-say rl-tag");
   }
@@ -151,7 +151,7 @@ class PosterCard extends CalloutCard {
   drips;
   mark;
   ready(values2) {
-    values2.forEach((item28, index16) => this.em(item28, index16, values2.length));
+    values2.forEach((item26, index16) => this.em(item26, index16, values2.length));
   }
   stretch(first, second) {
     if (second > 1 && first === 0) {
@@ -172,26 +172,26 @@ class PosterCard extends CalloutCard {
     const value5 = matches ? .8 : look === "tape" ? .94 : .745;
     const value6 = [0, 330, 430, 520, 610, 700][value4];
     const value7 = [0, 110, 170, 235, 275, 310][value4];
-    const items2 = items.map((item28, index16) => 1 / this.em(item28, index16, items.length));
+    const items2 = items.map((item26, index16) => 1 / this.em(item26, index16, items.length));
     const value8 = items2.reduce((first, second) => first + second * value5, 0);
     const minValue = Math.min(value6, value7 / value8);
     const value9 = collection.sub ?? "";
     const value10 = measuredWidth(stripAccent(value9), 100, 400, true) * 36 + 10;
     this.rows.forEach((element, index16) => {
-      const item28 = items[index16];
-      (look === "tape" ? element.parentElement : element).style.display = item28 ? "" : "none";
-      if (!item28) {
+      const item26 = items[index16];
+      (look === "tape" ? element.parentElement : element).style.display = item26 ? "" : "none";
+      if (!item26) {
         return;
       }
       const value11 = this.stretch(index16, items.length);
       const value12 = items.length > 1 && index16 === 0;
       const value13 = minValue * items2[index16];
-      if (element.dataset.t !== item28) {
-        element.dataset.t = item28;
+      if (element.dataset.t !== item26) {
+        element.dataset.t = item26;
         if (element.firstChild?.nodeType === 3) {
-          element.firstChild.nodeValue = item28;
+          element.firstChild.nodeValue = item26;
         } else {
-          element.prepend(item28);
+          element.prepend(item26);
         }
       }
       element.classList.toggle("is-lead", value12);
@@ -200,7 +200,7 @@ class PosterCard extends CalloutCard {
         element.style.fontStretch = `${value11}%`;
         element.style.wordSpacing = labelSpacing(value11);
       }
-      this.drips[index16]?.set(index16 === items.length - 1 ? item28 : "", value11, value13, 40 + value4 * 14);
+      this.drips[index16]?.set(index16 === items.length - 1 ? item26 : "", value11, value13, 40 + value4 * 14);
     });
     paintText(this.say, value9);
     this.cloud?.paint(this.env.team[collection.team]);
@@ -214,9 +214,9 @@ class PosterCard extends CalloutCard {
     const {
       look
     } = this;
-    this.rows.forEach((item28, index16) => {
+    this.rows.forEach((item26, index16) => {
       const value4 = index16 % 2 ? -side : side;
-      const value5 = look === "tape" ? item28.parentElement : item28;
+      const value5 = look === "tape" ? item26.parentElement : item26;
       if (look === "tape") {
         this.run(value5, [{
           clipPath: "inset(-20% 100% -20% 0)",
@@ -231,19 +231,19 @@ class PosterCard extends CalloutCard {
         }, second - .16, .16);
       } else {
         if (look === "wood" || look === "stencil") {
-          this.enter(item28, {
+          this.enter(item26, {
             transform: `translateX(${value4 * 70}%) skewX(${-value4 * 24}deg)`,
             opacity: 0
           }, .13, index16 * .05, cardExit);
-          this.leave(item28, {
+          this.leave(item26, {
             transform: `translateX(${-value4 * 26}%) skewX(${value4 * 18}deg)`,
             opacity: 0
           }, second - .15, .15);
         } else {
-          this.enter(item28, {
+          this.enter(item26, {
             clipPath: "inset(-40% 100% -90% -10%)"
           }, .16, index16 * .08, "cubic-bezier(.3,0,.6,1)");
-          this.leave(item28, {
+          this.leave(item26, {
             opacity: 0
           }, second - .13, .13);
         }
@@ -303,8 +303,8 @@ class SignCard extends CalloutCard {
     svgElement("path", {
       d: "M50 3a47 47 0 1 0 .1 0M50 3v94M3 50h94M17 16c18 18 18 50 0 68M83 16c-18 18-18 50 0 68"
     }, this.print);
-    for (const item28 of ["a", "b", "c", "d"]) {
-      htmlElement(`sg-bolt sg-${item28}`, this.plate);
+    for (const item26 of ["a", "b", "c", "d"]) {
+      htmlElement(`sg-bolt sg-${item26}`, this.plate);
     }
     this.text = htmlElement("sg-text", this.plate);
     this.note = htmlElement("sg-note rl-tag", this.inner);
@@ -590,15 +590,15 @@ class SlipCard extends CalloutCard {
     }, {
       strokeDashoffset: 0
     }], .2, .06, "ease-out");
-    this.line.spans.slice(0, count).forEach((item28, index16) => {
-      if (index16 === 0 || item28.textContent === " ") {
+    this.line.spans.slice(0, count).forEach((item26, index16) => {
+      if (index16 === 0 || item26.textContent === " ") {
         return;
       }
       const value4 = first.side * (index16 * 7 % 3 === 0 ? -1 : 1);
       const value5 = .92 + index16 * .03;
       const value6 = value4 * (24 + index16 * 37 % 52);
       const apply3 = value7 => (value7 - value5) / (second - value5);
-      this.run(item28, [{
+      this.run(item26, [{
         transform: "none",
         offset: 0,
         easing: "cubic-bezier(.5,0,1,.6)"
@@ -742,12 +742,12 @@ class ArcCard extends CalloutCard {
     const minValue = Math.min(104, 560 / measuredWidth(value4.main, 62));
     this.root.style.setProperty("--fs", minValue.toFixed(1));
     const value5 = 560;
-    const items2 = items.map(item28 => item28 === " " ? Math.max(24, measuredWidth(" ", 62) * minValue) : measuredWidth(item28, 62) * minValue * 1.03);
+    const items2 = items.map(item26 => item26 === " " ? Math.max(24, measuredWidth(" ", 62) * minValue) : measuredWidth(item26, 62) * minValue * 1.03);
     let ratio = -items2.reduce((first, second) => first + second, 0) / 2;
     const value6 = value4.side > 0 ? 1 : -1;
-    items2.forEach((item28, index16) => {
-      const ratio2 = (ratio + item28 / 2) / value5;
-      ratio += item28;
+    items2.forEach((item26, index16) => {
+      const ratio2 = (ratio + item26 / 2) / value5;
+      ratio += item26;
       const value7 = Math.sin(ratio2) * value5;
       const value8 = (1 - Math.cos(ratio2)) * value5;
       const text = `translate(calc(${(value7 * env).toFixed(1)}px - 50%), ${((value8 + value6 * value7 * .06) * env).toFixed(1)}px) rotate(${(ratio2 * 180 / Math.PI + value6 * 3.4).toFixed(2)}deg)`;
@@ -772,8 +772,8 @@ class ArcCard extends CalloutCard {
     }], .62, 0, "cubic-bezier(.3,.3,.4,1)");
     for (let index16 = 0; index16 < count; index16++) {
       const value4 = first.side > 0 ? index16 : count - 1 - index16;
-      for (const item28 of [this.back, this.line]) {
-        this.run(item28.spans[index16], [{
+      for (const item26 of [this.back, this.line]) {
+        this.run(item26.spans[index16], [{
           transform: `${this.at[index16]} translateY(46%) scale(.4)`,
           opacity: 0
         }, {
@@ -1094,8 +1094,8 @@ class PowerCard extends CalloutCard {
       this.leave(this.sub, {
         opacity: 0
       }, second - .16, .16);
-      for (const item28 of items.concat(values2.slice(1))) {
-        this.leave(item28, {
+      for (const item26 of items.concat(values2.slice(1))) {
+        this.leave(item26, {
           opacity: 0
         }, second - .16, .16);
       }

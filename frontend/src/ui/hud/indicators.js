@@ -184,20 +184,21 @@ class DirectionArrow {
     }
   }
 }
+// Separate overhead tags and dim them over the ball or during aerial actions, switch pass targets once the candidate differs for over 70 ms and show arrows only after more than 120 ms offscreen.
 class PlayerIndicators {
-  constructor(x, env, field) {
-    this.env = env;
-    this.field = field;
+  constructor(parent, hud, projection) {
+    this.env = hud;
+    this.field = projection;
     for (let index16 = 0; index16 < athleteCount; index16++) {
-      this.tags.push(new PlayerTag(x));
+      this.tags.push(new PlayerTag(parent));
     }
     for (let index17 = 0; index17 < athleteCount; index17++) {
-      this.shouts.push(new PlayerShout(x));
+      this.shouts.push(new PlayerShout(parent));
     }
     for (let index18 = 0; index18 < athleteCount; index18++) {
-      this.arrows.push(new DirectionArrow(x, false));
+      this.arrows.push(new DirectionArrow(parent, false));
     }
-    this.ball = new DirectionArrow(x, true);
+    this.ball = new DirectionArrow(parent, true);
   }
   tags = [];
   shouts = [];
@@ -219,33 +220,33 @@ class PlayerIndicators {
   targetFor = 0;
   targetAge = 0;
   aka = new Array(athleteCount).fill("");
-  begin(context) {
-    this.colors = context.cfg.slots.map((item28, index16) => seatColor(this.env, context.cfg, index16));
+  begin(frame) {
+    this.colors = frame.cfg.slots.map((item26, index16) => seatColor(this.env, frame.cfg, index16));
     this.clear();
   }
   clear() {
-    this.shouts.forEach(item28 => item28.stop());
-    this.tags.forEach(item28 => {
-      item28.vis.set(0);
-      item28.fresh = true;
-      item28.on = false;
+    this.shouts.forEach(item26 => item26.stop());
+    this.tags.forEach(item26 => {
+      item26.vis.set(0);
+      item26.fresh = true;
+      item26.on = false;
     });
     this.arrows.forEach(target => target.set(false));
     this.ball.set(false);
     this.wasOut.fill(0);
     this.target = -1;
   }
-  rename(first, second) {
-    this.aka[first] = second && `aka ${second}`;
+  rename(athleteIndex, alias) {
+    this.aka[athleteIndex] = alias && `aka ${alias}`;
   }
-  colorOf(value4) {
-    return this.colors[value4] ?? "#f4efe6";
+  colorOf(slotIndex) {
+    return this.colors[slotIndex] ?? "#f4efe6";
   }
   get idle() {
-    return this.shouts.every(item28 => item28.t <= 0);
+    return this.shouts.every(item26 => item26.t <= 0);
   }
-  lift(value4) {
-    const tag = this.tags[value4];
+  lift(athleteIndex) {
+    const tag = this.tags[athleteIndex];
     if (tag.on && tag.vis.value > .2) {
       if (tag.role === 1) {
         return 56;
@@ -257,43 +258,43 @@ class PlayerIndicators {
   onEvent(event, scene) {
     if (event.type === "switch" && scene.localAthletes.includes(event.a)) {
       this.tags[event.a].land(this.env.calm);
-    } else if (event.type === "callBall" && event.a >= 0 && scene.localAthletes.some(item28 => teamOf(item28) === teamOf(event.a))) {
+    } else if (event.type === "callBall" && event.a >= 0 && scene.localAthletes.some(item26 => teamOf(item26) === teamOf(event.a))) {
       const slot = scene.view.athletes[event.a].slot;
       this.shouts[event.a].say((event.k === 1 ? calloutPhrases.callLob : calloutPhrases.call).next(), slot >= 0 ? this.colorOf(slot) : this.env.team[teamOf(event.a)], this.env.calm);
     }
   }
   update(dt, scene) {
     const {
-      env,
-      field
+      env: hud,
+      field: projection
     } = this;
     const state = scene.view;
     const {
-      u: env2
-    } = env;
-    const settings = env.app.profile.settings;
-    const value4 = state.phase !== matchPhases.Intro && state.phase !== matchPhases.GameOver;
-    const values2 = localSeatIds(scene);
-    const matches = scene.cfg.slots.length > 1;
-    this.findTarget(dt, scene, values2, value4);
+      u: hudScale
+    } = hud;
+    const settings = hud.app.profile.settings;
+    const showIndicators = state.phase !== matchPhases.Intro && state.phase !== matchPhases.GameOver;
+    const localSlots = localSeatIds(scene);
+    const showSlotNumbers = scene.cfg.slots.length > 1;
+    this.findTarget(dt, scene, localSlots, showIndicators);
     for (let index16 = 0; index16 < athleteCount; index16++) {
       const point = this.tags[index16];
       const athlete = state.athletes[index16];
-      if (values2.length > 0 && athlete.slot >= 0 && values2.includes(athlete.slot)) {
-        point.be(1, this.colorOf(athlete.slot), matches ? `P${athlete.slot + 1}` : "", settings.nameTags ? athleteCaption(scene.cfg, index16) : "", "", settings.nameTags ? this.aka[index16] : "");
+      if (localSlots.length > 0 && athlete.slot >= 0 && localSlots.includes(athlete.slot)) {
+        point.be(1, this.colorOf(athlete.slot), showSlotNumbers ? `P${athlete.slot + 1}` : "", settings.nameTags ? athleteCaption(scene.cfg, index16) : "", "", settings.nameTags ? this.aka[index16] : "");
         point.energy(athlete.turbo, state.lightsTeam === teamOf(index16));
       } else {
         if (athlete.slot >= 0 && settings.nameTags) {
           point.be(2, this.colorOf(athlete.slot), "", scene.cfg.slots[athlete.slot].name);
         } else {
           if (index16 === this.target) {
-            point.be(3, env.team[teamOf(index16)], "", athleteCaption(scene.cfg, index16), actionGlyph(env.app, "pass", playerDevice(env.app, scene, this.targetFor)));
+            point.be(3, hud.team[teamOf(index16)], "", athleteCaption(scene.cfg, index16), actionGlyph(hud.app, "pass", playerDevice(hud.app, scene, this.targetFor)));
           } else {
             point.be(0, "#f4efe6", "", "");
           }
         }
       }
-      point.on = value4 && point.role !== 0 && this.inside(field.head[index16].x, field.head[index16].y) && field.front[index16];
+      point.on = showIndicators && point.role !== 0 && this.inside(projection.head[index16].x, projection.head[index16].y) && projection.front[index16];
       if (!point.on) {
         point.vis.set(Math.max(0, point.vis.value - dt * 9));
         if (point.vis.value === 0) {
@@ -301,18 +302,18 @@ class PlayerIndicators {
         }
         continue;
       }
-      const value5 = field.head[index16].x;
-      const value6 = field.head[index16].y - 8 * env2;
+      const value4 = projection.head[index16].x;
+      const value5 = projection.head[index16].y - 8 * hudScale;
       if (point.fresh) {
-        point.x = value5;
-        point.y = value6;
+        point.x = value4;
+        point.y = value5;
         point.fresh = false;
       } else {
-        point.x = damp(point.x, value5, 30, dt);
-        point.y = damp(point.y, value6, 16, dt);
+        point.x = damp(point.x, value4, 30, dt);
+        point.y = damp(point.y, value5, 16, dt);
       }
-      point.box.w = Math.max(70, point.w) * env2;
-      point.box.h = (point.role === 1 ? 46 : 26) * env2;
+      point.box.w = Math.max(70, point.w) * hudScale;
+      point.box.h = (point.role === 1 ? 46 : 26) * hudScale;
       point.box.x = point.x - point.box.w / 2;
       point.box.y = point.y - point.box.h;
     }
@@ -320,22 +321,22 @@ class PlayerIndicators {
     for (let index17 = 0; index17 < athleteCount; index17++) {
       const point2 = this.tags[index17];
       if (!point2.on) {
-        this.shouts[index17].update(dt, field.head[index17].x, field.head[index17].y - 20 * env2, value4 && field.front[index17]);
+        this.shouts[index17].update(dt, projection.head[index17].x, projection.head[index17].y - 20 * hudScale, showIndicators && projection.front[index17]);
         continue;
       }
-      const value7 = !obscuringActions.has(state.athletes[index17].act) && !(field.ballOn && overlapArea(point2.box, field.ball) > 0) ? point2.role === 2 ? .88 : 1 : .12;
-      point2.vis.set(value7 > point2.vis.value ? Math.min(value7, point2.vis.value + dt * 9) : Math.max(value7, point2.vis.value - dt * 12));
+      const value6 = !obscuringActions.has(state.athletes[index17].act) && !(projection.ballOn && overlapArea(point2.box, projection.ball) > 0) ? point2.role === 2 ? .88 : 1 : .12;
+      point2.vis.set(value6 > point2.vis.value ? Math.min(value6, point2.vis.value + dt * 9) : Math.max(value6, point2.vis.value - dt * 12));
       point2.place();
-      this.shouts[index17].update(dt, point2.x, point2.y - (point2.role === 1 ? 48 : point2.role === 0 ? 4 : 28) * env2, value4);
+      this.shouts[index17].update(dt, point2.x, point2.y - (point2.role === 1 ? 48 : point2.role === 0 ? 4 : 28) * hudScale, showIndicators);
     }
-    this.edges(dt, scene, values2, value4);
+    this.edges(dt, scene, localSlots, showIndicators);
   }
   spread() {
-    const values2 = this.tags.filter(item28 => item28.on).sort((left, right) => right.y - left.y);
-    for (let index16 = 1; index16 < values2.length; index16++) {
+    const tagsBottomFirst = this.tags.filter(item26 => item26.on).sort((left, right) => right.y - left.y);
+    for (let index16 = 1; index16 < tagsBottomFirst.length; index16++) {
       for (let index17 = 0; index17 < index16; index17++) {
-        const value4 = values2[index16];
-        const value5 = values2[index17];
+        const value4 = tagsBottomFirst[index16];
+        const value5 = tagsBottomFirst[index17];
         if (overlapArea(value4.box, value5.box) > 0) {
           const value6 = value5.box.y - 2;
           value4.box.y = value6 - value4.box.h;
@@ -344,108 +345,108 @@ class PlayerIndicators {
       }
     }
   }
-  findTarget(x, context, z, w) {
-    const state = context.view;
-    const value4 = state.ball.mode === ballModes.Held ? state.ball.owner : -1;
-    const targetFor = value4 >= 0 ? state.athletes[value4].slot : -1;
-    if (!w || targetFor < 0 || !z.includes(targetFor) || obscuringActions.has(state.athletes[value4].act)) {
+  findTarget(deltaSeconds, frame, localSlots, showIndicators) {
+    const state = frame.view;
+    const holderIndex = state.ball.mode === ballModes.Held ? state.ball.owner : -1;
+    const holderSlot = holderIndex >= 0 ? state.athletes[holderIndex].slot : -1;
+    if (!showIndicators || holderSlot < 0 || !localSlots.includes(holderSlot) || obscuringActions.has(state.athletes[holderIndex].act)) {
       this.target = -1;
       return;
     }
-    this.targetFor = targetFor;
-    const target = previewReceiver(state, context.cfg, value4, state.slots[targetFor]);
-    this.targetAge = target === this.target ? 0 : this.targetAge + x;
+    this.targetFor = holderSlot;
+    const candidateIndex = previewReceiver(state, frame.cfg, holderIndex, state.slots[holderSlot]);
+    this.targetAge = candidateIndex === this.target ? 0 : this.targetAge + deltaSeconds;
     if (this.target < 0 || this.targetAge > .07) {
-      this.target = target;
+      this.target = candidateIndex;
       this.targetAge = 0;
     }
   }
-  inside(first, second) {
-    return first > 0 && first < this.env.w && second > 24 * this.env.u && second < this.env.h + 40 * this.env.u;
+  inside(x, y) {
+    return x > 0 && x < this.env.w && y > 24 * this.env.u && y < this.env.h + 40 * this.env.u;
   }
-  edges(x, context, z, w) {
+  edges(deltaSeconds, frame, localSlots, showIndicators) {
     const {
-      field,
-      env
+      field: projection,
+      env: hud
     } = this;
-    const state = context.view;
+    const state = frame.view;
     for (let index16 = 0; index16 < athleteCount; index16++) {
       const slot = state.athletes[index16].slot;
-      const value4 = w && slot >= 0 && z.includes(slot);
-      const point = field.head[index16];
-      const value5 = value4 && !(field.front[index16] && this.inside(point.x, point.y));
-      this.wasOut[index16] = value5 ? this.wasOut[index16] + x : 0;
-      this.point(this.marks[index16], this.wasOut[index16] > .12, point.x, point.y, field.front[index16]);
+      const value4 = showIndicators && slot >= 0 && localSlots.includes(slot);
+      const point = projection.head[index16];
+      const value5 = value4 && !(projection.front[index16] && this.inside(point.x, point.y));
+      this.wasOut[index16] = value5 ? this.wasOut[index16] + deltaSeconds : 0;
+      this.point(this.marks[index16], this.wasOut[index16] > .12, point.x, point.y, projection.front[index16]);
     }
-    const point2 = field.ballAt;
-    const value6 = w && !(field.ballOn && point2.x > -10 && point2.x < env.w + 10 && point2.y > -10 && point2.y < env.h + 10);
-    this.wasOut[athleteCount] = value6 ? this.wasOut[athleteCount] + x : 0;
-    this.point(this.marks[athleteCount], this.wasOut[athleteCount] > .12, point2.x, point2.y, field.ballOn);
+    const ballPosition = projection.ballAt;
+    const ballOffscreen = showIndicators && !(projection.ballOn && ballPosition.x > -10 && ballPosition.x < hud.w + 10 && ballPosition.y > -10 && ballPosition.y < hud.h + 10);
+    this.wasOut[athleteCount] = ballOffscreen ? this.wasOut[athleteCount] + deltaSeconds : 0;
+    this.point(this.marks[athleteCount], this.wasOut[athleteCount] > .12, ballPosition.x, ballPosition.y, projection.ballOn);
     this.lineUp();
-    this.marks.forEach((point3, index17) => {
+    this.marks.forEach((point2, index17) => {
       const target = index17 < athleteCount ? this.arrows[index17] : this.ball;
-      if (!point3.on) {
+      if (!point2.on) {
         target.set(false);
         return;
       }
-      const value7 = index17 < athleteCount ? state.athletes[index17].slot : -1;
-      target.set(true, point3.x, point3.y, point3.turn, value7 < 0 ? "#f4efe6" : this.colorOf(value7), value7 < 0 ? "" : context.cfg.slots.length > 1 ? `P${value7 + 1}` : "YOU");
+      const value6 = index17 < athleteCount ? state.athletes[index17].slot : -1;
+      target.set(true, point2.x, point2.y, point2.turn, value6 < 0 ? "#f4efe6" : this.colorOf(value6), value6 < 0 ? "" : frame.cfg.slots.length > 1 ? `P${value6 + 1}` : "YOU");
     });
   }
-  point(point, on, value4, value5, value6) {
-    point.on = on;
-    if (!on) {
+  point(mark, visible, screenX, screenY, inFront) {
+    mark.on = visible;
+    if (!visible) {
       return;
     }
     const {
-      w: env,
-      h: env2,
-      u: env3,
-      left,
-      right
+      w: width,
+      h: height,
+      u: hudScale,
+      left: leftInsetX,
+      right: rightInsetX
     } = this.env;
-    const ratio = env / 2;
-    const ratio2 = env2 / 2;
-    let result2 = value4 - ratio;
-    let result3 = value5 - ratio2;
-    if (!value6) {
-      result2 = -result2;
-      result3 = Math.abs(result3) + 1;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    let directionX = screenX - centerX;
+    let directionY = screenY - centerY;
+    if (!inFront) {
+      directionX = -directionX;
+      directionY = Math.abs(directionY) + 1;
     }
-    const value7 = left + 6 * env3;
-    const value8 = right - 6 * env3;
-    const value9 = 150 * env3;
-    const value10 = env2 - 64 * env3;
-    const value11 = result2 > 0 ? (value8 - ratio) / result2 : result2 < 0 ? (value7 - ratio) / result2 : 1e9;
-    const value12 = result3 > 0 ? (value10 - ratio2) / result3 : result3 < 0 ? (value9 - ratio2) / result3 : 1e9;
-    const minValue = Math.min(value11, value12);
-    point.x = ratio + result2 * minValue;
-    point.y = ratio2 + result3 * minValue;
-    point.turn = Math.atan2(result3, result2) * 180 / Math.PI;
-    point.flat = value12 < value11;
-    point.far = point.flat ? result3 > 0 : result2 > 0;
+    const leftEdge = leftInsetX + 6 * hudScale;
+    const rightEdge = rightInsetX - 6 * hudScale;
+    const topEdge = 150 * hudScale;
+    const bottomEdge = height - 64 * hudScale;
+    const scaleToVerticalEdge = directionX > 0 ? (rightEdge - centerX) / directionX : directionX < 0 ? (leftEdge - centerX) / directionX : 1e9;
+    const scaleToHorizontalEdge = directionY > 0 ? (bottomEdge - centerY) / directionY : directionY < 0 ? (topEdge - centerY) / directionY : 1e9;
+    const scaleToEdge = Math.min(scaleToVerticalEdge, scaleToHorizontalEdge);
+    mark.x = centerX + directionX * scaleToEdge;
+    mark.y = centerY + directionY * scaleToEdge;
+    mark.turn = Math.atan2(directionY, directionX) * 180 / Math.PI;
+    mark.flat = scaleToHorizontalEdge < scaleToVerticalEdge;
+    mark.far = mark.flat ? directionY > 0 : directionX > 0;
   }
   lineUp() {
-    let result2 = 0;
+    let visibleCount = 0;
     for (const mark of this.marks) {
       if (mark.on) {
-        result2++;
+        visibleCount++;
       }
     }
-    if (result2 < 2) {
+    if (visibleCount < 2) {
       return;
     }
     const {
-      u: env,
-      h: env2,
-      left,
-      right
+      u: hudScale,
+      h: height,
+      left: leftInsetX,
+      right: rightInsetX
     } = this.env;
     for (let index16 = 0; index16 < 4; index16++) {
       const matches = index16 > 1;
       const value4 = matches ? "x" : "y";
-      const value5 = (matches ? 62 : 44) * env;
-      const values2 = this.marks.filter(item29 => item29.on && item29.flat === matches && item29.far === (index16 % 2 === 1)).sort((left2, right2) => left2[value4] - right2[value4]);
+      const value5 = (matches ? 62 : 44) * hudScale;
+      const values2 = this.marks.filter(item27 => item27.on && item27.flat === matches && item27.far === (index16 % 2 === 1)).sort((left, right) => left[value4] - right[value4]);
       if (values2.length < 2) {
         continue;
       }
@@ -453,12 +454,12 @@ class PlayerIndicators {
       for (let index17 = 1; index17 < values2.length; index17++) {
         values2[index17][value4] = Math.max(values2[index17][value4], values2[index17 - 1][value4] + value5);
       }
-      const value6 = matches ? left + 20 * env : 150 * env;
-      const value7 = matches ? right - 20 * env : env2 - 64 * env;
+      const value6 = matches ? leftInsetX + 20 * hudScale : 150 * hudScale;
+      const value7 = matches ? rightInsetX - 20 * hudScale : height - 64 * hudScale;
       const ratio2 = (values2[values2.length - 1][value4] - values2[0][value4]) / 2;
       const value8 = Math.min(Math.max(ratio, value6 + ratio2), value7 - ratio2) - (values2[0][value4] + ratio2);
-      for (const item28 of values2) {
-        item28[value4] += value8;
+      for (const item26 of values2) {
+        item26[value4] += value8;
       }
     }
   }

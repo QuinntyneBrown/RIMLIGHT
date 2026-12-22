@@ -22,14 +22,17 @@ import { alleyOops, dunks, jumpShots, layups } from '../catalog/moves.js'
 import { cameraStep } from '../input/bindings.js'
 import { sharedSceneUniforms } from '../render/graphics.js'
 
+// Request five seconds of simulated play on the first rehearsal, yielding after 24 ms slices and checking a 2,500 ms deadline before each step.
 const rehearsalBudget = {
   seconds: 5,
   slice: 24,
   most: 2500
 };
+// Once the first view finishes rehearsal, later builds pass zero seconds so they still initialize and reset the rehearsal state.
 let rehearsed = false;
 const previewFramesPerSecond = 26;
 const noEvents = [];
+// Prepare six cached or newly built players, the ball and effects, then pose the selected live or recorded state and publish the visible ball, scores, shot clock and pace before updating and drawing the court.
 class LiveScene {
   constructor(graphics, world, config, settings, modelPool = new AthleteModelPool()) {
     this.gfx = graphics;
@@ -79,7 +82,7 @@ class LiveScene {
   errT = 1;
   errFor = 1;
   ballKey = "";
-  light = teamPalette(false).map(item28 => new Color(item28));
+  light = teamPalette(false).map(item26 => new Color(item26));
   ctx;
   desk = new HighlightDirector();
   tapeView;
@@ -116,11 +119,11 @@ class LiveScene {
   }
   get replayIn() {
     const {
-      next,
+      next: nextHighlight,
       tape
     } = this.desk;
-    if (next) {
-      return Math.max(0, next.at - tape.now);
+    if (nextHighlight) {
+      return Math.max(0, nextHighlight.at - tape.now);
     }
     return -1;
   }
@@ -168,7 +171,7 @@ class LiveScene {
     progress(1);
   }
   async rehearse(duration) {
-    const localSession = createLocalSession({
+    const rehearsalSession = createLocalSession({
       ...this.cfg,
       seed: 11,
       slots: [],
@@ -177,30 +180,30 @@ class LiveScene {
         practice: false
       }
     }, []);
-    const options2 = {
+    const scratchEffects = {
       ...this.gfx.fx
     };
-    const ratio = 1 / 60;
-    const apply3 = () => neutralCommand;
+    const stepSeconds = 1 / 60;
+    const readNeutralInput = () => neutralCommand;
     const {
-      cam
+      cam: liveCamera
     } = this;
-    for (let index16 = 0; index16 < 200 && localSession.view.phase === matchPhases.Intro; index16++) {
-      localSession.advance(1, apply3);
+    for (let index16 = 0; index16 < 200 && rehearsalSession.view.phase === matchPhases.Intro; index16++) {
+      rehearsalSession.advance(1, readNeutralInput);
     }
-    this.view = localSession.view;
+    this.view = rehearsalSession.view;
     this.cam = createMatchCamera(this.gfx.aspect);
     this.cam.mode = this.settings.camera;
-    let result2 = performance.now() + rehearsalBudget.slice;
-    const value4 = performance.now() + rehearsalBudget.most;
-    for (let index17 = 0; index17 < duration && performance.now() < value4; index17 += ratio) {
-      const value5 = localSession.advance(ratio, apply3);
-      this.desk.push(ratio, localSession.view, value5, true);
-      this.pose(ratio, localSession.view);
-      this.act(ratio, value5, options2);
-      if (!(performance.now() < result2)) {
+    let yieldAtMs = performance.now() + rehearsalBudget.slice;
+    const deadlineMs = performance.now() + rehearsalBudget.most;
+    for (let index17 = 0; index17 < duration && performance.now() < deadlineMs; index17 += stepSeconds) {
+      const value4 = rehearsalSession.advance(stepSeconds, readNeutralInput);
+      this.desk.push(stepSeconds, rehearsalSession.view, value4, true);
+      this.pose(stepSeconds, rehearsalSession.view);
+      this.act(stepSeconds, value4, scratchEffects);
+      if (!(performance.now() < yieldAtMs)) {
         await nextSceneFrame();
-        result2 = performance.now() + rehearsalBudget.slice;
+        yieldAtMs = performance.now() + rehearsalBudget.slice;
       }
     }
     this.vfx.reset();
@@ -216,17 +219,17 @@ class LiveScene {
     this.ballVel.set(0, 0, 0);
     this.ctx.time = 0;
     this.lit.fill(1.25);
-    this.cam = cam;
-    cam.resize(this.gfx.aspect);
+    this.cam = liveCamera;
+    liveCamera.resize(this.gfx.aspect);
     this.applySettings(this.settings);
   }
   begin(view, localAthletes) {
     this.view = view;
     this.tapeView = copyState(view);
     this.setLocal(localAthletes);
-    const facts = this.world.facts;
-    facts.names = [0, 1].map(item28 => this.crewName(item28));
-    facts.colors = [`#${this.light[0].getHexString()}`, `#${this.light[1].getHexString()}`];
+    const courtFacts = this.world.facts;
+    courtFacts.names = [0, 1].map(item26 => this.crewName(item26));
+    courtFacts.colors = [`#${this.light[0].getHexString()}`, `#${this.light[1].getHexString()}`];
     this.world.setDark(false, undefined, true);
     this.world.court?.glass?.("whole");
     this.pose(0, view);
@@ -263,8 +266,8 @@ class LiveScene {
     this.begin(view, localAthletes);
   }
   crewName(team) {
-    const crew = this.cfg.athletes[team * 3].crew;
-    return this.cfg.athletes.slice(team * 3, team * 3 + 3).every(item28 => item28.crew === crew) && getCrew(crew)?.name || teamLabels(this.settings.colorblind)[team];
+    const firstCrewId = this.cfg.athletes[team * 3].crew;
+    return this.cfg.athletes.slice(team * 3, team * 3 + 3).every(item26 => item26.crew === firstCrewId) && getCrew(firstCrewId)?.name || teamLabels(this.settings.colorblind)[team];
   }
   setLocal(athleteIds) {
     this.localAthletes.length = 0;
@@ -284,7 +287,7 @@ class LiveScene {
   applySettings(settings) {
     this.settings = settings;
     this.replays = settings.replays !== false;
-    teamPalette(settings.colorblind).forEach((item28, index16) => this.light[index16].set(item28));
+    teamPalette(settings.colorblind).forEach((item26, index16) => this.light[index16].set(item26));
     if (this.cam.mode !== settings.camera || this.cam.distance !== settings.cameraDistance) {
       this.show = 1.6;
     }
@@ -293,7 +296,7 @@ class LiveScene {
     if (this.vfx) {
       this.vfx.opts = this.vfxOptions();
     }
-    this.athletes.forEach((item28, index16) => item28.model.setTeamLight(this.light[teamOf(index16)], this.lit[teamOf(index16)]));
+    this.athletes.forEach((item26, index16) => item26.model.setTeamLight(this.light[teamOf(index16)], this.lit[teamOf(index16)]));
   }
   resize(aspect) {
     this.cam.resize(aspect);
@@ -302,24 +305,24 @@ class LiveScene {
     return this.light[team === 1 ? 1 : 0];
   }
   bone(athleteId, name, target) {
-    const object = this.athletes[athleteId]?.model.rig.bones[name];
-    if (object) {
-      return target.setFromMatrixPosition(object.matrixWorld);
+    const bone = this.athletes[athleteId]?.model.rig.bones[name];
+    if (bone) {
+      return target.setFromMatrixPosition(bone.matrixWorld);
     }
     return target.set(0, 0, 0);
   }
   project(world, screen) {
     const camera = this.camera;
     this.v.copy(world).applyMatrix4(camera.matrixWorldInverse);
-    const matches = this.v.z < -camera.near;
+    const beyondNearPlane = this.v.z < -camera.near;
     this.v.applyMatrix4(camera.projectionMatrix);
     screen.x = (this.v.x * .5 + .5) * window.innerWidth;
     screen.y = (.5 - this.v.y * .5) * window.innerHeight;
-    return matches;
+    return beyondNearPlane;
   }
   frame(dt, time, liveState, events, allowHighlights) {
-    let view = liveState;
-    let events2 = events;
+    let displayState = liveState;
+    let displayEvents = events;
     if (this.play) {
       const play = this.play;
       const value4 = play.t;
@@ -329,12 +332,12 @@ class LiveScene {
         this.stopReplay();
       } else {
         play.tape.sample(play.t, this.tapeView);
-        events2 = play.tape.between(value4, play.t, this.tapeEvents);
-        view = this.tapeView;
+        displayEvents = play.tape.between(value4, play.t, this.tapeEvents);
+        displayState = this.tapeView;
       }
     } else if (dt > 0) {
       if (this.desk.push(dt, liveState, this.replays ? events : noEvents, allowHighlights && !this.cfg.rules.practice), !events.length && this.startReplay()) {
-        view = this.tapeView;
+        displayState = this.tapeView;
       } else {
         const soon = this.desk.soon;
         this.owed = Math.min(1.2, this.owed + dt * previewFramesPerSecond);
@@ -343,36 +346,36 @@ class LiveScene {
         }
       }
     }
-    this.view = view;
-    this.direct(view);
-    const value5 = this.play?.pace ?? (view.slow || 1);
-    this.pose(dt * value5, view);
-    const fx = this.gfx.fx;
-    for (const item28 of events2) {
-      this.world.onEvent(item28);
-      this.excite(item28, view);
+    this.view = displayState;
+    this.direct(displayState);
+    const playbackRate = this.play?.pace ?? (displayState.slow || 1);
+    this.pose(dt * playbackRate, displayState);
+    const effects = this.gfx.fx;
+    for (const displayEvent of displayEvents) {
+      this.world.onEvent(displayEvent);
+      this.excite(displayEvent, displayState);
     }
-    const value6 = clamp(time - this.then, 0, .1);
+    const previewDeltaSeconds = clamp(time - this.then, 0, .1);
     this.then = time;
-    this.show = Math.max(0, this.show - value6);
-    this.act(dt, events2, fx, dt > 0 || this.show === 0 || this.cine ? dt : value6);
+    this.show = Math.max(0, this.show - previewDeltaSeconds);
+    this.act(dt, displayEvents, effects, dt > 0 || this.show === 0 || this.cine ? dt : previewDeltaSeconds);
     this.cut = Math.max(0, this.cut - dt * 5);
-    fx.fade = Math.max(fx.fade, this.cut * this.cut);
+    effects.fade = Math.max(effects.fade, this.cut * this.cut);
     if (this.play) {
-      fx.bars = Math.max(fx.bars, .075);
+      effects.bars = Math.max(effects.bars, .075);
     }
-    const facts = this.world.facts;
-    facts.ball.x = this.ballPos.x;
-    facts.ball.y = this.ballPos.y;
-    facts.ball.z = this.ballPos.z;
-    facts.score[0] = view.score[0];
-    facts.score[1] = view.score[1];
-    facts.shotClock = view.shotClock;
-    facts.pace = value5;
-    this.world.setDark(view.lightsTeam >= 0, view.lightsTeam >= 0 ? this.light[view.lightsTeam] : undefined);
-    this.world.update(dt, time, this.camera, this.tension(view));
+    const courtFacts = this.world.facts;
+    courtFacts.ball.x = this.ballPos.x;
+    courtFacts.ball.y = this.ballPos.y;
+    courtFacts.ball.z = this.ballPos.z;
+    courtFacts.score[0] = displayState.score[0];
+    courtFacts.score[1] = displayState.score[1];
+    courtFacts.shotClock = displayState.shotClock;
+    courtFacts.pace = playbackRate;
+    this.world.setDark(displayState.lightsTeam >= 0, displayState.lightsTeam >= 0 ? this.light[displayState.lightsTeam] : undefined);
+    this.world.update(dt, time, this.camera, this.tension(displayState));
     this.world.render(this.camera);
-    return events2;
+    return displayEvents;
   }
   act(dt, events, effects, cameraDt = dt) {
     resetPostEffects(effects);
@@ -381,28 +384,28 @@ class LiveScene {
       this.cam.onEvent(event, this);
       this.buzz.note(event, this.ctx.time);
     }
-    for (const item28 of this.beats.list) {
-      this.vfx.onBeat(item28, this);
+    for (const item26 of this.beats.list) {
+      this.vfx.onBeat(item26, this);
     }
     this.vfx.update(dt, this, effects);
     this.cam.update(cameraDt, this, this.vfx.kick);
   }
   tension(state) {
-    const value4 = saturate(Math.max(state.score[0], state.score[1]) / this.cfg.rules.target);
-    const value5 = saturate(1 - Math.abs(state.score[0] - state.score[1]) / 6);
-    let result2 = .16 + value4 * .14 + value4 * value5 * .2;
-    const owner = state.ball.owner;
-    if (owner >= 0) {
-      const point = state.athletes[owner];
-      result2 += .16 * saturate(1 - lengthXZ(attackSign(teamOf(owner)) * courtDimensions.hoopX - point.x, point.z) / 7) + .05 * Math.min(4, point.chain) + .07 * clamp(point.chain - 4, 0, 3);
+    const scoreProgress = saturate(Math.max(state.score[0], state.score[1]) / this.cfg.rules.target);
+    const scoreCloseness = saturate(1 - Math.abs(state.score[0] - state.score[1]) / 6);
+    let tension = .16 + scoreProgress * .14 + scoreProgress * scoreCloseness * .2;
+    const ownerIndex = state.ball.owner;
+    if (ownerIndex >= 0) {
+      const point = state.athletes[ownerIndex];
+      tension += .16 * saturate(1 - lengthXZ(attackSign(teamOf(ownerIndex)) * courtDimensions.hoopX - point.x, point.z) / 7) + .05 * Math.min(4, point.chain) + .07 * clamp(point.chain - 4, 0, 3);
     }
     if (specialActive(state)) {
-      result2 += .22;
+      tension += .22;
     }
     if (state.phase === matchPhases.GameOver) {
       return .85;
     }
-    return result2;
+    return tension;
   }
   excite(event, state) {
     switch (event.type) {
@@ -454,34 +457,34 @@ class LiveScene {
       if (event.type === "lightsOut" || event.type === "special") {
         this.tally.lightsOut[event.k === 1 ? 1 : 0]++;
       }
-      for (const item28 of [0, 1]) {
-        this.tally.bestRun[item28] = Math.max(this.tally.bestRun[item28], state.run[item28]);
+      for (const item26 of [0, 1]) {
+        this.tally.bestRun[item26] = Math.max(this.tally.bestRun[item26], state.run[item26]);
       }
     }
   }
   startReplay() {
-    const value4 = this.desk.start();
-    if (!value4) {
+    const selection = this.desk.start();
+    if (!selection) {
       return false;
     }
     const {
-      story,
-      tape
-    } = value4;
+      story: highlight,
+      tape: sourceTape
+    } = selection;
     const {
-      from,
-      script
-    } = this.prepare(story, tape, true);
+      from: startTime,
+      script: cameraScript
+    } = this.prepare(highlight, sourceTape, true);
     this.preview = null;
     this.play = {
-      t: from,
-      end: Math.min(tape.now, story.moment + story.after),
+      t: startTime,
+      end: Math.min(sourceTape.now, highlight.moment + highlight.after),
       pace: 1,
-      story,
-      tape,
-      script
+      story: highlight,
+      tape: sourceTape,
+      script: cameraScript
     };
-    tape.sample(from, this.tapeView);
+    sourceTape.sample(startTime, this.tapeView);
     this.cut = 1;
     this.world.court?.glass?.("before");
     for (const athlete of this.athletes) {
@@ -508,187 +511,187 @@ class LiveScene {
   }
   prepare(story, tape, immediate) {
     const {
-      star,
-      moment,
-      other
+      star: starId,
+      moment: momentTime,
+      other: otherId
     } = story;
     const {
-      rig,
-      anim
-    } = this.athletes[star].double;
+      rig: previewRig,
+      anim: previewAnimator
+    } = this.athletes[starId].double;
     const {
-      head,
-      chest
-    } = rig.bones;
+      head: headBone2,
+      chest: chestBone2
+    } = previewRig.bones;
     const {
-      ctx
+      ctx: animationContext
     } = this;
     let preview = this.preview;
-    if (!preview || preview.star !== star || preview.moment !== moment || immediate && preview.from < tape.start - cameraStep) {
-      const maxValue = Math.max(tape.start, moment - story.before);
+    if (!preview || preview.star !== starId || preview.moment !== momentTime || immediate && preview.from < tape.start - cameraStep) {
+      const maxValue = Math.max(tape.start, momentTime - story.before);
       preview = this.preview = {
-        star,
-        moment,
+        star: starId,
+        moment: momentTime,
         from: maxValue,
         t: maxValue,
         was: maxValue,
-        time: ctx.time,
+        time: animationContext.time,
         buzz: new FocusTracker(),
         script: {
           states: [],
           head: [],
           face: [],
           moment: 0,
-          other,
+          other: otherId,
           pair: story.what === "ankles"
         }
       };
-      anim.reset();
+      previewAnimator.reset();
     }
     const {
-      script
+      script: cameraScript
     } = preview;
-    const minValue = Math.min(tape.now, moment + story.after);
-    const rounded = Math.round(cameraStep * 60);
+    const availableEnd = Math.min(tape.now, momentTime + story.after);
+    const stepsPerSample = Math.round(cameraStep * 60);
     const {
-      time
-    } = ctx;
-    for (; preview.t < minValue;) {
-      const matches = preview.t < moment - .9;
+      time: savedTime
+    } = animationContext;
+    for (; preview.t < availableEnd;) {
+      const matches = preview.t < momentTime - .9;
       const owed = matches ? .25 : 1;
-      const length = script.states.length;
+      const length = cameraScript.states.length;
       if (!immediate && this.owed < owed) {
         break;
       }
       this.owed -= owed;
       const state = this.reel[length] = copyState(this.tapeView, this.reel[length]);
-      const point = state.athletes[star];
+      const point = state.athletes[starId];
       const value4 = preview.t - preview.was;
       tape.sample(preview.t, state);
       preview.time += value4;
-      for (const item28 of tape.between(preview.was, preview.t, this.tapeEvents)) {
-        preview.buzz.note(item28, preview.time);
+      for (const item26 of tape.between(preview.was, preview.t, this.tapeEvents)) {
+        preview.buzz.note(item26, preview.time);
       }
       if (!matches) {
-        this.around(state, star, value4);
-        ctx.time = preview.time;
-        preview.buzz.tell(ctx, star, preview.time);
-        anim.update(point, ctx);
-        rig.root.updateMatrixWorld(true);
+        this.around(state, starId, value4);
+        animationContext.time = preview.time;
+        preview.buzz.tell(animationContext, starId, preview.time);
+        previewAnimator.update(point, animationContext);
+        previewRig.root.updateMatrixWorld(true);
       }
-      if (preview.t < moment) {
-        script.moment++;
+      if (preview.t < momentTime) {
+        cameraScript.moment++;
       }
-      script.states.push(state);
-      script.head.push(matches ? new Vector3(point.x, point.y + .88 * this.cfg.athletes[star].body.height, point.z) : new Vector3().setFromMatrixPosition(head.matrixWorld));
-      script.face.push(matches ? new Vector3(Math.sin(point.yaw), 0, Math.cos(point.yaw)) : new Vector3().setFromMatrixColumn(head.matrixWorld, 2).multiplyScalar(.6).addScaledVector(this.v.setFromMatrixColumn(chest.matrixWorld, 2), .4));
+      cameraScript.states.push(state);
+      cameraScript.head.push(matches ? new Vector3(point.x, point.y + .88 * this.cfg.athletes[starId].body.height, point.z) : new Vector3().setFromMatrixPosition(headBone2.matrixWorld));
+      cameraScript.face.push(matches ? new Vector3(Math.sin(point.yaw), 0, Math.cos(point.yaw)) : new Vector3().setFromMatrixColumn(headBone2.matrixWorld, 2).multiplyScalar(.6).addScaledVector(this.v.setFromMatrixColumn(chestBone2.matrixWorld, 2), .4));
       preview.was = preview.t;
-      for (let index16 = 0; index16 < rounded; index16++) {
-        preview.t += replayPace(preview.t - moment) / 60;
+      for (let index16 = 0; index16 < stepsPerSample; index16++) {
+        preview.t += replayPace(preview.t - momentTime) / 60;
       }
     }
-    ctx.time = time;
+    animationContext.time = savedTime;
     return preview;
   }
   direct(state) {
-    const cine = this.play ? "replay" : state.phase === matchPhases.Intro ? "intro" : state.phase === matchPhases.GameOver && !this.desk.next && state.phaseT > 1.2 ? "win" : null;
-    if (cine === this.cine) {
+    const cinematicMode = this.play ? "replay" : state.phase === matchPhases.Intro ? "intro" : state.phase === matchPhases.GameOver && !this.desk.next && state.phaseT > 1.2 ? "win" : null;
+    if (cinematicMode === this.cine) {
       return;
     }
-    const cine2 = this.cine;
-    this.cine = cine;
-    this.cam.setCinematic(cine, cine === "replay" ? this.play.story.star : cine === "win" ? state.scorer : undefined, cine === "replay" ? this.play.script : undefined);
-    if (cine2 === "replay" && cine === null) {
+    const previousMode = this.cine;
+    this.cine = cinematicMode;
+    this.cam.setCinematic(cinematicMode, cinematicMode === "replay" ? this.play.story.star : cinematicMode === "win" ? state.scorer : undefined, cinematicMode === "replay" ? this.play.script : undefined);
+    if (previousMode === "replay" && cinematicMode === null) {
       this.cam.snap(this);
     }
   }
   around(state, athleteIndex, dt) {
-    const ctx = this.ctx;
-    const point = state.ball;
-    const point2 = state.athletes[athleteIndex];
-    const value4 = teamOf(athleteIndex);
-    ctx.dt = dt;
-    ctx.phase = state.phase;
-    ctx.ball.x = point.x;
-    ctx.ball.y = point.y;
-    ctx.ball.z = point.z;
-    ctx.ball.mode = point.mode;
-    ctx.ball.owner = point.owner;
-    ctx.ball.to = point.to;
-    ctx.ball.from = point.from;
-    ctx.hoopX = attackSign(value4) * courtDimensions.hoopX;
-    ctx.teamHasBall = point.owner >= 0 ? teamOf(point.owner) === value4 : state.poss === value4;
-    ctx.lights = state.lightsTeam < 0 ? 0 : state.lightsTeam === value4 ? 1 : -1;
-    const value5 = state.phase === matchPhases.Scored || state.phase === matchPhases.GameOver;
-    const value6 = state.phase === matchPhases.GameOver ? state.winner === value4 : state.scorer >= 0 && teamOf(state.scorer) === value4;
-    ctx.mood = value5 ? value6 ? "hype" : "down" : "neutral";
-    ctx.opp.dist = 1 / 0;
-    ctx.contest = 0;
-    for (let index16 = value4 ? 0 : 3, index17 = 0; index17 < 3; index17++, index16++) {
-      const point3 = state.athletes[index16];
-      const value7 = lengthXZ(point3.x - point2.x, point3.z - point2.z);
-      if (value7 < ctx.opp.dist) {
-        copyOpponent(ctx.opp, point3, value7, point.mode === ballModes.Held && point.owner === index16);
+    const animationContext = this.ctx;
+    const ball = state.ball;
+    const athlete = state.athletes[athleteIndex];
+    const teamIndex = teamOf(athleteIndex);
+    animationContext.dt = dt;
+    animationContext.phase = state.phase;
+    animationContext.ball.x = ball.x;
+    animationContext.ball.y = ball.y;
+    animationContext.ball.z = ball.z;
+    animationContext.ball.mode = ball.mode;
+    animationContext.ball.owner = ball.owner;
+    animationContext.ball.to = ball.to;
+    animationContext.ball.from = ball.from;
+    animationContext.hoopX = attackSign(teamIndex) * courtDimensions.hoopX;
+    animationContext.teamHasBall = ball.owner >= 0 ? teamOf(ball.owner) === teamIndex : state.poss === teamIndex;
+    animationContext.lights = state.lightsTeam < 0 ? 0 : state.lightsTeam === teamIndex ? 1 : -1;
+    const isCelebrationPhase = state.phase === matchPhases.Scored || state.phase === matchPhases.GameOver;
+    const teamWonOrScored = state.phase === matchPhases.GameOver ? state.winner === teamIndex : state.scorer >= 0 && teamOf(state.scorer) === teamIndex;
+    animationContext.mood = isCelebrationPhase ? teamWonOrScored ? "hype" : "down" : "neutral";
+    animationContext.opp.dist = 1 / 0;
+    animationContext.contest = 0;
+    for (let index16 = teamIndex ? 0 : 3, index17 = 0; index17 < 3; index17++, index16++) {
+      const point = state.athletes[index16];
+      const value4 = lengthXZ(point.x - athlete.x, point.z - athlete.z);
+      if (value4 < animationContext.opp.dist) {
+        copyOpponent(animationContext.opp, point, value4, ball.mode === ballModes.Held && ball.owner === index16);
       }
-      if (value7 < 2.6 && hasBallNotReleased(point3.act, point3.actVar, point3.actT)) {
-        ctx.contest = Math.max(ctx.contest, saturate(1.35 - value7 / 2));
-      }
-    }
-    const point4 = this.mate;
-    point4.dist = 1 / 0;
-    for (let index18 = value4 ? 3 : 0, index19 = 0; index19 < 3; index19++, index18++) {
-      const point5 = state.athletes[index18];
-      const value8 = index18 === athleteIndex ? 1 / 0 : lengthXZ(point5.x - point2.x, point5.z - point2.z);
-      if (value8 < point4.dist) {
-        point4.id = index18;
-        point4.x = point5.x;
-        point4.z = point5.z;
-        point4.dist = value8;
+      if (value4 < 2.6 && hasBallNotReleased(point.act, point.actVar, point.actT)) {
+        animationContext.contest = Math.max(animationContext.contest, saturate(1.35 - value4 / 2));
       }
     }
-    ctx.mate = point4.dist < 1 / 0 ? point4 : undefined;
-    updateProximity(ctx.crowd, state.athletes, athleteIndex);
+    const nearestTeammate = this.mate;
+    nearestTeammate.dist = 1 / 0;
+    for (let index18 = teamIndex ? 3 : 0, index19 = 0; index19 < 3; index19++, index18++) {
+      const point2 = state.athletes[index18];
+      const value5 = index18 === athleteIndex ? 1 / 0 : lengthXZ(point2.x - athlete.x, point2.z - athlete.z);
+      if (value5 < nearestTeammate.dist) {
+        nearestTeammate.id = index18;
+        nearestTeammate.x = point2.x;
+        nearestTeammate.z = point2.z;
+        nearestTeammate.dist = value5;
+      }
+    }
+    animationContext.mate = nearestTeammate.dist < 1 / 0 ? nearestTeammate : undefined;
+    updateProximity(animationContext.crowd, state.athletes, athleteIndex);
   }
   pose(dt, state) {
-    const ctx = this.ctx;
-    const point = state.ball;
-    ctx.time += dt;
-    let enabled2 = false;
+    const animationContext = this.ctx;
+    const ball = state.ball;
+    animationContext.time += dt;
+    let refreshTeamLights = false;
     for (let index16 = 0; index16 < 2; index16++) {
       const value4 = damp(this.lit[index16], state.lightsTeam >= 0 ? 2.1 : state.powTeam === index16 && state.powKind !== specialKinds.Freeze ? 2.8 : 1.25, 6, dt);
-      enabled2 ||= Math.abs(value4 - this.lit[index16]) > .002;
+      refreshTeamLights ||= Math.abs(value4 - this.lit[index16]) > .002;
       this.lit[index16] = value4;
     }
     this.beats.clear();
     for (let index17 = 0; index17 < athleteCount; index17++) {
-      const point2 = state.athletes[index17];
+      const point = state.athletes[index17];
       const value5 = teamOf(index17);
       const {
         model,
         anim
       } = this.athletes[index17];
       this.around(state, index17, dt);
-      this.buzz.tell(ctx, index17, ctx.time);
+      this.buzz.tell(animationContext, index17, animationContext.time);
       const value6 = this.cine === "win" && value5 === state.winner;
-      const point3 = this.camera.position;
+      const point2 = this.camera.position;
       if (value6) {
-        ctx.ball.x = point3.x;
-        ctx.ball.y = point3.y;
-        ctx.ball.z = point3.z;
-        ctx.ball.mode = ballModes.Loose;
+        animationContext.ball.x = point2.x;
+        animationContext.ball.y = point2.y;
+        animationContext.ball.z = point2.z;
+        animationContext.ball.mode = ballModes.Loose;
       }
-      anim.update(point2, ctx);
+      anim.update(point, animationContext);
       model.root.updateMatrixWorld(true);
       if (dt > 0) {
-        this.beats.note(point2, anim.contacts, this.v.setFromMatrixPosition(model.rig.bones.hips.matrixWorld), state.time);
+        this.beats.note(point, anim.contacts, this.v.setFromMatrixPosition(model.rig.bones.hips.matrixWorld), state.time);
       }
       model.setExpression(anim.expression);
       if (value6) {
         this.cam.faces[index17].setFromMatrixColumn(model.rig.bones.head.matrixWorld, 2).normalize();
       }
-      const value7 = lengthXZ(point.x - point2.x, point.z - point2.z) > .7 || point.y - point2.y > 2.4;
-      model.setGaze(value6 ? point3 : point.mode !== ballModes.Dead && value7 ? this.ballPos : null);
-      if (enabled2) {
+      const value7 = lengthXZ(ball.x - point.x, ball.z - point.z) > .7 || ball.y - point.y > 2.4;
+      model.setGaze(value6 ? point2 : ball.mode !== ballModes.Dead && value7 ? this.ballPos : null);
+      if (refreshTeamLights) {
         model.setTeamLight(this.light[value5], this.lit[value5]);
       }
       model.update(dt);
@@ -697,65 +700,65 @@ class LiveScene {
   }
   placeBall(dt, state) {
     const ball = state.ball;
-    const held = ball.mode === ballModes.Held && ball.owner >= 0;
-    const value4 = held ? this.athletes[ball.owner].anim : null;
-    const target = this.v;
-    if (value4) {
-      target.copy(value4.ballPos);
+    const isHeld = ball.mode === ballModes.Held && ball.owner >= 0;
+    const holderAnimation = isHeld ? this.athletes[ball.owner].anim : null;
+    const targetPosition = this.v;
+    if (holderAnimation) {
+      targetPosition.copy(holderAnimation.ballPos);
     } else {
-      target.set(ball.x, ball.y, ball.z);
+      targetPosition.set(ball.x, ball.y, ball.z);
     }
-    const ballKey2 = held ? `h${ball.owner}` : `f${ball.mode === ballModes.Dead ? 1 : 0}`;
-    if (ballKey2 !== this.ballKey) {
-      this.ballErr.subVectors(this.ballPos, target).addScaledVector(held ? this.ballVel : this.flight.set(ball.vx, ball.vy, ball.vz), dt);
+    const attachmentKey = isHeld ? `h${ball.owner}` : `f${ball.mode === ballModes.Dead ? 1 : 0}`;
+    if (attachmentKey !== this.ballKey) {
+      this.ballErr.subVectors(this.ballPos, targetPosition).addScaledVector(isHeld ? this.ballVel : this.flight.set(ball.vx, ball.vy, ball.vz), dt);
       if (!this.ballKey || this.ballErr.length() > 3.2) {
         this.ballErr.set(0, 0, 0);
       }
       this.errT = 0;
-      this.errFor = held ? .13 : this.timeOn(state);
-      this.ballKey = ballKey2;
+      this.errFor = isHeld ? .13 : this.timeOn(state);
+      this.ballKey = attachmentKey;
     } else {
       this.errT += dt;
     }
     if (this.errT < this.errFor) {
-      target.addScaledVector(this.ballErr, 1 - smoothstep(0, this.errFor, this.errT));
+      targetPosition.addScaledVector(this.ballErr, 1 - smoothstep(0, this.errFor, this.errT));
     }
-    target.y = Math.max(target.y, ballRadius);
+    targetPosition.y = Math.max(targetPosition.y, ballRadius);
     if (dt > 0) {
-      this.ballVel.subVectors(target, this.ballPos).divideScalar(dt);
+      this.ballVel.subVectors(targetPosition, this.ballPos).divideScalar(dt);
     }
     if (this.ballVel.lengthSq() > 1600) {
       this.ballVel.set(ball.vx, ball.vy, ball.vz);
     }
-    this.ballPos.copy(target);
-    if (value4) {
-      this.ballQuat.slerp(value4.ballQuat, 1 - Math.exp(-dt * 30));
+    this.ballPos.copy(targetPosition);
+    if (holderAnimation) {
+      this.ballQuat.slerp(holderAnimation.ballQuat, 1 - Math.exp(-dt * 30));
     } else {
-      const value5 = lengthXZ(ball.vx, ball.vz);
-      if (value5 > .05) {
-        this.axis.set(ball.vz / value5, 0, -ball.vx / value5);
-        const value6 = ball.mode === ballModes.Shot ? -11 : ball.mode === ballModes.Pass ? -7 : clamp(value5 / ballRadius, 0, 26);
-        this.ballQuat.premultiply(this.dq.setFromAxisAngle(this.axis, value6 * dt)).normalize();
+      const value4 = lengthXZ(ball.vx, ball.vz);
+      if (value4 > .05) {
+        this.axis.set(ball.vz / value4, 0, -ball.vx / value4);
+        const value5 = ball.mode === ballModes.Shot ? -11 : ball.mode === ballModes.Pass ? -7 : clamp(value4 / ballRadius, 0, 26);
+        this.ballQuat.premultiply(this.dq.setFromAxisAngle(this.axis, value5 * dt)).normalize();
       }
     }
-    const matches = state.lightsTeam >= 0;
-    const value7 = !matches && state.powTeam >= 0 && state.powKind === specialKinds.Fire && this.burning(state);
-    this.fire = damp(this.fire, value7 ? .85 : 0, value7 ? 6 : 9, dt);
+    const lightsOut = state.lightsTeam >= 0;
+    const fireActiveOnBall = !lightsOut && state.powTeam >= 0 && state.powKind === specialKinds.Fire && this.burning(state);
+    this.fire = damp(this.fire, fireActiveOnBall ? .85 : 0, fireActiveOnBall ? 6 : 9, dt);
     this.ball.update(dt, {
       pos: this.ballPos,
       quat: this.ballQuat,
       vel: this.ballVel,
-      held,
-      lights: matches ? this.world.dark : Math.max(this.world.dark, this.fire),
-      color: matches ? this.light[state.lightsTeam] : this.fire > .01 && state.powTeam >= 0 ? this.light[state.powTeam] : this.fire > .01 ? this.light[teamOf(Math.max(0, state.ball.last))] : undefined
+      held: isHeld,
+      lights: lightsOut ? this.world.dark : Math.max(this.world.dark, this.fire),
+      color: lightsOut ? this.light[state.lightsTeam] : this.fire > .01 && state.powTeam >= 0 ? this.light[state.powTeam] : this.fire > .01 ? this.light[teamOf(Math.max(0, state.ball.last))] : undefined
     });
   }
   flight = new Vector3();
   fire = 0;
   burning(state) {
     const ball = state.ball;
-    const value4 = ball.mode === ballModes.Held ? ball.owner : ball.mode === ballModes.Pass || ball.mode === ballModes.Shot || ball.mode === ballModes.Scored ? ball.from : -1;
-    return value4 >= 0 && teamOf(value4) === state.powTeam;
+    const ownerOrSender = ball.mode === ballModes.Held ? ball.owner : ball.mode === ballModes.Pass || ball.mode === ballModes.Shot || ball.mode === ballModes.Scored ? ball.from : -1;
+    return ownerOrSender >= 0 && teamOf(ownerOrSender) === state.powTeam;
   }
   timeOn(state) {
     const ball = state.ball;
@@ -763,9 +766,9 @@ class LiveScene {
       const point = state.athletes[ball.to];
       return clamp(.75 * lengthXZ(point.x - ball.x, point.z - ball.z) / Math.max(4, lengthXZ(ball.vx, ball.vz)), .08, .32);
     }
-    const value4 = ball.vy * ball.vy + 2 * gravityMetersPerSecondSquared * (ball.y - courtDimensions.rimY);
+    const rimHeightDiscriminant = ball.vy * ball.vy + 2 * gravityMetersPerSecondSquared * (ball.y - courtDimensions.rimY);
     if (ball.mode === ballModes.Shot) {
-      return clamp(.75 * ((ball.vy + Math.sqrt(Math.max(0, value4))) / gravityMetersPerSecondSquared), .08, .5);
+      return clamp(.75 * ((ball.vy + Math.sqrt(Math.max(0, rimHeightDiscriminant))) / gravityMetersPerSecondSquared), .08, .5);
     }
     if (ball.mode === ballModes.Loose) {
       return .2;
@@ -774,8 +777,8 @@ class LiveScene {
   }
   dispose() {
     this.cam.setCinematic(null);
-    for (const item28 of this.athletes.splice(0)) {
-      this.green.give(item28);
+    for (const item26 of this.athletes.splice(0)) {
+      this.green.give(item26);
     }
     if (this.gfx.spec.detail < 2) {
       this.green.clear();
@@ -787,6 +790,7 @@ class LiveScene {
     sharedSceneUniforms.uLightsOut.value = 0;
   }
 }
+// Let nearby opponents affect the contest pose until 0.1 s after automatic shot or layup release, until dunk or alley-oop contact, or for the first 0.24 s of a pump fake.
 function hasBallNotReleased(action, variation, time) {
   switch (action) {
     case athleteActions.Shot:
@@ -803,6 +807,7 @@ function hasBallNotReleased(action, variation, time) {
       return false;
   }
 }
+// Yield to the next animation frame after each player, after setting up the ball and effects, and whenever rehearsal exhausts its time slice.
 const nextSceneFrame = () => new Promise(callback => requestAnimationFrame(() => callback()));
 
 export { LiveScene }

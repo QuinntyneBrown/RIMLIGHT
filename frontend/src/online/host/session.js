@@ -9,6 +9,7 @@ import { activeDriverMs, driverGraceTicks, eventResendTicks, feedJoinWaitMs, hel
 import { advanceTick } from '../../match/tick.js'
 import { encodeSnapshotPacket } from '../codec/snapshots.js'
 
+// Restore a validated state or start from the seed, wait for loaded feeds, then step the shared simulation at 60 Hz with computer coverage for inactive slots and hold play if all assigned drivers disconnect.
 class HostSession {
   start;
   cfg;
@@ -29,30 +30,30 @@ class HostSession {
   nextHeld = 0;
   expect;
   constructor(options2) {
-    const cfg = buildRoomMatchConfig(options2.start, options2.customs);
-    if (!cfg) {
+    const config = buildRoomMatchConfig(options2.start, options2.customs);
+    if (!config) {
       throw new Error("Unknown athlete in the line-up");
     }
     this.start = options2.start;
-    this.cfg = cfg;
+    this.cfg = config;
     this.epoch = options2.epoch ?? 0;
     this.publish = options2.publish;
     this.maxFrame = options2.maxFrame ?? 1 / 0;
     this.expect = options2.expect ?? 0;
     this.at = options2.now;
     this.heldAt = options2.now;
-    let result2 = null;
+    let restoredState = null;
     if (options2.state) {
       try {
         const value4 = decodeSnapshot(options2.state);
-        if (isValidSnapshotState(value4, cfg)) {
-          result2 = value4;
+        if (isValidSnapshotState(value4, config)) {
+          restoredState = value4;
         }
       } catch {}
     }
-    this.state = result2 ?? createMatchState(cfg);
-    this.slots = cfg.slots.map(() => new HostInputBuffer());
-    this.inputs = this.slots.map(item28 => item28.now);
+    this.state = restoredState ?? createMatchState(config);
+    this.slots = config.slots.map(() => new HostInputBuffer());
+    this.inputs = this.slots.map(item26 => item26.now);
     if (this.state.phase === matchPhases.GameOver) {
       this.overAt = options2.now;
     }
@@ -75,40 +76,40 @@ class HostSession {
     this.feeds.delete(clientIndex);
   }
   input(clientIndex, packet, nowMs) {
-    const value4 = this.feeds.get(clientIndex);
-    if (!value4 || packet.match !== (this.start.no & 255) || packet.epoch !== (this.epoch & 255) || packet.frames.length && packet.players !== value4.slots.length) {
+    const feed = this.feeds.get(clientIndex);
+    if (!feed || packet.match !== (this.start.no & 255) || packet.epoch !== (this.epoch & 255) || packet.frames.length && packet.players !== feed.slots.length) {
       return;
     }
-    value4.loaded = true;
-    value4.heardAt = nowMs;
-    value4.stamp = packet.stamp;
-    value4.stampAt = nowMs;
-    const tick = this.state.tick;
-    if (packet.ack > value4.ack && packet.ack <= tick) {
-      value4.ack = packet.ack;
+    feed.loaded = true;
+    feed.heardAt = nowMs;
+    feed.stamp = packet.stamp;
+    feed.stampAt = nowMs;
+    const currentTick = this.state.tick;
+    if (packet.ack > feed.ack && packet.ack <= currentTick) {
+      feed.ack = packet.ack;
     }
-    if (!packet.frames.length || packet.newest <= value4.last || packet.newest > tick + maxFutureTicks || this.held) {
+    if (!packet.frames.length || packet.newest <= feed.last || packet.newest > currentTick + maxFutureTicks || this.held) {
       return;
     }
-    const ratio = packet.frames.length / packet.players;
-    const maxValue = Math.max(value4.last + 1, packet.newest - ratio + 1);
-    for (let index16 = maxValue; index16 <= packet.newest; index16++) {
-      const value5 = (index16 - (packet.newest - ratio + 1)) * packet.players;
+    const batchTickCount = packet.frames.length / packet.players;
+    const firstNewTick = Math.max(feed.last + 1, packet.newest - batchTickCount + 1);
+    for (let index16 = firstNewTick; index16 <= packet.newest; index16++) {
+      const value4 = (index16 - (packet.newest - batchTickCount + 1)) * packet.players;
       for (let index17 = 0; index17 < packet.players; index17++) {
-        this.slots[value4.slots[index17]].put(index16, packet.frames[value5 + index17], tick);
+        this.slots[feed.slots[index17]].put(index16, packet.frames[value4 + index17], currentTick);
       }
     }
-    value4.last = packet.newest;
-    if (maxValue - tick < value4.margin) {
-      value4.margin = maxValue - tick;
-      value4.at = maxValue;
+    feed.last = packet.newest;
+    if (firstNewTick - currentTick < feed.margin) {
+      feed.margin = firstNewTick - currentTick;
+      feed.at = firstNewTick;
     }
   }
   update(nowMs) {
     if (this.done) {
       return;
     }
-    const maxValue = Math.max(0, nowMs - this.at);
+    const elapsedMs = Math.max(0, nowMs - this.at);
     this.at = nowMs;
     if (this.held) {
       if (!this.ready(nowMs)) {
@@ -127,7 +128,7 @@ class HostSession {
       this.nextHeld = nowMs;
       return;
     }
-    for (this.acc = Math.min(this.acc + maxValue, maxCatchUpMs); this.acc >= hostTickMs - 1e-6;) {
+    for (this.acc = Math.min(this.acc + elapsedMs, maxCatchUpMs); this.acc >= hostTickMs - 1e-6;) {
       this.acc -= hostTickMs;
       this.tick(nowMs);
     }
@@ -136,7 +137,7 @@ class HostSession {
     }
   }
   connectedDrivers() {
-    return [...this.feeds.values()].filter(item28 => item28.slots.length > 0);
+    return [...this.feeds.values()].filter(item26 => item26.slots.length > 0);
   }
   deserted() {
     return this.cfg.slots.length > 0 && this.connectedDrivers().length === 0;
@@ -145,29 +146,29 @@ class HostSession {
     if (this.deserted()) {
       return false;
     }
-    const values2 = this.cfg.slots.length ? this.connectedDrivers() : [...this.feeds.values()];
-    if (!values2.length || values2.length < this.expect && nowMs - this.heldAt < feedJoinWaitMs) {
+    const eligibleFeeds = this.cfg.slots.length ? this.connectedDrivers() : [...this.feeds.values()];
+    if (!eligibleFeeds.length || eligibleFeeds.length < this.expect && nowMs - this.heldAt < feedJoinWaitMs) {
       return false;
     }
-    return values2.every(item28 => item28.loaded) || nowMs - this.heldAt > loadTimeoutMs && values2.some(item28 => item28.loaded);
+    return eligibleFeeds.every(item26 => item26.loaded) || nowMs - this.heldAt > loadTimeoutMs && eligibleFeeds.some(item26 => item26.loaded);
   }
   markLive(nowMs) {
     const {
-      tick,
+      tick: currentTick,
       phase
     } = this.state;
     if (phase === matchPhases.Intro || phase === matchPhases.TipOff) {
       for (const slot of this.slots) {
-        slot.touched = tick;
+        slot.touched = currentTick;
       }
     }
     for (const slot2 of this.state.slots) {
       slot2.live = 0;
     }
-    for (const item28 of this.feeds.values()) {
-      if (item28.loaded && nowMs - item28.heardAt < activeDriverMs) {
-        for (const slot3 of item28.slots) {
-          if (tick - this.slots[slot3].touched <= driverGraceTicks) {
+    for (const item26 of this.feeds.values()) {
+      if (item26.loaded && nowMs - item26.heardAt < activeDriverMs) {
+        for (const slot3 of item26.slots) {
+          if (currentTick - this.slots[slot3].touched <= driverGraceTicks) {
             this.state.slots[slot3].live = 1;
           }
         }
@@ -176,16 +177,16 @@ class HostSession {
   }
   tick(nowMs) {
     const state = this.state;
-    const value4 = state.tick + 1;
+    const nextTick = state.tick + 1;
     this.markLive(nowMs);
     for (const slot of this.slots) {
-      slot.take(value4);
+      slot.take(nextTick);
     }
     advanceTick(state, this.cfg, this.inputs, this.events);
     if (state.phase === matchPhases.GameOver && this.overAt < 0) {
       this.overAt = nowMs;
     }
-    if (value4 % snapshotEveryTicks === 0) {
+    if (nextTick % snapshotEveryTicks === 0) {
       this.snapshot(nowMs);
     }
   }
@@ -195,35 +196,35 @@ class HostSession {
       this.markLive(nowMs);
     }
     const echoes = [];
-    let tick = state.tick;
-    for (const item28 of this.feeds.values()) {
-      if (!(item28.stampAt < 0 || nowMs - item28.heardAt > 1e3)) {
-        tick = Math.min(tick, item28.ack);
+    let oldestAckTick = state.tick;
+    for (const item26 of this.feeds.values()) {
+      if (!(item26.stampAt < 0 || nowMs - item26.heardAt > 1e3)) {
+        oldestAckTick = Math.min(oldestAckTick, item26.ack);
         echoes.push({
-          index: item28.index,
-          stamp: item28.stamp,
-          hold: nowMs - item28.stampAt,
-          last: item28.last,
-          at: item28.margin === noTimingSample ? item28.last : item28.at,
-          margin: item28.margin
+          index: item26.index,
+          stamp: item26.stamp,
+          hold: nowMs - item26.stampAt,
+          last: item26.last,
+          at: item26.margin === noTimingSample ? item26.last : item26.at,
+          margin: item26.margin
         });
-        item28.margin = noTimingSample;
+        item26.margin = noTimingSample;
       }
     }
-    const maxValue = Math.max(tick, state.tick - eventResendTicks);
-    let result2 = 0;
-    for (; result2 < this.events.length && this.events[result2].tick <= state.tick - eventResendTicks * 2;) {
-      result2++;
+    const eventCutoffTick = Math.max(oldestAckTick, state.tick - eventResendTicks);
+    let expiredEventCount = 0;
+    for (; expiredEventCount < this.events.length && this.events[expiredEventCount].tick <= state.tick - eventResendTicks * 2;) {
+      expiredEventCount++;
     }
-    if (result2) {
-      this.events.splice(0, result2);
+    if (expiredEventCount) {
+      this.events.splice(0, expiredEventCount);
     }
-    const ahead = [];
+    const aheadInputs = [];
     if (!this.held) {
-      this.slots.forEach((item29, slot) => {
-        const frames = item29.ahead(state.tick);
+      this.slots.forEach((item27, slot) => {
+        const frames = item27.ahead(state.tick);
         if (frames.length) {
-          ahead.push({
+          aheadInputs.push({
             slot,
             frames
           });
@@ -236,8 +237,8 @@ class HostSession {
       tick: state.tick,
       held: this.held,
       echoes,
-      ahead,
-      events: this.events.filter(item29 => item29.tick > maxValue),
+      ahead: aheadInputs,
+      events: this.events.filter(item27 => item27.tick > eventCutoffTick),
       state: encodeSnapshot(state)
     }, this.maxFrame));
   }

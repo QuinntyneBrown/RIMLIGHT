@@ -3,54 +3,55 @@
 const eventTickTolerance = 12;
 const duplicateTickTolerance = 45;
 const eventHistoryTicks = 240;
+// Reserve hash matches within 45 ticks before matching eligible events by type and actor within 12 ticks, so resimulation and first confirmation of an already shown event do not replay its effects.
 class EventJournal {
   entries = [];
   byHash = new Map();
   run = 0;
   base = 0;
   settled = false;
-  beginRun(base) {
+  beginRun(baseTick) {
     this.run++;
-    this.base = base;
-    if (this.entries.length && this.entries[0].tick < base - eventHistoryTicks) {
-      this.entries = this.entries.filter(item28 => item28.tick >= base - eventHistoryTicks);
-      this.byHash = new Map(this.entries.map(item28 => [item28.hash, item28]));
+    this.base = baseTick;
+    if (this.entries.length && this.entries[0].tick < baseTick - eventHistoryTicks) {
+      this.entries = this.entries.filter(item26 => item26.tick >= baseTick - eventHistoryTicks);
+      this.byHash = new Map(this.entries.map(item26 => [item26.hash, item26]));
     }
   }
   claim(hash, event) {
-    const value4 = this.exact(hash, event);
-    if (value4) {
-      value4.run = this.run;
+    const exactEntry = this.exact(hash, event);
+    if (exactEntry) {
+      exactEntry.run = this.run;
     }
   }
   known(hash, event) {
-    const value4 = this.exact(hash, event);
-    if (value4) {
-      value4.run = this.run;
+    const exactEntry = this.exact(hash, event);
+    if (exactEntry) {
+      exactEntry.run = this.run;
       return true;
     }
-    const value5 = this.nearest(event, value6 => value6.run !== this.run && !(value6.confirmed && value6.tick <= this.base));
-    if (value5) {
-      value5.run = this.run;
+    const priorRunEntry = this.nearest(event, value4 => value4.run !== this.run && !(value4.confirmed && value4.tick <= this.base));
+    if (priorRunEntry) {
+      priorRunEntry.run = this.run;
       return true;
     }
     return false;
   }
   confirm(hash, event) {
-    const value4 = this.exact(hash, event) ?? this.nearest(event, value5 => !value5.confirmed);
-    this.settled = !!value4 && !value4.confirmed;
-    if (value4) {
-      if (!value4.confirmed) {
-        value4.confirmed = true;
-        value4.tick = event.tick;
-        this.byHash.set(hash, value4);
+    const matchedEntry = this.exact(hash, event) ?? this.nearest(event, value4 => !value4.confirmed);
+    this.settled = !!matchedEntry && !matchedEntry.confirmed;
+    if (matchedEntry) {
+      if (!matchedEntry.confirmed) {
+        matchedEntry.confirmed = true;
+        matchedEntry.tick = event.tick;
+        this.byHash.set(hash, matchedEntry);
       }
       return true;
     }
     return false;
   }
   add(hash, event, confirmed) {
-    const event2 = {
+    const entry = {
       hash,
       type: event.type,
       a: event.a,
@@ -58,28 +59,28 @@ class EventJournal {
       confirmed,
       run: this.run
     };
-    this.entries.push(event2);
-    this.byHash.set(hash, event2);
+    this.entries.push(entry);
+    this.byHash.set(hash, entry);
   }
   exact(hash, event) {
-    const value4 = this.byHash.get(hash);
-    if (value4 && Math.abs(value4.tick - event.tick) <= duplicateTickTolerance) {
-      return value4;
+    const entry = this.byHash.get(hash);
+    if (entry && Math.abs(entry.tick - event.tick) <= duplicateTickTolerance) {
+      return entry;
     }
     return undefined;
   }
   nearest(event, matches) {
-    let result2 = null;
-    let result3 = eventTickTolerance + 1;
+    let nearestEntry = null;
+    let bestDistanceTicks = eventTickTolerance + 1;
     for (let index16 = this.entries.length - 1; index16 >= 0; index16--) {
       const event2 = this.entries[index16];
       const value4 = Math.abs(event2.tick - event.tick);
-      if (value4 < result3 && event2.type === event.type && event2.a === event.a && matches(event2)) {
-        result2 = event2;
-        result3 = value4;
+      if (value4 < bestDistanceTicks && event2.type === event.type && event2.a === event.a && matches(event2)) {
+        nearestEntry = event2;
+        bestDistanceTicks = value4;
       }
     }
-    return result2;
+    return nearestEntry;
   }
 }
 

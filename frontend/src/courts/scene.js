@@ -2,6 +2,7 @@
 
 import { CourtLighting, sharedSceneUniforms } from '../render/graphics.js'
 import { PerspectiveCamera, Scene } from 'three'
+import { disposeSceneTree } from '../render/geometry.js'
 import { loadCourt } from './load.js'
 import { damp, saturate } from '../match/math.js'
 
@@ -57,8 +58,13 @@ class CourtScene {
   // Requests are serialized because every builder writes to the same scene and renderer.
   // Unloading invalidates both the pending builder and requests which have not started.
   generation = new AbortController()
+  interruptedCourt = null
   load(courtId) {
-    const { signal } = this.generation
+    this.interruptedCourt = null
+    return this.enqueue(courtId, this.generation.signal)
+  }
+
+  enqueue(courtId, signal) {
     const next = this.busy.then(() => this.raise(courtId, signal))
     this.busy = next.catch(() => {})
     return next
@@ -100,13 +106,44 @@ class CourtScene {
     }
   }
 
+  // Three registers disposal callbacks against the context that created each GPU object.
+  // Release those handles during loss, before the renderer can bind the replacement context.
+  // Keep the players, simulation and CPU-side geometry in place for the next draw.
+  suspend(textures = new Set()) {
+    const interrupted = this.court?.id ?? this.interruptedCourt
+    // A pending builder owns lights tied to the lost context. Reject its result and
+    // any queued requests before a late import can attach an unlit court.
+    this.unload()
+    this.interruptedCourt = interrupted
+    this.scene.traverse((node) => {
+      if (node.skeleton?.boneTexture) textures.add(node.skeleton.boneTexture)
+      if (node.isInstancedMesh) node.dispose()
+      // Ribbons and player labels own their maps through shader uniforms.
+      const materials = Array.isArray(node.material) ? node.material : [node.material]
+      for (const material of materials) {
+        for (const uniform of Object.values(material?.uniforms ?? {})) {
+          if (uniform?.value?.isTexture) textures.add(uniform.value)
+        }
+      }
+    })
+    for (const texture of textures) texture.dispose()
+    disposeSceneTree(this.scene, textures)
+  }
+
   rebuild() {
-    const currentCourtId = this.court?.id
-    if (currentCourtId) {
-      this.built = null
-      return this.load(currentCourtId).then(() => this.apply())
-    }
-    return Promise.resolve()
+    const currentCourtId = this.court?.id ?? this.interruptedCourt
+    if (!currentCourtId) return Promise.resolve()
+    // A second reset can interrupt this build too. Only an explicit selection,
+    // an unload or a successful rebuild may discard the last active court ID.
+    this.built = null
+    this.interruptedCourt = currentCourtId
+    const { signal } = this.generation
+    return this.enqueue(currentCourtId, signal).then((court) => {
+      signal.throwIfAborted()
+      if (court !== this.court) return
+      this.interruptedCourt = null
+      this.apply()
+    })
   }
   apply() {
     if (this.court) {
@@ -115,6 +152,7 @@ class CourtScene {
     }
   }
   unload() {
+    this.interruptedCourt = null
     this.generation.abort()
     this.generation = new AbortController()
     this.release()

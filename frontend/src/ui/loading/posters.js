@@ -14,9 +14,10 @@ const noticeRotations = {
   tips: new PhraseRotation(playingTips),
   advice: new PhraseRotation(badAdvice)
 };
+// Choose house rules, a court-specific line, a signature and two flyers once per mount so loading progress does not reshuffle the board.
 function LoadingPosters(props) {
-  const value = useGameApp();
-  const config = useMemo(() => {
+  const app = useGameApp();
+  const notices = useMemo(() => {
     const values = courtNotices[props.court];
     return {
       rules: [...noticeRotations.openers.next(), noticeRotations.rules.next(), noticeRotations.rules.next(), values[Math.floor(Math.random() * values.length)], noticeRotations.rules.next()],
@@ -31,19 +32,19 @@ function LoadingPosters(props) {
       children: [jsx("h2", {
         children: "House rules"
       }), jsx("ol", {
-        children: config.rules.map((item, index) => jsx("li", {
+        children: notices.rules.map((item, index) => jsx("li", {
           children: [jsx("b", {
             children: index + 1
           }), item]
         }, item))
       }), jsx("p", {
         class: "rl-tag",
-        children: config.signed
+        children: notices.signed
       })]
-    }), config.flyers.map((item, index) => jsx("section", {
+    }), notices.flyers.map((item, index) => jsx("section", {
       class: `flyer flyer-${index}`,
-      children: [item.who && value.portrait(item.who) && jsx("img", {
-        src: value.portrait(item.who),
+      children: [item.who && app.portrait(item.who) && jsx("img", {
+        src: app.portrait(item.who),
         alt: ""
       }), jsx("h3", {
         children: item.head

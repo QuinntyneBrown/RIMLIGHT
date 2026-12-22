@@ -1,6 +1,7 @@
 // Offline audit for a clean checkout. No package install and no evaluation of game code.
 import {createHash} from 'node:crypto'
 import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
+import {posix} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {checkCoverage,regions,targetOf} from './regions.mjs'
 import {declarations} from './inspect.mjs'
@@ -46,7 +47,7 @@ function checkBindings(table){
       const label=labels[d.module]?.[symbol]
       const name=typeof label==='string'?label:label?.name
       if(!name)throw Error('Unnamed binding '+d.module+':'+symbol)
-      const row=[d.module,d.slot,symbol,name,file,d.start,d.end,label?.issue??''].join('\t')
+      const row=[d.module,d.slot,symbol,name,file,d.start,d.end,label?.issue??'-'].join('\t')
       if(expected.has(row))throw Error('Duplicate binding '+row)
       expected.set(row,true)
     }
@@ -69,14 +70,34 @@ export function checkSource(file,code){
   for(const [pattern,what] of forbidden)if(pattern.test(code))throw Error(file+' contains '+what)
 }
 
+// Split and renamed modules can leave obsolete JSON tables in the output tree.
+// The converter emits literal static imports for data and shader files.
+export function checkDataImports(files, sources){
+  const available=new Set(files)
+  const unused=new Set(files)
+  for(const [file,source] of sources){
+    for(const [,specifier] of source.matchAll(/\b(?:import|from)\s*["'](\.[^"'\n]*\.(?:json|glsl))(?:\?raw)?["']/g)){
+      const path=posix.join(posix.dirname(file),specifier)
+      if(!available.has(path))throw Error('Missing import '+path+' in '+file)
+      unused.delete(path)
+    }
+  }
+  if(unused.size)throw Error('Unreferenced data or shader '+[...unused].join(', '))
+  return available.size
+}
+
 function checkRuntime(){
   const root=new URL('src/',frontend)
-  const scripts=readdirSync(root,{recursive:true}).filter(path=>path.endsWith('.js'))
+  const paths=readdirSync(root,{recursive:true}).map(path=>path.replaceAll('\\','/'))
+  const data=paths.filter(path=>/\.(?:json|glsl)$/.test(path))
+  const scripts=paths.filter(path=>path.endsWith('.js'))
+  const sources=new Map()
   const hashes=new Set(modules.map(f=>f.sha256))
   let workers=0
   for(const file of scripts){
     const code=read('src/'+file)
     checkSource(file,code)
+    sources.set(file,code)
     if(hashes.has(digest(code)))throw Error('Copied bundle in '+file)
     for(const match of code.matchAll(/\bnew\s+Worker\s*\(\s*new\s+URL\s*\(\s*["']([^"']+)["']/g)){
       const worker=new URL(match[1],new URL(file,root))
@@ -86,7 +107,7 @@ function checkRuntime(){
   }
   if(workers!==modules.flatMap(f=>f.workers).length)throw Error('Missing module worker')
   checkSource('index.html',read('index.html'))
-  return {scripts:scripts.length,workers}
+  return {scripts:scripts.length,workers,data:checkDataImports(data,sources)}
 }
 
 function checkFiles(){

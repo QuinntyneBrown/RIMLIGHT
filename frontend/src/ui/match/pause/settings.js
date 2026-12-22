@@ -18,12 +18,13 @@ const speechOptions = [{
   v: "plenty",
   label: "Plenty"
 }];
+// Apply quick settings through the live application, preserving the other volume channels and offering the full settings overlay when its opener is registered.
 function PauseSettings(props) {
   const {
     app
   } = props;
   const settings = app.profile.settings;
-  const apply = value => app.updateSettings(value);
+  const applyPatch = value => app.updateSettings(value);
   return jsx("div", {
     class: "m-rows ps-quick",
     "data-wrap": "y",
@@ -35,7 +36,7 @@ function PauseSettings(props) {
       max: 1,
       step: .05,
       show: percentLabel,
-      onChange: music => apply({
+      onChange: music => applyPatch({
         volumes: {
           ...settings.volumes,
           music
@@ -49,7 +50,7 @@ function PauseSettings(props) {
       max: 1,
       step: .05,
       show: percentLabel,
-      onChange: sfx => apply({
+      onChange: sfx => applyPatch({
         volumes: {
           ...settings.volumes,
           sfx
@@ -60,7 +61,7 @@ function PauseSettings(props) {
       label: "Camera",
       value: settings.camera,
       options: cameraChoices,
-      onChange: camera => apply({
+      onChange: camera => applyPatch({
         camera
       })
     }), jsx(OptionRow, {
@@ -69,7 +70,7 @@ function PauseSettings(props) {
       value: settings.cameraDistance,
       options: distanceChoices,
       wrap: false,
-      onChange: cameraDistance => apply({
+      onChange: cameraDistance => applyPatch({
         cameraDistance
       })
     }), jsx(SliderRow, {
@@ -80,7 +81,7 @@ function PauseSettings(props) {
       max: 1,
       step: .1,
       show: percentLabel,
-      onChange: shake => apply({
+      onChange: shake => applyPatch({
         shake
       })
     }), jsx(OptionRow, {
@@ -88,7 +89,7 @@ function PauseSettings(props) {
       label: "Release ring",
       value: settings.shotMeter,
       options: toggleOptions,
-      onChange: shotMeter2 => apply({
+      onChange: shotMeter2 => applyPatch({
         shotMeter: shotMeter2
       })
     }), jsx(OptionRow, {
@@ -96,7 +97,7 @@ function PauseSettings(props) {
       label: "Names overhead",
       value: settings.nameTags,
       options: toggleOptions,
-      onChange: nameTags => apply({
+      onChange: nameTags => applyPatch({
         nameTags
       })
     }), jsx(OptionRow, {
@@ -104,7 +105,7 @@ function PauseSettings(props) {
       label: "Hints",
       value: settings.hints,
       options: toggleOptions,
-      onChange: hints => apply({
+      onChange: hints => applyPatch({
         hints
       })
     }), jsx(OptionRow, {
@@ -112,7 +113,7 @@ function PauseSettings(props) {
       label: "Trash talk",
       value: settings.trash,
       options: speechOptions,
-      onChange: trash => apply({
+      onChange: trash => applyPatch({
         trash
       })
     }), jsx(SliderRow, {
@@ -123,7 +124,7 @@ function PauseSettings(props) {
       max: 1.5,
       step: .05,
       show: percentLabel,
-      onChange: hudScale => apply({
+      onChange: hudScale => applyPatch({
         hudScale
       })
     }), pauseActions.settings && jsx("div", {

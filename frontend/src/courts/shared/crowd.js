@@ -802,9 +802,9 @@ class SpectatorGeometry {
 function weightedPick(rng, weights) {
   const entries = Object.entries(weights);
   let remainingWeight = rng.next() * entries.reduce((first, second) => first + second[1], 0);
-  for (const [entrie, entrie2] of entries) {
-    if (remainingWeight -= entrie2, remainingWeight <= 0) {
-      return entrie;
+  for (const [entry, entry2] of entries) {
+    if (remainingWeight -= entry2, remainingWeight <= 0) {
+      return entry;
     }
   }
   return entries[entries.length - 1][0];
@@ -1852,8 +1852,8 @@ class SpectatorCrowd {
     }
   }
   occlude(grid) {
-    for (const [boxe, boxe2] of this.boxes) {
-      grid.addBox(boxe, boxe2);
+    for (const [box, box2] of this.boxes) {
+      grid.addBox(box, box2);
     }
   }
   stage() {

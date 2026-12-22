@@ -258,13 +258,13 @@ class AthleteGestureController {
       }
       for (const {
         bit,
-        w: item28
+        w: item26
       } of pool) {
         if (bit === this.done || bit === this.before || moving && !bit.run && !bit.move.track || bit.needs && !getMotion()?.acts.has(bit.needs)) {
           continue;
         }
         const value4 = targetIntensity < 0 ? 0 : (bit.loud ?? .4) - targetIntensity;
-        const value5 = item28 * Math.max(0, bit.when(motion, context, player)) * Math.exp(-value4 * value4 * 9);
+        const value5 = item26 * Math.max(0, bit.when(motion, context, player)) * Math.exp(-value4 * value4 * 9);
         if (!index16) {
           totalWeight += value5;
         } else if (value5 > 0 && (remainingWeight -= value5) <= 0) {
@@ -449,7 +449,7 @@ class AthleteGestureController {
         this.begin(value4, player.actSeq * 16 + Math.floor(context.time * 2), motion, player, context);
       }
     }
-    const greeting = this.bit && teammatePairs.find(item28 => item28.bit === this.bit);
+    const greeting = this.bit && teammatePairs.find(item26 => item26.bit === this.bit);
     const meetingPoint = this.meet;
     const height = this.p.def.body.height;
     if (greeting) {

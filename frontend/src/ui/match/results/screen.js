@@ -18,72 +18,73 @@ import { getCourt } from '../../../catalog/lookups.js'
 import { render } from 'preact'
 
 let lastResultPage = "front";
+// Allow page changes during the 700 ms action guard and let the online host start without unready peers eight seconds after requesting a rematch.
 function ResultsScreen(props) {
   const {
     app,
-    cfg,
+    cfg: config,
     mode,
-    final
+    final: finalState
   } = props;
-  const [value, setValue] = useState(lastResultPage);
-  const apply = value13 => {
-    lastResultPage = value13;
-    setValue(value13);
+  const [page, setPage] = useState(lastResultPage);
+  const selectPage = value => {
+    lastResultPage = value;
+    setPage(value);
   };
-  useChangeSubscription(value13 => app.onChange(value13));
-  useChangeSubscription(value13 => app.net.onChange(value13));
-  const ref = useRef(performance.now());
-  const [value2, setValue2] = useState(false);
-  const [value3, setValue3] = useState(false);
+  useChangeSubscription(value => app.onChange(value));
+  useChangeSubscription(value => app.net.onChange(value));
+  const openedAtMsRef = useRef(performance.now());
+  const [requestedRematch, setRequestedRematch] = useState(false);
+  const [waitExpired, setWaitExpired] = useState(false);
   useEffect(() => {
-    if (!value2) {
+    if (!requestedRematch) {
       return;
     }
-    const value13 = setTimeout(() => setValue3(true), 8e3);
-    return () => clearTimeout(value13);
-  }, [value2]);
-  const winner = final.winner;
-  const loser = winner === 0 ? 1 : 0;
-  const star = mostValuablePlayer(final.stats, winner);
-  const value4 = hasBlade(cfg.athletes);
+    const value = setTimeout(() => setWaitExpired(true), 8e3);
+    return () => clearTimeout(value);
+  }, [requestedRematch]);
+  const winningTeam = finalState.winner;
+  const losingTeam = winningTeam === 0 ? 1 : 0;
+  const featuredIndex = mostValuablePlayer(finalState.stats, winningTeam);
+  const hasBlade2 = hasBlade(config.athletes);
   const {
-    head,
-    rest
-  } = standoutStats(final.stats[star], value4);
-  const value5 = fitWinnerName(teamCaption(app, cfg, winner));
-  const value6 = mode === "online" ? app.net.lobby : null;
-  const value7 = value6?.seats.find(value13 => value13.kind === "human" && value13.peer === app.net.you);
-  const enabled = !!value7;
-  const value8 = mode !== "online" || app.net.status === "online";
+    head: headlineStat,
+    rest: supportingStats
+  } = standoutStats(finalState.stats[featuredIndex], hasBlade2);
+  const winnerNameLayout = fitWinnerName(teamCaption(app, config, winningTeam));
+  const lobby = mode === "online" ? app.net.lobby : null;
+  const localSeat = lobby?.seats.find(value => value.kind === "human" && value.peer === app.net.you);
+  const hasLocalSeat = !!localSeat;
+  const connectionReady = mode !== "online" || app.net.status === "online";
   useEffect(() => {
-    if (value8 && value2 && value6?.phase === "results" && value7 && !value7.ready) {
+    if (connectionReady && requestedRematch && lobby?.phase === "results" && localSeat && !localSeat.ready) {
       app.net.send({
         t: "rematch"
       });
     }
-  }, [value8]);
-  const value9 = cfg.slots.some(item => item.team === winner) && app.match?.setup?.humans.some(value13 => value13.team === winner) !== false;
-  const items = resultChoices(mode, value9, enabled);
-  const values = value6?.seats.filter(value13 => value13.kind === "human" && !value13.ready && !value13.away && value13.peer !== app.net.you).map(entry => entry.name) ?? [];
-  const value10 = value6?.phase === "starting" ? "Here we go" : values.length > 1 ? `Waiting for ${values.length} people` : values.length ? `Waiting for ${values[0]}` : "Any second now";
-  const values2 = value2 ? [] : value6?.seats.filter(value13 => value13.kind === "human" && value13.ready && !value13.away && value13.peer !== app.net.you).map(entry => entry.name) ?? [];
-  const value11 = value3 && values.length > 0 && value6?.phase === "results" && value6.hostId === app.net.you;
-  const apply2 = value13 => !value8 && value13.a === "rematch" ? "Getting you back in" : value13.a !== "rematch" ? value13.label : value11 ? `Start without ${values.length > 1 ? "them" : values[0]}` : value2 ? value10 : values2.length ? `${values2.length > 1 ? `${values2.length} people want` : `${values2[0]} wants`} more` : value13.label;
-  const value12 = value6 && value6.series[0] + value6.series[1] > 0 ? value6.series : null;
-  const apply3 = () => performance.now() - ref.current < resultLockMs;
-  const name = props.talked?.names[star];
+  }, [connectionReady]);
+  const humanTeamWon = config.slots.some(item => item.team === winningTeam) && app.match?.setup?.humans.some(value => value.team === winningTeam) !== false;
+  const actions = resultChoices(mode, humanTeamWon, hasLocalSeat);
+  const unreadyPeerNames = lobby?.seats.filter(value => value.kind === "human" && !value.ready && !value.away && value.peer !== app.net.you).map(entry => entry.name) ?? [];
+  const waitingLabel = lobby?.phase === "starting" ? "Here we go" : unreadyPeerNames.length > 1 ? `Waiting for ${unreadyPeerNames.length} people` : unreadyPeerNames.length ? `Waiting for ${unreadyPeerNames[0]}` : "Any second now";
+  const readyPeerNames = requestedRematch ? [] : lobby?.seats.filter(value => value.kind === "human" && value.ready && !value.away && value.peer !== app.net.you).map(entry => entry.name) ?? [];
+  const canStartWithoutPeers = waitExpired && unreadyPeerNames.length > 0 && lobby?.phase === "results" && lobby.hostId === app.net.you;
+  const actionLabel = value => !connectionReady && value.a === "rematch" ? "Getting you back in" : value.a !== "rematch" ? value.label : canStartWithoutPeers ? `Start without ${unreadyPeerNames.length > 1 ? "them" : unreadyPeerNames[0]}` : requestedRematch ? waitingLabel : readyPeerNames.length ? `${readyPeerNames.length > 1 ? `${readyPeerNames.length} people want` : `${readyPeerNames[0]} wants`} more` : value.label;
+  const seriesScore = lobby && lobby.series[0] + lobby.series[1] > 0 ? lobby.series : null;
+  const isActionGuardActive = () => performance.now() - openedAtMsRef.current < resultLockMs;
+  const featuredAlias = props.talked?.names[featuredIndex];
   return jsx(OverlayScope, {
     class: "rs",
-    initial: items[0].a,
+    initial: actions[0].a,
     style: {
-      "--c": `var(--t${winner})`,
-      "--c-soft": `var(--t${winner}-soft)`,
-      "--c-deep": `var(--t${winner}-deep)`,
-      "--ht": `var(--htd${winner})`,
-      "--edge": `var(--t${winner})`
+      "--c": `var(--t${winningTeam})`,
+      "--c-soft": `var(--t${winningTeam}-soft)`,
+      "--c-deep": `var(--t${winningTeam}-deep)`,
+      "--ht": `var(--htd${winningTeam})`,
+      "--edge": `var(--t${winningTeam})`
     },
-    raw: value13 => apply3() && (value13.action === "confirm" || value13.action === "start"),
-    onAction: value13 => value13 !== "tabL" && value13 !== "tabR" ? false : (app.audio.ui("toggle"), apply(value === "front" ? "numbers" : "front"), true),
+    raw: value => isActionGuardActive() && (value.action === "confirm" || value.action === "start"),
+    onAction: value => value !== "tabL" && value !== "tabR" ? false : (app.audio.ui("toggle"), selectPage(page === "front" ? "numbers" : "front"), true),
     children: [jsx("div", {
       class: "rs-shade"
     }), jsx("div", {
@@ -92,27 +93,27 @@ function ResultsScreen(props) {
     }), jsx("div", {
       class: "rs-star",
       children: [jsx(AthletePortrait, {
-        c: cfg.athletes[star],
+        c: config.athletes[featuredIndex],
         class: "rs-face"
       }), jsx("div", {
         class: "rs-head",
         children: [jsx("b", {
-          children: head.n
+          children: headlineStat.n
         }), jsx("span", {
-          children: head.label
-        }), rest.map(item => jsx("em", {
+          children: headlineStat.label
+        }), supportingStats.map(item => jsx("em", {
           children: [item.n, " ", item.label]
         }, item.label))]
       }), jsx("div", {
         class: "rs-nick rl-tag",
         style: {
-          "--fs": Math.min(150, fitLabel(cfg.athletes[star].nick, 520, 62, 900) * .72).toFixed(0)
+          "--fs": Math.min(150, fitLabel(config.athletes[featuredIndex].nick, 520, 62, 900) * .72).toFixed(0)
         },
-        children: cfg.athletes[star].nick
+        children: config.athletes[featuredIndex].nick
       }), jsx("p", {
         class: "rs-role",
-        children: [awardLabel(head.of, value4), name && jsx("i", {
-          children: ["a.k.a. ", name]
+        children: [awardLabel(headlineStat.of, hasBlade2), featuredAlias && jsx("i", {
+          children: ["a.k.a. ", featuredAlias]
         })]
       }), jsx("p", {
         class: "rs-say rl-tag",
@@ -123,7 +124,7 @@ function ResultsScreen(props) {
       children: jsx("i", {})
     }), jsx("div", {
       class: "rs-main",
-      "data-page": value,
+      "data-page": page,
       children: [jsx("header", {
         class: "rs-mast",
         children: [jsx("b", {
@@ -136,10 +137,10 @@ function ResultsScreen(props) {
       }), jsx("h1", {
         class: "rs-name",
         style: {
-          "--fs": value5.fs.toFixed(1)
+          "--fs": winnerNameLayout.fs.toFixed(1)
         },
-        "aria-label": teamCaption(app, cfg, winner),
-        children: value5.lines.map(item => jsx("span", {
+        "aria-label": teamCaption(app, config, winningTeam),
+        children: winnerNameLayout.lines.map(item => jsx("span", {
           "data-t": item,
           children: item
         }, item))
@@ -152,15 +153,15 @@ function ResultsScreen(props) {
           class: "rs-score rl-num",
           children: [jsx("b", {
             children: jsx(AnimatedCount, {
-              v: final.score[winner],
+              v: finalState.score[winningTeam],
               ms: 620
             })
           }), jsx("i", {}), jsx("s", {
-            children: final.score[loser]
-          }), value12 && jsx("small", {
-            children: [value12[winner], "–", value12[loser], " tonight"]
+            children: finalState.score[losingTeam]
+          }), seriesScore && jsx("small", {
+            children: [seriesScore[winningTeam], "–", seriesScore[losingTeam], " tonight"]
           }), jsx("span", {
-            children: teamCaption(app, cfg, loser)
+            children: teamCaption(app, config, losingTeam)
           })]
         }), jsx("ul", {
           class: "rs-told",
@@ -183,15 +184,15 @@ function ResultsScreen(props) {
         "data-wrap": "x",
         children: [jsx(MenuButton, {
           id: "page-front",
-          class: `rs-page${value === "front" ? " is-at" : ""}`,
+          class: `rs-page${page === "front" ? " is-at" : ""}`,
           snd: "toggle",
-          onClick: () => apply("front"),
+          onClick: () => selectPage("front"),
           children: "Front page"
         }), jsx(MenuButton, {
           id: "page-numbers",
-          class: `rs-page${value === "numbers" ? " is-at" : ""}`,
+          class: `rs-page${page === "numbers" ? " is-at" : ""}`,
           snd: "toggle",
-          onClick: () => apply("numbers"),
+          onClick: () => selectPage("numbers"),
           children: "The numbers"
         }), props.news.length > 0 && jsx("div", {
           class: "rs-news",
@@ -203,47 +204,48 @@ function ResultsScreen(props) {
         })]
       }), jsx("div", {
         class: "rs-sheet",
-        "data-page": value,
-        children: value === "front" ? jsx(FrontPage, {
-          cfg,
+        "data-page": page,
+        children: page === "front" ? jsx(FrontPage, {
+          cfg: config,
           prizes: props.prizes,
           talked: props.talked,
-          to: teamCaption(app, cfg, loser),
-          loser
+          to: teamCaption(app, config, losingTeam),
+          loser: losingTeam
         }) : jsx(BoxScore, {
           app,
-          cfg,
-          s: final,
+          cfg: config,
+          s: finalState,
           colors: props.colors,
-          star
+          star: featuredIndex
         })
-      }, value), jsx("nav", {
+      }, page), jsx("nav", {
         class: "rs-go",
         "data-wrap": "x",
-        children: items.map((item, index) => jsx(MenuButton, {
+        children: actions.map((item, index) => jsx(MenuButton, {
           id: item.a,
           class: index === 0 ? "m-btn rs-first" : "m-btn",
-          off: item.a === "rematch" && value2 && !value11 || !value8 && item.a !== "menu",
+          off: item.a === "rematch" && requestedRematch && !canStartWithoutPeers || !connectionReady && item.a !== "menu",
           onClick: () => {
-            if (!apply3()) {
-              if (value11 && item.a === "rematch") {
+            if (!isActionGuardActive()) {
+              if (canStartWithoutPeers && item.a === "rematch") {
                 app.net.send({
                   t: "start"
                 });
                 return;
               }
               if (mode === "online" && item.a === "rematch") {
-                setValue2(true);
+                setRequestedRematch(true);
               }
               props.onPick(item.a);
             }
           },
-          children: apply2(item)
+          children: actionLabel(item)
         }, item.a))
       })]
     })]
   });
 }
+// Copy final stats and score, derive a story seed from the match seed and score, and keep the overlay open for online rematch and lobby messages.
 class ResultsController {
   constructor(host, env, log) {
     this.host = host;
@@ -259,28 +261,28 @@ class ResultsController {
       app
     } = this.env;
     const final = {
-      stats: finalState.stats.map(item28 => ({
-        ...item28
+      stats: finalState.stats.map(item26 => ({
+        ...item26
       })),
       score: [finalState.score[0], finalState.score[1]],
       winner: finalState.winner === 1 ? 1 : 0
     };
-    const seen = new Set(localSlots.map(item28 => cfg.slots[item28]?.team));
-    const value4 = (cfg.seed ^ final.score[0] * 64 + final.score[1]) >>> 0;
-    const value5 = hasBlade(cfg.athletes);
-    const say = closingLine(seen.size !== 1 ? "even" : seen.has(final.winner) ? "won" : "lost", value4, value5);
-    const deck = writeHeadline(final.score, final.winner, this.log.behind(final.winner), [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], getCourt(cfg.court).name, value4, value5);
-    const prizes = giveAwards(final.stats, talked?.nights ?? final.stats.map(nightFromStats), final.winner, mostValuablePlayer(final.stats, final.winner), value4, value5);
+    const localTeams = new Set(localSlots.map(item26 => cfg.slots[item26]?.team));
+    const storySeed = (cfg.seed ^ final.score[0] * 64 + final.score[1]) >>> 0;
+    const hasBlade2 = hasBlade(cfg.athletes);
+    const outcomeQuip = closingLine(localTeams.size !== 1 ? "even" : localTeams.has(final.winner) ? "won" : "lost", storySeed, hasBlade2);
+    const headline = writeHeadline(final.score, final.winner, this.log.behind(final.winner), [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], getCourt(cfg.court).name, storySeed, hasBlade2);
+    const awards = giveAwards(final.stats, talked?.nights ?? final.stats.map(nightFromStats), final.winner, mostValuablePlayer(final.stats, final.winner), storySeed, hasBlade2);
     lastResultPage = "front";
     return new Promise(callback => {
-      const onPick = value6 => {
-        if (mode === "online" && value6 === "rematch") {
+      const onPick = value4 => {
+        if (mode === "online" && value4 === "rematch") {
           app.net.send({
             t: "rematch"
           });
           return;
         }
-        if (value6 === "lobby") {
+        if (value4 === "lobby") {
           app.net.send({
             t: "toLobby"
           });
@@ -289,7 +291,7 @@ class ResultsController {
         this.host.firstElementChild?.classList.add("is-out");
         window.setTimeout(() => {
           this.hide();
-          callback(value6);
+          callback(value4);
         }, this.env.calm ? 0 : 150);
       };
       this.draw({
@@ -299,10 +301,10 @@ class ResultsController {
         final,
         colors,
         moments: this.log.pick(final, 3),
-        news: [...(news ? [news] : []), ...this.log.news(app, value5)].slice(0, 2),
-        say,
-        deck,
-        prizes,
+        news: [...(news ? [news] : []), ...this.log.news(app, hasBlade2)].slice(0, 2),
+        say: outcomeQuip,
+        deck: headline,
+        prizes: awards,
         talked,
         issue: Math.max(1, app.profile.records.games),
         onPick
@@ -311,43 +313,43 @@ class ResultsController {
   }
   rehearse(scene, colors, winner) {
     const {
-      cfg
+      cfg: config
     } = scene;
-    const stats = scene.view.stats.map((item28, index16) => Object.fromEntries(Object.keys(item28).map((item29, index17) => [item29, 1 + (index16 + index17) % 5])));
-    const moments = [0, 1, 2].map(item28 => ({
-      kind: String(item28),
+    const sampleStats = scene.view.stats.map((item26, index16) => Object.fromEntries(Object.keys(item26).map((item27, index17) => [item27, 1 + (index16 + index17) % 5])));
+    const sampleMoments = [0, 1, 2].map(item26 => ({
+      kind: String(item26),
       w: 0,
       team: winner,
       text: [{
-        name: athleteCaption(cfg, item28)
+        name: athleteCaption(config, item26)
       }, " ended it."],
       at: [9, 11],
       t: 1
     }));
-    const nights = stats.map(nightFromStats);
-    const items = [teamCaption(this.env.app, cfg, 0), teamCaption(this.env.app, cfg, 1)];
+    const sampleAthleteSummaries = sampleStats.map(nightFromStats);
+    const teamNames2 = [teamCaption(this.env.app, config, 0), teamCaption(this.env.app, config, 1)];
     lastResultPage = winner ? "numbers" : "front";
     this.draw({
       app: this.env.app,
-      cfg,
+      cfg: config,
       mode: "quick",
       final: {
-        stats,
+        stats: sampleStats,
         score: [21, 18],
         winner
       },
       colors,
-      moments,
+      moments: sampleMoments,
       news: [{
         big: "1st",
         text: "First win."
       }],
       say: "Your court tonight.",
-      deck: writeHeadline([21, 18], winner, 4, items, getCourt(cfg.court).name, 1),
-      prizes: giveAwards(stats, nights, winner, mostValuablePlayer(stats, winner), 1),
+      deck: writeHeadline([21, 18], winner, 4, teamNames2, getCourt(config.court).name, 1),
+      prizes: giveAwards(sampleStats, sampleAthleteSummaries, winner, mostValuablePlayer(sampleStats, winner), 1),
       talked: {
-        nights,
-        names: items.map(() => null),
+        nights: sampleAthleteSummaries,
+        names: teamNames2.map(() => null),
         total: {
           ankles: 3,
           posters: 1,
@@ -363,12 +365,12 @@ class ResultsController {
       onPick: () => {}
     });
   }
-  draw(value4) {
+  draw(props) {
     this.live = true;
     render(jsx(MatchOverlayProvider, {
-      app: value4.app,
+      app: props.app,
       children: jsx(ResultsScreen, {
-        ...value4
+        ...props
       })
     }), this.host);
   }

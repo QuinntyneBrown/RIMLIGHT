@@ -3,6 +3,26 @@
 import { createLocalSession } from '../match/session.js'
 import { courts } from '../catalog/courts.js'
 
+// Restore only the display. A local session stays paused until the player resumes.
+async function restoreDisplay(app, repaintAtlases) {
+  const { world, gfx } = app
+  const { signal } = world.generation
+  const panel = document.getElementById('stop')
+  try {
+    repaintAtlases()
+    await world.rebuild()
+    if (signal.aborted || gfx.lost) return
+    app.stage.relook()
+    panel.hidden = true
+  } catch (error) {
+    // A later context loss owns the panel and its own restoration attempt.
+    if (signal.aborted || gfx.lost) return
+    console.error(error)
+    panel.textContent = 'The court could not be restored. Reload the page to try again.'
+    panel.hidden = false
+  }
+}
+
 function pauseMatch(app, paused) {
   const match = app.live
   if (!match || match.paused === paused || (paused && match.reported)) return
@@ -60,4 +80,4 @@ function pauseOnDisconnect(app) {
   }
 }
 
-export { leaveMatch, pauseMatch, pauseOnDisconnect, restartMatch }
+export { leaveMatch, pauseMatch, pauseOnDisconnect, restartMatch, restoreDisplay }

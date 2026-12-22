@@ -4,6 +4,7 @@ import { parseLines } from './lines.js'
 import nicknames from '../../data/ui/hud/scripts/nicknames.json' with {type:'json'}
 
 const announcerName = "LATE FEE";
+// Supply LATE FEE’s tagged court openings, play reactions, nicknames and closing lines for lazy parsing and placeholder substitution.
 const announcerScript = `
   open             LATE FEE on the mic. I'm past due, and so are you.
   open             Good evening. Your call is important to nobody. This is LATE FEE.
@@ -412,6 +413,7 @@ let announcerCache = null;
 const announcerLines = () => announcerCache ??= parseLines(announcerScript);
 const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 const spokenNumber = number => numberWords[number] ?? String(number);
+// Index each athlete’s dialogue by roster ID with separate tags for initiating, reacting and answering.
 const athleteScripts = {
   cannonball: `
     tip      Goggles on. I'm aiming at you.
@@ -2063,6 +2065,7 @@ const athleteScripts = {
     back     I'll answer when I move.
     back     You talk to a block. Take a walk.`
 };
+// Provide generic dialogue for an unknown athlete ID while leaving gaps in a known athlete’s script to the topic fallback chain.
 const customScript = `
     tip      Which one of you wants it first?
     tip      Tie your shoes. Tighter.

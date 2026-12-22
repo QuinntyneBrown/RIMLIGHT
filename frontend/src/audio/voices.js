@@ -69,10 +69,10 @@ class EffectVoicePool {
       return;
     }
     const now = this.ctx.currentTime;
-    for (const item28 of this.live) {
-      if (!item28.loop) {
-        item28.src.playbackRate.setTargetAtTime(item28.rate * rateMultiplier, now, .05);
-        item28.end = now + (item28.end - now) * (this.bend / Math.min(rateMultiplier, this.bend));
+    for (const item26 of this.live) {
+      if (!item26.loop) {
+        item26.src.playbackRate.setTargetAtTime(item26.rate * rateMultiplier, now, .05);
+        item26.end = now + (item26.end - now) * (this.bend / Math.min(rateMultiplier, this.bend));
       }
     }
     this.bend = rateMultiplier;
@@ -89,8 +89,8 @@ class EffectVoicePool {
   }
   get count() {
     let activeCount = 0;
-    for (const item28 of this.live) {
-      if (item28.prio >= 0) {
+    for (const item26 of this.live) {
+      if (item26.prio >= 0) {
         activeCount++;
       }
     }
@@ -98,9 +98,9 @@ class EffectVoicePool {
   }
   steal(incomingPriority) {
     let candidate = null;
-    for (const item28 of this.live) {
-      if (!item28.loop && item28.prio >= 0 && item28.prio <= incomingPriority && (!candidate || item28.prio < candidate.prio || item28.prio === candidate.prio && item28.end < candidate.end)) {
-        candidate = item28;
+    for (const item26 of this.live) {
+      if (!item26.loop && item26.prio >= 0 && item26.prio <= incomingPriority && (!candidate || item26.prio < candidate.prio || item26.prio === candidate.prio && item26.end < candidate.end)) {
+        candidate = item26;
       }
     }
     if (!candidate || incomingPriority === 0 && candidate.prio === 0) {

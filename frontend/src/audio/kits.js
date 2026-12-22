@@ -25,9 +25,9 @@ class CueKit {
   seen = new Set();
   add(cueId, [effectName, parameterSets, takesPerBand, gainDb, overrides]) {
     this.sounds.set(cueId, {
-      takes: parameterSets.map(item28 => Array.from({
+      takes: parameterSets.map(item26 => Array.from({
         length: takesPerBand
-      }, (first, second) => this.need(createEffectJob(effectName, item28, second)))),
+      }, (first, second) => this.need(createEffectJob(effectName, item26, second)))),
       db: gainDb,
       soft: 12,
       cents: 45,

@@ -9,6 +9,7 @@ import * as t from '@babel/types'
 import {format} from 'prettier'
 import {referenceDirectory, moduleId} from '../reference/inventory.mjs'
 import {declarations} from './inspect.mjs'
+import {athleteHeaders} from './athlete-modules.mjs'
 import {regions, targetOf, resolveBinding,checkCoverage} from './regions.mjs'
 import {libraries} from './libraries.mjs'
 import {literal} from './motion.mjs'
@@ -24,7 +25,8 @@ const read=path=>JSON.parse(readFileSync(here(path)))
 const manifest=read('../reference/manifest.json')
 const labels=read('labels.json')
 const options=read('../../.prettierrc.json')
-const out=process.argv[2]&&resolve(process.argv[2])
+const checking=process.argv[2]==='--check'
+const out=checking?here('../../src/'):process.argv[2]&&resolve(process.argv[2])
 if(!out || out.startsWith(resolve(referenceDirectory)))throw Error('Specify a separate destination directory')
 checkCoverage(regions)
 const manual = new Set(['main.js','online/timer.js','online/interval-worker.js','courts/load.js',
@@ -37,6 +39,11 @@ const units = new Map()
 const trace = []
 function write(path, content) {
   const file=join(out,path)
+  if(checking){
+    const source=readFileSync(file,'utf8')
+    if(source.replaceAll('\r\n','\n')!==content.replaceAll('\r\n','\n'))throw Error('Recovery differs in '+path)
+    return
+  }
   mkdirSync(dirname(file),{recursive:true})
   writeFileSync(file,content)
 }
@@ -113,7 +120,7 @@ function convertModule(entry) {
       if(desc.file!==file)throw Error('Misplaced '+symbol)
       descriptions.set(symbol,desc)
       if (desc.purpose) t.addComment(node,'leading',' '+desc.purpose,true)
-      trace.push([module,i,symbol,desc.name,file,d.start,d.end,desc.issue??''].join('\t'))
+      trace.push([module,i,symbol,desc.name,file,d.start,d.end,desc.issue??'-'].join('\t'))
     }
     files.set(node,file)
     body.push(node)
@@ -304,10 +311,27 @@ function releaseIntroduction(file,ast) {
 }
 
 
-// These procedures now have cancellation and ownership rules the export did not implement.
+// The callback must distinguish a failed restore from a second context loss.
+// Keep the lifecycle code beside the other match interruptions (issues 095, 122).
+function useDisplayRecovery(ast,writer) {
+  let edited=0
+  traverse.default(ast,{noScope:true,AssignmentExpression({node}){
+    if(node.left?.property?.name!=='onRestored')return
+    if(node.left.object?.property?.name!=='gfx'||!t.isArrowFunctionExpression(node.right))
+      throw Error('Unknown display recovery path')
+    node.right=t.arrowFunctionExpression([],t.callExpression(t.identifier('restoreDisplay'),
+      [t.thisExpression(),t.identifier('repaintAthleteAtlases')]))
+    edited++
+  }})
+  if(edited!==1)throw Error('Expected one display recovery callback')
+  writer.imports.get('./interruptions.js').add('restoreDisplay')
+}
+
+// Preserve the maintained resource owners and the standalone client’s offline guidance.
 // Keep them as ordinary JS in the source tree, even when refreshing nearby recovered bindings.
-function keepCourtLifecycle(file,ast) {
+function keepMaintainedSource(file,ast) {
   const replacements = {
+    'ui/online/directory/screen.js': {NoLinePanel: []},
     'courts/shared/environment.js': {
       CourtBuilder: ['checkActive','dispose','warmUp','compile','bakeMeshes','raise','update','onEvent','glass','preRender']
     },
@@ -320,6 +344,9 @@ function keepCourtLifecycle(file,ast) {
     const before=find(ast.program.body), after=find(source.program.body)
     if(!before || !after) throw Error('Missing maintained declaration '+name)
     if(methods.length===0){
+      // Babel also attaches the next declaration's leading comments here.
+      // Its own label will emit them, so retain only inline trailing comments.
+      after.trailingComments=after.trailingComments?.filter(c=>c.loc.start.line===after.loc.end.line)
       ast.program.body[ast.program.body.indexOf(before)]=after
       continue
     }
@@ -343,12 +370,13 @@ async function emit(file,writer) {
   const extracted=dataImports(writer,file)
   const ast=t.file(t.program(writer.body))
   expand(ast)
-  keepCourtLifecycle(file,ast)
+  keepMaintainedSource(file,ast)
+  if(file==='app/application.js')useDisplayRecovery(ast,writer)
   if(file==='athletes/model.js')ownPartialModel(ast)
   fixControllerReconnect(file,ast)
   guardRoomSettings(file,ast)
   releaseIntroduction(file,ast)
-  let region=origins.get(file)
+  let region=athleteHeaders.get(file)??origins.get(file)
   if(file==='athletes/rig.js')region={purpose:'Joint hierarchy and rest transforms in metres',issues:['073']}
   const imports=[...writer.imports.entries()].map(([path,items])=>
     'import { '+[...items].sort().join(', ')+" } from '"+path+"'")
@@ -362,7 +390,7 @@ async function emit(file,writer) {
   const code=['// '+region.purpose+'. See issues '+region.issues.join(', ')+'.',
     [...imports,...extracted].join('\n'),body,exports].filter(Boolean).join('\n\n')+'\n'
   try {
-    write(file,process.env.QUICK?code:await format(code,{...options,parser:'babel'}))
+    write(file,(checking||process.env.QUICK)?code:await format(code,{...options,parser:'babel'}))
   }catch(error) {
     console.error('Formatting failed in',file,error.message.slice(0,200))
     throw error
@@ -370,11 +398,11 @@ async function emit(file,writer) {
 }
 
 for (const file of moduleFiles)convertModule(file)
-for (const symbol of ['LYt','Kwt'])boundary('index',symbol)
+for (const symbol of ['LYt','Kwt','eP'])boundary('index',symbol)
 separateAnimator(writers,origins)
 separateCamera(writers,origins)
 separateApplication(writers,origins)
 for (const [file,writer] of writers)await emit(file,writer)
 write('../docs/bindings.tsv',['module\tslot\toriginal\tname\tfile\tstart\tend\tcontribution',...trace].join('\n')+'\n')
-console.log(writers.size+' source modules, '+trace.length+' named bindings')
+console.log((checking?'Reproduced ':'')+writers.size+' source modules, '+trace.length+' named bindings')
 

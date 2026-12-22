@@ -261,16 +261,16 @@ class FootPlacementController {
         }
         const value4 = input2 - input.x;
         const value5 = input3 - input.z;
-        for (const item28 of this.f) {
-          item28.x += value4;
-          item28.sx += value4;
-          item28.gx += value4;
-          item28.px = item28.x;
-          item28.z += value5;
-          item28.sz += value5;
-          item28.gz += value5;
-          item28.pz = item28.z;
-          item28.py = item28.lift;
+        for (const item26 of this.f) {
+          item26.x += value4;
+          item26.sx += value4;
+          item26.gx += value4;
+          item26.px = item26.x;
+          item26.z += value5;
+          item26.sz += value5;
+          item26.gz += value5;
+          item26.pz = item26.z;
+          item26.py = item26.lift;
         }
         input.x = input2;
         input.z = input3;
@@ -293,20 +293,20 @@ class FootPlacementController {
       }
     }
     if (this.mode === "air") {
-      for (const item29 of this.f) {
-        this.clock(item29, input.dt);
+      for (const item27 of this.f) {
+        this.clock(item27, input.dt);
       }
     }
     if (mode === "air") {
       this.mode = mode;
       this.asks = 0;
-      for (const item30 of this.f) {
-        item30.tip = (item30.pitch - item30.was) / Math.max(input.dt, .001);
-        item30.was = item30.pitch;
-        item30.down = false;
-        item30.u = 1;
-        item30.since = 0;
-        item30.job = -1;
+      for (const item28 of this.f) {
+        item28.tip = (item28.pitch - item28.was) / Math.max(input.dt, .001);
+        item28.was = item28.pitch;
+        item28.down = false;
+        item28.u = 1;
+        item28.since = 0;
+        item28.job = -1;
       }
       return;
     }
@@ -318,14 +318,14 @@ class FootPlacementController {
       this.caught = -1;
       this.steps = steps;
       this.at = clipSeconds;
-      for (const item31 of this.f) {
-        item31.since += input.dt;
-        item31.tip = (item31.pitch - item31.was) / Math.max(input.dt, .001);
-        item31.was = item31.pitch;
+      for (const item29 of this.f) {
+        item29.since += input.dt;
+        item29.tip = (item29.pitch - item29.was) / Math.max(input.dt, .001);
+        item29.was = item29.pitch;
       }
       this.play(input, input.tape, previousMode !== "tape", false);
-      for (const item32 of this.f) {
-        this.clock(item32, input.dt);
+      for (const item30 of this.f) {
+        this.clock(item30, input.dt);
       }
       return;
     }
@@ -356,10 +356,10 @@ class FootPlacementController {
     if (mode !== "stand") {
       this.asks = 0;
     }
-    for (const item33 of this.f) {
-      item33.since += input.dt;
-      item33.tip = (item33.pitch - item33.was) / Math.max(input.dt, .001);
-      item33.was = item33.pitch;
+    for (const item31 of this.f) {
+      item31.since += input.dt;
+      item31.tip = (item31.pitch - item31.was) / Math.max(input.dt, .001);
+      item31.was = item31.pitch;
     }
     if (mode === "gait") {
       this.caught = -1;
@@ -384,8 +384,8 @@ class FootPlacementController {
         }
       }
     }
-    for (const item34 of this.f) {
-      this.clock(item34, input.dt);
+    for (const item32 of this.f) {
+      this.clock(item32, input.dt);
     }
   }
   clock(foot, deltaSeconds) {

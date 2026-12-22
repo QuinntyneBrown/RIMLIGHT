@@ -223,8 +223,8 @@ let PowerField = class {
     this.brk.value.z = -99;
   }
   dispose() {
-    for (const item28 of this.owned) {
-      item28.dispose();
+    for (const item26 of this.owned) {
+      item26.dispose();
     }
   }
 };

@@ -32,15 +32,15 @@ function buildRunningDribbles(persona) {
   const makeRunningDribble = (value, value2, value3, value4, value5) => makeDribble(value, value2, value3, standardDribbleFeet, value4, value5);
   const lowHandle = 1 - motionSmoothstep(36, 60, stats.handle);
   const lopeBias = style.idle === "cool" || style.idle === "proud" || stats.speed < 70 ? 1.2 : .5;
-  const handleWeight = motionSmoothstep(50, 80, stats.handle);
+  const handleWeight2 = motionSmoothstep(50, 80, stats.handle);
   const chaseWeight2 = quirkWeight("chase", .8 + .9 * motionSmoothstep(60, 92, stats.speed));
   const cruiseWeight = quirkWeight("cruise", 1);
   const driveWeight = quirkWeight("drive", 1);
   const lopeWeight = quirkWeight("lope", lopeBias);
   const glanceWeight = quirkWeight("glance", .6);
-  const swingWeight = quirkWeight("swing", .9) * handleWeight;
+  const swingWeight = quirkWeight("swing", .9) * handleWeight2;
   const leadWeight = quirkWeight("lead", .5 + motionSmoothstep(60, 95, stats.dish) * .8);
-  const hangWeight = quirkWeight("hang", .9) * handleWeight;
+  const hangWeight = quirkWeight("hang", .9) * handleWeight2;
   return [makeRunningDribble("chase", [dribbleCurve({
     c: [-19, 43, 25.5],
     a: [-19.5, 48.5, 28],

@@ -1,6 +1,6 @@
 # RIMLIGHT
 
-RIMLIGHT is a three-on-three street basketball game for the browser. The playable export lives in [legacy/](legacy/). Work on recovering readable JavaScript modules will take place in [frontend/](frontend/).
+RIMLIGHT is a three-on-three street basketball game for the browser. The playable export lives in [legacy/](legacy/). The recovered client and its run instructions are in [frontend/](frontend/). Independent review is in progress.
 
 ## Run the original game
 
@@ -21,4 +21,4 @@ Port `0` lets Python choose an available port. To revisit a saved profile, repla
 - [JavaScript recovery backlog](docs/issues/README.md#javascript-recovery) and [bundle inventory](docs/issues/reference/bundle-inventory.md)
 - [Bundled library and font notices](legacy/licences.txt)
 
-Run `npm test` to check the export and its documented JavaScript hashes. Run `npm run issues` to browse the Markdown backlog at [http://127.0.0.1:4321/](http://127.0.0.1:4321/). Both commands use Node.js 18 or newer and require no dependency installation.
+Follow the [frontend setup](frontend/README.md) before running `npm test` to check the export, its JavaScript hashes and the recovered game. Run `npm run issues` to browse the Markdown backlog at [http://127.0.0.1:4321/](http://127.0.0.1:4321/). The viewer uses Node.js 18 or newer and requires no dependency installation.

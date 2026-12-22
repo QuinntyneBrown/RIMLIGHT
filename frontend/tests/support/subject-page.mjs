@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {normalizePath} from 'vite'
 import {dev,frontend,legacy,openPage,serve} from './browser.mjs'
 import {declarations} from '../../tools/recovery/inspect.mjs'
 import {moduleId} from '../../tools/reference/inventory.mjs'
@@ -37,7 +38,7 @@ function expose(body,symbols) {
 
 export async function subjects(t,names) {
   const source=collect(names,false)
-  const code=new Map([...source].map(([file,names])=>[resolve(frontend,file),names]))
+  const code=new Map([...source].map(([file,names])=>[normalizePath(resolve(frontend,file)),names]))
   const url=await dev(t,'/',[{
     name:'test-subjects',
     transform(text,id) {

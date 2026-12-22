@@ -389,7 +389,7 @@ class RumbleMixer {
     if (!vibrationSettings.enabled) {
       return this.stop(gamepad);
     }
-    this.effects = this.effects.filter(item28 => item28.until > nowMs + 4);
+    this.effects = this.effects.filter(item26 => item26.until > nowMs + 4);
     const mix = {
       strong: 0,
       weak: 0,
@@ -460,6 +460,7 @@ function readStick(x, y, out) {
   out.y = y * scale;
   return out;
 }
+// Rotate right and forward movement or aim into court X and Z using input yaw in radians, snapping components below 1e-9 in magnitude to zero.
 function rotateMovement(x, y, yaw, out) {
   const sinYaw = Math.sin(yaw);
   const cosYaw = Math.cos(yaw);
@@ -574,10 +575,10 @@ let DeviceState = class {
   users = new Map();
   bind(first, second) {
     this.users.clear();
-    this.combos = createActionState(value4 => first[value4].filter(item29 => !(isDirectional(value4) && stickDirections.includes(item29))).map(chordParts));
+    this.combos = createActionState(value4 => first[value4].filter(item27 => !(isDirectional(value4) && stickDirections.includes(item27))).map(chordParts));
     for (const bindingAction of bindingActions) {
-      for (const item28 of new Set(this.combos[bindingAction].flat())) {
-        this.users.set(item28, [...(this.users.get(item28) ?? noBindings), bindingAction]);
+      for (const item26 of new Set(this.combos[bindingAction].flat())) {
+        this.users.set(item26, [...(this.users.get(item26) ?? noBindings), bindingAction]);
       }
       this.latch[bindingAction].set(this.level(bindingAction), second);
     }
@@ -596,22 +597,22 @@ let DeviceState = class {
   }
   tap(first, second) {
     const value4 = this.users.get(first) ?? noBindings;
-    for (const item28 of value4) {
-      this.latch[item28].tap(second);
+    for (const item26 of value4) {
+      this.latch[item26].tap(second);
     }
     return value4;
   }
   unrelease(first, second) {
     this.held.set(first, false);
-    for (const item28 of this.users.get(first) ?? noBindings) {
-      if (this.level(item28) && !this.latch[item28].down) {
-        this.latch[item28].undo(second);
+    for (const item26 of this.users.get(first) ?? noBindings) {
+      if (this.level(item26) && !this.latch[item26].down) {
+        this.latch[item26].undo(second);
       }
     }
   }
   mute(value4) {
-    for (const item28 of this.held.keys()) {
-      this.held.set(item28, true);
+    for (const item26 of this.held.keys()) {
+      this.held.set(item26, true);
     }
     this.restart(value5 => continuousActions.has(value5) && this.level(value5), value4);
   }
@@ -629,16 +630,16 @@ let DeviceState = class {
   refresh(first, second) {
     const value4 = this.users.get(first);
     if (value4) {
-      return value4.filter(item28 => {
-        const down = this.latch[item28].down;
-        this.latch[item28].set(this.level(item28), second);
-        return !down && this.latch[item28].down;
+      return value4.filter(item26 => {
+        const down = this.latch[item26].down;
+        this.latch[item26].set(this.level(item26), second);
+        return !down && this.latch[item26].down;
       });
     }
     return noBindings;
   }
   level(value4) {
-    return this.combos[value4].some(item28 => item28.every(item29 => this.held.has(item29) && (continuousActions.has(value4) || !this.held.get(item29))));
+    return this.combos[value4].some(item26 => item26.every(item27 => this.held.has(item27) && (continuousActions.has(value4) || !this.held.get(item27))));
   }
 };
 const padCodes = [...Array.from({
@@ -717,7 +718,7 @@ class GamepadState extends DeviceState {
     super.bind(bindings, nowMs);
     this.sticks = stickRoles(bindings);
     for (const directionAction of directionActions) {
-      this.ways[directionAction] = bindings[directionAction].filter(item28 => stickDirections.includes(item28));
+      this.ways[directionAction] = bindings[directionAction].filter(item26 => stickDirections.includes(item26));
     }
   }
   mute(nowMs) {
@@ -728,8 +729,8 @@ class GamepadState extends DeviceState {
     super.clear(nowMs);
     this.still();
     this.frozen.L = this.frozen.R = true;
-    for (const item28 of [this.shaped.L, this.shaped.R, this.aim]) {
-      item28.x = item28.y = 0;
+    for (const item26 of [this.shaped.L, this.shaped.R, this.aim]) {
+      item26.x = item26.y = 0;
     }
   }
   still() {

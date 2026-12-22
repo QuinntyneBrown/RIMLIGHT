@@ -1,5 +1,6 @@
 // Preview studio, menu stage, roster layout and portraits. See issues 080.
 
+// Set the final portrait width and height in pixels after downsampling the double-resolution render.
 const portraitSize = {
   w: 512,
   h: 640

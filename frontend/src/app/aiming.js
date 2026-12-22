@@ -4,45 +4,45 @@ import { ballModes, courtDimensions, teamOf, teamSize } from '../catalog/rules.j
 import { clamp } from '../match/math.js'
 
 function passTargets(app, state, athleteId) {
-  const value4 = teamOf(athleteId);
+  const team = teamOf(athleteId);
   const ball = state.ball;
-  const value5 = ball.mode === ballModes.Held ? ball.owner : ball.mode === ballModes.Pass ? ball.from : -1;
-  for (let index16 = value4 * teamSize, index17 = 0; index16 < (value4 + 1) * teamSize; index16++) {
+  const holderOrPasserId = ball.mode === ballModes.Held ? ball.owner : ball.mode === ballModes.Pass ? ball.from : -1;
+  for (let index16 = team * teamSize, index17 = 0; index16 < (team + 1) * teamSize; index16++) {
     if (index16 !== athleteId) {
       app.mates[index17].x = state.athletes[index16].x;
       app.mates[index17++].z = state.athletes[index16].z;
     }
   }
-  if (value5 >= 0 && teamOf(value5) === value4) {
+  if (holderOrPasserId >= 0 && teamOf(holderOrPasserId) === team) {
     return null;
   }
   return app.mates;
 }
 function aimAtPlayer(app, camera, cursor) {
-  const point = camera.position;
+  const cameraPosition = camera.position;
   const {
-    hit
+    hit: rawFloorHit
   } = app;
-  const dx = hit.x - point.x;
-  const dz = hit.z - point.z;
-  const value4 = Math.hypot(dx, dz) || 1;
-  let cursor2 = cursor;
-  let result2 = .7;
+  const rayX = rawFloorHit.x - cameraPosition.x;
+  const rayZ = rawFloorHit.z - cameraPosition.z;
+  const groundDistance = Math.hypot(rayX, rayZ) || 1;
+  let aimPoint = cursor;
+  let bestLateralDistance = .7;
   for (const mate of app.mates) {
-    const dx2 = hit.x - mate.x;
-    const dz2 = hit.z - mate.z;
-    const ratio = (dx2 * dx + dz2 * dz) / value4;
-    const ratio2 = Math.abs(dx2 * dz - dz2 * dx) / value4;
-    if (ratio > -.5 && ratio * point.y < 2.1 * value4 && ratio2 < result2) {
-      result2 = ratio2;
-      cursor2 = mate;
+    const dx = rawFloorHit.x - mate.x;
+    const dz = rawFloorHit.z - mate.z;
+    const ratio = (dx * rayX + dz * rayZ) / groundDistance;
+    const ratio2 = Math.abs(dx * rayZ - dz * rayX) / groundDistance;
+    if (ratio > -.5 && ratio * cameraPosition.y < 2.1 * groundDistance && ratio2 < bestLateralDistance) {
+      bestLateralDistance = ratio2;
+      aimPoint = mate;
     }
   }
-  return cursor2;
+  return aimPoint;
 }
 function projectToCourt(app, camera) {
-  const point = app.input.cursor;
-  if (!point.inside || (app.ndc.set(point.x / window.innerWidth * 2 - 1, 1 - point.y / window.innerHeight * 2), app.ray.setFromCamera(app.ndc, camera), !app.ray.ray.intersectPlane(app.floor, app.hit))) {
+  const cursor = app.input.cursor;
+  if (!cursor.inside || (app.ndc.set(cursor.x / window.innerWidth * 2 - 1, 1 - cursor.y / window.innerHeight * 2), app.ray.setFromCamera(app.ndc, camera), !app.ray.ray.intersectPlane(app.floor, app.hit))) {
     return null;
   }
   app.cursorHit.x = clamp(app.hit.x, -courtDimensions.boundX, courtDimensions.boundX);

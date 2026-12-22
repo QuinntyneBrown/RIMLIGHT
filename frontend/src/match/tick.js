@@ -17,9 +17,11 @@ import { snapState } from './state.js'
 import { clampCommand } from './commands.js'
 import { decideCpuCommand } from './cpu/handler.js'
 
+// Run one simulation tick in place and append to the caller’s events without returning the count of nonfinite values repaired during normalization.
 function advanceTick(state, config, commands, events) {
   stepSimulation(state, config, commands, events);
 }
+// Count down slow motion at 60 Hz, scale game and phase time, prepare inputs, step athletes in reverse order on odd ticks and forward on even ticks, then resolve collisions and court bounds before the ball, phase, control changes and state normalization.
 function stepSimulation(current, config, commands, events) {
   const state = current;
   const context = getSimulationContext(config);
@@ -45,9 +47,9 @@ function stepSimulation(current, config, commands, events) {
   }
   guidePhase(context);
   computeLeans(context);
-  const value = state.tick & 1;
+  const reverseOrder = state.tick & 1;
   for (let index2 = 0; index2 < athleteCount; index2++) {
-    stepAthlete(context, state.athletes[value ? athleteCount - 1 - index2 : index2]);
+    stepAthlete(context, state.athletes[reverseOrder ? athleteCount - 1 - index2 : index2]);
   }
   drainGuardedTurbo(context);
   resolveAthleteCollisions(context, tryBump);

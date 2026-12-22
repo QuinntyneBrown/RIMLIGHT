@@ -2,19 +2,19 @@
 
 import { specialKinds } from '../catalog/lookups.js'
 
-function rumbleOnEvent(app, match, event) {
+function rumbleOnEvent(app, liveMatch, event) {
   if (!app.profile.settings.vibration) {
     return;
   }
-  const view = match.session.view;
-  match.session.localSlots.forEach((item28, index16) => {
-    const athlete = view.slots[item28].athlete;
+  const state = liveMatch.session.view;
+  liveMatch.session.localSlots.forEach((item26, index16) => {
+    const athlete = state.slots[item26].athlete;
     const matches = event.a === athlete;
     const matches2 = event.b === athlete;
     if (!matches && !matches2) {
       return;
     }
-    const apply3 = (x, y, z) => app.input.rumble(app.deviceFor(match, index16), x, y, z);
+    const apply3 = (x, y, z) => app.input.rumble(app.deviceFor(liveMatch, index16), x, y, z);
     switch (event.type) {
       case "dunk":
       case "oop":
@@ -63,8 +63,8 @@ function rumbleOnEvent(app, match, event) {
 }
 function rumbleOnContact(app, match, athleteId, strong, weak, duration) {
   if (app.profile.settings.vibration) {
-    match.session.localSlots.forEach((item28, index16) => {
-      if (match.session.view.slots[item28].athlete === athleteId) {
+    match.session.localSlots.forEach((item26, index16) => {
+      if (match.session.view.slots[item26].athlete === athleteId) {
         app.input.rumble(app.deviceFor(match, index16), strong, weak, duration);
       }
     });

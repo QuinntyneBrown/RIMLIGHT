@@ -67,11 +67,11 @@ class SeededActionVariation {
     bias.fill(0);
     drift.fill(0);
     const bodyGain = 1 + .22 * bodyAmplitude + .14 * dice[0];
-    for (const item28 of [hipX, pelvisYaw, pelvisRoll, spineYaw, spineRoll]) {
-      gain[item28] = bodyGain;
+    for (const item26 of [hipX, pelvisYaw, pelvisRoll, spineYaw, spineRoll]) {
+      gain[item26] = bodyGain;
     }
-    for (const item29 of [pelvisPitch, spinePitch, hipY, hipZ]) {
-      gain[item29] = 1 + (bodyGain - 1) * .6;
+    for (const item27 of [pelvisPitch, spinePitch, hipY, hipZ]) {
+      gain[item27] = 1 + (bodyGain - 1) * .6;
     }
     bias[hipY] = -.8 - 3.2 * bodyAmplitude + .8 * armAmplitude;
     bias[hipX] = 1.9 * sideTilt;
@@ -96,8 +96,8 @@ class SeededActionVariation {
       const trait2 = traits[armSpreadTrait + index18];
       const value7 = 4 + index18 * 8;
       const value8 = 1 + .2 * armAmplitude + .14 * dice[value7];
-      for (const item30 of [shoulderPitch, shoulderSpread, shoulderTwist, elbowBend, claviclePitch, clavicleRoll]) {
-        gain[value5 + item30] = value8;
+      for (const item28 of [shoulderPitch, shoulderSpread, shoulderTwist, elbowBend, claviclePitch, clavicleRoll]) {
+        gain[value5 + item28] = value8;
       }
       bias[value5 + shoulderPitch] = 17 * trait;
       bias[value5 + shoulderSpread] = 8 * armAmplitude + 11 * trait2;
@@ -177,8 +177,8 @@ class SeededActionVariation {
       pose[index16] = channelMeans[index16] + (pose[index16] - channelMeans[index16]) * (1 + (gain[index16] - 1) * value4 * value5) * (index16 < leftLeg ? 1 + sizeDelta * value5 : 1) + (bias[index16] + drift[index16] * signedProgress) * value4;
     }
     pose[hipY] = pose[hipY] < originalHipY ? originalHipY + (pose[hipY] - originalHipY) * motionSmoothstep(-25, -11, originalHipY) : Math.min(pose[hipY], Math.max(originalHipY, -1));
-    for (const item28 of [leftArm, rightArm]) {
-      pose[item28 + elbowBend] = Math.max(pose[item28 + elbowBend], 3);
+    for (const item26 of [leftArm, rightArm]) {
+      pose[item26 + elbowBend] = Math.max(pose[item26 + elbowBend], 3);
     }
   }
   steps(move) {

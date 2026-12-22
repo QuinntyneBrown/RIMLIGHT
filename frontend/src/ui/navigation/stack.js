@@ -26,8 +26,8 @@ class MenuRouteStack {
   change(direction) {
     this.dir = direction;
     this.n++;
-    for (const item28 of [...this.subs]) {
-      item28();
+    for (const item26 of [...this.subs]) {
+      item26();
     }
   }
   go(route) {

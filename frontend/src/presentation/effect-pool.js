@@ -25,6 +25,7 @@ const effectCoverageGLSL = `
   float inkK() { return 1.0 - uLightsOut * 0.9; }
   float litK() { return 1.0 + uLightsOut * 0.35; }
 `;
+// Share time and light uniforms for depth-tested, premultiplied effects that preserve depth and destination alpha.
 function effectMaterial(vertexShader, fragmentShader, uniforms = {}, side = FrontSide) {
   return new ShaderMaterial({
     glslVersion: GLSL3,
@@ -56,6 +57,7 @@ ${fragmentShader}`,
     fog: false
   });
 }
+// Cycle through interleaved slots, marking each write dirty and keeping the batch alive until the latest expiry.
 class EffectPool {
   constructor(capacity, stride, attributes, geometry) {
     this.capacity = capacity;
@@ -65,7 +67,7 @@ class EffectPool {
     this.buffer.setUsage(DynamicDrawUsage);
     this.geometry.index = geometry.index;
     this.geometry.setAttribute("position", geometry.getAttribute("position"));
-    attributes.forEach((item28, index17) => this.geometry.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    attributes.forEach((item26, index17) => this.geometry.setAttribute(item26, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geometry.instanceCount = capacity;
     for (let index16 = 0; index16 < capacity; index16++) {
       this.data[index16 * stride + 3] = 1e9;
@@ -78,11 +80,11 @@ class EffectPool {
   until = -1;
   next(until) {
     this.until = Math.max(this.until, until);
-    const value4 = this.head * this.stride;
+    const offset = this.head * this.stride;
     this.head = (this.head + 1) % this.capacity;
-    this.buffer.addUpdateRange(value4, this.stride);
+    this.buffer.addUpdateRange(offset, this.stride);
     this.buffer.needsUpdate = true;
-    return value4;
+    return offset;
   }
   get alive() {
     return effectClock.uT.value < this.until;

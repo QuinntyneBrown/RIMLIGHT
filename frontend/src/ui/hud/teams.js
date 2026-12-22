@@ -15,15 +15,16 @@ function teamCaption(app, config, team) {
   }
   return teamLabels(app.profile.settings.colorblind)[team];
 }
+// Use the active device for solo play and resolve multiplayer prompts by setup slot or local athlete order, using device order if no online assignment exists and the active device if lookup fails.
 function playerDevice(app, scene, athleteId) {
   if (scene.localAthletes.length < 2) {
     return app.input.active;
   }
-  const value = app.input.devices();
+  const devices = app.input.devices();
   const setup = app.match?.setup;
-  const value2 = scene.localAthletes.indexOf(scene.view.slots[athleteId]?.athlete ?? -1);
-  const value3 = setup ? setup.humans[athleteId]?.device : app.onlineDevices?.[value2] ?? value[value2]?.id;
-  return value.find(record => record.id === value3) ?? app.input.active;
+  const localIndex = scene.localAthletes.indexOf(scene.view.slots[athleteId]?.athlete ?? -1);
+  const deviceId = setup ? setup.humans[athleteId]?.device : app.onlineDevices?.[localIndex] ?? devices[localIndex]?.id;
+  return devices.find(record => record.id === deviceId) ?? app.input.active;
 }
 function localSeatIds(scene) {
   const items = [];

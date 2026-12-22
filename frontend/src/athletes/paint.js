@@ -1,10 +1,15 @@
 // Appearance textures, model generator and cache. See issues 079, 076.
 
-import { featuresHelper11, featuresHelper12, featuresHelper13, featuresHelper14, featuresHelper91, featuresHelper97 } from './features.js'
-import { skeletonHelper14, skeletonLimit10, skeletonLimit8, skeletonTable3 } from './skeleton.js'
-import { AppearanceRandom, colorBrightness, findSurfaceDistanceAlongRay, proportionsHelper1, proportionsHelper24, proportionsHelper25, proportionsHelper27, proportionsHelper3, proportionsHelper4, proportionsHelper5, proportionsHelper6, proportionsHelper7, shadeColor } from './proportions.js'
-import { facesHelper3 } from './faces.js'
+import { faceTextureU, faceTextureV, paintScalpPixels, parseHairColor } from './hairline.js'
+import { skullAzimuth } from './features.js'
+import { colorBrightness, fillAtlasPatch, shadeColor } from './atlas.js'
+import { AppearanceRandom, clampBodyValue, findSurfaceDistanceAlongRay, mixBodyValue, smoothBodyFalloff, smoothBodyStep, unitBodyValue } from './fields.js'
+import { resolveFaceMoles } from './faces.js'
+import { blurReliefStroke, polylinePath, quadraticPath } from './seams.js'
+import { earTextureHeight, earTextureOrigin, faceTextureWidth } from './head.js'
 import { Color } from 'three'
+import { paintTaperedStroke } from './skin.js'
+import { torsoSection } from './neck.js'
 
 function paintFace(ctx, scale, athlete, head, detail) {
   const {
@@ -12,59 +17,59 @@ function paintFace(ctx, scale, athlete, head, detail) {
     face
   } = athlete.look;
   const fem = head.fem;
-  const featuresHelper112 = featuresHelper11;
-  const featuresHelper122 = featuresHelper12;
-  const apply = (first, second) => [featuresHelper112(skeletonHelper14(first, head.z(first, second))), featuresHelper122(second)];
+  const faceTextureU2 = faceTextureU;
+  const faceTextureV2 = faceTextureV;
+  const apply = (first, second) => [faceTextureU2(skullAzimuth(first, head.z(first, second))), faceTextureV2(second)];
   const matches = colorBrightness(skin) < .32;
   const ruddy = head.D.ruddy;
   const fresh = head.D.fresh;
-  proportionsHelper1(ctx, scale, skin);
-  const value = featuresHelper14(skin);
-  const value2 = featuresHelper14(shadeColor(skin, matches ? 1.12 : .86, matches ? "#c4552e" : "#c23a22"));
-  const value3 = featuresHelper14(shadeColor(skin, .86, "#3b2a55"));
-  const value4 = featuresHelper14(shadeColor(skin, 1.08));
-  const items = featuresHelper14("#e2412c").map((item8, index7) => proportionsHelper5(value[index7], item8, .52));
-  featuresHelper13(ctx, scale, (x, y, z) => {
-    const value15 = Math.abs(x);
-    const value16 = Math.sin(value15) * 9;
-    z[0] = value[0];
-    z[1] = value[1];
-    z[2] = value[2];
+  fillAtlasPatch(ctx, scale, skin);
+  const hairColor = parseHairColor(skin);
+  const hairColor2 = parseHairColor(shadeColor(skin, matches ? 1.12 : .86, matches ? "#c4552e" : "#c23a22"));
+  const hairColor3 = parseHairColor(shadeColor(skin, .86, "#3b2a55"));
+  const hairColor4 = parseHairColor(shadeColor(skin, 1.08));
+  const items = parseHairColor("#e2412c").map((item8, index7) => mixBodyValue(hairColor[index7], item8, .52));
+  paintScalpPixels(ctx, scale, (x, y, z) => {
+    const value10 = Math.abs(x);
+    const value11 = Math.sin(value10) * 9;
+    z[0] = hairColor[0];
+    z[1] = hairColor[1];
+    z[2] = hairColor[2];
     z[3] = 1;
     const apply6 = (first, second) => {
       for (let index7 = 0; index7 < 3; index7++) {
         z[index7] += (first[index7] - z[index7]) * second;
       }
     };
-    if (value15 < 1.5) {
-      apply6(value4, .3 * proportionsHelper7(y, 16, 3.5) * (1 - proportionsHelper6(.5, 1, value15)));
-      apply6(value2, (.2 + .42 * ruddy) * Math.exp(-(((value16 - 5.4) / 2.6) ** 2 + ((y - 8.3) / 2.1) ** 2)));
-      apply6(value2, (.22 + .6 * ruddy) * Math.exp(-((value16 / (head.nose[2] + .2)) ** 2 + ((y - head.nose[0]) / 1.25) ** 2)));
+    if (value10 < 1.5) {
+      apply6(hairColor4, .3 * smoothBodyFalloff(y, 16, 3.5) * (1 - smoothBodyStep(.5, 1, value10)));
+      apply6(hairColor2, (.2 + .42 * ruddy) * Math.exp(-(((value11 - 5.4) / 2.6) ** 2 + ((y - 8.3) / 2.1) ** 2)));
+      apply6(hairColor2, (.22 + .6 * ruddy) * Math.exp(-((value11 / (head.nose[2] + .2)) ** 2 + ((y - head.nose[0]) / 1.25) ** 2)));
       if (ruddy > 1) {
-        for (const item8 of [Math.exp(-((value16 / (head.nose[2] + .1)) ** 2 + ((y - head.nose[0] - .2) / 1.35) ** 2)), .6 * Math.exp(-(((value16 - 5.2) / 1.9) ** 2 + ((y - 8.6) / 1.5) ** 2))]) {
+        for (const item8 of [Math.exp(-((value11 / (head.nose[2] + .1)) ** 2 + ((y - head.nose[0] - .2) / 1.35) ** 2)), .6 * Math.exp(-(((value11 - 5.2) / 1.9) ** 2 + ((y - 8.6) / 1.5) ** 2))]) {
           apply6(items, item8 * Math.min(1, ruddy - .9));
         }
       }
-      apply6(value3, .2 * (1 - proportionsHelper6(1.5, 5, y)) * (1 - fem * .6) * (1 - .5 * fresh));
-      apply6(value3, .34 * (1 - .7 * fresh) * Math.exp(-(((value16 - head.eye.x + .7) / 2.2) ** 2 + ((y - head.eye.y - 1.2) / 1.15) ** 2)));
-      apply6(value3, (.12 * (1 - fresh) + .3 * proportionsHelper4(head.D.bag)) * Math.exp(-(((value16 - head.eye.x + .4) / 1.6) ** 2 + ((y - head.eye.y + 1.25) / .6) ** 2)));
+      apply6(hairColor3, .2 * (1 - smoothBodyStep(1.5, 5, y)) * (1 - fem * .6) * (1 - .5 * fresh));
+      apply6(hairColor3, .34 * (1 - .7 * fresh) * Math.exp(-(((value11 - head.eye.x + .7) / 2.2) ** 2 + ((y - head.eye.y - 1.2) / 1.15) ** 2)));
+      apply6(hairColor3, (.12 * (1 - fresh) + .3 * unitBodyValue(head.D.bag)) * Math.exp(-(((value11 - head.eye.x + .4) / 1.6) ** 2 + ((y - head.eye.y + 1.25) / .6) ** 2)));
     }
   });
   const appearanceRandom = new AppearanceRandom(athlete.id.length * 7 + athlete.id.charCodeAt(0));
   if (face.freckles) {
     ctx.fillStyle = shadeColor(skin, .62, "#8a3a16");
     for (let index = 0; index < 74; index++) {
-      const value5 = appearanceRandom.range(-6.4, 6.4);
-      const value6 = 9 + appearanceRandom.range(-1.5, 1.9) - Math.abs(value5) * .12;
-      const value7 = proportionsHelper7(Math.abs(value5), 3.4, 3.6) + .35;
-      if (appearanceRandom.next() > value7) {
+      const value = appearanceRandom.range(-6.4, 6.4);
+      const value2 = 9 + appearanceRandom.range(-1.5, 1.9) - Math.abs(value) * .12;
+      const value3 = smoothBodyFalloff(Math.abs(value), 3.4, 3.6) + .35;
+      if (appearanceRandom.next() > value3) {
         continue;
       }
-      const [value8, value9] = apply(value5, value6);
-      const value10 = appearanceRandom.range(.07, .14);
+      const [value4, value5] = apply(value, value2);
+      const value6 = appearanceRandom.range(.07, .14);
       ctx.globalAlpha = appearanceRandom.range(.35, .7);
       ctx.beginPath();
-      ctx.ellipse(value8, value9, value10, value10 * .85, 0, 0, 7);
+      ctx.ellipse(value4, value5, value6, value6 * .85, 0, 0, 7);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -78,13 +83,13 @@ function paintFace(ctx, scale, athlete, head, detail) {
     const items6 = [];
     const items7 = [];
     for (let index7 = 0; index7 < length; index7++) {
-      const value15 = values[Math.max(0, index7 - 1)];
-      const value16 = values[Math.min(length - 1, index7 + 1)];
-      const value17 = Math.hypot(value16[0] - value15[0], value16[1] - value15[1]) || 1;
+      const value10 = values[Math.max(0, index7 - 1)];
+      const value11 = values[Math.min(length - 1, index7 + 1)];
+      const value12 = Math.hypot(value11[0] - value10[0], value11[1] - value10[1]) || 1;
       const ratio2 = index7 / (length - 1);
-      const value18 = y * .5 * Math.pow(Math.sin(Math.PI * proportionsHelper3(.06 + ratio2 * .9, 0, 1)), .7);
-      items6.push([values[index7][0] - (value16[1] - value15[1]) / value17 * value18, values[index7][1] + (value16[0] - value15[0]) / value17 * value18]);
-      items7.push([values[index7][0] + (value16[1] - value15[1]) / value17 * value18, values[index7][1] - (value16[0] - value15[0]) / value17 * value18]);
+      const value13 = y * .5 * Math.pow(Math.sin(Math.PI * clampBodyValue(.06 + ratio2 * .9, 0, 1)), .7);
+      items6.push([values[index7][0] - (value11[1] - value10[1]) / value12 * value13, values[index7][1] + (value11[0] - value10[0]) / value12 * value13]);
+      items7.push([values[index7][0] + (value11[1] - value10[1]) / value12 * value13, values[index7][1] - (value11[0] - value10[0]) / value12 * value13]);
     }
     ctx.beginPath();
     for (const item8 of [...items6, ...items7.reverse()]) {
@@ -94,25 +99,25 @@ function paintFace(ctx, scale, athlete, head, detail) {
     ctx.fill();
     ctx.globalAlpha = 1;
   };
-  const apply3 = (value15, value16, value17, value18, value19, value20 = 7) => {
+  const apply3 = (value10, value11, value12, value13, value14, value15 = 7) => {
     const items5 = [];
-    const distance = Math.hypot(value17 - value15, value18 - value16);
-    for (let index7 = 0; index7 <= value20; index7++) {
-      const ratio2 = index7 / value20;
-      const value21 = 4 * ratio2 * (1 - ratio2) * value19;
-      items5.push([proportionsHelper5(value15, value17, ratio2) - (value18 - value16) / distance * value21, proportionsHelper5(value16, value18, ratio2) + (value17 - value15) / distance * value21]);
+    const distance = Math.hypot(value12 - value10, value13 - value11);
+    for (let index7 = 0; index7 <= value15; index7++) {
+      const ratio2 = index7 / value15;
+      const value16 = 4 * ratio2 * (1 - ratio2) * value14;
+      items5.push([mixBodyValue(value10, value12, ratio2) - (value13 - value11) / distance * value16, mixBodyValue(value11, value13, ratio2) + (value12 - value10) / distance * value16]);
     }
     return items5;
   };
-  for (const [item, item2, item3] of facesHelper3(athlete)) {
-    const [value11, value12] = apply(item, item2);
+  for (const [item, item2, item3] of resolveFaceMoles(athlete)) {
+    const [value7, value8] = apply(item, item2);
     ctx.fillStyle = shadeColor(skin, .36, "#2a120c");
     ctx.beginPath();
-    ctx.ellipse(value11, value12, item3, item3 * .92, 0, 0, 7);
+    ctx.ellipse(value7, value8, item3, item3 * .92, 0, 0, 7);
     ctx.fill();
-    proportionsHelper27(detail, scale, drawing => {
-      drawing.moveTo(value11 - .02, value12);
-      drawing.lineTo(value11 + .02, value12);
+    blurReliefStroke(detail, scale, drawing => {
+      drawing.moveTo(value7 - .02, value8);
+      drawing.lineTo(value7 + .02, value8);
     }, item3 * 2, .8);
   }
   if (face.scar) {
@@ -124,7 +129,7 @@ function paintFace(ctx, scale, athlete, head, detail) {
     };
     apply2(options2[face.scar], .5, shadeColor(skin, .7, "#7a2f35"), .75);
     apply2(options2[face.scar], .24, shadeColor(skin, 1.34, "#ffe9dc"), .95);
-    proportionsHelper27(detail, scale, proportionsHelper24(options2[face.scar].map(([item8, item9]) => apply(item8, item9))), .36, 1.1);
+    blurReliefStroke(detail, scale, polylinePath(options2[face.scar].map(([item8, item9]) => apply(item8, item9))), .36, 1.1);
   }
   if (face.paint) {
     const {
@@ -134,19 +139,19 @@ function paintFace(ctx, scale, athlete, head, detail) {
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
     ctx.globalAlpha = .94;
-    const apply4 = value15 => {
+    const apply4 = value10 => {
       ctx.beginPath();
-      for (const [item8, item9] of value15) {
-        const value16 = apply(item8, item9);
-        ctx.lineTo(value16[0], value16[1]);
+      for (const [item8, item9] of value10) {
+        const value11 = apply(item8, item9);
+        ctx.lineTo(value11[0], value11[1]);
       }
       ctx.closePath();
       ctx.fill();
     };
     const apply5 = (x, y, z) => {
-      const [value15, value16] = apply(x, y);
+      const [value10, value11] = apply(x, y);
       ctx.beginPath();
-      ctx.arc(value15, value16, z, 0, 7);
+      ctx.arc(value10, value11, z, 0, 7);
       ctx.fill();
     };
     switch (style) {
@@ -155,10 +160,10 @@ function paintFace(ctx, scale, athlete, head, detail) {
           const items2 = [];
           const items3 = [];
           for (let index2 = 0; index2 <= 26; index2++) {
-            const value13 = proportionsHelper5(-5.2, 5.2, index2 / 26);
-            const ratio = Math.abs(value13) / 5.2;
-            items2.push([value13, 9.75 - .25 * ratio + .09 * Math.sin(value13 * 7)]);
-            items3.push([value13, 8.25 + .2 * ratio + .12 * Math.sin(value13 * 9 + 1)]);
+            const value9 = mixBodyValue(-5.2, 5.2, index2 / 26);
+            const ratio = Math.abs(value9) / 5.2;
+            items2.push([value9, 9.75 - .25 * ratio + .09 * Math.sin(value9 * 7)]);
+            items3.push([value9, 8.25 + .2 * ratio + .12 * Math.sin(value9 * 9 + 1)]);
           }
           apply4([...items2, ...items3.reverse()]);
           break;
@@ -174,10 +179,10 @@ function paintFace(ctx, scale, athlete, head, detail) {
         {
           const items4 = [];
           for (let index3 = 0; index3 <= 20; index3++) {
-            items4.push([.12 * Math.sin(index3 * 1.7), proportionsHelper5(18.6, 5.9, index3 / 20)]);
+            items4.push([.12 * Math.sin(index3 * 1.7), mixBodyValue(18.6, 5.9, index3 / 20)]);
           }
           for (let index4 = 0; index4 <= 12; index4++) {
-            items4.push([proportionsHelper5(.4, 7.2, index4 / 12), proportionsHelper5(5.9, 8, index4 / 12)]);
+            items4.push([mixBodyValue(.4, 7.2, index4 / 12), mixBodyValue(5.9, 8, index4 / 12)]);
           }
           items4.push([7.4, 13], [7, 16]);
           apply4(items4);
@@ -202,18 +207,18 @@ function paintFace(ctx, scale, athlete, head, detail) {
     }
     ctx.globalAlpha = 1;
   }
-  const radialGradient = ctx.createRadialGradient(featuresHelper112(1.66), featuresHelper122(9.5), .3, featuresHelper112(1.66), featuresHelper122(9.5), 3);
-  const value14 = featuresHelper14(shadeColor(skin, .5, "#5a1c24"));
-  radialGradient.addColorStop(0, `rgba(${value14},0.6)`);
-  radialGradient.addColorStop(1, `rgba(${value14},0)`);
+  const radialGradient = ctx.createRadialGradient(faceTextureU2(1.66), faceTextureV2(9.5), .3, faceTextureU2(1.66), faceTextureV2(9.5), 3);
+  const hairColor5 = parseHairColor(shadeColor(skin, .5, "#5a1c24"));
+  radialGradient.addColorStop(0, `rgba(${hairColor5},0.6)`);
+  radialGradient.addColorStop(1, `rgba(${hairColor5},0)`);
   for (const item7 of [0, 1]) {
     ctx.save();
     if (item7) {
-      ctx.translate(skeletonLimit8, 0);
+      ctx.translate(faceTextureWidth, 0);
       ctx.scale(-1, 1);
     }
     ctx.fillStyle = radialGradient;
-    ctx.fillRect(featuresHelper112(1.66) - 4, featuresHelper122(9.5) - 4, 8, 8);
+    ctx.fillRect(faceTextureU2(1.66) - 4, faceTextureV2(9.5) - 4, 8, 8);
     ctx.restore();
   }
 }
@@ -222,15 +227,15 @@ function paintSkinDetails(x, y, z, w) {
     skin
   } = z.look;
   const matches = colorBrightness(skin) < .32;
-  const apply = items => items.map(([item, item2]) => [item + skeletonTable3[0], skeletonLimit10 - (item2 + skeletonTable3[1])]);
-  proportionsHelper1(x, y, shadeColor(skin, matches ? 1.03 : .98, matches ? "#c4552e" : "#d8452e"));
+  const apply = items => items.map(([item, item2]) => [item + earTextureOrigin[0], earTextureHeight - (item2 + earTextureOrigin[1])]);
+  fillAtlasPatch(x, y, shadeColor(skin, matches ? 1.03 : .98, matches ? "#c4552e" : "#d8452e"));
   const value = shadeColor(skin, .4, "#3a1020");
   const value2 = shadeColor(skin, .68, matches ? "#7a2417" : "#b23a2a");
   const apply2 = (fillStyle, globalAlpha, z2) => {
     x.fillStyle = fillStyle;
     x.globalAlpha = globalAlpha;
     x.beginPath();
-    proportionsHelper25([...apply(z2), apply(z2)[0]])(x);
+    quadraticPath([...apply(z2), apply(z2)[0]])(x);
     x.fill();
     x.globalAlpha = 1;
   };
@@ -243,14 +248,14 @@ function paintSkinDetails(x, y, z, w) {
     x.lineWidth = lineWidth;
     x.globalAlpha = globalAlpha;
     x.beginPath();
-    proportionsHelper25(apply(z2))(x);
+    quadraticPath(apply(z2))(x);
     x.stroke();
     x.globalAlpha = 1;
   };
   apply3(.1, .8, [[-.75, .95], [-.6, 1.7], [0, 2.3], [.7, 2.45], [1.25, 2], [1.5, 1.1], [1.42, .2]]);
   apply3(.07, .5, [[.62, -1.05], [.3, -1.45], [-.15, -1.35]]);
   apply3(.17, .9, [[-.93, 1.1], [-.83, 1.88], [-.3, 2.66], [.6, 2.95], [1.43, 2.56], [1.87, 1.64], [1.89, .5]]);
-  proportionsHelper27(w, y, proportionsHelper24(apply([[.75, 1.1], [.92, .3], [.72, -.6]])), .5, 1.2);
+  blurReliefStroke(w, y, polylinePath(apply([[.75, 1.1], [.92, .3], [.72, -.6]])), .5, 1.2);
 }
 const patternedFabrics = ["sea", "desert", "fire", "vine", "circuit"];
 function clothingPattern(first, second) {
@@ -283,7 +288,7 @@ function inkContrast(first, second) {
   return `#${new Color(value).lerp(new Color(second), .13).getHexString()}`;
 }
 const markStrokeWidth = 1.35;
-const markLine = (x, y, z) => featuresHelper91(x, y, z * markStrokeWidth, .25);
+const markLine = (x, y, z) => paintTaperedStroke(x, y, z * markStrokeWidth, .25);
 const sampleMarkPath = (first, callback) => Array.from({
   length: first + 1
 }, (first2, second) => callback(second / first));
@@ -308,7 +313,7 @@ function paintTattoo(drawing, value, value2, value3, value4, value5, value6, val
   const ratio = value9 / 2;
   const value10 = value5 + value6;
   const value11 = value10 + value7;
-  switch (proportionsHelper1(drawing, value, skin), drawing.fillStyle = drawing.strokeStyle = value8, drawing.lineCap = drawing.lineJoin = "round", clothingPattern(value2, value4)) {
+  switch (fillAtlasPatch(drawing, value, skin), drawing.fillStyle = drawing.strokeStyle = value8, drawing.lineCap = drawing.lineJoin = "round", clothingPattern(value2, value4)) {
     case "sea":
       {
         const value12 = value5 + value6 * .3;
@@ -494,7 +499,7 @@ function paintTattoo(drawing, value, value2, value3, value4, value5, value6, val
 function paintLimbMarks(drawing, y, z, w) {
   const value = inkContrast(w, z.look.skin);
   const value2 = y.w;
-  proportionsHelper1(drawing, y, z.look.skin);
+  fillAtlasPatch(drawing, y, z.look.skin);
   drawing.fillStyle = drawing.strokeStyle = value;
   drawing.lineCap = "round";
   for (const [item, item2, item3, item4] of [[.33, .47, .06, 0], [.42, .6, .12, 1.6]]) {
@@ -555,12 +560,12 @@ function starPath(drawing, y, z, w) {
 const markCircle = Math.PI * 2;
 function skinPalette(base) {
   const value = colorBrightness(base);
-  const value2 = proportionsHelper6(.5, .2, value);
+  const value2 = smoothBodyStep(.5, .2, value);
   return {
     base,
-    soft: shadeColor(base, proportionsHelper5(.72, .64, value2), "#6e2026"),
-    hard: shadeColor(base, proportionsHelper5(.5, .42, value2), "#3a0e18"),
-    light: shadeColor(base, proportionsHelper5(1.32, 1.2, value2), "#ffe2c4"),
+    soft: shadeColor(base, mixBodyValue(.72, .64, value2), "#6e2026"),
+    hard: shadeColor(base, mixBodyValue(.5, .42, value2), "#3a0e18"),
+    light: shadeColor(base, mixBodyValue(1.32, 1.2, value2), "#ffe2c4"),
     vein: value > .45 ? shadeColor(base, .74, "#5a78a8") : shadeColor(base, .7, "#1c1020"),
     warm: shadeColor(base, .8, "#b0322e")
   };
@@ -600,12 +605,12 @@ class SkinPainter {
     const {
       w: patchWidthM
     } = this.r;
-    const turns = points.map(item29 => item29[0]);
+    const turns = points.map(item27 => item27[0]);
     const minTurn = Math.min(...turns);
     const maxTurn = Math.max(...turns);
-    for (const item28 of [-1, 0, 1]) {
-      if (maxTurn + item28 > -.05 && minTurn + item28 < 1.05) {
-        drawCopy(points.map(([item29, item30]) => [(item29 + item28) * patchWidthM, this.top + item30]));
+    for (const item26 of [-1, 0, 1]) {
+      if (maxTurn + item26 > -.05 && minTurn + item26 < 1.05) {
+        drawCopy(points.map(([item27, item28]) => [(item27 + item26) * patchWidthM, this.top + item28]));
       }
     }
   }
@@ -614,9 +619,9 @@ class SkinPainter {
       return;
     }
     let previousTurn = points[0][0];
-    const unwrappedPoints = points.map(([item28, item29]) => {
-      previousTurn = item28 - Math.round(item28 - previousTurn);
-      return [options2.snap && this.f ? this.snap(previousTurn, item29) : previousTurn, item29];
+    const unwrappedPoints = points.map(([item26, item27]) => {
+      previousTurn = item26 - Math.round(item26 - previousTurn);
+      return [options2.snap && this.f ? this.snap(previousTurn, item27) : previousTurn, item27];
     });
     const smoothPoints = smoothMarkPath(unwrappedPoints, 5);
     const {
@@ -632,12 +637,12 @@ class SkinPainter {
       }
       colorContext.globalAlpha = Math.min(1, strength);
       colorContext.fillStyle = color;
-      featuresHelper91(colorContext, value4, widthM * proportionsHelper5(.6, 1, proportionsHelper4(strength)), options2.from);
+      paintTaperedStroke(colorContext, value4, widthM * mixBodyValue(.6, 1, unitBodyValue(strength)), options2.from);
       colorContext.globalAlpha = 1;
       if (options2.deep) {
-        proportionsHelper27(reliefContext, patch, drawing => {
-          value4.forEach(([item28, item29], index16) => index16 ? drawing.lineTo(item28, item29) : drawing.moveTo(item28, item29));
-        }, widthM * 2.6, -.45 * options2.deep * proportionsHelper4(strength));
+        blurReliefStroke(reliefContext, patch, drawing => {
+          value4.forEach(([item26, item27], index16) => index16 ? drawing.lineTo(item26, item27) : drawing.moveTo(item26, item27));
+        }, widthM * 2.6, -.45 * options2.deep * unitBodyValue(strength));
       }
     });
   }
@@ -649,7 +654,7 @@ class SkinPainter {
         } = this;
         value5.globalAlpha = opacity;
         value5.fillStyle = this.t.light;
-        featuresHelper91(value5, value4, widthM, .04);
+        paintTaperedStroke(value5, value4, widthM, .04);
         value5.globalAlpha = 1;
       });
     }
@@ -714,10 +719,10 @@ class SkinPainter {
     const widthM = .052 * scale;
     const heightM = .018 * scale;
     this.wrap([[turn, distanceM]], ([[value4, value5]]) => {
-      for (const item28 of [colorContext, reliefContext]) {
-        item28.save();
-        item28.translate(value4, value5);
-        item28.rotate(angleRad);
+      for (const item26 of [colorContext, reliefContext]) {
+        item26.save();
+        item26.translate(value4, value5);
+        item26.rotate(angleRad);
       }
       colorContext.fillStyle = this.t.soft;
       colorContext.globalAlpha = .7;
@@ -734,11 +739,11 @@ class SkinPainter {
       colorContext.roundRect(-widthM * .17, -heightM / 2, widthM * .34, heightM, .001);
       colorContext.fill();
       colorContext.fillStyle = shadeColor(color, .7);
-      for (const item29 of [-1, 1]) {
+      for (const item27 of [-1, 1]) {
         for (let index16 = 0; index16 < 3; index16++) {
           for (let index17 = -1; index17 < 2; index17++) {
             colorContext.beginPath();
-            colorContext.arc(item29 * widthM * (.25 + index16 * .065), index17 * heightM * .26, 9e-4 * scale, 0, 7);
+            colorContext.arc(item27 * widthM * (.25 + index16 * .065), index17 * heightM * .26, 9e-4 * scale, 0, 7);
             colorContext.fill();
           }
         }
@@ -804,7 +809,7 @@ function paintFreckles(value, value2, value3, value4, value5) {
     value.dot(value2.range(.05, .95), value2.range(value3, value4), value2.range(.0022, .0038), value.t.hard, .62);
   }
 }
-const skinDefinition = value => proportionsHelper4(value.cut * 1.15 + value.old * .6 - value.flesh * 1.5 - value.fem * .25);
+const skinDefinition = value => unitBodyValue(value.cut * 1.15 + value.old * .6 - value.flesh * 1.5 - value.fem * .25);
 function paintUpperArm(drawing, value, value2, value3, record, value4, value5, value6, value7) {
   const value8 = skinPalette(record.look.skin);
   const value9 = value3.h;
@@ -816,7 +821,7 @@ function paintUpperArm(drawing, value, value2, value3, record, value4, value5, v
   const value10 = upperArm + foreArm;
   const skinPainter = new SkinPainter(drawing, value, value2, value5, value3.arm, value8, value9);
   const appearanceRandom = new AppearanceRandom(value6 + (value4 === "l" ? 3 : 11));
-  const value11 = proportionsHelper6(.12, .75, value3.cut);
+  const value11 = smoothBodyStep(.12, .75, value3.cut);
   const value12 = skinDefinition(value3);
   const {
     tan
@@ -900,7 +905,7 @@ function paintUpperArm(drawing, value, value2, value3, record, value4, value5, v
     });
   }
   for (const [item, item2, item3] of [[-.0052, .07, .8], [0, .085, 1], [.005, .06, .7]]) {
-    skinPainter.line([[.75 - item2, upperArm + (item - .0016) * value9], [.75, upperArm + (item + .0012) * value9], [.75 + item2, upperArm + (item - .0016) * value9]], .0019, value8.soft, item3 * proportionsHelper5(.75, 1, value3.old), {
+    skinPainter.line([[.75 - item2, upperArm + (item - .0016) * value9], [.75, upperArm + (item + .0012) * value9], [.75 + item2, upperArm + (item - .0016) * value9]], .0019, value8.soft, item3 * mixBodyValue(.75, 1, value3.old), {
       deep: .6
     });
   }
@@ -996,12 +1001,12 @@ function paintLeg(drawing, value, value2, value3, value4, value5, value6, value7
   } = value3.d;
   const skinPainter = new SkinPainter(drawing, value, value2, value6, value3.leg, value9, value10);
   const appearanceRandom = new AppearanceRandom(value7 + (value5 === "l" ? 21 : 37));
-  const value11 = proportionsHelper6(.12, .75, value3.cut);
+  const value11 = smoothBodyStep(.12, .75, value3.cut);
   const value12 = skinDefinition(value3);
-  proportionsHelper1(drawing, value2, value4.look.skin);
+  fillAtlasPatch(drawing, value2, value4.look.skin);
   skinPainter.patch(.25, thigh - .003 * value10, .12, .022 * value10, value9.warm, .32 + .16 * value3.old);
   const value13 = .1 + .25 * value11;
-  const value14 = proportionsHelper5(.8, 1, Math.max(value3.bony, value3.cut, value3.old)) * (1 - .45 * value3.flesh);
+  const value14 = mixBodyValue(.8, 1, Math.max(value3.bony, value3.cut, value3.old)) * (1 - .45 * value3.flesh);
   skinPainter.plane([[.27, .3 * thigh], [.28, .55 * thigh], [.265, .82 * thigh]], .021, value13);
   skinPainter.plane([[.15, .73 * thigh], [.135, .83 * thigh], [.15, .915 * thigh]], .016, value13);
   skinPainter.plane([[.87, thigh + .1 * shin], [.88, thigh + .26 * shin], [.855, thigh + .42 * shin]], .0165, value13);
@@ -1119,7 +1124,7 @@ function paintTorso(value, value2, value3, value4, value5, callback, value6, val
   const callback2 = value4.y;
   const skinPainter = new SkinPainter(value, value2, value3, 0, null, value8, value9);
   const appearanceRandom = new AppearanceRandom(value6 + 53);
-  const value10 = proportionsHelper6(.12, .75, value4.cut);
+  const value10 = smoothBodyStep(.12, .75, value4.cut);
   const lean = value4.lean;
   const apply = value12 => {
     const distance = Math.hypot(value12[0], value12[2]);
@@ -1127,7 +1132,7 @@ function paintTorso(value, value2, value3, value4, value5, callback, value6, val
     let result2 = 1;
     for (let index3 = 0; index3 < 18; index3++) {
       const ratio = (result + result2) / 2;
-      const [value13, value14] = featuresHelper97(value4, ratio);
+      const [value13, value14] = torsoSection(value4, ratio);
       if (value13 + Math.tan(value14) * distance < value12[1]) {
         result = ratio;
       } else {
@@ -1225,7 +1230,7 @@ function paintTorso(value, value2, value3, value4, value5, callback, value6, val
   }
   if (value7) {
     for (let index2 = 0; index2 < 4; index2++) {
-      skinPainter.dot(appearanceRandom.next(), callback(proportionsHelper3(appearanceRandom.range(.4, .9), 0, 1)), appearanceRandom.range(.0022, .0036), value8.hard, .6);
+      skinPainter.dot(appearanceRandom.next(), callback(clampBodyValue(appearanceRandom.range(.4, .9), 0, 1)), appearanceRandom.range(.0022, .0036), value8.hard, .6);
     }
   }
 }

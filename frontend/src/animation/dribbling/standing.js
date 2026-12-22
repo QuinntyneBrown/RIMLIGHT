@@ -51,7 +51,7 @@ function buildStandingDribbles(persona) {
   const quirkWeight = dribbleWeights(persona);
   const lowHandle = 1 - motionSmoothstep(36, 60, handle);
   const highHandle = motionSmoothstep(66, 90, handle);
-  const flairWeight = motionUnit((style.flair - .8) * 2.2);
+  const flairWeight2 = motionUnit((style.flair - .8) * 2.2);
   const stillness = value => 1 - motionSmoothstep(.5, 1.6, value.pace);
   const pressure = value => motionSmoothstep(4.2, 2.6, value.oppDist);
   const openSpace = value => motionSmoothstep(1.5, 3, value.oppDist) * (1 - value.oppNear);
@@ -64,7 +64,7 @@ function buildStandingDribbles(persona) {
   const bopWeight = quirkWeight("bop", motionLerp(.4, 1.1, motionUnit(style.bounce - .6)));
   const jabWeight = quirkWeight("jab", 1);
   const rockWeight = quirkWeight("rock", motionLerp(.5, 1.1, motionUnit(style.sway - .6)));
-  const dareWeight = quirkWeight("dare", .9) * flairWeight;
+  const dareWeight = quirkWeight("dare", .9) * flairWeight2;
   const lowWeight = quirkWeight("low", highHandle);
   const dryWeight = quirkWeight("dry", .35);
   const waveWeight = quirkWeight("wave", .6);

@@ -1,14 +1,17 @@
 // Skinning, shading and material parameters. See issues 076.
 
-import { surfacesLimit3, surfacesLimit4, surfacesValue4 } from './surfaces.js'
-import { athleteReliefAndWeaveGLSL, proportionsHelper21, proportionsLimit11, proportionsLimit12, proportionsLimit13, proportionsLimit15, proportionsLimit16, proportionsLimit17, proportionsLimit18, proportionsLimit19, proportionsSettings2, proportionsSource1, proportionsText1 } from './proportions.js'
+import { faceDesignVectors, faceMotionVectors, headTurnSamples } from './face-uniforms.js'
+import { athleteReliefAndWeaveGLSL, clothVertexAssignment, clothVertexDeclarations, fabricIndex, getWeaveTexture } from './weave.js'
 import { bindArmAngle, bindLegAngle } from './rig.js'
-import { facesValue1 } from './faces.js'
-import { featuresLimit13 } from './features.js'
-import { skeletonHelper5, skeletonLimit4, skeletonSource1, skeletonTable7 } from './skeleton.js'
+import { elbowFlex, hipFlex, kneeFlex, raisedArmFlex, rightFlexFlag, shoulderFlex, spineFlex, toeFlex } from './flex.js'
+import { athleteBoneIndex } from './skeleton.js'
+import { shoulderNeckFlex } from './neck.js'
+import { maxFlexOffset } from './mesh.js'
 import { createOutlineMaterial, frostGLSL } from '../render/toon.js'
 import { BackSide, DoubleSide, MeshToonMaterial, ShaderChunk, Vector2 } from 'three'
 import { sharedSceneUniforms } from '../render/graphics.js'
+import { armDepthDeclarations, armDepthProjection } from './arm-depth.js'
+import { facialExpressionNames } from './features.js'
 import expressionPresets from '../data/athletes/materials/expressionPresets.json' with {type:'json'}
 
 // Draw the animated face in head space using vRest.xy for feature placement, vRest.z above 0.5 for the mouth interior and vRest.w to mask lighting and the shadow bias.
@@ -16,7 +19,7 @@ const faceFragment = `
   varying vec3 vF, vMass; varying vec4 vRest;
   uniform mat3 uHeadRot;
   uniform vec2 uGaze;
-  uniform vec4 uHead, uD[ ${surfacesValue4} ], uM[ ${surfacesLimit4} ];
+  uniform vec4 uHead, uD[ ${faceDesignVectors} ], uM[ ${faceMotionVectors} ];
   uniform vec3 uIris, uBrowCol, uLipCol, uInkCol;
   /** Paint on the lids, and how much of it. */
   uniform vec4 uLid;
@@ -42,7 +45,7 @@ const faceFragment = `
   /** Half width at which the front of the head turns into its side, and the slope of that line. */
   float rlTurn( int i ) { return uD[ 15 + ( i >> 2 ) ][ i & 3 ]; }
   vec2 turn( float y ) {
-    float s = clamp( y + 1.5, 1.0, ${surfacesLimit3 - 1}.0 - 0.01 ), t = fract( s );
+    float s = clamp( y + 1.5, 1.0, ${headTurnSamples - 1}.0 - 0.01 ), t = fract( s );
     int i = int( s );
     float a = rlTurn( i - 1 ), b = rlTurn( i ), c = rlTurn( i + 1 ), k = a - 2.0 * b + c;
     return vec2( 0.5 * ( a + b ) + t * ( b - a ) + 0.5 * t * t * k, b - a + t * k );
@@ -370,7 +373,7 @@ const neckFragment = `
     gUnder = 0.0;
     gSkip = 0.3 * near;
     #if NUM_DIR_LIGHTS > 0
-      if ( near < 0.01 || gMat != ${proportionsSettings2.skin} ) return;
+      if ( near < 0.01 || gMat != ${fabricIndex.skin} ) return;
       vec3 L = ( directionalLights[ 0 ].direction * mat3( viewMatrix ) ) * uHeadRot;
       float m = ( uJaw.y - uJaw.z ) / ( uJaw.w - 1.5 ), h = uJaw.z + ( uJaw.w - p.z ) * m - p.y;
       vec3 q = p + L * max( h, 0.0 ) / max( L.y + L.z * m, 0.15 );
@@ -401,7 +404,7 @@ const hairFragment = `
     vec3 mass = normalize( vHair );
     float nv = dot( mass, normalize( vViewPosition ) );
     gEdge = smoothstep( 0.5, 0.78, 1.0 - nv ) * smoothstep( -0.45, -0.2, nv ) * length( vHair );
-    if ( gMat != ${proportionsSettings2.hair} ) return;
+    if ( gMat != ${fabricIndex.hair} ) return;
     // The shadow of a lock on its neighbour is drawn already.
     gSkip = 0.012;
     gMass = normalize( gForm + mass );
@@ -453,39 +456,39 @@ const flexVertex = `
   float rlJoint( const in int j, const in bool r ) {
     vec3 arm = vec3( r ? ${shaderFloat(-Math.sin(bindArmAngle))} : ${shaderFloat(Math.sin(bindArmAngle))}, ${shaderFloat(-Math.cos(bindArmAngle))}, 0.0 );
     vec3 leg = vec3( r ? ${shaderFloat(-Math.sin(bindLegAngle))} : ${shaderFloat(Math.sin(bindLegAngle))}, ${shaderFloat(-Math.cos(bindLegAngle))}, 0.0 );
-    if ( j == ${proportionsLimit11} ) return smoothstep( 0.1, 1.15, 1.0 - dot( rlAxis( r ? ${facesValue1.armR} : ${facesValue1.armL}, arm ), rlAxis( r ? ${facesValue1.foreR} : ${facesValue1.foreL}, arm ) ) );
-    if ( j == ${proportionsLimit12} || j == ${proportionsLimit18} || j == ${featuresLimit13} ) {
-      float up = 1.0 - dot( rlAxis( ${facesValue1.chest}, vec3( 0.0, -1.0, 0.0 ) ), rlAxis( r ? ${facesValue1.armR} : ${facesValue1.armL}, arm ) );
-      if ( j == ${proportionsLimit18} ) return smoothstep( 0.5, 1.87, up );
+    if ( j == ${elbowFlex} ) return smoothstep( 0.1, 1.15, 1.0 - dot( rlAxis( r ? ${athleteBoneIndex.armR} : ${athleteBoneIndex.armL}, arm ), rlAxis( r ? ${athleteBoneIndex.foreR} : ${athleteBoneIndex.foreL}, arm ) ) );
+    if ( j == ${shoulderFlex} || j == ${raisedArmFlex} || j == ${shoulderNeckFlex} ) {
+      float up = 1.0 - dot( rlAxis( ${athleteBoneIndex.chest}, vec3( 0.0, -1.0, 0.0 ) ), rlAxis( r ? ${athleteBoneIndex.armR} : ${athleteBoneIndex.armL}, arm ) );
+      if ( j == ${raisedArmFlex} ) return smoothstep( 0.5, 1.87, up );
       // Raised sideways, the outside of the arm turns to the neck. Raised to the front, as in a shot or a dunk, it stays outside.
-      float side = 1.0 - smoothstep( 0.35, 0.75, dot( rlAxis( r ? ${facesValue1.armR} : ${facesValue1.armL}, rlOutside( r ) ), rlAxis( ${facesValue1.chest}, vec3( r ? -1.0 : 1.0, 0.0, 0.0 ) ) ) );
+      float side = 1.0 - smoothstep( 0.35, 0.75, dot( rlAxis( r ? ${athleteBoneIndex.armR} : ${athleteBoneIndex.armL}, rlOutside( r ) ), rlAxis( ${athleteBoneIndex.chest}, vec3( r ? -1.0 : 1.0, 0.0, 0.0 ) ) ) );
       // Right beside the head there is no room left between arm and neck.
       float beside = side * smoothstep( 1.88, 1.98, up );
-      if ( j == ${featuresLimit13} ) return 0.35 * side * smoothstep( 1.2, 1.6, up ) + 0.65 * beside;
+      if ( j == ${shoulderNeckFlex} ) return 0.35 * side * smoothstep( 1.2, 1.6, up ) + 0.65 * beside;
       // Hardest with the arm level; overhead the muscle lies flat, or the arm would grow out of a ball.
       return smoothstep( 0.3, 1.1, up ) * ( 1.0 - mix( 2.7, 1.0, beside ) * smoothstep( 1.3, 1.95, up ) );
     }
-    if ( j == ${proportionsLimit16} ) return smoothstep( 0.1, 0.8, rlBend( rlAxis( r ? ${facesValue1.thighR} : ${facesValue1.thighL}, leg ), ${facesValue1.hips}, vec3( 0.0, -1.0, 0.0 ) ) );
-    if ( j == ${proportionsLimit17} ) return smoothstep( 0.05, 0.48, rlBend( rlAxis( ${facesValue1.chest}, vec3( 0.0, 1.0, 0.0 ) ), ${facesValue1.hips}, vec3( 0.0, 1.0, 0.0 ) ) );
-    if ( j == ${proportionsLimit13} ) return smoothstep( 0.1, 1.1, 1.0 - dot( rlAxis( r ? ${facesValue1.thighR} : ${facesValue1.thighL}, leg ), rlAxis( r ? ${facesValue1.shinR} : ${facesValue1.shinL}, leg ) ) );
-    if ( j == ${proportionsLimit15} ) return smoothstep( 0.1, 0.6, dot( rlAxis( r ? ${facesValue1.toeR} : ${facesValue1.toeL}, vec3( 0.0, 0.0, 1.0 ) ), rlAxis( r ? ${facesValue1.footR} : ${facesValue1.footL}, vec3( 0.0, 1.0, 0.0 ) ) ) );
+    if ( j == ${hipFlex} ) return smoothstep( 0.1, 0.8, rlBend( rlAxis( r ? ${athleteBoneIndex.thighR} : ${athleteBoneIndex.thighL}, leg ), ${athleteBoneIndex.hips}, vec3( 0.0, -1.0, 0.0 ) ) );
+    if ( j == ${spineFlex} ) return smoothstep( 0.05, 0.48, rlBend( rlAxis( ${athleteBoneIndex.chest}, vec3( 0.0, 1.0, 0.0 ) ), ${athleteBoneIndex.hips}, vec3( 0.0, 1.0, 0.0 ) ) );
+    if ( j == ${kneeFlex} ) return smoothstep( 0.1, 1.1, 1.0 - dot( rlAxis( r ? ${athleteBoneIndex.thighR} : ${athleteBoneIndex.thighL}, leg ), rlAxis( r ? ${athleteBoneIndex.shinR} : ${athleteBoneIndex.shinL}, leg ) ) );
+    if ( j == ${toeFlex} ) return smoothstep( 0.1, 0.6, dot( rlAxis( r ? ${athleteBoneIndex.toeR} : ${athleteBoneIndex.toeL}, vec3( 0.0, 0.0, 1.0 ) ), rlAxis( r ? ${athleteBoneIndex.footR} : ${athleteBoneIndex.footL}, vec3( 0.0, 1.0, 0.0 ) ) ) );
     // Toes pressed down.
-    return smoothstep( 0.05, 0.55, dot( rlAxis( r ? ${facesValue1.shinR} : ${facesValue1.shinL}, leg ), rlAxis( r ? ${facesValue1.footR} : ${facesValue1.footL}, vec3( 0.0, 0.0, 1.0 ) ) ) );
+    return smoothstep( 0.05, 0.55, dot( rlAxis( r ? ${athleteBoneIndex.shinR} : ${athleteBoneIndex.shinL}, leg ), rlAxis( r ? ${athleteBoneIndex.footR} : ${athleteBoneIndex.footL}, vec3( 0.0, 0.0, 1.0 ) ) ) );
   }
   /** Where the vertex goes; work: how far its normal leans with it. */
   vec3 rlFlex( out float work ) {
     work = 0.0;
     if ( aFlex.w == 0.0 ) return vec3( 0.0 );
     int j = int( aFlex.w * 127.0 + 0.5 );
-    bool r = j > ${proportionsLimit19};
-    if ( r ) j -= ${proportionsLimit19};
-    if ( j == ${featuresLimit13} && aFlex.z != 0.0 ) {
+    bool r = j > ${rightFlexFlag};
+    if ( r ) j -= ${rightFlexFlag};
+    if ( j == ${shoulderNeckFlex} && aFlex.z != 0.0 ) {
       // The muscle of the shoulder goes along in the third number (bunch in skin.ts).
-      work = rlJoint( ${proportionsLimit12}, r );
-      return ( vec3( aFlex.xy * rlJoint( j, r ), 0.0 ) + rlOutside( r ) * ( aFlex.z * work ) ) * ${shaderFloat(skeletonLimit4)};
+      work = rlJoint( ${shoulderFlex}, r );
+      return ( vec3( aFlex.xy * rlJoint( j, r ), 0.0 ) + rlOutside( r ) * ( aFlex.z * work ) ) * ${shaderFloat(maxFlexOffset)};
     }
     work = rlJoint( j, r );
-    return aFlex.xyz * ( work * ${shaderFloat(skeletonLimit4)} );
+    return aFlex.xyz * ( work * ${shaderFloat(maxFlexOffset)} );
   }`;
 // Declare lighting uniforms and fragment state for specular strength, gloss and skin weight from aSurf.xyz, keeping the raw z value for skin contours and negative rim masks.
 const surfaceUniforms = `
@@ -536,14 +539,14 @@ const toonLightingFragment = `
   float rlShine( const in vec3 l, const in vec3 v ) {
     vec3 h = normalize( l + v );
     float hard = mix( 12.0, 180.0, gSurf.y * gSurf.y ), s = pow( saturate( dot( gFine, h ) ), hard );
-    if ( LIMB && gMat == ${proportionsSettings2.skin} ) {
+    if ( LIMB && gMat == ${fabricIndex.skin} ) {
       // On a limb it runs along the muscle: round, it would sit on a shoulder like a coin.
       vec3 t = normalize( gAlong - gFine * dot( gAlong, gFine ) );
       float a = dot( h, t ), b = dot( h, cross( gFine, t ) );
       s = step( 0.0, dot( gFine, h ) ) * pow( max( 1.0 - 0.15 * a * a - 1.7 * b * b, 0.0 ), 0.5 * hard );
     }
     float e = max( 0.05, 0.75 * fwidth( s ) );
-    if ( gMat != ${proportionsSettings2.hair} ) return smoothstep( 0.47 - e, 0.47 + e, s ) * step( 0.0, dot( gForm, l ) );
+    if ( gMat != ${fabricIndex.hair} ) return smoothstep( 0.47 - e, 0.47 + e, s ) * step( 0.0, dot( gForm, l ) );
     // A band across the strands, frayed by them.
     float a = dot( normalize( normalize( gAlong - gForm * dot( gAlong, gForm ) ) + gForm * ( 0.10 + ( gThread - 0.5 ) * 0.42 ) ), h );
     return smoothstep( 0.44, 0.58, pow( max( 1.0 - a * a, 0.0 ), 38.0 ) * smoothstep( -0.1, 0.35, dot( gForm, l ) ) );
@@ -618,7 +621,7 @@ const toonFinishFragment = `
     outgoingLight = mix( outgoingLight, uFlashColor * 2.2, uFlash );
   }`;
 const fabricFragment = `
-  if ( gMat == ${proportionsSettings2.metal} ) {
+  if ( gMat == ${fabricIndex.metal} ) {
     float up = ( reflect( - normalize( vViewPosition ), gFine ) * mat3( viewMatrix ) ).y;
     float sky = smoothstep( 0.02, 0.10, up ) * ( 0.62 + 0.5 * smoothstep( 0.35, 0.42, up ) - 0.35 * smoothstep( 0.78, 0.84, up ) );
     float all = max( sky, 0.32 * smoothstep( -0.18, -0.55, up ) ) + 0.12;
@@ -643,7 +646,7 @@ function createAthleteMaterial(atlas, shared, channels) {
       value: atlas.relief
     },
     uWeave: {
-      value: proportionsHelper21()
+      value: getWeaveTexture()
     }
   };
   material.userData.toon = {
@@ -666,12 +669,12 @@ ${second}`);
     };
     apply("#include <common>", `attribute vec3 aSurf;
 varying vec3 vSurf;
-${proportionsSource1}
+${clothVertexDeclarations}
 ${facePatch?.pars ?? ""}
 ${isHeadPass ? "varying vec3 vHair;" : ""}`);
     if (channels.body) {
       apply("#include <skinning_pars_vertex>", `${flexVertex}
-${skeletonSource1}
+${armDepthDeclarations}
   attribute vec4 aTilt;
   attribute vec3 aSmooth;
   varying vec3 vCalm;
@@ -683,14 +686,14 @@ ${skeletonSource1}
       apply("#include <defaultnormal_vertex>", "  vCalm = normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz;");
     }
     apply("#include <begin_vertex>", `vSurf = aSurf;
-${proportionsText1}
+${clothVertexAssignment}
 ${channels.body ? "transformed += flex;" : ""}
 ${facePatch?.begin ?? ""}`);
     if (isHeadPass) {
       apply("#include <defaultnormal_vertex>", hairVertex);
     }
     apply("#include <project_vertex>", `${facePatch?.project ?? ""}
-${channels.body ? skeletonHelper5() : ""}`);
+${channels.body ? armDepthProjection() : ""}`);
     const apply2 = (first, second) => {
       if (!material2.fragmentShader.includes(first)) {
         throw new Error(`surface: ${first} is not in the shader`);
@@ -764,7 +767,7 @@ function createAthleteInkMaterial(uniforms) {
   outlineMaterial.onBeforeCompile = (material, second) => {
     compileBaseOutline.call(outlineMaterial, material, second);
     Object.assign(material.uniforms, uniforms);
-    material.vertexShader = `${skeletonSource1}
+    material.vertexShader = `${armDepthDeclarations}
   attribute vec4 aFace;
 ${material.vertexShader.replace("#include <common>", `#include <common>
 varying float vTurn;
@@ -773,7 +776,7 @@ ${flexVertex}`).replace("#include <begin_vertex>", `#include <begin_vertex>
   bool head = aInk < 0.0;
   float work, ink = head ? -1.0 - aInk : aInk;
   transformed += rlFlex( work );`).replace("#include <project_vertex>", `#include <project_vertex>
-  if ( ! head ) {${skeletonHelper5(true)}
+  if ( ! head ) {${armDepthProjection(true)}
   }`).replace("* aInk", "* ink").replace("gl_Position.xy += dir", `vTurn = dot( nv, normalize( -mvPosition.xyz ) );
           vWhere = mvPosition.xyz; vWay = head ? vec3( 0.0 ) : nv;
           if ( ! head ) {${inkProjection}
@@ -790,7 +793,7 @@ varying vec3 vWhere, vWay;`).replace("void main() {", `void main() {
   return outlineMaterial;
 }
 const headSpaceVertex = `
-  mat4 toHead = modelViewMatrix * bindMatrixInverse * getBoneMatrix( ${facesValue1.head}.0 ) * bindMatrix;
+  mat4 toHead = modelViewMatrix * bindMatrixInverse * getBoneMatrix( ${athleteBoneIndex.head}.0 ) * bindMatrix;
   vec3 axis = normalize( toHead[ 1 ].xyz );
   vMass = mvPosition.xyz - ( toHead * vec4( 0.0, uHead.y + 14.0 / uHead.w, 0.0, 1.0 ) ).xyz;
   vMass -= axis * min( 0.0, dot( vMass, axis ) );`;
@@ -809,7 +812,7 @@ varying vec3 vF, vMass; varying vec4 vRest;`,
     glsl: faceFragment
   }
 });
-const expressionCount = skeletonTable7.length;
+const expressionCount = facialExpressionNames.length;
 const expressionChannels = {
   up: expressionCount,
   low: expressionCount + 1,
@@ -826,6 +829,6 @@ const expressionChannels = {
   lookY: expressionCount + 12,
   N: expressionCount + 13
 };
-const expressionIndex = name => skeletonTable7.indexOf(name);
+const expressionIndex = name => facialExpressionNames.indexOf(name);
 
 export { createAthleteHeadMaterial, createAthleteInkMaterial, createAthleteMaterial, expressionChannels, expressionCount, expressionIndex, expressionPresets, neckFragment }

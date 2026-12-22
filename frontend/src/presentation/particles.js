@@ -15,6 +15,7 @@ var particleKinds = (value => {
   value[value.Flame = 6] = "Flame";
   return value;
 })(particleKinds || {});
+// Pack timed motion, bounce and appearance into a ring buffer for the particle shader at order 23.
 class Particles {
   mesh;
   pool;
@@ -25,29 +26,29 @@ class Particles {
     this.mesh.renderOrder = 23;
     this.mesh.name = "particles";
   }
-  add(kind, x, y, z, vx, vy, vz, duration, size, color, value4, value5, value6, value7 = 0, value8 = .35, value9 = 1, value10 = 0) {
-    const value11 = this.pool.next(effectClock.uT.value + value10 + duration);
+  add(kind, x, y, z, vx, vy, vz, duration, size, color, glow, gravity, drag, spin = 0, bounce = .35, growth = 1, delaySeconds = 0) {
+    const offset = this.pool.next(effectClock.uT.value + delaySeconds + duration);
     const data = this.pool.data;
-    data[value11] = x;
-    data[value11 + 1] = y;
-    data[value11 + 2] = z;
-    data[value11 + 3] = effectClock.uT.value + value10;
-    data[value11 + 4] = vx;
-    data[value11 + 5] = vy;
-    data[value11 + 6] = vz;
-    data[value11 + 7] = duration;
-    data[value11 + 8] = color.r;
-    data[value11 + 9] = color.g;
-    data[value11 + 10] = color.b;
-    data[value11 + 11] = value4;
-    data[value11 + 12] = kind;
-    data[value11 + 13] = size;
-    data[value11 + 14] = Math.random();
-    data[value11 + 15] = value7;
-    data[value11 + 16] = value5;
-    data[value11 + 17] = value6;
-    data[value11 + 18] = value8;
-    data[value11 + 19] = value9;
+    data[offset] = x;
+    data[offset + 1] = y;
+    data[offset + 2] = z;
+    data[offset + 3] = effectClock.uT.value + delaySeconds;
+    data[offset + 4] = vx;
+    data[offset + 5] = vy;
+    data[offset + 6] = vz;
+    data[offset + 7] = duration;
+    data[offset + 8] = color.r;
+    data[offset + 9] = color.g;
+    data[offset + 10] = color.b;
+    data[offset + 11] = glow;
+    data[offset + 12] = kind;
+    data[offset + 13] = size;
+    data[offset + 14] = Math.random();
+    data[offset + 15] = spin;
+    data[offset + 16] = gravity;
+    data[offset + 17] = drag;
+    data[offset + 18] = bounce;
+    data[offset + 19] = growth;
   }
   update() {
     this.mesh.visible = this.pool.alive;

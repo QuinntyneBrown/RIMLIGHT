@@ -4,6 +4,7 @@ import { lerp, saturate, smoothstep } from '../match/math.js'
 import { athleteActions, courtDimensions } from '../catalog/rules.js'
 import { blocks, brokenAnkles, knockedDown } from '../catalog/moves.js'
 
+// Copy position, orientation in radians and vertical field of view in degrees into a reusable pose before blending or applying effects.
 const copyCameraPose = (target, source) => {
   target.x = source.x;
   target.y = source.y;
@@ -13,6 +14,7 @@ const copyCameraPose = (target, source) => {
   target.roll = source.roll;
   target.fov = source.fov;
 };
+// Set position limits, framing, team weights and action emphasis for four sideline cameras, using high as the preset key for Rooftop.
 const framingPresets = {
   playmaker: {
     y: 6.6,
@@ -75,11 +77,13 @@ const framingPresets = {
     drama: .35
   }
 };
+// Scale target athlete height on screen by distance setting and divide the Baseline setback by the same factor.
 const focusScale = {
   near: 1.17,
   normal: 1,
   far: .92
 };
+// Widen Far framing after fitting by multiplying the tangent of half the vertical field of view by 1.08.
 const lensScale = {
   near: 1,
   normal: 1,
@@ -130,6 +134,7 @@ function initialFraming() {
     c: 0
   };
 }
+// Use a nominal 11 m setback and 5.8 m height for Baseline before distance and turn adjustments, with framing weights of 1 for teammates and 0.8 for opponents.
 const baselinePreset = {
   dist: 11,
   y: 5.8,

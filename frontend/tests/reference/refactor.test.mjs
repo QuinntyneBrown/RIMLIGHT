@@ -91,3 +91,19 @@ test('007, 125 — readable branches, throw cleanup and shorthand retain object 
   const before=await load(code),after=await load(readable)
   for(const flag of [true,false])assert.deepEqual(after.inspect(flag),before.inspect(flag))
 })
+
+test('007, 125 — local names preserve the singular of geometry, atlas and mesh collections',async()=>{
+  const {inferLocal}=await import('../../tools/recovery/local-names.mjs')
+  const code='function a(b,c,d,e){for(const x of b)e(x);for(const y of c)e(y);const z=d[0];e(z)} export {a as collect}'
+  const tree=parse(code,{sourceType:'module'})
+  const locals={b:'geometries',c:'activeAthleteAtlases',d:'meshes',e:'collectItem'}
+  refactor(tree,new Map([['a',{name:'collectParts',locals}]]),{infer:inferLocal})
+  const output=generate(tree).code
+  assert.match(output,/const geometry of geometries/)
+  assert.match(output,/const activeAthleteAtlas of activeAthleteAtlases/)
+  assert.match(output,/const mesh = meshes\[0\]/)
+  const observed=[]
+  const {collect}=await load(output)
+  collect([1,2],[3,4],[5,6],item=>observed.push(item))
+  assert.deepEqual(observed,[1,2,3,4,5])
+})

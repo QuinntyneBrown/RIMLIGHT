@@ -60,12 +60,12 @@ class PageMessageOutbox {
   pack(budgetBytes) {
     const batch = [this.stream, this.first];
     let remainingBytes = budgetBytes - 24;
-    for (const item28 of this.waiting) {
-      remainingBytes -= measureJsonStringContentBytes(item28) + 3;
+    for (const item26 of this.waiting) {
+      remainingBytes -= measureJsonStringContentBytes(item26) + 3;
       if (remainingBytes < 0 && batch.length > 2) {
         break;
       }
-      batch.push(item28);
+      batch.push(item26);
     }
     return batch;
   }

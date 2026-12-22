@@ -82,3 +82,28 @@ test('two fresh export launches and the development frontend agree at the menu',
   compareStep('fresh profile',first,await start(browser,url,true))
   compareStep('enter menu',first,await start(browser,await dev(t),false))
 })
+
+test('091, 125 — simultaneous cold fixtures can import the live application graph',async t=>{
+  const browser=await launch(t)
+  const servers=await Promise.all([dev(t),dev(t)])
+  assert.notEqual(servers[0],servers[1])
+  await Promise.all(servers.map(async url=>{
+    const {page,errors,blocked}=await openPage(browser,url)
+    try{
+      const failed=[]
+      page.on('response',response=>{
+        if(!response.ok())failed.push([response.status(),response.url()])
+      })
+      await page.route(url+'fixture.html',route=>route.fulfill({contentType:'text/html',body:'<!doctype html>'}))
+      await page.goto(url+'fixture.html')
+      const app=await page.evaluate(async()=>{
+        const module=await import('./src/app/application.js')
+        return typeof module.GameApplication
+      }).catch(error=>{throw Error(error.message+' '+JSON.stringify(failed))})
+      assert.equal(app,'function')
+      assert.deepEqual(failed,[])
+      assert.deepEqual(errors,[])
+      assert.deepEqual(blocked,[])
+    }finally{await page.close()}
+  }))
+})

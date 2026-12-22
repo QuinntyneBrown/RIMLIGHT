@@ -25,7 +25,7 @@ function BlockChallenge(props) {
   const entry = crewForAthlete(app.crews, {
     crew: value2.crew
   });
-  const blockStorie = blockStories[props.court];
+  const blockStory = blockStories[props.court];
   const hot = circuit.active.map(item => app.character(item));
   const cold = away.map(item => app.character(item));
   useMenuStage("select", {
@@ -105,7 +105,7 @@ function BlockChallenge(props) {
     }), jsx("figure", {
       class: "corner-say",
       children: jsx("q", {
-        children: isLit(circuit, props.court) ? "Again? You already have the lights. This is just rude." : blockStorie.intro
+        children: isLit(circuit, props.court) ? "Again? You already have the lights. This is just rude." : blockStory.intro
       })
     }), jsx(CompareRatings, {
       hot,

@@ -60,16 +60,17 @@ class RollingDigit {
     }
   }
 }
+// Update a team's score, series tally and special controls, animate gains after the initial score and show one slash per point for runs of at least three, capped at ten slashes.
 class TeamWing {
-  constructor(first, team) {
+  constructor(parent, team) {
     this.team = team;
-    const value4 = team === 0 ? -1 : 1;
-    this.root = htmlElement(`sb-wing sb-w${team}`, first);
+    const sideSign = team === 0 ? -1 : 1;
+    this.root = htmlElement(`sb-wing sb-w${team}`, parent);
     this.ball = new ClassFlag(this.root, "has-ball");
     this.dim = new ClassFlag(this.root, "is-dim");
     this.under = new ClassFlag(this.root, "is-full");
     this.flash = htmlElement("sb-flash", this.root);
-    this.tube = new VoltageTube(buildWing(value4), team * 3.7 + 1);
+    this.tube = new VoltageTube(buildWing(sideSign), team * 3.7 + 1);
     this.tube.node.className = "sb-tube";
     this.root.appendChild(this.tube.node);
     this.name = new TextSlot(htmlElement("sb-name", this.root));
@@ -78,9 +79,9 @@ class TeamWing {
     this.tens = new RollingDigit(this.digits);
     this.ones = new RollingDigit(this.digits);
     this.plus = htmlElement("sb-plus rl-tag", this.root);
-    const value5 = htmlElement("sb-run", this.root);
+    const runStrip = htmlElement("sb-run", this.root);
     for (let index16 = 0; index16 < 10; index16++) {
-      this.slashes.push(htmlElement("", value5, "i"));
+      this.slashes.push(htmlElement("", runStrip, "i"));
     }
     this.tally = htmlElement("sb-tally", this.root);
     this.call = htmlElement("sb-call", this.root);
@@ -131,22 +132,22 @@ class TeamWing {
   nextHtml = "";
   kind = -1;
   shown = -1;
-  setName(value4) {
-    this.name.set(value4);
-    this.name.node.style.setProperty("--fs", Math.min(32, fitLabel(value4, 160, 62)).toFixed(1));
+  setName(teamName) {
+    this.name.set(teamName);
+    this.name.node.style.setProperty("--fs", Math.min(32, fitLabel(teamName, 160, 62)).toFixed(1));
   }
-  setScore(score, second) {
-    if (score === this.score) {
+  setScore(points, animate) {
+    if (points === this.score) {
       return;
     }
-    const value4 = score - this.score;
-    const matches = this.score < 0;
-    this.score = score;
-    this.single.set(score < 10);
-    this.ones.set(score % 10, second && !matches);
-    this.tens.set(Math.floor(score / 10) % 10, second && !matches);
-    if (!(matches || !second || value4 <= 0)) {
-      this.plus.textContent = `+${value4}`;
+    const pointsGained = points - this.score;
+    const firstScoreDisplay = this.score < 0;
+    this.score = points;
+    this.single.set(points < 10);
+    this.ones.set(points % 10, animate && !firstScoreDisplay);
+    this.tens.set(Math.floor(points / 10) % 10, animate && !firstScoreDisplay);
+    if (!(firstScoreDisplay || !animate || pointsGained <= 0)) {
+      this.plus.textContent = `+${pointsGained}`;
       this.plus.animate([{
         opacity: 0,
         transform: "translateY(-60%) rotate(-7deg) scale(.7)"
@@ -178,32 +179,32 @@ class TeamWing {
       });
     }
   }
-  setRun(value4) {
-    const run = value4 >= 3 ? Math.min(10, value4) : 0;
-    if (run !== this.run) {
-      this.run = run;
-      this.slashes.forEach((element, index16) => element.classList.toggle("on", index16 < run));
+  setRun(runPoints) {
+    const slashCount = runPoints >= 3 ? Math.min(10, runPoints) : 0;
+    if (slashCount !== this.run) {
+      this.run = slashCount;
+      this.slashes.forEach((element, index16) => element.classList.toggle("on", index16 < slashCount));
     }
   }
-  setSeries(series) {
-    if (series === this.series) {
+  setSeries(wins) {
+    if (wins === this.series) {
       return;
     }
-    this.series = series;
+    this.series = wins;
     this.tally.replaceChildren();
-    const minValue = Math.min(series, 10);
-    for (let index16 = 0; index16 < Math.ceil(minValue / 5); index16++) {
-      const minValue2 = Math.min(5, minValue - index16 * 5);
+    const visibleWins = Math.min(wins, 10);
+    for (let index16 = 0; index16 < Math.ceil(visibleWins / 5); index16++) {
+      const minValue = Math.min(5, visibleWins - index16 * 5);
       const value4 = svgElement("svg", {
         viewBox: "0 0 24 16",
         class: "sb-fives"
       }, this.tally);
-      for (let index17 = 0; index17 < Math.min(4, minValue2); index17++) {
+      for (let index17 = 0; index17 < Math.min(4, minValue); index17++) {
         svgElement("path", {
           d: `M${4 + index17 * 5 + index17 % 2} ${2 - index17 % 2 * .8}L${3 + index17 * 5} 14`
         }, value4);
       }
-      if (minValue2 === 5) {
+      if (minValue === 5) {
         svgElement("path", {
           d: "M0.5 12 23 3.4"
         }, value4);
@@ -213,21 +214,21 @@ class TeamWing {
   get called() {
     return this.callVis.value > 0;
   }
-  setCall(x, y, z, w) {
-    this.callVis.set(x ? 1 : 0);
-    if (x) {
-      this.callReady.set(y);
-      this.callText.set(z);
-      if (w !== this.keyHtml) {
-        this.keyHtml = w;
-        this.callKey.innerHTML = w;
+  setCall(visible, ready, message, actionGlyphHtml) {
+    this.callVis.set(visible ? 1 : 0);
+    if (visible) {
+      this.callReady.set(ready);
+      this.callText.set(message);
+      if (actionGlyphHtml !== this.keyHtml) {
+        this.keyHtml = actionGlyphHtml;
+        this.callKey.innerHTML = actionGlyphHtml;
       }
     }
   }
-  setLoad(value4, kind, value5, value6, value7) {
-    this.loadVis.set(value4 ? 1 : 0);
-    if (kind !== this.kind) {
-      if (this.kind >= 0 && value4) {
+  setLoad(visible, specialKind, active, nextGlyphHtml, showSwitch) {
+    this.loadVis.set(visible ? 1 : 0);
+    if (specialKind !== this.kind) {
+      if (this.kind >= 0 && visible) {
         this.load.animate([{
           transform: "rotateX(-80deg)"
         }, {
@@ -237,20 +238,20 @@ class TeamWing {
           easing: "ease-out"
         });
       }
-      this.kind = kind;
-      this.loadIcon.innerHTML = specialIcon(kind);
+      this.kind = specialKind;
+      this.loadIcon.innerHTML = specialIcon(specialKind);
     }
-    this.loadText.set(value7 ? "SWITCH" : specialName(kind));
-    this.loadOn.set(value5);
-    if (value6 !== this.nextHtml) {
-      this.nextHtml = value6;
-      this.loadKey.innerHTML = value6;
+    this.loadText.set(showSwitch ? "SWITCH" : specialName(specialKind));
+    this.loadOn.set(active);
+    if (nextGlyphHtml !== this.nextHtml) {
+      this.nextHtml = nextGlyphHtml;
+      this.loadKey.innerHTML = nextGlyphHtml;
     }
   }
-  setCallIcon(shown) {
-    if (shown !== this.shown) {
-      this.shown = shown;
-      this.callIcon.innerHTML = shown < 0 ? "" : specialIcon(shown);
+  setCallIcon(specialKind) {
+    if (specialKind !== this.shown) {
+      this.shown = specialKind;
+      this.callIcon.innerHTML = specialKind < 0 ? "" : specialIcon(specialKind);
     }
   }
   reset() {
@@ -261,27 +262,28 @@ class TeamWing {
     this.setLoad(false, 0, false, "", false);
   }
 }
+// Update both scores, possession and charge tubes, show the enabled clock in live play and on inbounds with a 1 ms rounding allowance, and flag less than eight seconds only during live play.
 class MatchScoreboard {
   constructor(host, env) {
     this.env = env;
     this.root = htmlElement("sb", host);
     this.lightsOn = new ClassFlag(this.root, "is-lightsout");
     this.off = new ClassFlag(this.root, "is-off");
-    const value4 = svgElement("svg", {
+    const panelSvg = svgElement("svg", {
       viewBox: `${-scoreHalfWidth} 0 ${scoreHalfWidth * 2} ${scoreHeight}`,
       class: "sb-svg",
       "aria-hidden": "true"
     }, this.root);
-    for (const item28 of [-1, 1]) {
+    for (const item26 of [-1, 1]) {
       svgElement("polygon", {
-        points: polygonPoints(wingPoints, item28),
+        points: polygonPoints(wingPoints, item26),
         class: "sb-panel"
-      }, value4);
+      }, panelSvg);
     }
     this.wings = [new TeamWing(this.root, 0), new TeamWing(this.root, 1)];
-    this.spill = this.wings.map(item29 => new StyleProperty(item29.root, "--volt"));
+    this.spill = this.wings.map(item27 => new StyleProperty(item27.root, "--volt"));
     this.box = htmlElement("sb-box", this.root);
-    const value5 = svgElement("svg", {
+    const clockSvg = svgElement("svg", {
       viewBox: `${-scoreHalfWidth} 0 ${scoreHalfWidth * 2} ${scoreHeight}`,
       class: "sb-svg",
       "aria-hidden": "true"
@@ -289,11 +291,11 @@ class MatchScoreboard {
     svgElement("polygon", {
       points: polygonPoints(centerPoints),
       class: "sb-panel sb-boxpanel"
-    }, value5);
+    }, clockSvg);
     svgElement("path", {
       d: "M-43.6 88.4H43.6",
       class: "sb-boxedge"
-    }, value5);
+    }, clockSvg);
     this.target = new TextSlot(htmlElement("sb-target", this.box));
     this.clockNode = htmlElement("sb-clock rl-num", this.box);
     this.clock = new TextSlot(this.clockNode);
@@ -327,26 +329,26 @@ class MatchScoreboard {
   get busyBelow() {
     return this.wings[0].called || this.wings[1].called;
   }
-  begin(context) {
+  begin(frame) {
     const {
       app
     } = this.env;
-    this.practice = context.cfg.rules.practice;
-    this.targetN = context.cfg.rules.target;
-    this.wings.forEach((item28, index16) => {
-      item28.reset();
-      item28.setName(teamCaption(app, context.cfg, index16));
-      item28.tube.reset(context.view.volt[index16]);
+    this.practice = frame.cfg.rules.practice;
+    this.targetN = frame.cfg.rules.target;
+    this.wings.forEach((item26, index16) => {
+      item26.reset();
+      item26.setName(teamCaption(app, frame.cfg, index16));
+      item26.tube.reset(frame.view.volt[index16]);
     });
     this.possession = -2;
     this.lastSec = -1;
-    this.lightsDur = Math.max(tuningVolt.lights * context.cfg.mods.lightsDur, context.view.lightsT, 1);
-    this.powDur = Math.max(context.view.powT, 1);
-    this.noClock.set(context.cfg.rules.shotClock <= 0);
+    this.lightsDur = Math.max(tuningVolt.lights * frame.cfg.mods.lightsDur, frame.view.lightsT, 1);
+    this.powDur = Math.max(frame.view.powT, 1);
+    this.noClock.set(frame.cfg.rules.shotClock <= 0);
     this.layout();
   }
   layout() {
-    this.wings.forEach((item28, index16) => item28.tube.paint(this.env.u * this.env.dpr, this.env.team[index16]));
+    this.wings.forEach((item26, index16) => item26.tube.paint(this.env.u * this.env.dpr, this.env.team[index16]));
   }
   onEvent(event) {
     if (event.type === "chargeBank") {
@@ -368,42 +370,42 @@ class MatchScoreboard {
   lastCharge = [0, 0];
   chargeAge = [0, 0];
   update(dt, scene) {
-    const view = scene.view;
-    const matches = view.phase === matchPhases.Live;
-    const value4 = view.phase <= matchPhases.TipOff ? -1 : view.poss;
-    this.lightsOn.set(view.lightsTeam >= 0);
+    const state = scene.view;
+    const isLive = state.phase === matchPhases.Live;
+    const possessionTeam = state.phase <= matchPhases.TipOff ? -1 : state.poss;
+    this.lightsOn.set(state.lightsTeam >= 0);
     for (let index16 = 0; index16 < 2; index16++) {
       const wing = this.wings[index16];
-      wing.setScore(view.score[index16], true);
-      wing.setRun(this.practice ? 0 : view.run[index16]);
-      wing.ball.set(value4 === index16);
-      wing.dim.set(view.lightsTeam >= 0 && view.lightsTeam !== index16);
-      const matches2 = view.powTeam === index16;
-      if (matches2) {
-        this.powDur = Math.max(this.powDur, view.powT);
+      wing.setScore(state.score[index16], true);
+      wing.setRun(this.practice ? 0 : state.run[index16]);
+      wing.ball.set(possessionTeam === index16);
+      wing.dim.set(state.lightsTeam >= 0 && state.lightsTeam !== index16);
+      const matches = state.powTeam === index16;
+      if (matches) {
+        this.powDur = Math.max(this.powDur, state.powT);
       }
       wing.tube.update(dt, {
-        volt: view.volt[index16],
-        charge: view.charge[index16],
-        lights: view.lightsTeam === index16 ? Math.min(1, view.lightsT / this.lightsDur) : matches2 ? Math.min(1, view.powT / this.powDur) : -1,
-        dim: view.lightsTeam >= 0 && view.lightsTeam !== index16,
+        volt: state.volt[index16],
+        charge: state.charge[index16],
+        lights: state.lightsTeam === index16 ? Math.min(1, state.lightsT / this.lightsDur) : matches ? Math.min(1, state.powT / this.powDur) : -1,
+        dim: state.lightsTeam >= 0 && state.lightsTeam !== index16,
         calm: this.env.calm
       });
-      this.spill[index16].set((view.lightsTeam === index16 ? 1 : Math.round(view.volt[index16] * 20) / 20).toString());
-      const value5 = view.phase !== matchPhases.GameOver && view.phase !== matchPhases.Intro;
-      const value6 = view.volt[index16] >= .999 && !specialActive(view) && value5;
-      if (value6) {
-        this.prompt(wing, scene, index16, matches && value4 === index16);
+      this.spill[index16].set((state.lightsTeam === index16 ? 1 : Math.round(state.volt[index16] * 20) / 20).toString());
+      const value4 = state.phase !== matchPhases.GameOver && state.phase !== matchPhases.Intro;
+      const value5 = state.volt[index16] >= .999 && !specialActive(state) && value4;
+      if (value5) {
+        this.prompt(wing, scene, index16, isLive && possessionTeam === index16);
       } else {
         wing.setCall(false, false, "", "");
       }
-      const value7 = localTeam(scene, index16);
-      const value8 = matches2 || view.lightsTeam === index16;
-      const value9 = value7 ? localSeatIds(scene).find(item28 => teamOf(scene.view.slots[item28].athlete) === index16) ?? 0 : -1;
-      wing.setLoad(scene.cfg.rules.lightsOut && value5 && (value7 || value8) && !(value6 && !value7), value8 ? matches2 ? view.powKind : 0 : view.pick[index16], value8, value7 && !value8 ? actionGlyph(this.env.app, "next", playerDevice(this.env.app, scene, value9)) : "", value6);
-      wing.under.set(value6);
-      if (view.charge[index16] > 0) {
-        this.lastCharge[index16] = view.charge[index16];
+      const value6 = localTeam(scene, index16);
+      const value7 = matches || state.lightsTeam === index16;
+      const value8 = value6 ? localSeatIds(scene).find(item26 => teamOf(scene.view.slots[item26].athlete) === index16) ?? 0 : -1;
+      wing.setLoad(scene.cfg.rules.lightsOut && value4 && (value6 || value7) && !(value5 && !value6), value7 ? matches ? state.powKind : 0 : state.pick[index16], value7, value6 && !value7 ? actionGlyph(this.env.app, "next", playerDevice(this.env.app, scene, value8)) : "", value5);
+      wing.under.set(value5);
+      if (state.charge[index16] > 0) {
+        this.lastCharge[index16] = state.charge[index16];
         this.chargeAge[index16] = 0;
       } else {
         if ((this.chargeAge[index16] += dt) > .5) {
@@ -412,71 +414,71 @@ class MatchScoreboard {
       }
     }
     const lobby = this.env.app.net.lobby;
-    const value10 = this.env.app.match?.mode === "online" && lobby ? lobby.series : null;
-    this.wings[0].setSeries(value10 ? value10[0] : 0);
-    this.wings[1].setSeries(value10 ? value10[1] : 0);
-    if (value4 !== this.possession) {
-      this.movePuck(value4);
+    const seriesWins = this.env.app.match?.mode === "online" && lobby ? lobby.series : null;
+    this.wings[0].setSeries(seriesWins ? seriesWins[0] : 0);
+    this.wings[1].setSeries(seriesWins ? seriesWins[1] : 0);
+    if (possessionTeam !== this.possession) {
+      this.movePuck(possessionTeam);
     }
-    this.center(scene, matches);
+    this.center(scene, isLive);
   }
-  prompt(x, y, z, w) {
+  prompt(wing, frame, team, hasLivePossession) {
     const {
       app
     } = this.env;
-    const value4 = y.view.pick[z];
-    if (!localTeam(y, z)) {
-      x.setCallIcon(value4);
-      x.setCall(true, false, `${specialName(value4)} LOADED`, "");
+    const selectedSpecial = frame.view.pick[team];
+    if (!localTeam(frame, team)) {
+      wing.setCallIcon(selectedSpecial);
+      wing.setCall(true, false, `${specialName(selectedSpecial)} LOADED`, "");
       return;
     }
-    x.setCallIcon(-1);
-    if (!w) {
-      x.setCall(true, false, "FULL. GET THE BALL.", "");
+    wing.setCallIcon(-1);
+    if (!hasLivePossession) {
+      wing.setCall(true, false, "FULL. GET THE BALL.", "");
       return;
     }
-    x.setCallIcon(value4);
-    const value5 = localSeatIds(y).find(item28 => teamOf(y.view.slots[item28].athlete) === z) ?? 0;
-    x.setCall(true, true, specialName(value4), actionGlyph(app, "lights", playerDevice(app, y, value5)));
+    wing.setCallIcon(selectedSpecial);
+    const localSlotIndex = localSeatIds(frame).find(item26 => teamOf(frame.view.slots[item26].athlete) === team) ?? 0;
+    wing.setCall(true, true, specialName(selectedSpecial), actionGlyph(app, "lights", playerDevice(app, frame, localSlotIndex)));
   }
-  movePuck(possession) {
-    const possession2 = this.possession;
-    this.possession = possession;
-    this.poss0.set(possession === 0);
-    this.poss1.set(possession === 1);
-    const apply3 = value4 => value4 === 0 ? "translateX(-250%) rotate(-540deg)" : value4 === 1 ? "translateX(250%) rotate(540deg)" : "translateX(0)";
-    this.puck.style.transform = apply3(possession);
-    if (possession2 >= -1) {
+  movePuck(possessionTeam) {
+    const previousTeam = this.possession;
+    this.possession = possessionTeam;
+    this.poss0.set(possessionTeam === 0);
+    this.poss1.set(possessionTeam === 1);
+    const puckTransform = value4 => value4 === 0 ? "translateX(-250%) rotate(-540deg)" : value4 === 1 ? "translateX(250%) rotate(540deg)" : "translateX(0)";
+    this.puck.style.transform = puckTransform(possessionTeam);
+    if (previousTeam >= -1) {
       this.puck.animate([{
-        transform: apply3(possession2)
+        transform: puckTransform(previousTeam)
       }, {
-        transform: apply3(possession)
+        transform: puckTransform(possessionTeam)
       }], {
         duration: 420,
         easing: "cubic-bezier(.4,0,.2,1)"
       });
     }
   }
-  center(context, second) {
-    const view = context.view;
+  center(frame, isLive) {
+    const state = frame.view;
     if (this.practice) {
       this.target.set("OPEN RUN");
       this.clock.set("");
       this.late.set(false);
       return;
     }
-    const maxValue = Math.max(view.score[0], view.score[1]);
-    const value4 = context.cfg.rules.winByTwo && maxValue >= this.targetN - 1 && Math.min(view.score[0], view.score[1]) >= this.targetN - 1;
-    this.target.set(value4 ? "BY TWO" : `TO ${this.targetN}`);
-    if (context.cfg.rules.shotClock <= 0) {
+    const leadingScore = Math.max(state.score[0], state.score[1]);
+    const showWinByTwo = frame.cfg.rules.winByTwo && leadingScore >= this.targetN - 1 && Math.min(state.score[0], state.score[1]) >= this.targetN - 1;
+    this.target.set(showWinByTwo ? "BY TWO" : `TO ${this.targetN}`);
+    if (frame.cfg.rules.shotClock <= 0) {
       return;
     }
-    const lastSec = Math.max(0, Math.ceil(view.shotClock - .001));
-    const value5 = second && view.shotClock < 8;
-    this.late.set(value5);
-    this.clock.set(second || view.phase === matchPhases.Inbound ? String(lastSec) : "");
-    if (value5 && lastSec !== this.lastSec) {
-      const matches = lastSec <= 3;
+    const displaySeconds2 = Math.max(0, Math.ceil(state.shotClock - .001));
+    const isLate = isLive && state.shotClock < 8;
+    this.late.set(isLate);
+    this.clock.set(isLive || state.phase === matchPhases.Inbound ? String(displaySeconds2) : "");
+    if (isLate && displaySeconds2 !== this.lastSec) {
+      const matches = displaySeconds2 <= 3;
       this.clockNode.animate([{
         transform: `scale(${matches ? 1.5 : 1.24})`
       }, {
@@ -486,7 +488,7 @@ class MatchScoreboard {
         easing: "cubic-bezier(.2,.8,.2,1)"
       });
     }
-    this.lastSec = lastSec;
+    this.lastSec = displaySeconds2;
   }
 }
 

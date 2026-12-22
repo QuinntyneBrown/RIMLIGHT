@@ -126,8 +126,8 @@ class PageRoomHost {
     return this.room.lobby.phase === "match" || this.room.lobby.phase === "results";
   }
   get heirs() {
-    for (const item28 of this.guests.values()) {
-      if (item28.id && !item28.lost && item28.endAt < 0 && item28.presence && item28.presence.w !== 1 && readPageOffer(item28.presence)?.epoch === this.epoch) {
+    for (const item26 of this.guests.values()) {
+      if (item26.id && !item26.lost && item26.endAt < 0 && item26.presence && item26.presence.w !== 1 && readPageOffer(item26.presence)?.epoch === this.epoch) {
         return true;
       }
     }
@@ -182,9 +182,9 @@ class PageRoomHost {
       this.listen(nowMs, pagesByPeer);
     }
     let acknowledgedThrough = this.out.last;
-    for (const item28 of this.guests.values()) {
-      if (!item28.lost) {
-        acknowledgedThrough = Math.min(acknowledgedThrough, item28.read);
+    for (const item26 of this.guests.values()) {
+      if (!item26.lost) {
+        acknowledgedThrough = Math.min(acknowledgedThrough, item26.read);
       }
     }
     if (acknowledgedThrough > this.out.done) {
@@ -222,12 +222,12 @@ class PageRoomHost {
     this.dirty = false;
     const hostHeader = pageHostHeader(this.epoch, this.beat, this.leavingAt >= 0 ? Math.max(1, this.out.last) : 0, this.player);
     const guestAcks = [];
-    for (const item28 of this.guests.values()) {
-      if (item28.lost) {
-        guestAcks.push(item28.stream, -1);
+    for (const item26 of this.guests.values()) {
+      if (item26.lost) {
+        guestAcks.push(item26.stream, -1);
       } else {
-        if (item28.talking) {
-          guestAcks.push(item28.stream, item28.inbox.last);
+        if (item26.talking) {
+          guestAcks.push(item26.stream, item26.inbox.last);
         }
       }
     }
@@ -255,25 +255,25 @@ class PageRoomHost {
         this.forget(guest, guest2);
       }
     }
-    for (const item28 of pagesByPeer.values()) {
-      const pageGuestAck = readPageGuestAck(item28.presence);
-      const value5 = item28.presence.o;
+    for (const item26 of pagesByPeer.values()) {
+      const pageGuestAck = readPageGuestAck(item26.presence);
+      const value5 = item26.presence.o;
       const value6 = pageGuestAck?.[0] === this.stream && isPageChunkBatch(value5);
-      let result2 = this.guests.get(item28.peer);
+      let result2 = this.guests.get(item26.peer);
       if (result2 && (!value6 || result2.stream !== value5[0])) {
-        this.forget(item28.peer, result2);
+        this.forget(item26.peer, result2);
         result2 = undefined;
       }
       if (!!value6) {
         if (!result2) {
-          if (this.guests.size >= maxGuestStreams || nowMs - item28.changedAt > guestExpiryMs) {
+          if (this.guests.size >= maxGuestStreams || nowMs - item26.changedAt > guestExpiryMs) {
             continue;
           }
-          result2 = this.newGuest(value5, item28.origin, pageGuestAck[1], nowMs);
-          this.guests.set(item28.peer, result2);
+          result2 = this.newGuest(value5, item26.origin, pageGuestAck[1], nowMs);
+          this.guests.set(item26.peer, result2);
         }
-        if (result2.presence !== item28.presence) {
-          this.hear(result2, item28.presence, pageGuestAck[1], value5, nowMs);
+        if (result2.presence !== item26.presence) {
+          this.hear(result2, item26.presence, pageGuestAck[1], value5, nowMs);
         }
         this.watch(result2, nowMs);
       }
@@ -305,8 +305,8 @@ class PageRoomHost {
     };
     this.known.add(guestStreamId);
     if (this.known.size > maxKnownStreams) {
-      for (const item28 of this.known) {
-        this.known.delete(item28);
+      for (const item26 of this.known) {
+        this.known.delete(item26);
         break;
       }
     }

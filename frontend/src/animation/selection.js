@@ -31,8 +31,8 @@ class ActionChooser {
     if (this.only >= 0) {
       return this.move = list[this.only % list.length];
     }
-    const value4 = this.made.find(item28 => item28.seq === athlete.actSeq && item28.list === list);
-    const value5 = !value4 && athlete.act === athleteActions.Dunk && athlete.actK >= 0 ? this.made.find(item28 => item28.seq === athlete.actSeq) : undefined;
+    const value4 = this.made.find(item26 => item26.seq === athlete.actSeq && item26.list === list);
+    const value5 = !value4 && athlete.act === athleteActions.Dunk && athlete.actK >= 0 ? this.made.find(item26 => item26.seq === athlete.actSeq) : undefined;
     this.move = value4 ? value4.move : value5 ? list[value5.list.indexOf(value5.move) % list.length] : this.pick(list, z, w);
     if (!value4) {
       this.made.unshift({
@@ -45,13 +45,13 @@ class ActionChooser {
     return this.move;
   }
   pick(items, y, z) {
-    const items2 = this.made.filter(item28 => item28.list === items).slice(0, repeatWeights.length).map(item28 => item28.move);
-    const items3 = items.map(item28 => {
-      const value4 = items2.indexOf(item28);
-      if (item28.take && !getMotion()?.acts.has(item28.take.id)) {
+    const items2 = this.made.filter(item26 => item26.list === items).slice(0, repeatWeights.length).map(item26 => item26.move);
+    const items3 = items.map(item26 => {
+      const value4 = items2.indexOf(item26);
+      if (item26.take && !getMotion()?.acts.has(item26.take.id)) {
         return 0;
       }
-      return Math.max(0, item28.suits ? item28.suits(y, z) : 1) * (value4 < 0 ? 1 : repeatWeights[value4]);
+      return Math.max(0, item26.suits ? item26.suits(y, z) : 1) * (value4 < 0 ? 1 : repeatWeights[value4]);
     });
     let result2 = y.u * items3.reduce((first, second) => first + second, 0);
     for (let index16 = 0; index16 < items.length; index16++) {

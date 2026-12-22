@@ -14,12 +14,12 @@ import { CourtScene } from '../courts/scene.js'
 import { MenuStage } from '../presentation/stage.js'
 import { FrameRateCounter } from './frame.js'
 import { mountUiWithLoadingScreen } from '../ui/routes.js'
-import { repaintAthleteAtlases } from '../athletes/proportions.js'
+import { repaintAthleteAtlases } from '../athletes/atlas.js'
 import { courtPreviewPath, rosterPortraitPath } from '../presentation/images.js'
 import { loadMotion } from '../motion/load.js'
 import { matchPhases, neutralCommand } from '../catalog/rules.js'
 import { closeMatch, configureLineup, openMatch, restoreStage, startLocalMatch } from './open-match.js'
-import { leaveMatch, pauseMatch, pauseOnDisconnect, restartMatch } from './interruptions.js'
+import { leaveMatch, pauseMatch, pauseOnDisconnect, restartMatch, restoreDisplay } from './interruptions.js'
 import { aimAtPlayer, passTargets, projectToCourt } from './aiming.js'
 import { rumbleOnContact, rumbleOnEvent } from './feedback.js'
 import { advanceMatch, anySeatPressed, pollReplaySkip, showReplayLabel } from './match-frame.js'
@@ -99,10 +99,10 @@ class GameApplication {
   }];
   constructor(canvas, uiRoot) {
     const settings = this.profile.settings;
-    const value4 = readQualityCache() ?? initialQuality();
-    this.gfx = new Graphics(canvas, settings.quality === "auto" ? value4.quality : settings.quality);
+    const initialEstimate = readQualityCache() ?? initialQuality();
+    this.gfx = new Graphics(canvas, settings.quality === "auto" ? initialEstimate.quality : settings.quality);
     if (settings.quality === "auto") {
-      this.gfx.dynamicScale = value4.scale;
+      this.gfx.dynamicScale = initialEstimate.scale;
     }
     this.world = new CourtScene(this.gfx);
     this.stage = new MenuStage(this.gfx, this.world);
@@ -144,13 +144,7 @@ class GameApplication {
     this.slip.setAttribute("role", "status");
     uiRoot.append(this.slip);
     canvas.addEventListener("webglcontextlost", () => this.pause(true));
-    this.gfx.onRestored = () => {
-      repaintAthleteAtlases();
-      this.world.rebuild().then(() => {
-        this.stage.relook();
-        document.getElementById("stop").hidden = true;
-      });
-    };
+    this.gfx.onRestored = () => restoreDisplay(this, repaintAthleteAtlases);
   }
   awake = Promise.resolve();
   async boot() {
@@ -159,9 +153,9 @@ class GameApplication {
     await (this.awake = this.stage.prepare((first, second) => this.ui.loading(first, second)));
     this.ui.loading(1, "");
     this.governor.reset();
-    for (const item28 of roster) {
+    for (const item26 of roster) {
       const image = new Image();
-      image.src = rosterPortraitPath(item28.id);
+      image.src = rosterPortraitPath(item26.id);
       this.faces.push(image);
     }
     loadMotion().catch(() => {});
@@ -171,23 +165,23 @@ class GameApplication {
     return roster.find(record => record.id === id) ?? this.profile.customs.find(record => record.id === id) ?? this.net.lobby?.customs[id] ?? roster[0];
   }
   portrait(id) {
-    const record = this.character(id);
-    if (roster.includes(record)) {
-      return rosterPortraitPath(record.id);
+    const athlete = this.character(id);
+    if (roster.includes(athlete)) {
+      return rosterPortraitPath(athlete.id);
     }
-    const value4 = portraitKey(record);
-    const value5 = this.portraits.get(value4);
-    if (value5) {
-      return value5;
+    const portraitKey2 = portraitKey(athlete);
+    const cachedImage = this.portraits.get(portraitKey2);
+    if (cachedImage) {
+      return cachedImage;
     }
-    const value6 = this.sitters.indexOf(record);
-    if (value6 >= 0) {
-      this.sitters.splice(value6, 1);
+    const queueIndex = this.sitters.indexOf(athlete);
+    if (queueIndex >= 0) {
+      this.sitters.splice(queueIndex, 1);
     }
-    if (value6 >= 0 || value5 === undefined) {
-      this.sitters.unshift(record);
+    if (queueIndex >= 0 || cachedImage === undefined) {
+      this.sitters.unshift(athlete);
     }
-    this.portraits.set(value4, "");
+    this.portraits.set(portraitKey2, "");
     this.pose();
     return "";
   }
@@ -197,12 +191,12 @@ class GameApplication {
     }
   }
   sitter() {
-    const context = this.live?.session;
-    const value4 = context ? context.view.phase === matchPhases.Intro ? this.sitters.findIndex(record => context.cfg.athletes.some(record2 => record2.id === record.id)) : -1 : 0;
-    if (value4 < 0) {
+    const session = this.live?.session;
+    const eligibleIndex = session ? session.view.phase === matchPhases.Intro ? this.sitters.findIndex(record => session.cfg.athletes.some(record2 => record2.id === record.id)) : -1 : 0;
+    if (eligibleIndex < 0) {
       return undefined;
     }
-    return this.sitters.splice(value4, 1)[0];
+    return this.sitters.splice(eligibleIndex, 1)[0];
   }
   async pose() {
     if (!this.posing) {
@@ -261,9 +255,9 @@ class GameApplication {
     if (settings.bindings) {
       this.input.setBindings(settings.bindings);
     }
-    const value4 = settings.quality === "auto" ? this.governor?.quality ?? this.gfx.quality : settings.quality;
-    if (value4 !== this.gfx.quality) {
-      this.gfx.setQuality(value4);
+    const resolvedQuality = settings.quality === "auto" ? this.governor?.quality ?? this.gfx.quality : settings.quality;
+    if (resolvedQuality !== this.gfx.quality) {
+      this.gfx.setQuality(resolvedQuality);
     }
     this.world.gentle = settings.reduceFlashing;
     document.documentElement.style.setProperty("--hud-scale", String(settings.hudScale));
@@ -283,22 +277,22 @@ class GameApplication {
     return () => this.listeners.delete(listener);
   }
   emit() {
-    for (const item28 of [...this.listeners]) {
-      item28();
+    for (const item26 of [...this.listeners]) {
+      item26();
     }
   }
   get match() {
-    const match = this.live;
-    return match && {
-      mode: match.mode,
-      cfg: match.session.cfg,
-      setup: match.setup,
-      visual: match.view,
-      paused: match.paused
+    const liveMatch = this.live;
+    return liveMatch && {
+      mode: liveMatch.mode,
+      cfg: liveMatch.session.cfg,
+      setup: liveMatch.setup,
+      visual: liveMatch.view,
+      paused: liveMatch.paused
     };
   }
-  configFor(config) {
-    return configureLineup(this, config);
+  configFor(setup) {
+    return configureLineup(this, setup);
   }
   startLocal(setup) {
     return startLocalMatch(this, setup);
@@ -334,7 +328,7 @@ class GameApplication {
     }
     if (session !== this.onlineSession) {
       if (this.onlineSession = session, session) {
-        const items = session.localSlots.map((item28, index16) => session.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
+        const items = session.localSlots.map((item26, index16) => session.localSlots.length === 1 ? null : this.onlineDevices[index16] ?? this.input.devices()[index16]?.id ?? null);
         this.open("online", null, items, () => session, session.cfg);
       } else {
         if (this.live?.mode === "online") {
@@ -347,17 +341,17 @@ class GameApplication {
     }
   }
   localAthletes(session) {
-    return session.localSlots.map(item28 => session.view.slots[item28]?.athlete ?? session.cfg.slots[item28].athlete);
+    return session.localSlots.map(item26 => session.view.slots[item26]?.athlete ?? session.cfg.slots[item26].athlete);
   }
   greetPads() {
-    for (const item28 of this.input.devices()) {
-      if (!(item28.kind !== "pad" || item28.connected === this.padsOn.has(item28.id))) {
-        if (item28.connected) {
-          this.padsOn.add(item28.id);
+    for (const item26 of this.input.devices()) {
+      if (!(item26.kind !== "pad" || item26.connected === this.padsOn.has(item26.id))) {
+        if (item26.connected) {
+          this.padsOn.add(item26.id);
         } else {
-          this.padsOn.delete(item28.id);
+          this.padsOn.delete(item26.id);
         }
-        this.note(item28.connected ? `${item28.label} is ready.` : `${item28.label} is gone.`);
+        this.note(item26.connected ? `${item26.label} is ready.` : `${item26.label} is gone.`);
       }
     }
   }
@@ -394,8 +388,8 @@ class GameApplication {
   cursorOnFloor(camera) {
     return projectToCourt(this, camera);
   }
-  rumble(match, event) {
-    return rumbleOnEvent(this, match, event);
+  rumble(liveMatch, event) {
+    return rumbleOnEvent(this, liveMatch, event);
   }
   thud(match, athleteId, strong, weak, duration) {
     return rumbleOnContact(this, match, athleteId, strong, weak, duration);
@@ -464,8 +458,8 @@ class GameApplication {
   showReplayMark(visible) {
     return showReplayLabel(this, visible);
   }
-  record(match) {
-    return recordResult(this, match);
+  record(liveMatch) {
+    return recordResult(this, liveMatch);
   }
   toggleFullscreen() {
     const document2 = document;

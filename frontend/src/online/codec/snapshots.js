@@ -6,7 +6,9 @@ import { commandBytes, readCommand, writeCommand } from '../../match/commands.js
 
 const roomEventTypes = Object.keys(roomEventCodes);
 const roomEventIds = new Map(roomEventTypes.map((item, index) => [item, index]));
+// If events exceed the byte budget or 255 records, reserve space for the newest events outside this set and prepend the newest events from this set that fit.
 const lowPriorityEvents = new Set(["step", "squeak", "dribble", "land", "jump", "bounce", "fence", "callBall", "heat"]);
+// Each 18-byte event stores the type index in declaration order, age in ticks, a+1 and b+1 in the high and low nibbles, int16 x, y and z in thousandths, float32 v, int8 k and a uint32 key hash, with multibyte fields little-endian.
 const eventRecordBytes = 18;
 const eventUnitsPerMetre = 1e3;
 // Hash the original event key to the same unsigned 32-bit value for local predictions and snapshot confirmations so the receiver can match events without the original string.

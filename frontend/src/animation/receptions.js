@@ -245,9 +245,9 @@ class CatchAnticipation {
     const value10 = motionClamp(value7 - point.y, -.6, .35);
     const value11 = motionClamp(value8 - point.x, -.5, .5);
     const maxValue = Math.max(0, -value10 - .12);
-    for (const item28 of [leftArm, rightArm]) {
-      addChannel(pose, item28 + shoulderPitch, motionClamp(150 * value10, -52, 44) * value9);
-      addChannel(pose, item28 + elbowBend, -60 * maxValue * value9);
+    for (const item26 of [leftArm, rightArm]) {
+      addChannel(pose, item26 + shoulderPitch, motionClamp(150 * value10, -52, 44) * value9);
+      addChannel(pose, item26 + elbowBend, -60 * maxValue * value9);
     }
     addChannel(pose, spineYaw, 34 * value11 * value9);
     addChannel(pose, spineRoll, 14 * value11 * value9);

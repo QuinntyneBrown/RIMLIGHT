@@ -7,6 +7,7 @@ import boltFragment from '../shaders/boltFragment.glsl?raw'
 
 const boltLimit = 20;
 const boltSegments = 44;
+// Reuse 20 lightning strips, detaching old bone references and updating endpoints through expiry.
 class Bolts {
   mesh;
   list = [];
@@ -26,12 +27,12 @@ class Bolts {
       });
       this.data[index16 * 16 + 3] = 1e9;
     }
-    const geometry = subdividedStrip(boltSegments);
-    this.geo.index = geometry.index;
-    this.geo.setAttribute("position", geometry.getAttribute("position"));
+    const strip = subdividedStrip(boltSegments);
+    this.geo.index = strip.index;
+    this.geo.setAttribute("position", strip.getAttribute("position"));
     this.buffer = new InstancedInterleavedBuffer(this.data, 16, 1);
     this.buffer.setUsage(DynamicDrawUsage);
-    ["iA", "iB", "iC", "iD"].forEach((item28, index17) => this.geo.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    ["iA", "iB", "iC", "iD"].forEach((item26, index17) => this.geo.setAttribute(item26, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geo.instanceCount = boltLimit;
     this.mesh = new Mesh(this.geo, effectMaterial(boltVertex, boltFragment, {}, DoubleSide));
     this.mesh.frustumCulled = false;
@@ -39,51 +40,51 @@ class Bolts {
     this.mesh.renderOrder = 25;
     this.mesh.name = "bolts";
   }
-  add(value4, value5, value6, value7, value8, value9, value10, value11, color, value12, value13 = .22, value14 = 0, value15 = 0) {
-    const next = this.next;
-    this.next = (next + 1) % boltLimit;
-    const value16 = this.list[next];
+  add(fromX, fromY, fromZ, toX, toY, toZ, lifeSeconds, width, color, glow, sway = .22, sag = 0, delaySeconds = 0) {
+    const slot = this.next;
+    this.next = (slot + 1) % boltLimit;
+    const bolt = this.list[slot];
     const data = this.data;
-    const value17 = next * 16;
-    const value18 = effectClock.uT.value + value15;
-    value16.from.set(value4, value5, value6);
-    value16.to.set(value7, value8, value9);
-    value16.birth = value18;
-    value16.until = value18 + value10;
-    value16.athlete = -1;
-    value16.bone = "";
-    data[value17 + 3] = value18;
-    data[value17 + 7] = value10;
-    data[value17 + 8] = color.r;
-    data[value17 + 9] = color.g;
-    data[value17 + 10] = color.b;
-    data[value17 + 11] = value12;
-    data[value17 + 12] = value11;
-    data[value17 + 13] = value13;
-    data[value17 + 14] = Math.random();
-    data[value17 + 15] = value14;
-    return value16;
+    const offset = slot * 16;
+    const birth = effectClock.uT.value + delaySeconds;
+    bolt.from.set(fromX, fromY, fromZ);
+    bolt.to.set(toX, toY, toZ);
+    bolt.birth = birth;
+    bolt.until = birth + lifeSeconds;
+    bolt.athlete = -1;
+    bolt.bone = "";
+    data[offset + 3] = birth;
+    data[offset + 7] = lifeSeconds;
+    data[offset + 8] = color.r;
+    data[offset + 9] = color.g;
+    data[offset + 10] = color.b;
+    data[offset + 11] = glow;
+    data[offset + 12] = width;
+    data[offset + 13] = sway;
+    data[offset + 14] = Math.random();
+    data[offset + 15] = sag;
+    return bolt;
   }
   update() {
-    const value4 = effectClock.uT.value;
+    const now = effectClock.uT.value;
     const data = this.data;
-    let enabled2 = false;
+    let hasBolts = false;
     for (let index16 = 0; index16 < boltLimit; index16++) {
-      const value5 = this.list[index16];
-      if (value5.until < value4) {
+      const value4 = this.list[index16];
+      if (value4.until < now) {
         continue;
       }
-      enabled2 = true;
-      const value6 = index16 * 16;
-      data[value6] = value5.from.x;
-      data[value6 + 1] = value5.from.y;
-      data[value6 + 2] = value5.from.z;
-      data[value6 + 4] = value5.to.x;
-      data[value6 + 5] = value5.to.y;
-      data[value6 + 6] = value5.to.z;
+      hasBolts = true;
+      const value5 = index16 * 16;
+      data[value5] = value4.from.x;
+      data[value5 + 1] = value4.from.y;
+      data[value5 + 2] = value4.from.z;
+      data[value5 + 4] = value4.to.x;
+      data[value5 + 5] = value4.to.y;
+      data[value5 + 6] = value4.to.z;
     }
-    this.mesh.visible = enabled2;
-    if (enabled2) {
+    this.mesh.visible = hasBolts;
+    if (hasBolts) {
       this.buffer.needsUpdate = true;
     }
   }

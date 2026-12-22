@@ -3,6 +3,7 @@
 import { extraFramesPerSlot, feedRingSize, maxHeldInputTicks } from './timing.js'
 import { neutralCommand } from '../../catalog/rules.js'
 
+// Buffer one slot's frames by tick, repeat the last frame across short gaps and apply any previously unused button bits from late frames to the next sample only.
 class HostInputBuffer {
   ticks = new Int32Array(feedRingSize).fill(-1);
   frames = Array.from({
@@ -21,20 +22,20 @@ class HostInputBuffer {
     ...neutralCommand
   };
   put(tick, command, currentTick) {
-    const value4 = tick % feedRingSize;
+    const ringIndex = tick % feedRingSize;
     if (tick > currentTick) {
-      this.ticks[value4] = tick;
-      Object.assign(this.frames[value4], command);
+      this.ticks[ringIndex] = tick;
+      Object.assign(this.frames[ringIndex], command);
     } else {
       if (currentTick - tick < feedRingSize) {
-        this.late |= command.buttons & ~this.used[value4];
+        this.late |= command.buttons & ~this.used[ringIndex];
       }
     }
   }
   take(tick) {
-    const value4 = tick % feedRingSize;
-    if (this.ticks[value4] === tick) {
-      Object.assign(this.last, this.frames[value4]);
+    const ringIndex = tick % feedRingSize;
+    if (this.ticks[ringIndex] === tick) {
+      Object.assign(this.last, this.frames[ringIndex]);
       this.gap = 0;
     } else {
       if (++this.gap > maxHeldInputTicks) {
@@ -44,17 +45,17 @@ class HostInputBuffer {
     Object.assign(this.now, this.last);
     this.now.buttons |= this.late;
     this.late = 0;
-    this.used[value4] = this.now.buttons;
+    this.used[ringIndex] = this.now.buttons;
     if (this.now.mx || this.now.mz || this.now.buttons) {
       this.touched = tick;
     }
   }
   ahead(tick) {
-    const items = [];
+    const frames = [];
     for (let index16 = tick + 1; index16 <= tick + extraFramesPerSlot && this.ticks[index16 % feedRingSize] === index16; index16++) {
-      items.push(this.frames[index16 % feedRingSize]);
+      frames.push(this.frames[index16 % feedRingSize]);
     }
-    return items;
+    return frames;
   }
 }
 

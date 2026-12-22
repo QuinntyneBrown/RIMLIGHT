@@ -7,29 +7,30 @@ import { createBasketball } from './ball.js'
 import { sharedSceneUniforms } from '../render/graphics.js'
 import { roster } from '../catalog/roster.js'
 
+// Carry the pose across a model swap by replaying up to six seconds of the clip and transferring the ball before detaching the old actor, which can then be disposed safely.
 class StageAthlete {
-  constructor(key, def, model, quick) {
-    this.key = key;
-    this.def = def;
+  constructor(previewKey, athlete, model, isQuickPreview) {
+    this.key = previewKey;
+    this.def = athlete;
     this.model = model;
-    this.quick = quick;
-    this.anim = createAthleteAnimator(model.rig, def);
+    this.quick = isQuickPreview;
+    this.anim = createAthleteAnimator(model.rig, athlete);
     model.setShadow(true);
-    let result2 = 0;
+    let highestSampledY = 0;
     const {
-      rest
+      rest: restPose2
     } = model.rig;
-    const seen = new Set();
+    const sampledPositions = new Set();
     model.root.traverse(mesh => {
       const position = mesh.geometry?.attributes.position;
-      if (!(!position || seen.has(position))) {
-        seen.add(position);
+      if (!(!position || sampledPositions.has(position))) {
+        sampledPositions.add(position);
         for (let index16 = 0; index16 < position.count; index16 += 5) {
-          result2 = Math.max(result2, position.getY(index16));
+          highestSampledY = Math.max(highestSampledY, position.getY(index16));
         }
       }
     });
-    this.hair = result2 - rest.hips.y - rest.spine.y - rest.chest.y - rest.neck.y - rest.head.y;
+    this.hair = highestSampledY - restPose2.hips.y - restPose2.spine.y - restPose2.chest.y - restPose2.neck.y - restPose2.head.y;
   }
   anim;
   ball = null;
@@ -40,9 +41,9 @@ class StageAthlete {
   acted = null;
   vel = new Vector3();
   hair;
-  place(group, y, z, w) {
-    if (this.model.root.parent !== group) {
-      group.add(this.model.root);
+  place(scene, x, z, yawRadians) {
+    if (this.model.root.parent !== scene) {
+      scene.add(this.model.root);
       if (this.quick && this.acted) {
         this.anim = createAthleteAnimator(this.model.rig, this.def);
       }
@@ -50,49 +51,49 @@ class StageAthlete {
       this.on = 0;
       this.acted = null;
     }
-    this.model.root.position.set(y, 0, z);
-    this.model.root.rotation.y = w;
+    this.model.root.position.set(x, 0, z);
+    this.model.root.rotation.y = yawRadians;
   }
-  follow(value4) {
+  follow(previousActor) {
     const {
       root
     } = this.model;
-    value4.model.root.parent.add(root);
-    root.position.copy(value4.model.root.position);
-    root.rotation.copy(value4.model.root.rotation);
+    previousActor.model.root.parent.add(root);
+    root.position.copy(previousActor.model.root.position);
+    root.rotation.copy(previousActor.model.root.rotation);
     root.updateMatrixWorld(true);
     this.anim.reset();
-    for (let index16 = Math.min(value4.acts, maxWarmupSeconds); index16 > 0; index16 -= .1) {
-      this.anim.showcase(value4.clip, Math.min(index16, .1));
+    for (let index16 = Math.min(previousActor.acts, maxWarmupSeconds); index16 > 0; index16 -= .1) {
+      this.anim.showcase(previousActor.clip, Math.min(index16, .1));
     }
-    this.on = value4.on;
-    this.acts = value4.acts;
-    this.acted = this.clip = value4.clip;
+    this.on = previousActor.on;
+    this.acts = previousActor.acts;
+    this.acted = this.clip = previousActor.clip;
     this.ball?.dispose();
-    this.ball = value4.ball;
-    value4.ball = null;
-    value4.leave();
+    this.ball = previousActor.ball;
+    previousActor.ball = null;
+    previousActor.leave();
   }
-  update(first, second) {
-    this.on += first;
+  update(deltaSeconds, gazeTarget) {
+    this.on += deltaSeconds;
     if (this.acted !== this.clip) {
       this.acted = this.clip;
       this.acts = 0;
     }
-    this.acts += first;
-    this.anim.showcase(this.clip, first);
+    this.acts += deltaSeconds;
+    this.anim.showcase(this.clip, deltaSeconds);
     this.model.root.updateMatrixWorld(true);
     this.model.setExpression(this.anim.expression);
-    this.model.setGaze(second);
-    this.model.update(first);
-    const group = this.model.root.parent;
-    if (this.anim.showsBall && group) {
+    this.model.setGaze(gazeTarget);
+    this.model.update(deltaSeconds);
+    const parent = this.model.root.parent;
+    if (this.anim.showsBall && parent) {
       this.ball ??= createBasketball();
-      if (this.ball.root.parent !== group) {
-        group.add(this.ball.root);
+      if (this.ball.root.parent !== parent) {
+        parent.add(this.ball.root);
       }
       this.ball.root.visible = true;
-      this.ball.update(first, {
+      this.ball.update(deltaSeconds, {
         pos: this.anim.ballPos,
         quat: this.anim.ballQuat,
         vel: this.vel,
@@ -115,22 +116,25 @@ class StageAthlete {
     this.ball?.dispose();
   }
 }
+// Remember the first preview key per definition by object identity without keeping discarded editor drafts alive.
 const stageKeys = new WeakMap();
+// Use ID, hand, serialized body and serialized look in both preview pools so a new definition with the same appearance can reuse an actor.
 function stageModelKey(athlete) {
-  let result = stageKeys.get(athlete);
-  if (!result) {
-    stageKeys.set(athlete, result = `${athlete.id}|${athlete.hand}|${JSON.stringify(athlete.body)}|${JSON.stringify(athlete.look)}`);
+  let key = stageKeys.get(athlete);
+  if (!key) {
+    stageKeys.set(athlete, key = `${athlete.id}|${athlete.hand}|${JSON.stringify(athlete.body)}|${JSON.stringify(athlete.look)}`);
   }
-  return result;
+  return key;
 }
+// For a built-in focus, try continuing the last move of up to six slots before adjacent and six-slot neighbors, skipping duplicate offsets and out-of-range indices.
 function adjacentModels(athlete, focused) {
-  const apply = record => roster.findIndex(record2 => record2.id === record.id);
-  const value = apply(athlete);
-  const value2 = focused ? value - apply(focused) : 0;
-  if (value < 0) {
+  const findRosterIndex = record => roster.findIndex(record2 => record2.id === record.id);
+  const focusIndex = findRosterIndex(athlete);
+  const step = focused ? focusIndex - findRosterIndex(focused) : 0;
+  if (focusIndex < 0) {
     return [];
   }
-  return [...new Set([Math.abs(value2) > rosterStride ? 0 : value2, 1, -1, rosterStride, -rosterStride])].flatMap(value3 => value3 && roster[value + value3] ? [roster[value + value3]] : []);
+  return [...new Set([Math.abs(step) > rosterStride ? 0 : step, 1, -1, rosterStride, -rosterStride])].flatMap(value => value && roster[focusIndex + value] ? [roster[focusIndex + value]] : []);
 }
 
 export { StageAthlete, adjacentModels, stageModelKey }

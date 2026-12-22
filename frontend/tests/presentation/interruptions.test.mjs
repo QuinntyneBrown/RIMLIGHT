@@ -216,3 +216,27 @@ test('095 — a delayed fallback cannot restore the menu over a newer match',asy
   assert.deepEqual(result,{first:false,second:true,court:'morro',emits:0,resets:0})
   assert.deepEqual(errors,[])
 })
+
+test('095, 122 — a rejected rebuild keeps recovery guidance visible without crediting a result',async t=>{
+  const browser=await launch(t)
+  const [,source]=await subjects(t,liveNames)
+  const {page,errors}=await loadSubjects(browser,source)
+  await page.evaluate(mountMatch)
+  const result=await page.evaluate(async()=>{
+    const {app}=window
+    const panel=document.getElementById('stop')
+    panel.textContent='Restoring'
+    panel.hidden=false
+    const session=app.live.session
+    let reloaded=0
+    app.world.rebuild=async()=>{throw Error('Venue could not be rebuilt')}
+    app.stage.relook=()=>reloaded++
+    await app.gfx.onRestored()
+    await new Promise(resolve=>setTimeout(resolve,0))
+    return {hidden:panel.hidden,notice:panel.textContent,reloaded,
+      same:session===app.live?.session,games:app.profile.records.games}
+  })
+  assert.match(result.notice,/reload/i)
+  assert.deepEqual({...result,notice:undefined},{hidden:false,notice:undefined,reloaded:0,same:true,games:0})
+  assert.deepEqual(errors,[])
+})

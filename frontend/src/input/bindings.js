@@ -292,8 +292,8 @@ class KeyboardLayout {
         return false;
       }
       let enabled2 = false;
-      for (const item28 of [...letterCodes, ...Object.keys(punctuationKeys)]) {
-        enabled2 = this.put(this.loaded, item28, value4.get(item28)) || enabled2;
+      for (const item26 of [...letterCodes, ...Object.keys(punctuationKeys)]) {
+        enabled2 = this.put(this.loaded, item26, value4.get(item26)) || enabled2;
       }
       return enabled2;
     } catch {

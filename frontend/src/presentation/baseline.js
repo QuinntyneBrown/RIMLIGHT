@@ -15,24 +15,24 @@ function attackYaw(rig, attack) {
 function solveBaseline(rig, dt, scene, snap) {
   const state = scene.view;
   const ball = state.ball;
-  let attack = rig.attack;
+  let pendingAttack = rig.attack;
   if (state.phase === matchPhases.Scored) {
     if (state.phaseT > .1) {
-      attack = attackDirection(rig, scene);
+      pendingAttack = attackDirection(rig, scene);
     }
   } else {
     if (ball.mode === ballModes.Held && ball.owner >= 0) {
-      attack = attackSign(teamOf(ball.owner));
+      pendingAttack = attackSign(teamOf(ball.owner));
     } else {
       if (state.phase === matchPhases.Inbound) {
-        attack = attackSign(state.poss);
+        pendingAttack = attackSign(state.poss);
       }
     }
   }
-  if (attack !== rig.attack) {
+  if (pendingAttack !== rig.attack) {
     rig.attackT += dt;
     if (rig.attackT > .18 || snap) {
-      rig.attack = attack;
+      rig.attack = pendingAttack;
       rig.attackT = 0;
       beginReversal(rig);
     }
@@ -41,106 +41,106 @@ function solveBaseline(rig, dt, scene, snap) {
   }
   const {
     turn,
-    bx,
-    bz,
-    qx,
-    qy,
-    qz,
-    lens
+    bx: focusX,
+    bz: focusZ,
+    qx: aimX,
+    qy: aimY,
+    qz: aimZ,
+    lens: logTanHalfFov
   } = rig;
   if (snap) {
-    bx.set(rig.hx);
-    bz.set(rig.hz);
+    focusX.set(rig.hx);
+    focusZ.set(rig.hz);
   } else {
-    bx.to(rig.hx, 3.6, dt);
-    bz.to(rig.hz, 3, dt);
+    focusX.to(rig.hx, 3.6, dt);
+    focusZ.to(rig.hz, 3, dt);
   }
-  const value4 = rig.attack * lerp(.5, 1, smoothstep(2, 7.5, baselineLimit + bx.x * rig.attack + 1.6 * Math.min(0, bx.v * rig.attack)));
+  const targetTurn = rig.attack * lerp(.5, 1, smoothstep(2, 7.5, baselineLimit + focusX.x * rig.attack + 1.6 * Math.min(0, focusX.v * rig.attack)));
   if (snap) {
-    turn.set(value4);
+    turn.set(targetTurn);
   } else {
-    turn.to(value4, 2.8, dt);
+    turn.to(targetTurn, 2.8, dt);
   }
-  const value5 = clamp(turn.x, -1, 1);
-  const value6 = (1 - value5) * Math.PI * .5;
-  const sine = Math.sin(value6);
-  const value7 = 1 - smoothstep(.06, .45, Math.abs(value5 - value4));
+  const signedTurn = clamp(turn.x, -1, 1);
+  const orbitAngle = (1 - signedTurn) * Math.PI * .5;
+  const sinOrbit = Math.sin(orbitAngle);
+  const alignment = 1 - smoothstep(.06, .45, Math.abs(signedTurn - targetTurn));
   for (let index16 = 0; index16 < 6; index16++) {
-    rig.cols[index16].want *= Math.max(value7, rig.must[index16]);
+    rig.cols[index16].want *= Math.max(alignment, rig.must[index16]);
   }
-  rig.cols[7].want *= value7;
-  rig.cols[8].want *= value7;
-  let result2 = 0;
+  rig.cols[7].want *= alignment;
+  rig.cols[8].want *= alignment;
+  let localPlayerExtent = 0;
   for (const localAthlete of scene.localAthletes) {
     const point = state.athletes[localAthlete];
-    result2 = Math.max(result2, (bx.x - point.x) * Math.cos(value6) + (point.z - bz.x) * sine);
+    localPlayerExtent = Math.max(localPlayerExtent, (focusX.x - point.x) * Math.cos(orbitAngle) + (point.z - focusZ.x) * sinOrbit);
   }
-  const maxValue = Math.max(baselinePreset.dist * lerp(1, .84, rig.stage) * (1 + sine * .3) / focusScale[rig.distance], Math.min(result2, 13) + 4.6);
-  const value8 = snap ? (rig.back.set(maxValue), maxValue) : rig.back.to(maxValue, 4, dt);
-  const value9 = Math.sign(value5) * smoothstep(.25, .9, Math.abs(value5));
-  const value10 = bx.x - Math.cos(value6) * value8;
-  const value11 = value9 > 0 ? smoothMinimum(value10, baselinePreset.to, 1.5) : -smoothMinimum(-value10, baselinePreset.to, 1.5);
-  const value12 = lerp(value10, value11, Math.abs(value9));
-  const value13 = smoothBound(value12, baselineLimit, 1.2);
-  let result3 = bz.x * .5 + sine * value8 * .95;
-  const value14 = smoothstep(9, 10.6, Math.abs(value13)) * (Math.sign(value13) === -Math.sign(value5) ? 1 : 0);
-  if (Math.abs(bz.x) > .8) {
-    rig.zSide = Math.sign(bz.x);
+  const desiredSetback = Math.max(baselinePreset.dist * lerp(1, .84, rig.stage) * (1 + sinOrbit * .3) / focusScale[rig.distance], Math.min(localPlayerExtent, 13) + 4.6);
+  const setback = snap ? (rig.back.set(desiredSetback), desiredSetback) : rig.back.to(desiredSetback, 4, dt);
+  const endWeight = Math.sign(signedTurn) * smoothstep(.25, .9, Math.abs(signedTurn));
+  const unconstrainedX = focusX.x - Math.cos(orbitAngle) * setback;
+  const limitedX = endWeight > 0 ? smoothMinimum(unconstrainedX, baselinePreset.to, 1.5) : -smoothMinimum(-unconstrainedX, baselinePreset.to, 1.5);
+  const blendedX = lerp(unconstrainedX, limitedX, Math.abs(endWeight));
+  const cameraX = smoothBound(blendedX, baselineLimit, 1.2);
+  let cameraZ = focusZ.x * .5 + sinOrbit * setback * .95;
+  const avoidanceWeight = smoothstep(9, 10.6, Math.abs(cameraX)) * (Math.sign(cameraX) === -Math.sign(signedTurn) ? 1 : 0);
+  if (Math.abs(focusZ.x) > .8) {
+    rig.zSide = Math.sign(focusZ.x);
   }
-  const value15 = value14 > 0 && Math.abs(result3) < 3 ? (rig.zSide * 3 - result3) * value14 : 0;
+  const lateralOffset = avoidanceWeight > 0 && Math.abs(cameraZ) < 3 ? (rig.zSide * 3 - cameraZ) * avoidanceWeight : 0;
   if (snap) {
-    rig.aside.set(value15);
+    rig.aside.set(lateralOffset);
   } else {
-    rig.aside.to(value15, 4, dt);
+    rig.aside.to(lateralOffset, 4, dt);
   }
-  result3 = smoothMinimum(12, -smoothMinimum(7.6, -(result3 + rig.aside.x), 1), 1);
-  const maxValue2 = Math.max(0, value8 - lengthXZ(bx.x - value13, bz.x - result3));
-  const point2 = rig.eye;
-  point2.x = value13;
-  point2.z = result3;
-  point2.y = smoothMinimum(7.6, baselinePreset.y + maxValue2 * .42 + sine * 1.4, .8);
-  point2.yaw = Math.atan2(bx.x - value13, bz.x - result3);
-  point2.pitch = Math.atan2(1.4 - point2.y, lengthXZ(bx.x - value13, bz.x - result3));
-  point2.c = bx.x;
-  const value16 = focusScale[rig.distance] * Math.pow(rig.aspect / 1.7778, rig.aspect < 1.7778 ? .6 : .08);
+  cameraZ = smoothMinimum(12, -smoothMinimum(7.6, -(cameraZ + rig.aside.x), 1), 1);
+  const setbackShortfall = Math.max(0, setback - lengthXZ(focusX.x - cameraX, focusZ.x - cameraZ));
+  const eyePose = rig.eye;
+  eyePose.x = cameraX;
+  eyePose.z = cameraZ;
+  eyePose.y = smoothMinimum(7.6, baselinePreset.y + setbackShortfall * .42 + sinOrbit * 1.4, .8);
+  eyePose.yaw = Math.atan2(focusX.x - cameraX, focusZ.x - cameraZ);
+  eyePose.pitch = Math.atan2(1.4 - eyePose.y, lengthXZ(focusX.x - cameraX, focusZ.x - cameraZ));
+  eyePose.c = focusX.x;
+  const subjectScale = focusScale[rig.distance] * Math.pow(rig.aspect / 1.7778, rig.aspect < 1.7778 ? .6 : .08);
   for (let index17 = snap ? 6 : 3; index17 > 0; index17--) {
-    fitSubjects(rig, point2, 0, baselinePreset.set * value16, baselinePreset.least * value16, 0);
+    fitSubjects(rig, eyePose, 0, baselinePreset.set * subjectScale, baselinePreset.least * subjectScale, 0);
   }
-  smoothOpenness(rig, point2.need, dt, snap);
-  const value17 = lengthXZ(bx.x - value13, bz.x - result3);
-  const value18 = value13 + Math.sin(point2.yaw) * value17;
-  const value19 = result3 + Math.cos(point2.yaw) * value17;
-  const value20 = point2.y + value17 * Math.tan(point2.pitch);
-  const value21 = Math.log(point2.t * lensScale[rig.distance]);
+  smoothOpenness(rig, eyePose.need, dt, snap);
+  const focusDistance = lengthXZ(focusX.x - cameraX, focusZ.x - cameraZ);
+  const desiredAimX = cameraX + Math.sin(eyePose.yaw) * focusDistance;
+  const desiredAimZ = cameraZ + Math.cos(eyePose.yaw) * focusDistance;
+  const desiredAimY = eyePose.y + focusDistance * Math.tan(eyePose.pitch);
+  const desiredLogTanHalfFov = Math.log(eyePose.t * lensScale[rig.distance]);
   if (snap) {
-    qx.set(value18);
-    qy.set(value20);
-    qz.set(value19);
-    lens.set(value21);
+    aimX.set(desiredAimX);
+    aimY.set(desiredAimY);
+    aimZ.set(desiredAimZ);
+    logTanHalfFov.set(desiredLogTanHalfFov);
   } else {
-    const value22 = 5 + motionUrgency(rig, scene);
-    qx.to(value18, value22, dt);
-    qy.to(value20, value22, dt);
-    qz.to(value19, value22, dt);
-    lens.to(value21, value21 > lens.x ? Math.max(4, value22 - 1) : 2.6, dt);
+    const value4 = 5 + motionUrgency(rig, scene);
+    aimX.to(desiredAimX, value4, dt);
+    aimY.to(desiredAimY, value4, dt);
+    aimZ.to(desiredAimZ, value4, dt);
+    logTanHalfFov.to(desiredLogTanHalfFov, desiredLogTanHalfFov > logTanHalfFov.x ? Math.max(4, value4 - 1) : 2.6, dt);
   }
-  targetPose(rig, rig.cur, value13, point2.y, result3, qx.x, qy.x, qz.x, lens.x);
-  updateStickYaw(rig, scene, Math.abs(value5 - value4) < .22);
+  targetPose(rig, rig.cur, cameraX, eyePose.y, cameraZ, aimX.x, aimY.x, aimZ.x, logTanHalfFov.x);
+  updateStickYaw(rig, scene, Math.abs(signedTurn - targetTurn) < .22);
 }
 function readStrongestStick(rig, scene) {
-  let stX = 0;
-  let stZ = 0;
+  let strongestX = 0;
+  let strongestZ = 0;
   for (const localAthlete of scene.localAthletes) {
     const slot = scene.view.athletes[localAthlete].slot;
     const command = slot >= 0 ? scene.view.slots[slot] : undefined;
-    if (command && lengthXZ(command.mx, command.mz) > lengthXZ(stX, stZ)) {
-      stX = command.mx;
-      stZ = command.mz;
+    if (command && lengthXZ(command.mx, command.mz) > lengthXZ(strongestX, strongestZ)) {
+      strongestX = command.mx;
+      strongestZ = command.mz;
     }
   }
-  rig.stX = stX;
-  rig.stZ = stZ;
-  return lengthXZ(stX, stZ) > .18;
+  rig.stX = strongestX;
+  rig.stZ = strongestZ;
+  return lengthXZ(strongestX, strongestZ) > .18;
 }
 function beginReversal(rig) {
   rig.flipStick = attackYaw(rig, rig.attack);
@@ -159,8 +159,8 @@ function updateStickYaw(rig, scene, settled) {
     rig.heldZ = rig.stZ;
     return;
   }
-  const value4 = lengthXZ(rig.stX, rig.stZ) * lengthXZ(rig.heldX, rig.heldZ);
-  if (value4 === 0 || (rig.stX * rig.heldX + rig.stZ * rig.heldZ) / value4 < .64) {
+  const magnitudeProduct = lengthXZ(rig.stX, rig.stZ) * lengthXZ(rig.heldX, rig.heldZ);
+  if (magnitudeProduct === 0 || (rig.stX * rig.heldX + rig.stZ * rig.heldZ) / magnitudeProduct < .64) {
     rig.stickYaw = rig.flipStick;
   }
 }

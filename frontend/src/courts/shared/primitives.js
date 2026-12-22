@@ -1946,8 +1946,8 @@ class CourtGeometryBuilder {
       }]));
       for (const value4 of values) {
         value4.shade(lookup);
-        for (const meshe of value4.meshes) {
-          meshe.castShadow = false;
+        for (const mesh of value4.meshes) {
+          mesh.castShadow = false;
         }
       }
       const items = [...lookup.values()].filter(item3 => item3.idx.length);
@@ -1976,15 +1976,15 @@ class CourtGeometryBuilder {
       const bufferGeometry = new BufferGeometry();
       bufferGeometry.setAttribute("position", new BufferAttribute(float32Array, 3));
       bufferGeometry.setIndex(new BufferAttribute(uint32Array, 1));
-      const mesh = new Mesh(bufferGeometry, new MeshDepthMaterial({
+      const mesh2 = new Mesh(bufferGeometry, new MeshDepthMaterial({
         side: item ? DoubleSide : FrontSide
       }));
-      mesh.name = item ? "shade of cloth" : "shade";
-      mesh.castShadow = true;
-      mesh.matrixAutoUpdate = false;
-      mesh.layers.set(shadowLayer);
-      mesh.userData.sectors = items2;
-      shadowMeshes.push(mesh);
+      mesh2.name = item ? "shade of cloth" : "shade";
+      mesh2.castShadow = true;
+      mesh2.matrixAutoUpdate = false;
+      mesh2.layers.set(shadowLayer);
+      mesh2.userData.sectors = items2;
+      shadowMeshes.push(mesh2);
     }
     return shadowMeshes;
   }

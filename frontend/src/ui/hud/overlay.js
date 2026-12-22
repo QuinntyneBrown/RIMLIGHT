@@ -23,12 +23,13 @@ import { createMatchState } from '../../match/state.js'
 import { menuFocus } from '../navigation/focus.js'
 
 const isReplaying = scene => scene.replaying === true;
+// Mount separate HUD and overlay roots, recompute layout on resize, sync team colors and scale with settings and poll Box score before skipping live indicators and hints during replay.
 function createMatchHud(host, app) {
-  const root = htmlElement("hud", host);
-  const value = htmlElement("hs", host);
-  const options2 = {
+  const liveRoot = htmlElement("hud", host);
+  const overlayRoot = htmlElement("hs", host);
+  const hud = {
     app,
-    root,
+    root: liveRoot,
     u: 1,
     w: innerWidth,
     h: innerHeight,
@@ -38,328 +39,328 @@ function createMatchHud(host, app) {
     left: 0,
     right: 0
   };
-  const value2 = htmlElement("hud-lane", root);
-  const value3 = htmlElement("hud-lane", root);
-  const value4 = htmlElement("hud-lane", root);
-  const value5 = htmlElement("hud-lane", root);
-  const value6 = htmlElement("hud-lane", root);
-  const matchScoreboard = new MatchScoreboard(root, options2);
-  const element = htmlElement("nt", root, "div");
-  element.hidden = true;
-  let text = "";
-  let result = 0;
-  let result2 = 0;
-  const classFlag = new ClassFlag(root, "is-waiting");
-  const apply = (first, second) => {
-    const value9 = app.match?.mode === "online" ? app.net.session : null;
-    result = value9?.waiting ? result + first : 0;
-    result2 = value9 && (app.net.silence ?? 0) > 1500 ? result2 + Math.min(first, .1) : 0;
-    classFlag.set(!!value9?.waiting);
+  const indicatorLayer = htmlElement("hud-lane", liveRoot);
+  const speechLayer = htmlElement("hud-lane", liveRoot);
+  const nearCalloutLayer = htmlElement("hud-lane", liveRoot);
+  const bannerLayer = htmlElement("hud-lane", liveRoot);
+  const ribbonLayer = htmlElement("hud-lane", liveRoot);
+  const scoreboard = new MatchScoreboard(liveRoot, hud);
+  const networkNotice = htmlElement("nt", liveRoot, "div");
+  networkNotice.hidden = true;
+  let noticeText = "";
+  let waitingSeconds = 0;
+  let silenceSeconds = 0;
+  const waitingClass = new ClassFlag(liveRoot, "is-waiting");
+  const updateNetworkNotice = (first, second) => {
+    const value = app.match?.mode === "online" ? app.net.session : null;
+    waitingSeconds = value?.waiting ? waitingSeconds + first : 0;
+    silenceSeconds = value && (app.net.silence ?? 0) > 1500 ? silenceSeconds + Math.min(first, .1) : 0;
+    waitingClass.set(!!value?.waiting);
     const {
       phase
     } = second.view;
     const values = localSeatIds(second);
-    const value10 = phase === matchPhases.Intro || phase === matchPhases.TipOff;
-    const value11 = value9 ? app.net.status === "connecting" ? "The line dropped. Getting you back in." : result2 > .3 ? "Bad line. Hang on." : result > (value10 ? .8 : 1.5) ? value10 ? "Somebody is still on the way. We tip off in a moment." : values.length || result < 6 ? "Hold up. Somebody is getting back in." : "Everybody who was playing is gone. Back to the lobby in a minute." : values.length && !value10 && phase !== matchPhases.GameOver && values.every(item => second.view.slots[item].live === 0) ? "The CPU has your spot. Touch anything to take it back." : "" : "";
-    if (value11 !== text) {
-      text = value11;
-      element.hidden = !value11;
-      element.textContent = value11;
-      element.classList.toggle("is-soft", app.net.status !== "connecting");
+    const value2 = phase === matchPhases.Intro || phase === matchPhases.TipOff;
+    const value3 = value ? app.net.status === "connecting" ? "The line dropped. Getting you back in." : silenceSeconds > .3 ? "Bad line. Hang on." : waitingSeconds > (value2 ? .8 : 1.5) ? value2 ? "Somebody is still on the way. We tip off in a moment." : values.length || waitingSeconds < 6 ? "Hold up. Somebody is getting back in." : "Everybody who was playing is gone. Back to the lobby in a minute." : values.length && !value2 && phase !== matchPhases.GameOver && values.every(item => second.view.slots[item].live === 0) ? "The CPU has your spot. Touch anything to take it back." : "" : "";
+    if (value3 !== noticeText) {
+      noticeText = value3;
+      networkNotice.hidden = !value3;
+      networkNotice.textContent = value3;
+      networkNotice.classList.toggle("is-soft", app.net.status !== "connecting");
     }
   };
-  const classFlag2 = new ClassFlag(root, "is-reading");
-  const classFlag3 = new ClassFlag(root, "is-opening");
-  const screenLayout = new ScreenLayout(options2);
-  const playerIndicators = new PlayerIndicators(value2, options2, screenLayout);
-  const calloutDirector = new CalloutDirector(value4, value5, value6, options2, screenLayout);
-  const commentaryOverlay = new CommentaryOverlay(value3, value6, options2, screenLayout, playerIndicators, calloutDirector);
-  const teachingPrompts = new TeachingPrompts(root, options2);
-  const matchIntroduction = new MatchIntroduction(root, options2);
-  const callback = mountLessonPrompt(root, app);
-  const matchHighlights = new MatchHighlights();
-  const liveBoxScore = new LiveBoxScore(htmlElement("hb-host", value), app);
-  const pauseController = new PauseController(htmlElement("", value), options2);
-  const resultsController = new ResultsController(htmlElement("", value), options2, matchHighlights);
-  const value7 = matchMedia("(prefers-reduced-motion: reduce)");
-  let result3 = null;
-  let result4 = null;
-  let items = [];
-  let result5 = null;
-  let enabled = false;
-  let text2 = "";
-  let enabled2 = false;
-  const apply2 = () => {
+  const readingClass = new ClassFlag(liveRoot, "is-reading");
+  const openingClass = new ClassFlag(liveRoot, "is-opening");
+  const courtProjection = new ScreenLayout(hud);
+  const indicators = new PlayerIndicators(indicatorLayer, hud, courtProjection);
+  const callouts = new CalloutDirector(nearCalloutLayer, bannerLayer, ribbonLayer, hud, courtProjection);
+  const commentary = new CommentaryOverlay(speechLayer, ribbonLayer, hud, courtProjection, indicators, callouts);
+  const hints = new TeachingPrompts(liveRoot, hud);
+  const intro = new MatchIntroduction(liveRoot, hud);
+  const detachTutorialPrompt = mountLessonPrompt(liveRoot, app);
+  const highlightLog = new MatchHighlights();
+  const liveBoxScore = new LiveBoxScore(htmlElement("hb-host", overlayRoot), app);
+  const pauseMenu = new PauseController(htmlElement("", overlayRoot), hud);
+  const resultsScreen = new ResultsController(htmlElement("", overlayRoot), hud, highlightLog);
+  const reducedMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  let currentConfig = null;
+  let latestFrame = null;
+  let slotColors = [];
+  let winEvent = null;
+  let replaying = false;
+  let settingsKey = "";
+  let rehearsed2 = false;
+  const refreshLayout = () => {
     const settings = app.profile.settings;
-    options2.w = innerWidth;
-    options2.h = innerHeight;
-    options2.u = hudUnit(settings.hudScale);
-    options2.dpr = Math.min(2.5, devicePixelRatio || 1);
-    options2.calm = settings.reduceFlashing || value7.matches;
-    for (const item of [root, value]) {
-      item.classList.toggle("is-calm", options2.calm);
+    hud.w = innerWidth;
+    hud.h = innerHeight;
+    hud.u = hudUnit(settings.hudScale);
+    hud.dpr = Math.min(2.5, devicePixelRatio || 1);
+    hud.calm = settings.reduceFlashing || reducedMotionQuery.matches;
+    for (const item of [liveRoot, overlayRoot]) {
+      item.classList.toggle("is-calm", hud.calm);
     }
-    root.style.setProperty("--hud-scale", String(settings.hudScale));
-    const maxValue = Math.max(44 * options2.u, (options2.w - options2.h * 1.7778) / 2 - 70 * options2.u);
-    options2.left = maxValue;
-    options2.right = options2.w - maxValue;
-    if (result3) {
-      matchScoreboard.layout();
+    liveRoot.style.setProperty("--hud-scale", String(settings.hudScale));
+    const maxValue = Math.max(44 * hud.u, (hud.w - hud.h * 1.7778) / 2 - 70 * hud.u);
+    hud.left = maxValue;
+    hud.right = hud.w - maxValue;
+    if (currentConfig) {
+      scoreboard.layout();
     }
   };
-  const apply3 = context => {
-    options2.team = [`#${context.teamLight(0).getHexString()}`, `#${context.teamLight(1).getHexString()}`];
-    for (const item of [root, value]) {
-      applyTeamPalette(item, options2.team);
+  const refreshColors = context => {
+    hud.team = [`#${context.teamLight(0).getHexString()}`, `#${context.teamLight(1).getHexString()}`];
+    for (const item of [liveRoot, overlayRoot]) {
+      applyTeamPalette(item, hud.team);
     }
-    decorateTeams([root, value], options2.team);
-    items = context.cfg.slots.map((item2, index) => seatColor(options2, context.cfg, index));
+    decorateTeams([liveRoot, overlayRoot], hud.team);
+    slotColors = context.cfg.slots.map((item2, index) => seatColor(hud, context.cfg, index));
   };
-  const value8 = Array.from({
+  const portraitImages = Array.from({
     length: athleteCount
   }, () => new Image());
-  const apply4 = (context, second = false) => {
-    result3 = context.cfg;
+  const beginMatch = (context, second = false) => {
+    currentConfig = context.cfg;
     context.cfg.athletes.forEach((record, index) => {
-      const value9 = app.portrait(record.id);
-      if (value9 && value8[index].getAttribute("src") !== value9) {
-        value8[index].src = value9;
+      const value = app.portrait(record.id);
+      if (value && portraitImages[index].getAttribute("src") !== value) {
+        portraitImages[index].src = value;
       }
     });
-    result5 = null;
-    enabled = false;
-    resultsController.hide();
-    apply3(context);
-    matchHighlights.begin(app, context);
-    matchScoreboard.begin(context);
-    playerIndicators.begin(context);
-    calloutDirector.begin(app, context);
+    winEvent = null;
+    replaying = false;
+    resultsScreen.hide();
+    refreshColors(context);
+    highlightLog.begin(app, context);
+    scoreboard.begin(context);
+    indicators.begin(context);
+    callouts.begin(app, context);
     if (!second) {
-      commentaryOverlay.begin(app, context);
+      commentary.begin(app, context);
     }
-    teachingPrompts.begin();
-    matchIntroduction.begin();
+    hints.begin();
+    intro.begin();
   };
-  const apply5 = () => {
-    calloutDirector.clear();
-    commentaryOverlay.clear();
-    playerIndicators.clear();
-    teachingPrompts.clear();
-    matchIntroduction.clear();
+  const clearLiveHud = () => {
+    callouts.clear();
+    commentary.clear();
+    indicators.clear();
+    hints.clear();
+    intro.clear();
     liveBoxScore.hide();
   };
-  const apply6 = () => {
+  const syncSettingsAndPause = () => {
     const settings = app.profile.settings;
     const match = app.match;
-    const text3 = `${settings.hudScale}|${settings.reduceFlashing}|${settings.colorblind}`;
-    if (text3 !== text2) {
-      text2 = text3;
-      apply2();
-      if (result4 && result3) {
-        apply3(result4);
-        matchScoreboard.layout();
-        playerIndicators.begin(result4);
+    const text = `${settings.hudScale}|${settings.reduceFlashing}|${settings.colorblind}`;
+    if (text !== settingsKey) {
+      settingsKey = text;
+      refreshLayout();
+      if (latestFrame && currentConfig) {
+        refreshColors(latestFrame);
+        scoreboard.layout();
+        indicators.begin(latestFrame);
       }
     }
-    if (match?.paused && result4 && !resultsController.open) {
-      if (!pauseController.open) {
+    if (match?.paused && latestFrame && !resultsScreen.open) {
+      if (!pauseMenu.open) {
         liveBoxScore.hide();
-        pauseController.show(result4, items);
+        pauseMenu.show(latestFrame, slotColors);
       }
     } else {
-      pauseController.hide();
+      pauseMenu.hide();
     }
-    root.classList.toggle("is-held", resultsController.open || pauseController.open && match?.mode !== "online");
+    liveRoot.classList.toggle("is-held", resultsScreen.open || pauseMenu.open && match?.mode !== "online");
   };
-  text2 = "none";
-  apply6();
-  const items2 = [app.onChange(apply6), app.net.onChange(apply6)];
-  addEventListener("resize", apply2);
-  value7.addEventListener("change", apply2);
+  settingsKey = "none";
+  syncSettingsAndPause();
+  const unsubscribeCallbacks = [app.onChange(syncSettingsAndPause), app.net.onChange(syncSettingsAndPause)];
+  addEventListener("resize", refreshLayout);
+  reducedMotionQuery.addEventListener("change", refreshLayout);
   document.fonts.load('900 60px "Archivo Variable"').then(() => {
-    if (!result3) {
+    if (!currentConfig) {
       fitLabel("RIMLIGHT", 100, 62);
-      decorateTeams([root, value], options2.team);
-      matchScoreboard.layout();
+      decorateTeams([liveRoot, overlayRoot], hud.team);
+      scoreboard.layout();
     }
   }, () => {});
-  const apply7 = (first, context) => {
-    if (context.cfg !== result3) {
-      apply4(context);
+  const updateFrame = (first, context) => {
+    if (context.cfg !== currentConfig) {
+      beginMatch(context);
     }
-    const enabled3 = !result4;
-    result4 = context;
-    if (enabled3) {
-      apply6();
+    const enabled = !latestFrame;
+    latestFrame = context;
+    if (enabled) {
+      syncSettingsAndPause();
     }
-    if (resultsController.open || pauseController.open && app.match?.mode !== "online") {
+    if (resultsScreen.open || pauseMenu.open && app.match?.mode !== "online") {
       return;
     }
-    const value9 = isReplaying(context);
-    if (value9 !== enabled) {
-      enabled = value9;
-      calloutDirector.interrupt();
-      commentaryOverlay.clear();
-      playerIndicators.clear();
-      if (!value9 && result5) {
-        calloutDirector.onEvent(result5, context);
+    const value = isReplaying(context);
+    if (value !== replaying) {
+      replaying = value;
+      callouts.interrupt();
+      commentary.clear();
+      indicators.clear();
+      if (!value && winEvent) {
+        callouts.onEvent(winEvent, context);
       }
     }
-    const value10 = app.input.isDown?.("stats") === true && !pauseController.open && !matchIntroduction.showing;
-    classFlag2.set(value10);
-    liveBoxScore.update(first, value10, context, items);
-    if (!enabled) {
-      apply(first, context);
-      screenLayout.update(context, first);
-      matchIntroduction.update(first, context);
-      matchScoreboard.off.set(context.view.phase === matchPhases.Intro);
-      classFlag3.set(context.view.phase === matchPhases.Intro || context.view.phase === matchPhases.TipOff);
-      playerIndicators.update(first, context);
-      matchScoreboard.update(first, context);
-      element.classList.toggle("is-low", matchScoreboard.busyBelow);
-      calloutDirector.boardDrop = (matchScoreboard.busyBelow ? 48 : 0) + (element.hidden ? 0 : 52);
-      calloutDirector.spoken = commentaryOverlay.spot;
-      calloutDirector.update(first, context);
-      commentaryOverlay.update(first, context);
-      teachingPrompts.update(first, context, calloutDirector.loud);
-      pauseController.update(first);
+    const value2 = app.input.isDown?.("stats") === true && !pauseMenu.open && !intro.showing;
+    readingClass.set(value2);
+    liveBoxScore.update(first, value2, context, slotColors);
+    if (!replaying) {
+      updateNetworkNotice(first, context);
+      courtProjection.update(context, first);
+      intro.update(first, context);
+      scoreboard.off.set(context.view.phase === matchPhases.Intro);
+      openingClass.set(context.view.phase === matchPhases.Intro || context.view.phase === matchPhases.TipOff);
+      indicators.update(first, context);
+      scoreboard.update(first, context);
+      networkNotice.classList.toggle("is-low", scoreboard.busyBelow);
+      callouts.boardDrop = (scoreboard.busyBelow ? 48 : 0) + (networkNotice.hidden ? 0 : 52);
+      callouts.spoken = commentary.spot;
+      callouts.update(first, context);
+      commentary.update(first, context);
+      hints.update(first, context, callouts.loud);
+      pauseMenu.update(first);
     }
   };
-  const apply8 = (event, context) => {
-    if (context.cfg !== result3) {
-      apply4(context);
+  const dispatchEventToHud = (event, context) => {
+    if (context.cfg !== currentConfig) {
+      beginMatch(context);
     }
     if (event.type === "win") {
-      result5 = event;
+      winEvent = event;
     }
-    matchScoreboard.onEvent(event);
-    playerIndicators.onEvent(event, context);
-    calloutDirector.onEvent(event, context);
-    commentaryOverlay.onEvent(event, context);
-    teachingPrompts.onEvent(event, context);
-    matchHighlights.onEvent(event, context);
+    scoreboard.onEvent(event);
+    indicators.onEvent(event, context);
+    callouts.onEvent(event, context);
+    commentary.onEvent(event, context);
+    hints.onEvent(event, context);
+    highlightLog.onEvent(event, context);
   };
-  let result6 = 0;
-  const apply9 = value9 => {
-    if (result6++ < 5) {
-      console.error("hud:", value9);
+  let errorCount = 0;
+  const reportHudError = value => {
+    if (errorCount++ < 5) {
+      console.error("hud:", value);
     }
   };
   return {
-    update(first, second) {
+    update(deltaSeconds, frame) {
       try {
-        apply7(first, second);
+        updateFrame(deltaSeconds, frame);
       } catch (error) {
-        apply9(error);
+        reportHudError(error);
       }
     },
-    onEvent(first, second) {
+    onEvent(event, frame) {
       try {
-        apply8(first, second);
+        dispatchEventToHud(event, frame);
       } catch (error) {
-        apply9(error);
+        reportHudError(error);
       }
     },
-    async rehearse(context) {
-      const value9 = context.view ? context : Object.create(context, {
+    async rehearse(preview) {
+      const previewFrame = preview.view ? preview : Object.create(preview, {
         view: {
-          value: createMatchState(context.cfg)
+          value: createMatchState(preview.cfg)
         }
       });
-      const apply10 = async value11 => {
-        const value12 = menuFocus.push(root, {
+      const waitForFrames = async value2 => {
+        const value3 = menuFocus.push(liveRoot, {
           raw: () => true
         });
-        for (; value11--;) {
-          await new Promise(callback3 => requestAnimationFrame(() => callback3()));
+        for (; value2--;) {
+          await new Promise(callback2 => requestAnimationFrame(() => callback2()));
         }
-        value12.pop();
+        value3.pop();
       };
-      value.style.zIndex = "0";
+      overlayRoot.style.zIndex = "0";
       try {
-        const value10 = Promise.all(['900 60px "Archivo Variable"', scriptFace].map(item4 => document.fonts.load(item4)));
-        if (!(await Promise.race([value10.then(() => true, () => false), new Promise(resolve => setTimeout(resolve, 1500, false))]))) {
+        const value = Promise.all(['900 60px "Archivo Variable"', scriptFace].map(item4 => document.fonts.load(item4)));
+        if (!(await Promise.race([value.then(() => true, () => false), new Promise(resolve => setTimeout(resolve, 1500, false))]))) {
           return;
         }
-        apply4(value9, true);
-        root.hidden = false;
-        root.classList.add("is-rehearsal");
-        matchIntroduction.rehearse(value9);
-        liveBoxScore.update(1, true, value9, items);
+        beginMatch(previewFrame, true);
+        liveRoot.hidden = false;
+        liveRoot.classList.add("is-rehearsal");
+        intro.rehearse(previewFrame);
+        liveBoxScore.update(1, true, previewFrame, slotColors);
         for (const item of [false, true]) {
-          const callback2 = calloutDirector.rehearse(value9, item);
-          commentaryOverlay.rehearse(value9, item);
-          const animations = root.getAnimations({
+          const callback = callouts.rehearse(previewFrame, item);
+          commentary.rehearse(previewFrame, item);
+          const animations = liveRoot.getAnimations({
             subtree: true
           });
-          for (const item2 of enabled2 ? [340] : [60, 180, 235, 340, 415, 540, 860, 1095, 1290, 1710, 4250]) {
+          for (const item2 of rehearsed2 ? [340] : [60, 180, 235, 340, 415, 540, 860, 1095, 1290, 1710, 4250]) {
             for (const animation of animations) {
               animation.pause();
               animation.currentTime = item2;
             }
-            await apply10(1);
+            await waitForFrames(1);
           }
           for (const animation2 of animations) {
             animation2.cancel();
           }
-          callback2();
-          commentaryOverlay.clear();
+          callback();
+          commentary.clear();
         }
-        if (enabled2) {
+        if (rehearsed2) {
           return;
         }
-        enabled2 = true;
-        matchIntroduction.clear();
+        rehearsed2 = true;
+        intro.clear();
         liveBoxScore.hide();
         for (const item3 of [0, 1]) {
-          resultsController.rehearse(value9, items, item3);
-          await apply10(1);
-          resultsController.hide();
+          resultsScreen.rehearse(previewFrame, slotColors, item3);
+          await waitForFrames(1);
+          resultsScreen.hide();
         }
-        pauseController.show(value9, items);
-        await apply10(1);
+        pauseMenu.show(previewFrame, slotColors);
+        await waitForFrames(1);
       } finally {
         this.show(false);
-        root.classList.remove("is-rehearsal");
-        value.style.zIndex = "";
+        liveRoot.classList.remove("is-rehearsal");
+        overlayRoot.style.zIndex = "";
       }
     },
-    show(value9) {
-      root.hidden = !value9;
-      if (!value9) {
-        apply5();
-        commentaryOverlay.end();
-        pauseController.hide();
-        resultsController.hide();
-        result3 = null;
-        result4 = null;
-        root.classList.remove("is-held");
+    show(visible) {
+      liveRoot.hidden = !visible;
+      if (!visible) {
+        clearLiveHud();
+        commentary.end();
+        pauseMenu.hide();
+        resultsScreen.hide();
+        currentConfig = null;
+        latestFrame = null;
+        liveRoot.classList.remove("is-held");
       }
     },
-    results(x, y, z, w) {
-      apply5();
-      const value9 = resultsController.show(x, y, z, items, result4 ? localSeatIds(result4) : [], commentaryOverlay.sum(x, matchHighlights.behind(x.winner)), w);
-      apply6();
-      return value9;
+    results(finalState, config, mode, extraNews) {
+      clearLiveHud();
+      const selectionPromise = resultsScreen.show(finalState, config, mode, slotColors, latestFrame ? localSeatIds(latestFrame) : [], commentary.sum(finalState, highlightLog.behind(finalState.winner)), extraNews);
+      syncSettingsAndPause();
+      return selectionPromise;
     },
     inspect: () => ({
-      idle: calloutDirector.idle && playerIndicators.idle && commentaryOverlay.idle,
-      calls: [...calloutDirector.boxes(), ...commentaryOverlay.boxes()]
+      idle: callouts.idle && indicators.idle && commentary.idle,
+      calls: [...callouts.boxes(), ...commentary.boxes()]
     }),
     dispose() {
-      matchIntroduction.dispose();
-      for (const item of items2) {
-        item();
+      intro.dispose();
+      for (const unsubscribeCallback of unsubscribeCallbacks) {
+        unsubscribeCallback();
       }
-      removeEventListener("resize", apply2);
-      value7.removeEventListener("change", apply2);
-      apply5();
-      pauseController.hide();
-      resultsController.hide();
-      calloutDirector.dispose();
-      callback();
-      root.remove();
-      value.remove();
+      removeEventListener("resize", refreshLayout);
+      reducedMotionQuery.removeEventListener("change", refreshLayout);
+      clearLiveHud();
+      pauseMenu.hide();
+      resultsScreen.hide();
+      callouts.dispose();
+      detachTutorialPrompt();
+      liveRoot.remove();
+      overlayRoot.remove();
     }
   };
 }

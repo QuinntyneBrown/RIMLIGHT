@@ -38,6 +38,7 @@ const eventOffsets = {
 const contactActions = new Set(["block", "dunk", "oop", "poster"]);
 const fullChain = 7;
 const linksBeforeFull = 6;
+// Keep the playing card, next job, waiting queue and rest timer together so clearing a lane stops its animation and resets all four.
 class CalloutLane {
   now = null;
   next = null;
@@ -50,33 +51,34 @@ class CalloutLane {
     this.rest = 0;
   }
 }
+// Route visual reactions through four lanes, enforce repeat cooldowns and keep at most two waiting jobs per lane by priority while loud effects suppress teaching prompts.
 class CalloutDirector {
-  constructor(value4, value5, value6, env, field) {
-    this.env = env;
+  constructor(nearLayer, bannerLayer, boardLayer, hud, field) {
+    this.env = hud;
     this.field = field;
-    this.chain = new ComboCard(value4, env, field);
-    const apply3 = value7 => {
-      this.pos.set(value7, {
-        pos: new ScreenTransform(value7.root),
-        fade: new StyleProperty(value7.root, "opacity")
+    this.chain = new ComboCard(nearLayer, hud, field);
+    const registerCard = value4 => {
+      this.pos.set(value4, {
+        pos: new ScreenTransform(value4.root),
+        fade: new StyleProperty(value4.root, "opacity")
       });
-      return value7;
+      return value4;
     };
-    this.slip = apply3(new SlipCard(value4, env));
-    this.dot = apply3(new DotCard(value4, env));
-    this.tape = apply3(new TapeCard(value4, env));
-    this.stacks = calloutStyles.map(item28 => apply3(new PosterCard(value5, env, item28)));
+    this.slip = registerCard(new SlipCard(nearLayer, hud));
+    this.dot = registerCard(new DotCard(nearLayer, hud));
+    this.tape = registerCard(new TapeCard(nearLayer, hud));
+    this.stacks = calloutStyles.map(item26 => registerCard(new PosterCard(bannerLayer, hud, item26)));
     this.looks = new PhraseRotation(this.stacks);
     this.stack = this.stacks[0];
-    this.sign = apply3(new SignCard(value5, env));
-    this.paste = apply3(new PasteCard(value5, env));
-    this.label = apply3(new LabelCard(value5, env));
-    this.arc = apply3(new ArcCard(value5, env));
-    this.lamp = apply3(new LampCard(value5, env));
-    this.lampOn = apply3(new LampCard(value5, env));
-    this.power = apply3(new PowerCard(value5, env));
-    this.winner = apply3(new WinCard(value5, env));
-    this.ribbon = apply3(new RibbonCard(value6, env));
+    this.sign = registerCard(new SignCard(bannerLayer, hud));
+    this.paste = registerCard(new PasteCard(bannerLayer, hud));
+    this.label = registerCard(new LabelCard(bannerLayer, hud));
+    this.arc = registerCard(new ArcCard(bannerLayer, hud));
+    this.lamp = registerCard(new LampCard(bannerLayer, hud));
+    this.lampOn = registerCard(new LampCard(bannerLayer, hud));
+    this.power = registerCard(new PowerCard(bannerLayer, hud));
+    this.winner = registerCard(new WinCard(bannerLayer, hud));
+    this.ribbon = registerCard(new RibbonCard(boardLayer, hud));
   }
   lanes = {
     banner: new CalloutLane(),
@@ -155,76 +157,76 @@ class CalloutDirector {
   heap = null;
   boardDrop = 0;
   spoken = null;
-  begin(first, context) {
+  begin(app, frame) {
     this.clear();
-    this.crews = [teamCaption(first, context.cfg, 0), teamCaption(first, context.cfg, 1)];
-    this.leader = Math.sign(context.view.score[0] - context.view.score[1]);
+    this.crews = [teamCaption(app, frame.cfg, 0), teamCaption(app, frame.cfg, 1)];
+    this.leader = Math.sign(frame.view.score[0] - frame.view.score[1]);
     this.last.clear();
     this.sky = -1;
     this.broke.at = this.took.at = -linksBeforeFull;
-    if (first.match?.mode === "online") {
+    if (app.match?.mode === "online") {
       resetPhrases();
     }
-    measureTogether(() => this.lookUp(context));
-    for (const item28 of this.env.team) {
-      cloudCanvas(item28);
+    measureTogether(() => this.lookUp(frame));
+    for (const item26 of this.env.team) {
+      cloudCanvas(item26);
     }
   }
   lookUp(value4) {
     const {
       cfg
     } = value4;
-    const items = cfg.athletes.map((item40, index17) => athleteCaption(cfg, index17));
-    for (const item28 of items) {
-      measuredWidth(item28, 62);
-      for (const item29 of calloutPhrases.block.all) {
-        if (item29.t.includes("{a}")) {
-          measuredWidth(fillCallout(item29.t, {
-            a: item28
+    const items = cfg.athletes.map((item38, index17) => athleteCaption(cfg, index17));
+    for (const item26 of items) {
+      measuredWidth(item26, 62);
+      for (const item27 of calloutPhrases.block.all) {
+        if (item27.t.includes("{a}")) {
+          measuredWidth(fillCallout(item27.t, {
+            a: item26
           }), 88);
         }
       }
     }
-    for (const item30 of calloutPhrases.block.all) {
-      if (!item30.t.includes("{")) {
-        measuredWidth(item30.t, 88);
+    for (const item28 of calloutPhrases.block.all) {
+      if (!item28.t.includes("{")) {
+        measuredWidth(item28.t, 88);
       }
     }
-    for (const item31 of ankleCaptions.all) {
-      measuredWidth(item31.top, 125);
-      measuredWidth(item31.mid, 100, 700);
+    for (const item29 of ankleCaptions.all) {
+      measuredWidth(item29.top, 125);
+      measuredWidth(item29.mid, 100, 700);
     }
-    for (const item32 of [...calloutPhrases.perfect.all, ...calloutPhrases.cash.all]) {
-      measuredWidth(item32, 118);
+    for (const item30 of [...calloutPhrases.perfect.all, ...calloutPhrases.cash.all]) {
+      measuredWidth(item30, 118);
     }
-    for (const item33 of calloutPhrases.winMain.all) {
-      measuredWidth(item33, 125);
+    for (const item31 of calloutPhrases.winMain.all) {
+      measuredWidth(item31, 125);
     }
-    for (const item34 of [...calloutPhrases.steal.all, ...calloutPhrases.intercept.all]) {
-      measuredWidth(item34, 112);
+    for (const item32 of [...calloutPhrases.steal.all, ...calloutPhrases.intercept.all]) {
+      measuredWidth(item32, 112);
     }
-    for (const item35 of [...teamSpecials.map(entry => entry.name), "LIGHTS ON", "EARLY", "LATE", ...this.crews, ...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...calloutPhrases.clock.all, ...calloutPhrases.powerBack.all, ...calloutPhrases.gamePoint.all]) {
-      measuredWidth(item35, 62);
+    for (const item33 of [...teamSpecials.map(entry => entry.name), "LIGHTS ON", "EARLY", "LATE", ...this.crews, ...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...calloutPhrases.clock.all, ...calloutPhrases.powerBack.all, ...calloutPhrases.gamePoint.all]) {
+      measuredWidth(item33, 62);
     }
-    for (const item36 of [0, 1]) {
+    for (const item34 of [0, 1]) {
       const options2 = {
-        c: this.crews[item36],
-        o: this.crews[1 - item36]
+        c: this.crews[item34],
+        o: this.crews[1 - item34]
       };
-      for (const item37 of calloutPhrases.lead.all) {
-        measuredWidth(fillCallout(item37.t, options2), 62);
+      for (const item35 of calloutPhrases.lead.all) {
+        measuredWidth(fillCallout(item35.t, options2), 62);
       }
-      for (const item38 of calloutPhrases.run.all) {
+      for (const item36 of calloutPhrases.run.all) {
         for (let index16 = 6; index16 < 22; index16++) {
-          measuredWidth(fillCallout(item38, {
+          measuredWidth(fillCallout(item36, {
             ...options2,
             n: String(index16)
           }), 62);
         }
       }
     }
-    for (const item39 of new Set([...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...Object.values(finishPhrases).flatMap(value5 => value5.lines), ...this.crews].join(""))) {
-      measuredWidth(item39 === " " ? " " : item39, 62);
+    for (const item37 of new Set([...calloutPhrases.oop.all, ...calloutPhrases.moon.all, ...Object.values(finishPhrases).flatMap(value5 => value5.lines), ...this.crews].join(""))) {
+      measuredWidth(item37 === " " ? " " : item37, 62);
     }
     for (const trick of tricks) {
       measuredWidth(trick.name, 62);
@@ -257,25 +259,25 @@ class CalloutDirector {
       h: env2
     } = this.env;
     let result2 = 0;
-    for (const [item28, {
-      pos: item29,
-      fade: item30
+    for (const [item26, {
+      pos: item27,
+      fade: item28
     }] of this.pos) {
-      item28.play(item28 === this.lampOn ? {
+      item26.play(item26 === this.lampOn ? {
         ...collection,
         main: "LIGHTS ON",
         size: 0
-      } : dark && item28 === this.ribbon ? {
+      } : dark && item26 === this.ribbon ? {
         ...collection,
         size: 0
       } : collection);
-      item29.set(result2 % 4 * env / 4, (result2++ >> 2) * env2 / 4);
-      item30.set(dark ? "0.5" : "1");
+      item27.set(result2 % 4 * env / 4, (result2++ >> 2) * env2 / 4);
+      item28.set(dark ? "0.5" : "1");
     }
     this.chain.rehearse();
     return () => {
-      for (const item31 of this.pos.keys()) {
-        item31.stop();
+      for (const item29 of this.pos.keys()) {
+        item29.stop();
       }
       this.chain.reset();
       this.heap?.classList.add("is-shut");
@@ -285,7 +287,7 @@ class CalloutDirector {
     const {
       cfg
     } = value4;
-    const items = cfg.athletes.map((item34, index16) => athleteCaption(cfg, index16));
+    const items = cfg.athletes.map((item32, index16) => athleteCaption(cfg, index16));
     const items2 = [];
     const apply3 = (x, y, z = {}) => {
       for (const main of y) {
@@ -306,27 +308,27 @@ class CalloutDirector {
       side: 0
     });
     apply3(this.dot, ["EARLY", "LATE"]);
-    apply3(this.sign, calloutPhrases.block.all.flatMap(value6 => value6.t.includes("{a}") ? items.map(item34 => fillCallout(value6.t, {
-      a: item34
+    apply3(this.sign, calloutPhrases.block.all.flatMap(value6 => value6.t.includes("{a}") ? items.map(item32 => fillCallout(value6.t, {
+      a: item32
     })) : value6.t));
-    for (const item28 of ankleCaptions.all) {
-      apply3(this.paste, [item28.top], {
-        sub: item28.mid
+    for (const item26 of ankleCaptions.all) {
+      apply3(this.paste, [item26.top], {
+        sub: item26.mid
       });
     }
-    for (const item29 of items) {
+    for (const item27 of items) {
       apply3(this.paste, [ankleCaptions.all[0].top], {
-        a: item29,
-        b: item29
+        a: item27,
+        b: item27
       });
       apply3(this.label, [""], {
-        a: item29,
-        b: item29
+        a: item27,
+        b: item27
       });
     }
-    for (const item30 of calloutPhrases.winMain.all) {
+    for (const item28 of calloutPhrases.winMain.all) {
       apply3(this.winner, this.crews, {
-        a: item30
+        a: item28
       });
     }
     for (const stack of this.stacks) {
@@ -336,16 +338,16 @@ class CalloutDirector {
           size: dunk.tier
         });
       }
-      for (const item31 of calloutPhrases.seven.all) {
+      for (const item29 of calloutPhrases.seven.all) {
         apply3(stack, [""], {
-          lines: item31.split(" "),
+          lines: item29.split(" "),
           size: 4
         });
       }
     }
     measureTogether(() => {
-      for (const [item34, item35] of items2) {
-        item34.write(item35);
+      for (const [item32, item33] of items2) {
+        item32.write(item33);
       }
     });
     this.heap?.remove();
@@ -353,9 +355,9 @@ class CalloutDirector {
     const apply4 = value6 => {
       value5.append(value6.cloneNode(true));
     };
-    for (const [item32, item33] of items2) {
-      item32.write(item33);
-      apply4(item32.root);
+    for (const [item30, item31] of items2) {
+      item30.write(item31);
+      apply4(item30.root);
     }
     this.chain.letter(value4, apply4);
     value5.offsetWidth;
@@ -373,13 +375,13 @@ class CalloutDirector {
       board
     } = this.lanes;
     const {
-      now
+      now: current
     } = board;
-    const job = now && now.t < .9 ? now.job : board.next ?? board.queue[0]?.job;
+    const resumeJob = current && current.t < .9 ? current.job : board.next ?? board.queue[0]?.job;
     this.clear();
-    if (job && job.wait > 1) {
+    if (resumeJob && resumeJob.wait > 1) {
       board.queue.push({
-        job,
+        job: resumeJob,
         age: 0
       });
     }
@@ -390,7 +392,7 @@ class CalloutDirector {
     removeProbe();
   }
   get idle() {
-    return !this.chain.active && !this.inbox.length && !this.heard.length && !this.held.length && calloutLanes.every(item28 => !this.lanes[item28].now && !this.lanes[item28].next && !this.lanes[item28].queue.length);
+    return !this.chain.active && !this.inbox.length && !this.heard.length && !this.held.length && calloutLanes.every(item26 => !this.lanes[item26].now && !this.lanes[item26].next && !this.lanes[item26].queue.length);
   }
   get loud() {
     return this.hush > 0;
@@ -401,23 +403,23 @@ class CalloutDirector {
       near,
       board
     } = this.lanes;
-    const value4 = board.next ?? (board.now && board.now.t < .7 ? board.now.job : null);
-    return !!value4 && value4.prio >= 80 || this.inbox.length > 0 || this.heard.length > 0 || this.held.length > 0 || !!banner.next || !!near.next || !!banner.now && banner.now.t < banner.now.dur - .3 || !!near.now && near.now.t < near.now.dur - .45;
+    const boardJob = board.next ?? (board.now && board.now.t < .7 ? board.now.job : null);
+    return !!boardJob && boardJob.prio >= 80 || this.inbox.length > 0 || this.heard.length > 0 || this.held.length > 0 || !!banner.next || !!near.next || !!banner.now && banner.now.t < banner.now.dur - .3 || !!near.now && near.now.t < near.now.dur - .45;
   }
   get news() {
     const {
-      now,
-      next
+      now: current,
+      next: nextJob
     } = this.lanes.board;
-    return !!next || !!now && now.t < now.dur - .25;
+    return !!nextJob || !!current && current.t < current.dur - .25;
   }
-  hits(value4) {
-    if (this.chain.active && overlapArea(value4, this.chain.box) > 0) {
+  hits(box) {
+    if (this.chain.active && overlapArea(box, this.chain.box) > 0) {
       return true;
     }
     for (const calloutLane of calloutLanes) {
       const now = this.lanes[calloutLane].now;
-      if (now && !now.faded && overlapArea(value4, now.box) > 0) {
+      if (now && !now.faded && overlapArea(box, now.box) > 0) {
         return true;
       }
     }
@@ -438,16 +440,16 @@ class CalloutDirector {
     });
   }
   onEvent(event, scene) {
-    const state = scene.view;
-    const dark = state.lightsTeam >= 0;
-    const apply3 = (x, y = event.a, z = event.b, w = 0) => ({
+    const view = scene.view;
+    const dark = view.lightsTeam >= 0;
+    const formatValues = (x, y = event.a, z = event.b, w = 0) => ({
       a: y >= 0 ? athleteCaption(scene.cfg, y) : "",
       b: z >= 0 ? athleteCaption(scene.cfg, z) : "",
       c: this.crews[x],
       o: this.crews[1 - x],
       n: String(w)
     });
-    const away = this.screenX(scene, event.x, event.y, event.z);
+    const screenFraction = this.screenX(scene, event.x, event.y, event.z);
     this.dice.rng = (scene.cfg.seed ^ eventSeed(event)) >>> 0;
     const {
       roll
@@ -467,14 +469,14 @@ class CalloutDirector {
             prio: 72,
             wait: .5,
             card: this.stack,
-            away,
+            away: screenFraction,
             star: event.a,
             data: {
               team,
               side: 1,
               main,
               lines: main.split(" "),
-              sub: fillCallout(calloutPhrases.sevenSub.next(roll()), apply3(team)),
+              sub: fillCallout(calloutPhrases.sevenSub.next(roll()), formatValues(team)),
               size: 4,
               dark
             }
@@ -498,7 +500,7 @@ class CalloutDirector {
           this.chain.drop(true);
           const team2 = event.a >= 0 ? teamOf(event.a) : 1 - teamOf(event.b);
           const value4 = hasBlade([scene.cfg.athletes[event.b]]);
-          const apply4 = (iterator2, second) => {
+          const apply3 = (iterator2, second) => {
             let result2 = iterator2.next(roll());
             for (let index16 = 0; value4 && second.test(result2) && index16 < 9; index16++) {
               result2 = iterator2.next(roll());
@@ -515,9 +517,9 @@ class CalloutDirector {
             low: true,
             data: {
               team: team2,
-              side: away < .5 ? -1 : 1,
-              main: apply4(calloutPhrases.ankles, /ANKLES|KNEES|TWISTED/),
-              sub: fillCallout(apply4(calloutPhrases.anklesSub, /handrail|stairs|shoes/), apply3(team2)),
+              side: screenFraction < .5 ? -1 : 1,
+              main: apply3(calloutPhrases.ankles, /ANKLES|KNEES|TWISTED/),
+              sub: fillCallout(apply3(calloutPhrases.anklesSub, /handrail|stairs|shoes/), formatValues(team2)),
               dark
             }
           }, 1.2, value15 => {
@@ -529,8 +531,8 @@ class CalloutDirector {
       case "release":
         {
           this.from[event.a] = {
-            x: state.athletes[event.a].x,
-            z: state.athletes[event.a].z,
+            x: view.athletes[event.a].x,
+            z: view.athletes[event.a].z,
             at: this.clock,
             pure: event.k === 0
           };
@@ -577,7 +579,7 @@ class CalloutDirector {
             prio: 86,
             wait: .6,
             card: this.paste,
-            away,
+            away: screenFraction,
             star: event.a,
             other: event.b,
             data: {
@@ -614,7 +616,7 @@ class CalloutDirector {
             prio: 34 + record2.tier * 9,
             wait: record2.tier > 2 ? .5 : 0,
             card: this.stack,
-            away,
+            away: screenFraction,
             star: event.a,
             other: event.b,
             data: {
@@ -622,7 +624,7 @@ class CalloutDirector {
               side: 1,
               main: record2.name.toUpperCase(),
               lines: value9.lines,
-              sub: fillCallout(iterator.next(roll()), apply3(team4, event.a, value10 ? this.broke.who : event.b)),
+              sub: fillCallout(iterator.next(roll()), formatValues(team4, event.a, value10 ? this.broke.who : event.b)),
               size: record2.tier,
               dark
             }
@@ -638,13 +640,13 @@ class CalloutDirector {
             prio: 77,
             wait: .5,
             card: this.arc,
-            away,
+            away: screenFraction,
             star: event.a,
             data: {
               team: team5,
               side: attackSign(team5),
               main: calloutPhrases.oop.next(roll()),
-              sub: fillCallout(calloutPhrases.oopSub.next(roll()), apply3(team5)),
+              sub: fillCallout(calloutPhrases.oopSub.next(roll()), formatValues(team5)),
               dark
             }
           });
@@ -662,14 +664,14 @@ class CalloutDirector {
             prio: 75,
             wait: .5,
             card: this.sign,
-            away,
+            away: screenFraction,
             star: event.a,
             other: event.b,
             data: {
               team: team6,
               side: 1,
-              main: fillCallout(value12.t, apply3(team6)),
-              sub: fillCallout(value12.s, apply3(team6)),
+              main: fillCallout(value12.t, formatValues(team6)),
+              sub: fillCallout(value12.s, formatValues(team6)),
               luck: roll(),
               dark
             }
@@ -691,7 +693,7 @@ class CalloutDirector {
             prio: 60,
             wait: .35,
             card: this.label,
-            away,
+            away: screenFraction,
             data: {
               team: team7,
               side: 1,
@@ -727,12 +729,12 @@ class CalloutDirector {
         });
         break;
       case "score":
-        this.onScore(event, scene, apply3, dark);
+        this.onScore(event, scene, formatValues, dark);
         break;
       case "gamePoint":
         {
           const team8 = event.k === 1 ? 1 : 0;
-          const value13 = Math.min(state.score[0], state.score[1]) >= scene.cfg.rules.target - 1 && scene.cfg.rules.winByTwo;
+          const value13 = Math.min(view.score[0], view.score[1]) >= scene.cfg.rules.target - 1 && scene.cfg.rules.winByTwo;
           this.say("board", {
             kind: "gamepoint",
             prio: 80,
@@ -742,7 +744,7 @@ class CalloutDirector {
               team: team8,
               side: 1,
               main: calloutPhrases.gamePoint.next(),
-              sub: value13 ? "win by two, no favors" : fillCallout((event.v === 2 ? calloutPhrases.gamePointDeep : calloutPhrases.gamePointSub).next(roll()), apply3(team8)),
+              sub: value13 ? "win by two, no favors" : fillCallout((event.v === 2 ? calloutPhrases.gamePointDeep : calloutPhrases.gamePointSub).next(roll()), formatValues(team8)),
               size: 2,
               dark
             }
@@ -763,7 +765,7 @@ class CalloutDirector {
               team: team9,
               side: 1,
               main: "LIGHTS OUT",
-              sub: fillCallout(calloutPhrases.lightsOutSub.next(roll()), apply3(team9)),
+              sub: fillCallout(calloutPhrases.lightsOutSub.next(roll()), formatValues(team9)),
               size: 1,
               dark: true
             }
@@ -788,7 +790,7 @@ class CalloutDirector {
               team: team10,
               side: 1,
               main: entry.name,
-              sub: fillCallout(calloutPhrases.special[entry.id].next(roll()), apply3(team10)),
+              sub: fillCallout(calloutPhrases.special[entry.id].next(roll()), formatValues(team10)),
               size: event.v,
               dark
             }
@@ -824,7 +826,7 @@ class CalloutDirector {
                 team: 1 - team11,
                 side: 1,
                 main: calloutPhrases.plug.next(roll()),
-                sub: fillCallout(calloutPhrases.plugSub.next(roll()), apply3(1 - team11))
+                sub: fillCallout(calloutPhrases.plugSub.next(roll()), formatValues(1 - team11))
               }
             });
           }
@@ -862,7 +864,7 @@ class CalloutDirector {
               team: team13,
               side: 1,
               main: "LIGHTS ON",
-              sub: fillCallout(calloutPhrases.lightsOnSub.next(roll()), apply3(team13)),
+              sub: fillCallout(calloutPhrases.lightsOnSub.next(roll()), formatValues(team13)),
               size: 0
             }
           });
@@ -876,22 +878,22 @@ class CalloutDirector {
           if ((scene.replayIn ?? -1) >= 0) {
             break;
           }
-          const centre = state.phaseT > .6;
+          const centre = view.phaseT > .6;
           const options2 = {
             kind: "win",
             prio: 100,
             wait: 2,
             card: this.winner,
             centre,
-            away,
-            star: state.scorer,
+            away: screenFraction,
+            star: view.scorer,
             hush: 3,
             data: {
               team: team14,
               side: 1,
               main: this.crews[team14],
               a: calloutPhrases.winMain.next(roll()),
-              sub: fillCallout(calloutPhrases.winSub.next(roll()), apply3(team14)),
+              sub: fillCallout(calloutPhrases.winSub.next(roll()), formatValues(team14)),
               dark
             }
           };
@@ -904,56 +906,56 @@ class CalloutDirector {
         }
     }
   }
-  onScore(point, context, callback, dark) {
-    if (context.cfg.rules.practice) {
+  onScore(event, frame, formatValues, dark) {
+    if (frame.cfg.rules.practice) {
       return;
     }
-    const view = context.view;
-    const team = point.k === 1 ? 1 : 0;
-    const [items, items2] = [view.score[team], view.score[1 - team]];
-    if (point.a >= 0 && point.a === this.sky) {
+    const view = frame.view;
+    const team = event.k === 1 ? 1 : 0;
+    const [teamScore, opponentScore] = [view.score[team], view.score[1 - team]];
+    if (event.a >= 0 && event.a === this.sky) {
       this.say("banner", {
         kind: "moon",
         prio: 78,
         wait: .5,
         card: this.arc,
-        away: this.screenX(context, point.x, point.y, point.z),
-        star: point.a,
+        away: this.screenX(frame, event.x, event.y, event.z),
+        star: event.a,
         data: {
           team,
           side: attackSign(team),
           main: calloutPhrases.moon.next(),
-          sub: fillCallout(calloutPhrases.moonSub.next(this.roll()), callback(team)),
+          sub: fillCallout(calloutPhrases.moonSub.next(this.roll()), formatValues(team)),
           dark
         }
       });
     }
     this.sky = -1;
-    const point2 = this.from[point.a];
-    const value4 = point2 && this.clock - point2.at < 4 ? lengthXZ(attackSign(team) * courtDimensions.hoopX - point2.x, point2.z) : 0;
-    if (value4 > 8.3) {
+    const release = this.from[event.a];
+    const distanceMeters = release && this.clock - release.at < 4 ? lengthXZ(attackSign(team) * courtDimensions.hoopX - release.x, release.z) : 0;
+    if (distanceMeters > 8.3) {
       this.say("near", {
         kind: "tape",
         prio: 45,
         wait: .4,
         card: this.tape,
-        who: point.a,
+        who: event.a,
         data: {
           team,
           side: -attackSign(team),
-          main: `${value4.toFixed(1)} M`,
-          sub: fillCallout(calloutPhrases.deepSub.next(this.roll()), callback(team)),
+          main: `${distanceMeters.toFixed(1)} M`,
+          sub: fillCallout(calloutPhrases.deepSub.next(this.roll()), formatValues(team)),
           dark
         }
       });
     } else {
-      if (value4 > 0 && point2.pure && localPlayer(context, point.a)) {
+      if (distanceMeters > 0 && release.pure && localPlayer(frame, event.a)) {
         this.say("aim", {
           kind: "cash",
           prio: 32,
           wait: .3,
           card: this.dot,
-          who: point.a,
+          who: event.a,
           data: {
             team,
             side: 0,
@@ -963,10 +965,10 @@ class CalloutDirector {
         });
       }
     }
-    const leader = Math.sign(view.score[0] - view.score[1]);
-    if (leader !== 0 && this.leader !== 0 && leader !== this.leader && items + items2 >= 6 && items < context.cfg.rules.target) {
-      const value5 = calloutPhrases.lead.next(this.roll());
-      const value6 = callback(team, -1, -1, items - items2);
+    const leadSign = Math.sign(view.score[0] - view.score[1]);
+    if (leadSign !== 0 && this.leader !== 0 && leadSign !== this.leader && teamScore + opponentScore >= 6 && teamScore < frame.cfg.rules.target) {
+      const value4 = calloutPhrases.lead.next(this.roll());
+      const value5 = formatValues(team, -1, -1, teamScore - opponentScore);
       this.say("board", {
         kind: "lead",
         prio: 50,
@@ -975,17 +977,17 @@ class CalloutDirector {
         data: {
           team,
           side: 1,
-          main: fillCallout(value5.t, value6),
-          sub: fillCallout(value5.s, value6),
+          main: fillCallout(value4.t, value5),
+          sub: fillCallout(value4.s, value5),
           dark
         }
       });
     }
-    if (leader !== 0) {
-      this.leader = leader;
+    if (leadSign !== 0) {
+      this.leader = leadSign;
     }
-    const value7 = view.run[team];
-    if (value7 >= 6 && value7 - point.v < Math.floor(value7 / 3) * 3) {
+    const runPoints = view.run[team];
+    if (runPoints >= 6 && runPoints - event.v < Math.floor(runPoints / 3) * 3) {
       this.say("board", {
         kind: "run",
         prio: 52,
@@ -994,15 +996,15 @@ class CalloutDirector {
         data: {
           team,
           side: 1,
-          main: fillCallout(calloutPhrases.run.next(), callback(team, -1, -1, value7)),
-          sub: fillCallout(calloutPhrases.runSub.next(this.roll()), callback(team)),
+          main: fillCallout(calloutPhrases.run.next(), formatValues(team, -1, -1, runPoints)),
+          sub: fillCallout(calloutPhrases.runSub.next(this.roll()), formatValues(team)),
           dark
         }
       });
     }
   }
-  quiet(value4) {
-    this.hush = Math.max(this.hush, value4);
+  quiet(seconds) {
+    this.hush = Math.max(this.hush, seconds);
     this.lanes.near.clear();
     this.lanes.aim.clear();
     const {
@@ -1013,76 +1015,76 @@ class CalloutDirector {
       board.next = null;
     }
   }
-  say(id, job) {
+  say(laneId, job) {
     this.inbox.push({
-      id,
+      id: laneId,
       job
     });
   }
-  shout(first, second) {
-    if (first > 0 && !this.env.calm) {
-      this.later("banner", second, first);
+  shout(delaySeconds, job) {
+    if (delaySeconds > 0 && !this.env.calm) {
+      this.later("banner", job, delaySeconds);
     } else {
-      this.say("banner", second);
+      this.say("banner", job);
     }
   }
-  later(id, job, left, when) {
+  later(laneId, job, delaySeconds, readyWhen) {
     this.held.push({
-      id,
+      id: laneId,
       job,
-      left,
-      when
+      left: delaySeconds,
+      when: readyWhen
     });
   }
-  admit(first, job) {
-    const value4 = this.last.get(job.kind) ?? -99;
-    if (this.clock - value4 < (calloutCooldowns[job.kind] ?? 0) || this.hush > 0 && job.prio < 80) {
+  admit(laneId, job) {
+    const lastWriteSeconds = this.last.get(job.kind) ?? -99;
+    if (this.clock - lastWriteSeconds < (calloutCooldowns[job.kind] ?? 0) || this.hush > 0 && job.prio < 80) {
       return;
     }
     if (job.hush) {
       this.quiet(job.hush);
     }
-    const iterator = this.lanes[first];
-    const now = iterator.now;
-    if (now && job.prio > now.job.prio + 6 && now.t < now.dur - .12) {
-      now.dur = now.t + now.job.card.cut();
-      iterator.queue.length = 0;
-    } else if (!now && (iterator.next ? job.prio > iterator.next.prio + 6 : !iterator.queue.length && iterator.rest <= 0)) {
-      this.write(first, job);
+    const lane = this.lanes[laneId];
+    const current = lane.now;
+    if (current && job.prio > current.job.prio + 6 && current.t < current.dur - .12) {
+      current.dur = current.t + current.job.card.cut();
+      lane.queue.length = 0;
+    } else if (!current && (lane.next ? job.prio > lane.next.prio + 6 : !lane.queue.length && lane.rest <= 0)) {
+      this.write(laneId, job);
       return;
     }
-    iterator.queue.push({
+    lane.queue.push({
       job,
       age: 0
     });
-    iterator.queue.sort((left, right) => right.job.prio - left.job.prio);
-    iterator.queue.length = Math.min(iterator.queue.length, 2);
+    lane.queue.sort((left, right) => right.job.prio - left.job.prio);
+    lane.queue.length = Math.min(lane.queue.length, 2);
   }
-  write(x, next, stood = 0) {
-    this.lanes[x].next = next;
-    if (x === "board") {
-      this.stood = stood;
+  write(laneId, job, queuedSeconds = 0) {
+    this.lanes[laneId].next = job;
+    if (laneId === "board") {
+      this.stood = queuedSeconds;
       this.free = 0;
     }
-    this.last.set(next.kind, this.clock);
-    next.card.write(next.data);
+    this.last.set(job.kind, this.clock);
+    job.card.write(job.data);
   }
-  start(first, job) {
-    const iterator = this.lanes[first];
+  start(laneId, job) {
+    const lane = this.lanes[laneId];
     const {
       card,
       data
     } = job;
     const {
-      u: env
+      u: scale
     } = this.env;
     const box = {
       x: 0,
       y: 0,
-      w: card.w * env,
-      h: card.h * env
+      w: card.w * scale,
+      h: card.h * scale
     };
-    const items = {
+    const active = {
       job,
       t: 0,
       dur: 0,
@@ -1096,26 +1098,26 @@ class CalloutDirector {
     let {
       side
     } = data;
-    if (first === "banner") {
+    if (laneId === "banner") {
       const value4 = this.placeBanner(box, job);
       if (card !== this.arc) {
         side = value4;
       }
     } else {
-      if (first !== "board") {
-        this.placeNear(items);
+      if (laneId !== "board") {
+        this.placeNear(active);
       } else {
         this.placeBoard(box);
       }
     }
-    items.y = box.y;
-    items.dur = card.play(data, side);
-    iterator.now = items;
-    iterator.next = null;
+    active.y = box.y;
+    active.dur = card.play(data, side);
+    lane.now = active;
+    lane.next = null;
     this.pos.get(card).fade.set("1");
     this.pos.get(card).pos.set(box.x, box.y);
   }
-  placeBanner(point, second) {
+  placeBanner(box, job) {
     const {
       w: env,
       h: env2,
@@ -1124,40 +1126,40 @@ class CalloutDirector {
       right
     } = this.env;
     const value4 = 40 * env3;
-    const value5 = env2 - point.h - 92 * env3;
-    const value6 = second.centre && second.kind === "win" ? [value5 + 30 * env3] : second.centre ? [value5, env2 * .5 - point.h * .3, env2 * .2] : [value5 - 30 * env3, env2 * .56 - point.h / 2, env2 * .4 - point.h / 2, 150 * env3];
-    const value7 = second.centre ? [[(env - point.w) / 2, 0]] : [[left + value4 * .4, -1], [right - point.w - value4 * .4, 1], [env * .5 - point.w / 2, 0], [env * .5 - point.w - value4 * 4, -1], [env * .5 + value4 * 4, 1]];
-    const value8 = second.away ?? .5;
-    let ratio = 1 / 0;
+    const value5 = env2 - box.h - 92 * env3;
+    const value6 = job.centre && job.kind === "win" ? [value5 + 30 * env3] : job.centre ? [value5, env2 * .5 - box.h * .3, env2 * .2] : [value5 - 30 * env3, env2 * .56 - box.h / 2, env2 * .4 - box.h / 2, 150 * env3];
+    const value7 = job.centre ? [[(env - box.w) / 2, 0]] : [[left + value4 * .4, -1], [right - box.w - value4 * .4, 1], [env * .5 - box.w / 2, 0], [env * .5 - box.w - value4 * 4, -1], [env * .5 + value4 * 4, 1]];
+    const avoidFraction = job.away ?? .5;
+    let bestCost = 1 / 0;
     let result2 = value7[0][0];
     let result3 = value6[0];
     let result4 = 1;
-    for (const [item28, [item29, item30]] of value7.entries()) {
-      for (const [item31, item32] of value6.entries()) {
-        const point2 = {
-          x: item29,
-          y: item32,
-          w: point.w,
-          h: point.h
+    for (const [item26, [item27, item28]] of value7.entries()) {
+      for (const [item29, item30] of value6.entries()) {
+        const point = {
+          x: item27,
+          y: item30,
+          w: box.w,
+          h: box.h
         };
-        if (item32 < 110 * env3 || item32 + point.h > env2 - 20 * env3 || item29 < 0 || item29 + point.w > env) {
+        if (item30 < 110 * env3 || item30 + box.h > env2 - 20 * env3 || item27 < 0 || item27 + box.w > env) {
           continue;
         }
-        const value9 = Math.abs((item29 + point.w / 2) / env - value8);
-        const value10 = this.field.cost(point2) + 26 * this.over(point2, second.star) + 8 * this.over(point2, second.other) + this.taken(point2, "banner", second.kind !== "seven") + (this.rimAt(point2, item29, 0, 0) ? 24 : 0) + item31 * .55 + (item28 > 1 ? .6 : 0) + (value9 < .3 && !second.centre ? 2.2 : 0);
-        if (value10 < ratio) {
-          ratio = value10;
-          result2 = item29;
-          result3 = item32;
-          result4 = item30 || (value8 < .5 ? 1 : -1);
+        const value8 = Math.abs((item27 + box.w / 2) / env - avoidFraction);
+        const value9 = this.field.cost(point) + 26 * this.over(point, job.star) + 8 * this.over(point, job.other) + this.taken(point, "banner", job.kind !== "seven") + (this.rimAt(point, item27, 0, 0) ? 24 : 0) + item29 * .55 + (item26 > 1 ? .6 : 0) + (value8 < .3 && !job.centre ? 2.2 : 0);
+        if (value9 < bestCost) {
+          bestCost = value9;
+          result2 = item27;
+          result3 = item30;
+          result4 = item28 || (avoidFraction < .5 ? 1 : -1);
         }
       }
     }
-    point.x = result2;
-    point.y = result3;
+    box.x = result2;
+    box.y = result3;
     return result4;
   }
-  placeNear(value4) {
+  placeNear(active) {
     const {
       u: env
     } = this.env;
@@ -1167,132 +1169,132 @@ class CalloutDirector {
     const {
       job,
       box
-    } = value4;
-    const value5 = job.who ?? 0;
-    const value6 = field.ppm[value5];
-    const point = job.low ? field.feet[value5] : field.head[value5];
-    const point2 = this.body(value5);
-    const value7 = job.other !== undefined && job.other >= 0 && field.head[job.other].x > point.x ? -1 : 1;
-    const apply3 = value10 => [value10 > 0 ? point2.x + point2.w - point.x + 14 * env : point2.x - point.x - box.w - 14 * env, point2.y + point2.h - point.y - box.h];
-    const value8 = job.low ? [apply3(value7), apply3(-value7), [-box.w / 2, point2.y + point2.h - point.y + 10 * env], [-box.w / 2, point2.y - point.y - box.h - 30 * env]] : [[value6 * .42, -box.h * .2], [-value6 * .42 - box.w, -box.h * .2], [-box.w / 2, -box.h - value6 * .5], [value6 * .5, value6 * .7], [-value6 * .5 - box.w, value6 * .7]];
-    let ratio = 1 / 0;
-    for (const [item28, [item29, item30]] of value8.entries()) {
-      const point3 = this.clamp({
-        x: point.x + item29,
-        y: point.y + item30,
+    } = active;
+    const athleteIndex = job.who ?? 0;
+    const value4 = field.ppm[athleteIndex];
+    const anchor = job.low ? field.feet[athleteIndex] : field.head[athleteIndex];
+    const point = this.body(athleteIndex);
+    const value5 = job.other !== undefined && job.other >= 0 && field.head[job.other].x > anchor.x ? -1 : 1;
+    const apply3 = value7 => [value7 > 0 ? point.x + point.w - anchor.x + 14 * env : point.x - anchor.x - box.w - 14 * env, point.y + point.h - anchor.y - box.h];
+    const offsets = job.low ? [apply3(value5), apply3(-value5), [-box.w / 2, point.y + point.h - anchor.y + 10 * env], [-box.w / 2, point.y - anchor.y - box.h - 30 * env]] : [[value4 * .42, -box.h * .2], [-value4 * .42 - box.w, -box.h * .2], [-box.w / 2, -box.h - value4 * .5], [value4 * .5, value4 * .7], [-value4 * .5 - box.w, value4 * .7]];
+    let bestCost = 1 / 0;
+    for (const [item26, [item27, item28]] of offsets.entries()) {
+      const point2 = this.clamp({
+        x: anchor.x + item27,
+        y: anchor.y + item28,
         w: box.w,
         h: box.h
       });
-      const value9 = field.cost(point3) + this.taken(point3, "near") + (job.low ? 20 * this.over(point3, value5) + 6 * this.over(point3, job.other) : 0) + item28 * .5 + Math.hypot(point3.x - point.x - item29, point3.y - point.y - item30) / (60 * env);
-      if (value9 < ratio) {
-        ratio = value9;
-        value4.dx = point3.x - point.x;
-        value4.dy = point3.y - point.y;
-        box.x = point3.x;
-        box.y = point3.y;
+      const value6 = field.cost(point2) + this.taken(point2, "near") + (job.low ? 20 * this.over(point2, athleteIndex) + 6 * this.over(point2, job.other) : 0) + item26 * .5 + Math.hypot(point2.x - anchor.x - item27, point2.y - anchor.y - item28) / (60 * env);
+      if (value6 < bestCost) {
+        bestCost = value6;
+        active.dx = point2.x - anchor.x;
+        active.dy = point2.y - anchor.y;
+        box.x = point2.x;
+        box.y = point2.y;
       }
     }
   }
-  taken(x, y, z = true) {
-    let result2 = z && this.chain.active && overlapArea(x, this.chain.box) > 0 ? 6 : 0;
+  taken(box, laneId, includeChain = true) {
+    let penalty = includeChain && this.chain.active && overlapArea(box, this.chain.box) > 0 ? 6 : 0;
     for (const calloutLane of calloutLanes) {
       const now = this.lanes[calloutLane].now;
-      if (calloutLane !== y && now && !now.faded && overlapArea(x, now.box) > 0) {
-        result2 += 9;
+      if (calloutLane !== laneId && now && !now.faded && overlapArea(box, now.box) > 0) {
+        penalty += 9;
       }
     }
-    return result2;
+    return penalty;
   }
-  body(value4) {
+  body(athleteIndex) {
     const {
       field,
-      frame
+      frame: box
     } = this;
-    const point = field.head[value4];
-    const point2 = field.feet[value4];
-    const minValue = Math.min(field.ppm[value4], this.env.h * .4);
-    frame.x = Math.min(point.x, point2.x) - minValue * .36;
-    frame.y = Math.min(point.y - minValue * .3, point2.y - minValue * .55);
-    frame.w = Math.abs(point.x - point2.x) + minValue * .72;
-    frame.h = Math.max(point.y, point2.y) + minValue * .12 - frame.y;
-    return frame;
+    const head = field.head[athleteIndex];
+    const feet = field.feet[athleteIndex];
+    const bodyScale = Math.min(field.ppm[athleteIndex], this.env.h * .4);
+    box.x = Math.min(head.x, feet.x) - bodyScale * .36;
+    box.y = Math.min(head.y - bodyScale * .3, feet.y - bodyScale * .55);
+    box.w = Math.abs(head.x - feet.x) + bodyScale * .72;
+    box.h = Math.max(head.y, feet.y) + bodyScale * .12 - box.y;
+    return box;
   }
-  over(first, second = -1) {
-    if (second < 0 || !this.field.front[second]) {
+  over(box, athleteIndex = -1) {
+    if (athleteIndex < 0 || !this.field.front[athleteIndex]) {
       return 0;
     }
-    const value4 = this.body(second);
-    return overlapArea(first, value4) / Math.max(1, value4.w * value4.h);
+    const body = this.body(athleteIndex);
+    return overlapArea(box, body) / Math.max(1, body.w * body.h);
   }
-  placeBoard(point) {
-    point.x = (this.env.w - point.w) / 2;
-    point.y = (104 + this.boardDrop) * this.env.u;
-    point.x = this.pass(point, 1 / 0, 110 * this.env.u);
+  placeBoard(box) {
+    box.x = (this.env.w - box.w) / 2;
+    box.y = (104 + this.boardDrop) * this.env.u;
+    box.x = this.pass(box, 1 / 0, 110 * this.env.u);
   }
-  pass(point, y, z = 0) {
+  pass(box, maxShift, verticalPadding = 0) {
     const {
-      u: env,
+      u: scale,
       left,
       right
     } = this.env;
-    let result2 = point.x;
-    let result3 = y;
-    if (!this.rimAt(point, point.x, 38 * env, z)) {
-      return result2;
+    let bestX = box.x;
+    let bestShift = maxShift;
+    if (!this.rimAt(box, box.x, 38 * scale, verticalPadding)) {
+      return bestX;
     }
-    for (let index16 = 48 * env; result3 === y && index16 > 0; index16 -= 34 * env) {
+    for (let index16 = 48 * scale; bestShift === maxShift && index16 > 0; index16 -= 34 * scale) {
       for (const rim of this.field.rims) {
         for (let index17 = 0; index17 < 2; index17++) {
-          const value4 = index17 ? rim.x + rim.w + index16 : rim.x - index16 - point.w;
-          const value5 = Math.abs(value4 - point.x);
-          if (rim.w > 0 && value5 < result3 && value4 > left + 16 * env && value4 + point.w < right - 16 * env && !this.rimAt(point, value4, index16 * .8, z)) {
-            result3 = value5;
-            result2 = value4;
+          const value4 = index17 ? rim.x + rim.w + index16 : rim.x - index16 - box.w;
+          const value5 = Math.abs(value4 - box.x);
+          if (rim.w > 0 && value5 < bestShift && value4 > left + 16 * scale && value4 + box.w < right - 16 * scale && !this.rimAt(box, value4, index16 * .8, verticalPadding)) {
+            bestShift = value5;
+            bestX = value4;
           }
         }
       }
     }
-    return result2;
+    return bestX;
   }
-  rimAt(point, y, z, w) {
+  rimAt(box, x, horizontalPadding, verticalPadding) {
     for (const rim of this.field.rims) {
-      if (rim.w > 0 && point.y < rim.y + rim.h + w && point.y + point.h > rim.y - w && y < rim.x + rim.w + z && y + point.w > rim.x - z) {
+      if (rim.w > 0 && box.y < rim.y + rim.h + verticalPadding && box.y + box.h > rim.y - verticalPadding && x < rim.x + rim.w + horizontalPadding && x + box.w > rim.x - horizontalPadding) {
         return true;
       }
     }
     return false;
   }
-  queues(first, stood) {
+  queues(job, elapsedSeconds) {
     const {
       strip,
-      spoken
+      spoken: speechBox
     } = this;
     const {
       banner
     } = this.lanes;
     const {
-      u: env
+      u: scale
     } = this.env;
-    strip.w = first.card.w * env;
-    strip.h = first.card.h * env;
+    strip.w = job.card.w * scale;
+    strip.h = job.card.h * scale;
     this.placeBoard(strip);
-    this.stood += stood;
-    this.free = spoken || banner.now || banner.next || this.field.covers(strip) ? -.12 : this.free + stood;
-    return this.free < 0 && this.stood < first.wait;
+    this.stood += elapsedSeconds;
+    this.free = speechBox || banner.now || banner.next || this.field.covers(strip) ? -.12 : this.free + elapsedSeconds;
+    return this.free < 0 && this.stood < job.wait;
   }
-  clamp(point) {
+  clamp(box) {
     const {
-      u: env,
-      h: env2,
+      u: scale,
+      h: height,
       left,
       right
     } = this.env;
-    point.x = Math.min(Math.max(point.x, left), right - point.w);
-    point.y = Math.min(Math.max(point.y, 108 * env), env2 - point.h - 24 * env);
-    return point;
+    box.x = Math.min(Math.max(box.x, left), right - box.w);
+    box.y = Math.min(Math.max(box.y, 108 * scale), height - box.h - 24 * scale);
+    return box;
   }
-  screenX(x, y, z, w) {
-    x.project(this.w.set(y, z, w), this.p);
+  screenX(frame, worldX, worldY, worldZ) {
+    frame.project(this.w.set(worldX, worldY, worldZ), this.p);
     return this.p.x / this.env.w;
   }
   update(dt, scene) {
@@ -1307,41 +1309,41 @@ class CalloutDirector {
       }
     }
     const {
-      heard: inbox,
-      held
+      heard: previousInbox,
+      held: delayedJobs
     } = this;
-    for (let index16 = held.length; index16-- > 0;) {
-      const value4 = held[index16];
-      if (!((value4.left -= dt) > 0 && !value4.when?.(scene))) {
-        held.splice(index16, 1);
-        this.inbox.push(value4);
+    for (let index16 = delayedJobs.length; index16-- > 0;) {
+      const delayedJob = delayedJobs[index16];
+      if (!((delayedJob.left -= dt) > 0 && !delayedJob.when?.(scene))) {
+        delayedJobs.splice(index16, 1);
+        this.inbox.push(delayedJob);
       }
     }
-    if (inbox.length) {
-      const index17 = inbox.findIndex(item29 => item29.job.kind === "lightson");
-      if (index17 >= 0 && [...inbox, ...held, ...this.inbox].some(item29 => contactActions.has(item29.job.kind))) {
+    if (previousInbox.length) {
+      const index17 = previousInbox.findIndex(item27 => item27.job.kind === "lightson");
+      if (index17 >= 0 && [...previousInbox, ...delayedJobs, ...this.inbox].some(item27 => contactActions.has(item27.job.kind))) {
         const {
           id,
           job
-        } = inbox.splice(index17, 1)[0];
+        } = previousInbox.splice(index17, 1)[0];
         this.later(id, job, retryWindow);
       }
-      inbox.sort((left, right) => right.job.prio - left.job.prio);
+      previousInbox.sort((left, right) => right.job.prio - left.job.prio);
       for (const {
         id: id2,
         job: job2
-      } of inbox) {
+      } of previousInbox) {
         this.admit(id2, job2);
       }
-      inbox.length = 0;
+      previousInbox.length = 0;
     }
     this.heard = this.inbox;
-    this.inbox = inbox;
+    this.inbox = previousInbox;
     for (const calloutLane2 of calloutLanes) {
       const iterator = this.lanes[calloutLane2];
       iterator.rest = Math.max(0, iterator.rest - dt);
-      for (const item28 of iterator.queue) {
-        item28.age += dt;
+      for (const item26 of iterator.queue) {
+        item26.age += dt;
       }
       const now = iterator.now;
       if (now) {
@@ -1364,55 +1366,55 @@ class CalloutDirector {
         }
       }
     }
-    const now2 = this.lanes.near.now;
+    const nearCallout = this.lanes.near.now;
     const {
-      now: now3,
-      next: next2
+      now: currentBanner,
+      next: nextBanner
     } = this.lanes.banner;
-    this.chain.update(dt, scene, this.hush > 0 || (now3 ?? next2 ? (now3?.job ?? next2).kind === "seven" : false), now2 && !now2.faded ? now2.box : null, this.spoken);
+    this.chain.update(dt, scene, this.hush > 0 || (currentBanner ?? nextBanner ? (currentBanner?.job ?? nextBanner).kind === "seven" : false), nearCallout && !nearCallout.faded ? nearCallout.box : null, this.spoken);
   }
-  track(x, items, z) {
+  track(laneId, active, elapsedSeconds) {
     const {
       box,
       job
-    } = items;
-    const value4 = this.pos.get(job.card);
-    if ((x === "near" || x === "aim") && !job.low) {
+    } = active;
+    const cardControls = this.pos.get(job.card);
+    if ((laneId === "near" || laneId === "aim") && !job.low) {
       const point = this.field.head[job.who ?? 0];
-      box.x = point.x + items.dx;
-      box.y = point.y + items.dy;
+      box.x = point.x + active.dx;
+      box.y = point.y + active.dy;
       this.clamp(box);
     } else {
       if (job.low) {
         const point2 = this.field.feet[job.who ?? 0];
-        const value5 = 1 - Math.exp(-12 * z);
+        const value4 = 1 - Math.exp(-12 * elapsedSeconds);
         const {
           u: env,
           h: env2
         } = this.env;
         const point3 = this.lanes.banner.now?.box;
-        const value6 = 12 * env;
-        box.x += (point2.x + items.dx - box.x) * value5;
-        items.y += (point2.y + items.dy - items.y) * value5;
+        const value5 = 12 * env;
+        box.x += (point2.x + active.dx - box.x) * value4;
+        active.y += (point2.y + active.dy - active.y) * value4;
         let result2 = 0;
-        if (point3 && box.x < point3.x + point3.w && box.x + box.w > point3.x && items.y < point3.y + point3.h + value6 && items.y + box.h > point3.y - value6) {
-          const value7 = point3.y + point3.h + value6;
-          result2 = (box.y + box.h / 2 > point3.y + point3.h / 2 && value7 + box.h * .8 < env2 - 24 * env ? value7 : point3.y - value6 - box.h) - items.y;
+        if (point3 && box.x < point3.x + point3.w && box.x + box.w > point3.x && active.y < point3.y + point3.h + value5 && active.y + box.h > point3.y - value5) {
+          const value6 = point3.y + point3.h + value5;
+          result2 = (box.y + box.h / 2 > point3.y + point3.h / 2 && value6 + box.h * .8 < env2 - 24 * env ? value6 : point3.y - value5 - box.h) - active.y;
         }
-        items.push += (result2 - items.push) * value5;
-        box.y = items.y + items.push;
+        active.push += (result2 - active.push) * value4;
+        box.y = active.y + active.push;
         this.clamp(box);
       }
-      if (x === "board") {
+      if (laneId === "board") {
         box.y = (104 + this.boardDrop) * this.env.u;
       }
-      if (!this.env.calm && items.t < items.dur - .25) {
-        box.x += (this.pass(box, 260 * this.env.u) - box.x) * (1 - Math.exp(-26 * z));
+      if (!this.env.calm && active.t < active.dur - .25) {
+        box.x += (this.pass(box, 260 * this.env.u) - box.x) * (1 - Math.exp(-26 * elapsedSeconds));
       }
     }
-    value4.pos.set(box.x, box.y);
-    items.faded = job.kind !== "win" && this.field.covers(box);
-    value4.fade.set(items.faded ? "0.14" : "1");
+    cardControls.pos.set(box.x, box.y);
+    active.faded = job.kind !== "win" && this.field.covers(box);
+    cardControls.fade.set(active.faded ? "0.14" : "1");
   }
 }
 

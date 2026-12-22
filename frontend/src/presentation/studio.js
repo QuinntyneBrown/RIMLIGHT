@@ -53,6 +53,7 @@ const studioLook = {
 };
 const ringHeight = 1.62;
 const ringRadius = 1.62;
+// Light the preview floor with team lamps and a ring that blends toward the selected color, replacing the stepped flicker with a gradual rise when reduced flashing is enabled.
 class PortraitStudio {
   scene = new Scene();
   lights;
@@ -68,49 +69,49 @@ class PortraitStudio {
   power = 1;
   flick = 1;
   constructor(shadows) {
-    const group = this.scene;
-    this.lights = new CourtLighting(group, Math.min(shadows, 2048));
-    const camera = this.lights.key.shadow.camera;
-    camera.left = -6;
-    camera.right = 6;
-    camera.top = 5;
-    camera.bottom = -3;
+    const scene = this.scene;
+    this.lights = new CourtLighting(scene, Math.min(shadows, 2048));
+    const shadowCamera = this.lights.key.shadow.camera;
+    shadowCamera.left = -6;
+    shadowCamera.right = 6;
+    shadowCamera.top = 5;
+    shadowCamera.bottom = -3;
     this.lights.setLook(studioLook);
-    const mesh = new Mesh(new CircleGeometry(22, 96), createStageMaterial({
+    const floor = new Mesh(new CircleGeometry(22, 96), createStageMaterial({
       color: "#2b2937",
       roughness: .62,
       paint: .55,
       paintScale: 1.1
     }));
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-    const stageMaterial = createStageMaterial({
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const lineMaterial = createStageMaterial({
       color: "#b9b2a6",
       roughness: .9,
       paint: .9,
       paintScale: .35
     });
-    stageMaterial.polygonOffset = true;
-    stageMaterial.polygonOffsetFactor = -2;
-    const apply3 = (x, y = 0, z = 0) => {
-      const mesh7 = new Mesh(x, stageMaterial);
-      mesh7.rotation.x = -Math.PI / 2;
-      mesh7.position.set(y, .004, z);
-      mesh7.receiveShadow = true;
-      group.add(mesh7);
+    lineMaterial.polygonOffset = true;
+    lineMaterial.polygonOffsetFactor = -2;
+    const addFloorMarking = (x, y = 0, z = 0) => {
+      const mesh3 = new Mesh(x, lineMaterial);
+      mesh3.rotation.x = -Math.PI / 2;
+      mesh3.position.set(y, .004, z);
+      mesh3.receiveShadow = true;
+      scene.add(mesh3);
     };
-    apply3(new RingGeometry(1.7, 1.76, 128));
-    apply3(new RingGeometry(6.2, 6.27, 160, 1, Math.PI * .05, Math.PI * .9), 0, 3.4);
-    apply3(new PlaneGeometry(24, .06), 0, -1.9);
+    addFloorMarking(new RingGeometry(1.7, 1.76, 128));
+    addFloorMarking(new RingGeometry(6.2, 6.27, 160, 1, Math.PI * .05, Math.PI * .9), 0, 3.4);
+    addFloorMarking(new PlaneGeometry(24, .06), 0, -1.9);
     this.ringMat = createNeonMaterial({
       color: "#ffffff",
       intensity: 4.2,
       fog: false
     });
-    const mesh2 = new Mesh(new TorusGeometry(ringRadius, .021, 12, 160), this.ringMat);
-    mesh2.position.set(0, ringHeight, -1.55);
-    group.add(mesh2);
+    const ringMesh = new Mesh(new TorusGeometry(ringRadius, .021, 12, 160), this.ringMat);
+    ringMesh.position.set(0, ringHeight, -1.55);
+    scene.add(ringMesh);
     this.haloMat = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -136,31 +137,31 @@ class PortraitStudio {
           gl_FragColor = vec4( uColor * g * uPower * smoothstep( 3.6, 2.2, length( vP ) ), 1.0 );
         }`
     });
-    const mesh3 = new Mesh(new PlaneGeometry(7.4, 7.4), this.haloMat);
-    mesh3.position.set(0, ringHeight, -1.58);
-    group.add(mesh3);
+    const haloMesh = new Mesh(new PlaneGeometry(7.4, 7.4), this.haloMat);
+    haloMesh.position.set(0, ringHeight, -1.58);
+    scene.add(haloMesh);
     this.ringLight.position.set(0, .45, -1.75);
-    group.add(this.ringLight);
-    for (const item28 of [-1, 1]) {
-      const color = item28 < 0 ? teamLights.hot : teamLights.cold;
+    scene.add(this.ringLight);
+    for (const item26 of [-1, 1]) {
+      const color = item26 < 0 ? teamLights.hot : teamLights.cold;
       const tube = createNeonMaterial({
         color,
         intensity: 3.4,
         fog: false
       });
-      const mesh4 = new Mesh(new CapsuleGeometry(.035, 4.6, 6, 12), tube);
-      mesh4.position.set(item28 * 5, 2.5, -2.7);
-      group.add(mesh4);
-      const mesh5 = new Mesh(new BoxGeometry(.16, 5.4, .1), createStageMaterial({
+      const mesh = new Mesh(new CapsuleGeometry(.035, 4.6, 6, 12), tube);
+      mesh.position.set(item26 * 5, 2.5, -2.7);
+      scene.add(mesh);
+      const mesh2 = new Mesh(new BoxGeometry(.16, 5.4, .1), createStageMaterial({
         color: "#16151d",
         roughness: .5,
         metalness: .6
       }));
-      mesh5.position.set(item28 * 5, 2.6, -2.82);
-      group.add(mesh5);
+      mesh2.position.set(item26 * 5, 2.6, -2.82);
+      scene.add(mesh2);
       const light = new PointLight(color, studioIntensity, 15, 1.7);
-      light.position.set(item28 * 4.7, 2.7, -2);
-      group.add(light);
+      light.position.set(item26 * 4.7, 2.7, -2);
+      scene.add(light);
       this.lamps.push({
         tube,
         light
@@ -206,25 +207,25 @@ class PortraitStudio {
           gl_FragColor = vec4( base, 1.0 );
         }`
     });
-    const mesh6 = new Mesh(new CylinderGeometry(14, 14, 16, 96, 1, true), this.wall);
-    mesh6.position.y = 6;
-    mesh6.renderOrder = -10;
-    group.add(mesh6);
-    const value4 = 220;
-    const float32Array = new Float32Array(value4 * 3);
-    const float32Array2 = new Float32Array(value4);
-    let result2 = 7;
-    const apply4 = () => (result2 = result2 * 16807 % 2147483647) / 2147483647;
-    for (let index16 = 0; index16 < value4; index16++) {
-      float32Array[index16 * 3] = (apply4() - .5) * 11;
-      float32Array[index16 * 3 + 1] = apply4() * 4;
-      float32Array[index16 * 3 + 2] = -2.2 + apply4() * 5;
-      float32Array2[index16] = apply4();
+    const wallMesh = new Mesh(new CylinderGeometry(14, 14, 16, 96, 1, true), this.wall);
+    wallMesh.position.y = 6;
+    wallMesh.renderOrder = -10;
+    scene.add(wallMesh);
+    const moteCount = 220;
+    const motePositions = new Float32Array(moteCount * 3);
+    const moteSeeds = new Float32Array(moteCount);
+    let seed = 7;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let index16 = 0; index16 < moteCount; index16++) {
+      motePositions[index16 * 3] = (random() - .5) * 11;
+      motePositions[index16 * 3 + 1] = random() * 4;
+      motePositions[index16 * 3 + 2] = -2.2 + random() * 5;
+      moteSeeds[index16] = random();
     }
-    const bufferGeometry = new BufferGeometry();
-    bufferGeometry.setAttribute("position", new BufferAttribute(float32Array, 3));
-    bufferGeometry.setAttribute("aSeed", new BufferAttribute(float32Array2, 1));
-    this.motes = new Points(bufferGeometry, new ShaderMaterial({
+    const moteGeometry = new BufferGeometry();
+    moteGeometry.setAttribute("position", new BufferAttribute(motePositions, 3));
+    moteGeometry.setAttribute("aSeed", new BufferAttribute(moteSeeds, 1));
+    this.motes = new Points(moteGeometry, new ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
@@ -252,43 +253,43 @@ class PortraitStudio {
       fragmentShader: "varying vec3 vC; void main() { float d = length( gl_PointCoord - 0.5 ); gl_FragColor = vec4( vC * smoothstep( 0.5, 0.0, d ) * 0.7, 1.0 ); }"
     }));
     this.motes.frustumCulled = false;
-    group.add(this.motes);
+    scene.add(this.motes);
   }
-  setLights(first, second) {
-    this.lamps.forEach((item29, index16) => {
-      item29.tube.color.set(index16 ? second : first);
-      item29.light.color.set(index16 ? second : first);
+  setLights(hotColor, coldColor) {
+    this.lamps.forEach((item27, index16) => {
+      item27.tube.color.set(index16 ? coldColor : hotColor);
+      item27.light.color.set(index16 ? coldColor : hotColor);
     });
-    for (const item28 of [this.wall, this.motes.material]) {
-      item28.uniforms.uHot.value.set(first);
-      item28.uniforms.uCold.value.set(second);
+    for (const item26 of [this.wall, this.motes.material]) {
+      item26.uniforms.uHot.value.set(hotColor);
+      item26.uniforms.uCold.value.set(coldColor);
     }
   }
-  setRing(first, second) {
-    this.ringGoal.set(first);
-    if (second) {
+  setRing(color, restartFlicker) {
+    this.ringGoal.set(color);
+    if (restartFlicker) {
       this.flick = 0;
     }
   }
-  update(first, second) {
-    this.ring.lerp(this.ringGoal, 1 - Math.exp(-14 * first));
+  update(deltaSeconds, reduceFlashing) {
+    this.ring.lerp(this.ringGoal, 1 - Math.exp(-14 * deltaSeconds));
     this.ringColor.copy(this.ring).multiplyScalar(1.8);
-    this.flick = Math.min(1, this.flick + first * 3.4);
-    const flick = this.flick;
-    const value4 = second ? .6 + .4 * flick : flick < .12 ? .9 : flick < .24 ? .15 : flick < .4 ? .75 : flick < .5 ? .3 : 1;
-    this.power = damp(this.power, value4, 34, first);
-    const value5 = 1 + Math.sin(sharedSceneUniforms.uTime.value * 23) * .008 + Math.sin(sharedSceneUniforms.uTime.value * 1.7) * .02;
-    const value6 = this.power * value5;
+    this.flick = Math.min(1, this.flick + deltaSeconds * 3.4);
+    const flickerProgress = this.flick;
+    const targetPower = reduceFlashing ? .6 + .4 * flickerProgress : flickerProgress < .12 ? .9 : flickerProgress < .24 ? .15 : flickerProgress < .4 ? .75 : flickerProgress < .5 ? .3 : 1;
+    this.power = damp(this.power, targetPower, 34, deltaSeconds);
+    const pulse = 1 + Math.sin(sharedSceneUniforms.uTime.value * 23) * .008 + Math.sin(sharedSceneUniforms.uTime.value * 1.7) * .02;
+    const ringIntensity = this.power * pulse;
     this.ringMat.color.copy(this.ring).lerp(whiteLight, .35);
-    setStageGlow(this.ringMat, 4.2 * value6);
-    this.haloMat.uniforms.uPower.value = value6;
-    this.wall.uniforms.uPower.value = value6;
+    setStageGlow(this.ringMat, 4.2 * ringIntensity);
+    this.haloMat.uniforms.uPower.value = ringIntensity;
+    this.wall.uniforms.uPower.value = ringIntensity;
     this.ringLight.color.copy(this.ring);
-    this.ringLight.intensity = 12 * value6;
-    this.lamps.forEach((item28, index16) => {
-      const value7 = 1 + Math.sin(sharedSceneUniforms.uTime.value * (1.1 + index16 * .4) + index16 * 2) * .03;
-      item28.light.intensity = studioIntensity * value7;
-      setStageGlow(item28.tube, 3.4 * value7);
+    this.ringLight.intensity = 12 * ringIntensity;
+    this.lamps.forEach((item26, index16) => {
+      const value4 = 1 + Math.sin(sharedSceneUniforms.uTime.value * (1.1 + index16 * .4) + index16 * 2) * .03;
+      item26.light.intensity = studioIntensity * value4;
+      setStageGlow(item26.tube, 3.4 * value4);
     });
   }
 }

@@ -11,27 +11,28 @@ const MatchOverlayProvider = props => jsx(GameUiContext.Provider, {
   },
   children: props.children
 });
+// Push one navigation layer per mount, dispatch to the latest handlers and center the highlight vertically on the focused element until the layer is popped.
 function OverlayScope(props) {
-  const ref = useRef(null);
-  const ref2 = useRef(props);
-  ref2.current = props;
+  const layerRef = useRef(null);
+  const latestPropsRef = useRef(props);
+  latestPropsRef.current = props;
   useLayoutEffect(() => {
-    const value = menuFocus.push(ref.current, {
+    const value = menuFocus.push(layerRef.current, {
       initial: props.initial,
-      onBack: () => ref2.current.onBack?.(),
-      onAction: value2 => ref2.current.onAction?.(value2) ?? false,
+      onBack: () => latestPropsRef.current.onBack?.(),
+      onAction: value2 => latestPropsRef.current.onAction?.(value2) ?? false,
       onFocus: (first, second) => {
         const boundingClientRect = second.getBoundingClientRect();
-        ref.current?.style.setProperty("--spot", `${Math.round(boundingClientRect.top + boundingClientRect.height / 2)}px`);
-        ref2.current.onFocus?.(first, second);
+        layerRef.current?.style.setProperty("--spot", `${Math.round(boundingClientRect.top + boundingClientRect.height / 2)}px`);
+        latestPropsRef.current.onFocus?.(first, second);
       },
-      raw: value2 => ref2.current.raw?.(value2) ?? false
+      raw: value2 => latestPropsRef.current.raw?.(value2) ?? false
     });
-    ref2.current.handle?.(value);
+    latestPropsRef.current.handle?.(value);
     return () => value.pop();
   }, []);
   return jsx("div", {
-    ref,
+    ref: layerRef,
     class: `hs-layer ${props.class}`,
     style: props.style,
     children: props.children

@@ -20,6 +20,7 @@ const learningChecks = {
   tube: value => value.v.view.phase === matchPhases.Live && !specialActive(value.v.view) && value.v.view.volt[value.team] < .99,
   done: value => value.v.view.phase === matchPhases.Scored
 };
+// Prioritize hints by list order and offer the shooting cue after 0.8 s of live ball control less than 8.4 m from the rim and over 1.6 m from defenders, retiring it after three releases graded 0 or 1.
 const hintCatalog = [{
   id: "tip",
   about: "tip",
@@ -266,10 +267,11 @@ let HintCard = class {
     }
   }
 };
+// Allow a hint until its action threshold or three counted showings and dismiss a matching active hint as soon as the action threshold is reached.
 class HintProgress {
-  constructor(slab, has) {
-    this.slab = slab;
-    this.has = has;
+  constructor(panel, history) {
+    this.slab = panel;
+    this.has = history;
   }
   slot = -1;
   wait = 1;
@@ -281,31 +283,32 @@ class HintProgress {
     this.slab.show(null, "");
     this.held = 0;
   }
-  learn(record) {
+  learn(rule) {
     const {
-      known
+      known: knownCounts
     } = this.has;
-    if ((known[record.id] ?? 0) >= record.need) {
+    if ((knownCounts[rule.id] ?? 0) >= rule.need) {
       return false;
     }
-    known[record.id] = (known[record.id] ?? 0) + 1;
-    if (this.slab.hint === record && known[record.id] >= record.need) {
+    knownCounts[rule.id] = (knownCounts[rule.id] ?? 0) + 1;
+    if (this.slab.hint === rule && knownCounts[rule.id] >= rule.need) {
       this.slab.show(null, "");
     }
     return true;
   }
-  open(record) {
-    return (this.has.known[record.id] ?? 0) < record.need && (this.has.shown[record.id] ?? 0) < hintRepeatLimit;
+  open(rule) {
+    return (this.has.known[rule.id] ?? 0) < rule.need && (this.has.shown[rule.id] ?? 0) < hintRepeatLimit;
   }
 }
+// Teach one to three local players outside tutorials when hints are enabled, count a display once it exceeds two seconds and save changed host history to rimlight.hud.learned on clear while retaining guest history in memory per device.
 class TeachingPrompts {
-  constructor(first, env) {
-    this.env = env;
-    const value4 = htmlElement("hn-box", first);
+  constructor(parent, hud) {
+    this.env = hud;
+    const hintContainer = htmlElement("hn-box", parent);
     this.pupils = Array.from({
       length: hintCapacity
-    }, () => new HintProgress(new HintCard(value4), this.host));
-    this.mute = new ClassFlag(value4, "is-mute");
+    }, () => new HintProgress(new HintCard(hintContainer), this.host));
+    this.mute = new ClassFlag(hintContainer, "is-mute");
   }
   pupils;
   mute;
@@ -326,59 +329,59 @@ class TeachingPrompts {
     this.save();
   }
   get idle() {
-    return this.pupils.every(item28 => !item28.slab.hint);
+    return this.pupils.every(item26 => !item26.slab.hint);
   }
-  seat(context) {
+  seat(frame) {
     const {
       app
     } = this.env;
     if (!app.profile.settings.hints || app.match?.mode === "tutorial") {
       return 0;
     }
-    const values2 = localSeatIds(context);
-    const value4 = values2.length > hintCapacity ? 0 : values2.length;
+    const localSlots = localSeatIds(frame);
+    const pupilCount = localSlots.length > hintCapacity ? 0 : localSlots.length;
     for (let index16 = 0; index16 < hintCapacity; index16++) {
       const lookup2 = this.pupils[index16];
-      const value5 = index16 < value4 ? values2[index16] : -1;
-      if (value5 !== lookup2.slot) {
+      const value4 = index16 < pupilCount ? localSlots[index16] : -1;
+      if (value4 !== lookup2.slot) {
         lookup2.clear();
-        lookup2.slot = value5;
-        if (!(value5 < 0)) {
-          lookup2.has = index16 ? this.guest(playerDevice(app, context, value5).id) : this.host;
-          lookup2.slab.belongs(value4 > 1 ? `P${value5 + 1}` : "", value4 > 1 ? seatColor(this.env, context.cfg, value5) : "");
+        lookup2.slot = value4;
+        if (!(value4 < 0)) {
+          lookup2.has = index16 ? this.guest(playerDevice(app, frame, value4).id) : this.host;
+          lookup2.slab.belongs(pupilCount > 1 ? `P${value4 + 1}` : "", pupilCount > 1 ? seatColor(this.env, frame.cfg, value4) : "");
         }
       }
     }
-    return value4;
+    return pupilCount;
   }
-  guest(value4) {
-    let result2 = this.guests.get(value4);
-    if (!result2) {
-      this.guests.set(value4, result2 = {
+  guest(deviceId) {
+    let history = this.guests.get(deviceId);
+    if (!history) {
+      this.guests.set(deviceId, history = {
         known: {},
         shown: {}
       });
     }
-    return result2;
+    return history;
   }
-  onEvent(event, second) {
-    const value4 = this.seat(second);
-    for (let index16 = 0; index16 < value4; index16++) {
+  onEvent(event, frame) {
+    const pupilCount = this.seat(frame);
+    for (let index16 = 0; index16 < pupilCount; index16++) {
       const pupil = this.pupils[index16];
-      if (event.type === "switch" && event.k !== pupil.slot || second.view.slots[pupil.slot].live === 0) {
+      if (event.type === "switch" && event.k !== pupil.slot || frame.view.slots[pupil.slot].live === 0) {
         continue;
       }
-      const value5 = event.type === "switch" ? event.a : second.view.slots[pupil.slot].athlete;
-      for (const item28 of hintCatalog) {
-        if (item28.did?.(event, value5)) {
-          this.dirty = pupil.learn(item28) || this.dirty;
+      const value4 = event.type === "switch" ? event.a : frame.view.slots[pupil.slot].athlete;
+      for (const item26 of hintCatalog) {
+        if (item26.did?.(event, value4)) {
+          this.dirty = pupil.learn(item26) || this.dirty;
         }
       }
     }
   }
   update(dt, scene, loud) {
-    const value4 = this.seat(scene);
-    if (!value4) {
+    const pupilCount = this.seat(scene);
+    if (!pupilCount) {
       if (!this.idle) {
         this.clear();
       }
@@ -386,113 +389,113 @@ class TeachingPrompts {
     }
     this.mute.set(loud);
     if (!loud) {
-      for (let index16 = 0; index16 < value4; index16++) {
+      for (let index16 = 0; index16 < pupilCount; index16++) {
         this.teach(this.pupils[index16], dt, scene);
       }
     }
   }
-  teach(x, y, z) {
-    const state = z.view;
-    const athlete = state.athletes[state.slots[x.slot].athlete];
-    const slab = x.slab;
-    if (state.slots[x.slot].live === 0) {
-      if (slab.hint) {
-        slab.show(null, "");
+  teach(pupil, deltaSeconds, frame) {
+    const state = frame.view;
+    const athlete = state.athletes[state.slots[pupil.slot].athlete];
+    const panel = pupil.slab;
+    if (state.slots[pupil.slot].live === 0) {
+      if (panel.hint) {
+        panel.show(null, "");
       }
-      x.wait = 1;
+      pupil.wait = 1;
       return;
     }
-    x.held = state.ball.owner === athlete.id && state.phase === matchPhases.Live ? x.held + y : 0;
+    pupil.held = state.ball.owner === athlete.id && state.phase === matchPhases.Live ? pupil.held + deltaSeconds : 0;
     if (athlete.stance) {
-      x.stance += y;
-      if (x.stance > .8) {
-        x.stance = 0;
-        this.did(x, x.held > 0 ? "shield" : "stance");
+      pupil.stance += deltaSeconds;
+      if (pupil.stance > .8) {
+        pupil.stance = 0;
+        this.did(pupil, pupil.held > 0 ? "shield" : "stance");
       }
     }
     if (athlete.sprinting) {
-      x.ran += y;
-      if (x.ran > 1) {
-        x.ran = 0;
-        this.did(x, "run");
+      pupil.ran += deltaSeconds;
+      if (pupil.ran > 1) {
+        pupil.ran = 0;
+        this.did(pupil, "run");
       }
     }
-    slab.t += y;
-    if (slab.hint && !slab.seen && slab.t > markLearnedSeconds) {
-      slab.seen = true;
-      x.has.shown[slab.hint.id] = (x.has.shown[slab.hint.id] ?? 0) + 1;
+    panel.t += deltaSeconds;
+    if (panel.hint && !panel.seen && panel.t > markLearnedSeconds) {
+      panel.seen = true;
+      pupil.has.shown[panel.hint.id] = (pupil.has.shown[panel.hint.id] ?? 0) + 1;
       this.dirty = true;
     }
-    x.rest = Math.max(0, x.rest - y);
-    x.wait -= y;
-    if (x.wait > 0) {
+    pupil.rest = Math.max(0, pupil.rest - deltaSeconds);
+    pupil.wait -= deltaSeconds;
+    if (pupil.wait > 0) {
       return;
     }
-    x.wait = .2;
-    const value4 = this.look(z, athlete, x);
-    if (slab.hint) {
-      slab.press(this.keys(slab.hint, z, x.slot));
-      const matches = slab.side !== value4.theirs;
-      const enabled2 = !learningChecks[slab.hint.about](value4);
-      if (slab.t > hintMaximumSeconds || enabled2 && matches || slab.t > hintMinimumSeconds && (enabled2 || !slab.hint.when(value4))) {
-        slab.show(null, "");
-        x.rest = 1.2;
+    pupil.wait = .2;
+    const context = this.look(frame, athlete, pupil);
+    if (panel.hint) {
+      panel.press(this.keys(panel.hint, frame, pupil.slot));
+      const matches = panel.side !== context.theirs;
+      const enabled2 = !learningChecks[panel.hint.about](context);
+      if (panel.t > hintMaximumSeconds || enabled2 && matches || panel.t > hintMinimumSeconds && (enabled2 || !panel.hint.when(context))) {
+        panel.show(null, "");
+        pupil.rest = 1.2;
       }
       return;
     }
-    if (x.rest > 0 || state.phase === matchPhases.Intro || state.phase === matchPhases.GameOver) {
+    if (pupil.rest > 0 || state.phase === matchPhases.Intro || state.phase === matchPhases.GameOver) {
       return;
     }
-    const value5 = hintCatalog.find(item28 => x.open(item28) && item28.when(value4));
-    if (value5) {
-      slab.show(value5, this.keys(value5, z, x.slot));
-      slab.side = value4.theirs;
+    const nextHint = hintCatalog.find(item26 => pupil.open(item26) && item26.when(context));
+    if (nextHint) {
+      panel.show(nextHint, this.keys(nextHint, frame, pupil.slot));
+      panel.side = context.theirs;
     }
   }
-  did(first, second) {
-    this.dirty = first.learn(hintCatalog.find(record => record.id === second)) || this.dirty;
+  did(pupil, hintId) {
+    this.dirty = pupil.learn(hintCatalog.find(record => record.id === hintId)) || this.dirty;
   }
-  keys(x, y, z) {
-    const value4 = playerDevice(this.env.app, y, z);
-    return x.keys.map(item28 => actionGlyph(this.env.app, item28, value4)).join("<i>+</i>");
+  keys(rule, frame, slotIndex) {
+    const device = playerDevice(this.env.app, frame, slotIndex);
+    return rule.keys.map(item26 => actionGlyph(this.env.app, item26, device)).join("<i>+</i>");
   }
-  look(context, me, z) {
-    const state = context.view;
-    const team = teamOf(me.id);
+  look(frame, athlete, pupil) {
+    const state = frame.view;
+    const team = teamOf(athlete.id);
     const ball = state.ball;
-    const matches = state.phase === matchPhases.Live;
-    let guard = 99;
-    let up = false;
+    const isLive = state.phase === matchPhases.Live;
+    let nearestDefenderDistance = 99;
+    let teammateAtRim = false;
     for (let index16 = 0; index16 < athleteCount; index16++) {
       const point = state.athletes[index16];
       if (teamOf(index16) !== team) {
-        guard = Math.min(guard, lengthXZ(point.x - me.x, point.z - me.z));
+        nearestDefenderDistance = Math.min(nearestDefenderDistance, lengthXZ(point.x - athlete.x, point.z - athlete.z));
       } else {
-        if (index16 !== me.id && lengthXZ(point.x - attackSign(team) * courtDimensions.hoopX, point.z) < 2.6) {
-          up = true;
+        if (index16 !== athlete.id && lengthXZ(point.x - attackSign(team) * courtDimensions.hoopX, point.z) < 2.6) {
+          teammateAtRim = true;
         }
       }
     }
-    const value4 = ball.mode === ballModes.Held ? ball.owner : -1;
-    const pause = (state.phase === matchPhases.Scored || state.phase === matchPhases.Inbound) && (state.phase === matchPhases.Scored && !context.cfg.rules.makeItTakeIt ? 1 - state.poss : state.poss) !== team;
-    const point2 = value4 >= 0 && teamOf(value4) !== team ? state.athletes[value4] : null;
+    const holderIndex = ball.mode === ballModes.Held ? ball.owner : -1;
+    const opponentRestart = (state.phase === matchPhases.Scored || state.phase === matchPhases.Inbound) && (state.phase === matchPhases.Scored && !frame.cfg.rules.makeItTakeIt ? 1 - state.poss : state.poss) !== team;
+    const opposingHolder = holderIndex >= 0 && teamOf(holderIndex) !== team ? state.athletes[holderIndex] : null;
     return {
-      me,
+      me: athlete,
       team,
-      v: context,
-      up,
-      guard,
-      held: z.held,
-      ball: matches && value4 === me.id,
-      mates: matches && value4 >= 0 && value4 !== me.id && teamOf(value4) === team,
-      loose: matches && ball.mode === ballModes.Loose,
-      shot: matches && ball.mode === ballModes.Shot,
-      rim: lengthXZ(me.x - attackSign(team) * courtDimensions.hoopX, me.z),
-      home: lengthXZ(me.x + attackSign(team) * courtDimensions.hoopX, me.z),
-      handler: matches && point2 ? lengthXZ(point2.x - me.x, point2.z - me.z) : 99,
-      theirs: matches ? point2 !== null : pause,
-      pause,
-      locked: (value5 => value5 === 1 ? context.cfg.slots[z.slot].lock : value5 >= teamSize)(context.cfg.slots.filter(item28 => item28.team === team).length)
+      v: frame,
+      up: teammateAtRim,
+      guard: nearestDefenderDistance,
+      held: pupil.held,
+      ball: isLive && holderIndex === athlete.id,
+      mates: isLive && holderIndex >= 0 && holderIndex !== athlete.id && teamOf(holderIndex) === team,
+      loose: isLive && ball.mode === ballModes.Loose,
+      shot: isLive && ball.mode === ballModes.Shot,
+      rim: lengthXZ(athlete.x - attackSign(team) * courtDimensions.hoopX, athlete.z),
+      home: lengthXZ(athlete.x + attackSign(team) * courtDimensions.hoopX, athlete.z),
+      handler: isLive && opposingHolder ? lengthXZ(opposingHolder.x - athlete.x, opposingHolder.z - athlete.z) : 99,
+      theirs: isLive ? opposingHolder !== null : opponentRestart,
+      pause: opponentRestart,
+      locked: (value4 => value4 === 1 ? frame.cfg.slots[pupil.slot].lock : value4 >= teamSize)(frame.cfg.slots.filter(item26 => item26.team === team).length)
     };
   }
   save() {

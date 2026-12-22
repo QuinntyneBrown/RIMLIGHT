@@ -1,3 +1,5 @@
+import { activeAthleteAtlases } from '../athletes/atlas.js'
+
 // Keep a failed graphics probe separate from the canvas used by the renderer.
 export function startGame(GameApplication) {
   const canvas = document.getElementById('game')
@@ -27,6 +29,17 @@ export function startGame(GameApplication) {
   })
   try {
     const app = new GameApplication(canvas,document.getElementById('ui'))
+    canvas.addEventListener('webglcontextlost', () => {
+      // Atlas relief maps are shader inputs, outside the material's standard texture slots.
+      // The renderer repaints both maps on restoration, including the menu's cached players.
+      const maps = new Set()
+      for (const atlas of activeAthleteAtlases) {
+        maps.add(atlas.tex)
+        maps.add(atlas.relief)
+      }
+      app.world.suspend(maps)
+      app.gfx.release()
+    })
     // Preserve the export's opt-in inspection hook. A normal URL exposes no app object.
     if (new URLSearchParams(location.search).has('inspect'))window.app = app
     app.boot().catch(error=>{

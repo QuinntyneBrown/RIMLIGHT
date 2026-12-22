@@ -76,11 +76,11 @@ class BodyContactResponse {
   o = new Float64Array(8);
   q = new Float64Array(8);
   reset() {
-    for (const item28 of [this.p, this.v, this.was, this.w, this.wv, this.rush]) {
-      item28.fill(0);
+    for (const item26 of [this.p, this.v, this.was, this.w, this.wv, this.rush]) {
+      item26.fill(0);
     }
-    for (const item29 of [this.last, this.lastV, this.lastWas]) {
-      item29.fill(0);
+    for (const item27 of [this.last, this.lastV, this.lastWas]) {
+      item27.fill(0);
     }
     this.apart.fill(9);
     this.age = this.alone = 9;

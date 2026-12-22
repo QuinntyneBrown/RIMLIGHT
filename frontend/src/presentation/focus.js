@@ -5,6 +5,7 @@ import { athleteActions, athleteCount, teamOf } from '../catalog/rules.js'
 import { hashText } from '../match/math.js'
 import { Color } from 'three'
 
+// Rank events for athlete reactions using dunk tier, block strength and score value, with posters and wins weighted at one.
 function eventSalience(event) {
   switch (event.type) {
     case "poster":
@@ -36,6 +37,7 @@ function eventSalience(event) {
   }
 }
 const reactionSeconds = 5;
+// Compare incoming events against a priority that decays over 2.5 seconds and share the selected action with athlete animation for up to five seconds.
 class FocusTracker {
   b = {
     kind: "score",
@@ -67,49 +69,49 @@ class FocusTracker {
   at = -1e9;
   last = -1;
   note(event, time) {
-    const value4 = eventSalience(event);
-    const value5 = time - this.at;
-    const point = this.b;
+    const weight = eventSalience(event);
+    const elapsedSeconds = time - this.at;
+    const reaction = this.b;
     const {
-      type
+      type: eventType
     } = event;
-    if (type === "score") {
+    if (eventType === "score") {
       this.last = event.a;
-      if (event.a === point.by) {
-        point.from = event.b;
+      if (event.a === reaction.by) {
+        reaction.from = event.b;
       }
     }
-    const value6 = type === "win" ? this.last : event.a;
-    if (!value4 || value6 < 0 || value5 >= 0 && value4 < point.big * (1 - value5 / 2.5)) {
+    const actorId = eventType === "win" ? this.last : event.a;
+    if (!weight || actorId < 0 || elapsedSeconds >= 0 && weight < reaction.big * (1 - elapsedSeconds / 2.5)) {
       return;
     }
-    const value7 = type === "ankles" || type === "knocked" || type === "stumble";
-    const value8 = type === "score" || type === "oop";
-    if (!(value7 && event.b < 0)) {
+    const victimFirst = eventType === "ankles" || eventType === "knocked" || eventType === "stumble";
+    const isScoreOrOop = eventType === "score" || eventType === "oop";
+    if (!(victimFirst && event.b < 0)) {
       this.at = time;
-      point.n++;
-      point.kind = type;
-      point.big = value4;
-      point.x = event.x;
-      point.z = event.z;
-      point.by = value7 ? event.b : value6;
-      point.on = value7 ? event.a : value8 ? -1 : event.b;
-      if (type !== "win") {
-        point.from = value8 ? event.b : -1;
+      reaction.n++;
+      reaction.kind = eventType;
+      reaction.big = weight;
+      reaction.x = event.x;
+      reaction.z = event.z;
+      reaction.by = victimFirst ? event.b : actorId;
+      reaction.on = victimFirst ? event.a : isScoreOrOop ? -1 : event.b;
+      if (eventType !== "win") {
+        reaction.from = isScoreOrOop ? event.b : -1;
       }
     }
   }
   tell(context, athleteId, time) {
-    const value4 = time - this.at;
-    const value5 = this.b;
-    value5.who[athleteId].near = context.mate ? context.mate.id : -1;
-    if (value4 < 0 || value4 > reactionSeconds) {
+    const ageSeconds = time - this.at;
+    const reaction = this.b;
+    reaction.who[athleteId].near = context.mate ? context.mate.id : -1;
+    if (ageSeconds < 0 || ageSeconds > reactionSeconds) {
       context.buzz = undefined;
       return;
     }
-    value5.age = value4;
-    value5.mine = teamOf(value5.by) === teamOf(athleteId);
-    context.buzz = value5;
+    reaction.age = ageSeconds;
+    reaction.mine = teamOf(reaction.by) === teamOf(athleteId);
+    context.buzz = reaction;
   }
 }
 function copyOpponent(opponent, athlete, distance, hasBall) {

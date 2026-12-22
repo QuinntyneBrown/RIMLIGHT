@@ -37,7 +37,13 @@ export async function serve(t, directory, prefix='/play/basketball/') {
 }
 
 export async function dev(t,base='/',plugins=[]) {
-  const server = await createServer({root:frontend,base,plugins,logLevel:'error',server:{host:'127.0.0.1',port:0,hmr:false}})
+  // Parallel fixtures have different entry points. A late dependency discovery in
+  // one can invalidate another's Three.js URL (HTTP 504). Both vendors ship ESM.
+  const server = await createServer({
+    root:frontend,base,plugins,logLevel:'error',
+    optimizeDeps:{noDiscovery:true,include:[]},
+    server:{host:'127.0.0.1',port:0,hmr:false,watch:null}
+  })
   await server.listen()
   t.after(()=>server.close())
   return server.resolvedUrls.local[0]

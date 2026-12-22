@@ -2,21 +2,46 @@
 
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial, SkinnedMesh, Sphere, Vector3 } from 'three'
 import { createAthleteRig } from './rig.js'
-import { AthleteAtlas, colorBrightness, createAthleteBodyFields, proportionsHelper1, proportionsHelper6, proportionsSettings2 } from './proportions.js'
-import { AthleteMeshBuilder, AthleteSkinSkeleton, BodyFlexUniforms, buildHeadSkin, combineAthleteGeometry, createAthleteWeightSamplers, createHeadFields, skeletonHelper12, skeletonHelper13, skeletonHelper4, skeletonLimit10, skeletonLimit6, skeletonLimit7, skeletonLimit8, skeletonLimit9 } from './skeleton.js'
-import { AthleteBoneMatrices, HairMeshBuilder, buildSkinnedFingers, createHandPose, featuresHelper1, featuresHelper10, featuresHelper15, featuresHelper34, featuresHelper96, featuresHelper99, featuresLimit4 } from './features.js'
-import { AttachmentDynamics, dynamicsHelper18, dynamicsHelper19 } from './dynamics.js'
-import { ClothingBuilder, TorsoSurface, buildAthleteShoes, buildAthleteSocks, clothingHelper10, clothingHelper11, clothingHelper7, clothingHelper8, clothingHelper9 } from './clothing.js'
-import { HeadwearBuilder, buildAndTuckHair, indexAccessoriesByType, resolveHairClearance } from './hair.js'
-import { ContactShadow, buildGarmentCoverage } from './surfaces.js'
+import { createAthleteBodyFields } from './proportions.js'
+import { AthleteSkinSkeleton, athleteBoneIndex, baseSkinBoneCount, mirrorBoneIndex } from './skeleton.js'
+import { allocateHandTextures, buildSkinnedFingers, createHandPose } from './fingers.js'
+import { AttachmentDynamics } from './dynamics.js'
+import { createAthleteWeightSamplers } from './weights.js'
+import { AthleteAtlas, colorBrightness, fillAtlasPatch } from './atlas.js'
+import { AthleteMeshBuilder, combineAthleteGeometry } from './mesh.js'
+import { fabricIndex } from './weave.js'
+import { buildEarMesh, buildHeadSkin, createHeadFields, earTextureHeight, earTextureWidth, faceTextureMaxY, faceTextureMinY, faceTextureWidth } from './head.js'
+import { TorsoSurface } from './torso.js'
+import { ClothingBuilder } from './clothing.js'
+import { HeadwearBuilder, indexAccessoriesByType, resolveHairClearance } from './headwear.js'
+import { makeScalpCullingTest, prepareHairline } from './hairline.js'
+import { buildGarmentCoverage } from './surfaces.js'
+import { buildAthleteShoes, buildAthleteSocks } from './footwear.js'
+import { assembleBodyAccessories } from './waist.js'
+import { registerAthleteColliders } from './colliders.js'
+import { smoothBodyStep } from './fields.js'
 import { hasLimbMarks, paintFace, paintLeg, paintLimbMarks, paintSkinDetails, paintTattoo, paintTorso, paintUpperArm } from './paint.js'
-import { facesHelper5, facesValue1, facesValue2 } from './faces.js'
-import { AthleteExpression, FacialDeformation, accessoriesHelper3 } from './accessories.js'
+import { armToPalmLength, buildArmMesh, buildLegMesh, buildTorsoMesh, tintGlove } from './body.js'
+import { shirtClearanceFactor } from './fabric.js'
+import { BodyFlexUniforms, applySleeveDepthBias } from './arm-depth.js'
+import { bladeStartDistance } from './blade.js'
+import { paintScalpAndBeard } from './scalp.js'
+import { blendNeckAndHead } from './neck.js'
+import { HairMeshBuilder } from './strands.js'
+import { buildFacialHair } from './beard.js'
+import { buildAndTuckHair } from './hair.js'
+import { fitMeshToHead } from './features.js'
 import { sharedToonUniforms } from '../render/toon.js'
+import { AthleteExpression, FacialDeformation } from './expression.js'
 import { createAthleteHeadMaterial, createAthleteInkMaterial, createAthleteMaterial } from './materials.js'
+import { AthleteBoneMatrices } from './bone-matrices.js'
+import { ContactShadow } from './contact-shadow.js'
 
+// Share one depth material across body meshes for the combined head and body shadow pass and keep it alive when individual models are disposed.
 const athleteShadowDepth = new MeshDepthMaterial();
+// Select the color and relief atlas width and height in pixels and the initial packing density multiplier for detail levels 0 through 3.
 const atlasSizes = [[1024, 512, 1], [1024, 1024, 1], [2048, 2048, 2], [4096, 2048, 3]];
+// Build the rig, clothing, skin and head in stages, bind body, head and ink to one skeleton, then learn facial deformations before returning the model and its per-instance cleanup.
 function* assembleAthlete(def, options2) {
   let complete = false;
   const cleanup = [];
@@ -46,7 +71,7 @@ function* assembleAthlete(def, options2) {
       spec: .13,
       gloss: .5,
       skin: 1,
-      mat: proportionsSettings2.skin
+      mat: fabricIndex.skin
     };
     const head = createHeadFields(def, body);
     const torso = new TorsoSurface(body, detail);
@@ -63,24 +88,24 @@ function* assembleAthlete(def, options2) {
     if (headwear2.band && headwear2.band(0) > 15) {
       head.band = headwear2.band;
     }
-    featuresHelper1(head, def);
+    prepareHairline(head, def);
     const outfit = yield* buildGarmentCoverage(clothes, def);
     yield;
-    const athleteSocks = buildAthleteSocks(clothes, def, outfit.hem, hasRightLeg);
+    const legEndDistance = buildAthleteSocks(clothes, def, outfit.hem, hasRightLeg);
     yield;
     yield* buildAthleteShoes(clothes, def, outfit.hem, hasRightLeg);
     yield;
-    yield* dynamicsHelper18(clothes, accessories, outfit, def);
-    dynamicsHelper19(clothes, head, outfit);
+    yield* assembleBodyAccessories(clothes, accessories, outfit, def);
+    registerAthleteColliders(clothes, head, outfit);
     bodyMesh.pen = skinPen;
     yield;
-    const apply = (first, second) => (first2, second2) => {
-      const value19 = .42 * proportionsHelper6(first + second, first, -second2);
-      return [1 - value19 * .7, 1 - value19, 1 - value19 * .85];
+    const makeHemShade = (first, second) => (first2, second2) => {
+      const value2 = .42 * smoothBodyStep(first + second, first, -second2);
+      return [1 - value2 * .7, 1 - value2, 1 - value2 * .85];
     };
-    const matches = detail > 1;
-    const value = detail ? atlas.rect(.9, .8, matches ? 380 : 180, (drawing, y, z) => {
-      proportionsHelper1(drawing, y, def.look.skin);
+    const highDetailSkin = detail > 1;
+    const torsoPatch = detail ? atlas.rect(.9, .8, highDetailSkin ? 380 : 180, (drawing, y, z) => {
+      fillAtlasPatch(drawing, y, def.look.skin);
       if (accessories.tattoo_neck) {
         const options3 = {
           ...y,
@@ -92,162 +117,162 @@ function* assembleAthlete(def, options2) {
         paintLimbMarks(drawing, options3, def, accessories.tattoo_neck.color);
         drawing.restore();
       }
-      paintTorso(drawing, z, y, body, def, value19 => y.h * (1 - value19), seed, matches);
+      paintTorso(drawing, z, y, body, def, value2 => y.h * (1 - value2), seed, highDetailSkin);
     }) : null;
-    const value2 = yield* clothingHelper7(bodyMesh, body, weights, detail, outfit.torso, (value19, value20, value21, value22, value23) => featuresLimit4 * height * outfit.under(value19, value20, value21, value22, value23), value);
-    bodyMesh.tint(value2, (x, y, z) => {
+    const torsoRange = yield* buildTorsoMesh(bodyMesh, body, weights, detail, outfit.torso, (value2, value3, value4, value5, value6) => shirtClearanceFactor * height * outfit.under(value2, value3, value4, value5, value6), torsoPatch);
+    bodyMesh.tint(torsoRange, (x, y, z) => {
       if (y < head.oy - .07 * height) {
         return 1;
       }
       const ratio = head.bind(x, y + 1.6 * head.sc, z + 2.2 * head.sc) / head.sc;
-      const value19 = .25 * proportionsHelper6(2.6, -.4, ratio) * proportionsHelper6(-2.5 * head.sc, .5 * head.sc, z);
-      return [1 - value19 * .55, 1 - value19 * .72, 1 - value19 * .62];
+      const value2 = .25 * smoothBodyStep(2.6, -.4, ratio) * smoothBodyStep(-2.5 * head.sc, .5 * head.sc, z);
+      return [1 - value2 * .55, 1 - value2 * .72, 1 - value2 * .62];
     });
-    bodyMesh.tint(value2, (x, y, z) => 1 - .5 * proportionsHelper6(.03 * height, .004 * height, body.armB(x, y, z)) * proportionsHelper6(dims.shoulderY - .012 * height, dims.shoulderY - .034 * height, y));
-    bodyMesh.each(value2, value19 => {
-      bodyMesh.srf[value19 * 3] = 0;
+    bodyMesh.tint(torsoRange, (x, y, z) => 1 - .5 * smoothBodyStep(.03 * height, .004 * height, body.armB(x, y, z)) * smoothBodyStep(dims.shoulderY - .012 * height, dims.shoulderY - .034 * height, y));
+    bodyMesh.each(torsoRange, value2 => {
+      bodyMesh.srf[value2 * 3] = 0;
     });
     yield;
-    const value3 = clothingHelper8(body) + .035 * height;
-    const value4 = proportionsHelper6(.62, .26, colorBrightness(def.look.skin));
-    const apply2 = (first, second) => detail ? atlas.rect(.28, value3, matches ? 540 : 260, (x, y, z) => {
+    const armPatchLength = armToPalmLength(body) + .035 * height;
+    const palmLightening = smoothBodyStep(.62, .26, colorBrightness(def.look.skin));
+    const allocateArmPatch = (first, second) => detail ? atlas.rect(.28, armPatchLength, highDetailSkin ? 540 : 260, (x, y, z) => {
       if (second) {
         paintTattoo(x, y, def, second.color, seed + (first === "l" ? 0 : 1), .035 * height, dims.upperArm, dims.foreArm);
       } else {
-        proportionsHelper1(x, y, def.look.skin);
+        fillAtlasPatch(x, y, def.look.skin);
       }
-      paintUpperArm(x, z, y, body, def, first, .035 * height, seed, matches);
+      paintUpperArm(x, z, y, body, def, first, .035 * height, seed, highDetailSkin);
     }) : null;
-    const value5 = apply2("l", accessories.tattoo_l);
-    const value6 = accessories.tattoo_l || accessories.tattoo_r || hasLimbMarks(def.look, "arm") ? apply2("r", accessories.tattoo_r) : value5;
-    const apply3 = (x, y, z, w) => {
+    const leftArmPatch = allocateArmPatch("l", accessories.tattoo_l);
+    const rightArmPatch = accessories.tattoo_l || accessories.tattoo_r || hasLimbMarks(def.look, "arm") ? allocateArmPatch("r", accessories.tattoo_r) : leftArmPatch;
+    const fitSkinUnderWraps = (x, y, z, w) => {
       const values = clothes.wraps.filter(item5 => item5.limb === z && item5.side !== -w);
-      const value19 = .014 * height;
+      const value2 = .014 * height;
       const {
         pos,
         nrm
       } = bodyMesh;
       if (values.length) {
-        bodyMesh.drop(x, value20 => values.some(item5 => y[value20 - x.v0] > item5.from + value19 && y[value20 - x.v0] < item5.to - value19));
-        bodyMesh.each(x, value20 => {
-          const value21 = .0028 * height * Math.max(...values.map(item5 => proportionsHelper6(0, .007 * height, Math.min(y[value20 - x.v0] - item5.from, item5.to - y[value20 - x.v0]))));
-          for (let index3 = value20 * 3; index3 < value20 * 3 + 3; index3++) {
-            pos[index3] -= nrm[index3] * value21;
+        bodyMesh.drop(x, value3 => values.some(item5 => y[value3 - x.v0] > item5.from + value2 && y[value3 - x.v0] < item5.to - value2));
+        bodyMesh.each(x, value3 => {
+          const value4 = .0028 * height * Math.max(...values.map(item5 => smoothBodyStep(0, .007 * height, Math.min(y[value3 - x.v0] - item5.from, item5.to - y[value3 - x.v0]))));
+          for (let index3 = value3 * 3; index3 < value3 * 3 + 3; index3++) {
+            pos[index3] -= nrm[index3] * value4;
           }
         });
         bodyMesh.tint(x, (x2, y2, z2, w2) => {
-          const value20 = .5 * Math.max(...values.map(item5 => proportionsHelper6(.016 * height, 0, Math.max(item5.from - y[w2 - x.v0], y[w2 - x.v0] - item5.to))));
-          return [1 - value20 * .5, 1 - value20 * .72, 1 - value20 * .62];
+          const value3 = .5 * Math.max(...values.map(item5 => smoothBodyStep(.016 * height, 0, Math.max(item5.from - y[w2 - x.v0], y[w2 - x.v0] - item5.to))));
+          return [1 - value3 * .5, 1 - value3 * .72, 1 - value3 * .62];
         });
       }
     };
-    const apply4 = value19 => {
-      const float32Array = new Float32Array(value19.v1 - value19.v0);
-      bodyMesh.each(value19, (x, y, z) => {
-        float32Array[x - value19.v0] = -z;
+    const measureLimbDistances = value2 => {
+      const float32Array = new Float32Array(value2.v1 - value2.v0);
+      bodyMesh.each(value2, (x, y, z) => {
+        float32Array[x - value2.v0] = -z;
       });
       return float32Array;
     };
     yield;
-    const value7 = yield* clothingHelper9(bodyMesh, body, weights, detail, value5, outfit.arm, value4);
-    const items = apply4(value7);
+    const leftArmRange = yield* buildArmMesh(bodyMesh, body, weights, detail, leftArmPatch, outfit.arm, palmLightening);
+    const armDistances = measureLimbDistances(leftArmRange);
     if (outfit.arm > 0) {
-      bodyMesh.tint(value7, apply(outfit.arm + .03 * height, .03 * height));
+      bodyMesh.tint(leftArmRange, makeHemShade(outfit.arm + .03 * height, .03 * height));
     }
     if (outfit.arm > 0 && outfit.arm < dims.upperArm) {
-      bodyMesh.each(value7, value19 => {
-        const value20 = .005 * height * proportionsHelper6(outfit.arm + .045 * height, outfit.arm + .02 * height, items[value19 - value7.v0]);
-        bodyMesh.pos[value19 * 3] -= bodyMesh.nrm[value19 * 3] * value20;
-        bodyMesh.pos[value19 * 3 + 2] -= bodyMesh.nrm[value19 * 3 + 2] * value20;
+      bodyMesh.each(leftArmRange, value2 => {
+        const value3 = .005 * height * smoothBodyStep(outfit.arm + .045 * height, outfit.arm + .02 * height, armDistances[value2 - leftArmRange.v0]);
+        bodyMesh.pos[value2 * 3] -= bodyMesh.nrm[value2 * 3] * value3;
+        bodyMesh.pos[value2 * 3 + 2] -= bodyMesh.nrm[value2 * 3 + 2] * value3;
       });
     }
-    bodyMesh.move(value7, skin.bind[facesValue1.armL]);
+    bodyMesh.move(leftArmRange, skin.bind[athleteBoneIndex.armL]);
     if (outfit.arm > 0) {
-      skeletonHelper4(bodyMesh, value7, skin.bind[facesValue1.armL], outfit.arm + .03 * height);
+      applySleeveDepthBias(bodyMesh, leftArmRange, skin.bind[athleteBoneIndex.armL], outfit.arm + .03 * height);
     }
     const {
-      r: value8,
-      roots
-    } = yield* buildSkinnedFingers(bodyMesh, body, detail, featuresHelper96(atlas, body, def.look, detail), value4);
-    bodyMesh.move(value8, skin.bind[facesValue1.armL]);
-    const value9 = bodyMesh.mirror(value7, facesHelper5, value6 ?? undefined);
-    apply3(value7, items, "arm", 1);
-    apply3(value9, items, "arm", -1);
-    const value10 = bodyMesh.mirror(value8, facesHelper5);
-    const value11 = dims.upperArm + dims.foreArm;
-    const items2 = items.map(item5 => proportionsHelper6(value11, value11 + .1 * dims.palm, item5));
-    for (const [item2, item3, item4] of [[accessories.gloves ?? accessories.glove_l, value7, value8], [accessories.gloves ?? accessories.glove_r, value9, value10]]) {
+      r: leftFingerRange,
+      roots: fingerRootWeights
+    } = yield* buildSkinnedFingers(bodyMesh, body, detail, allocateHandTextures(atlas, body, def.look, detail), palmLightening);
+    bodyMesh.move(leftFingerRange, skin.bind[athleteBoneIndex.armL]);
+    const rightArmRange = bodyMesh.mirror(leftArmRange, mirrorBoneIndex, rightArmPatch ?? undefined);
+    fitSkinUnderWraps(leftArmRange, armDistances, "arm", 1);
+    fitSkinUnderWraps(rightArmRange, armDistances, "arm", -1);
+    const rightFingerRange = bodyMesh.mirror(leftFingerRange, mirrorBoneIndex);
+    const wristDistance = dims.upperArm + dims.foreArm;
+    const palmGloveWeights = armDistances.map(item5 => smoothBodyStep(wristDistance, wristDistance + .1 * dims.palm, item5));
+    for (const [item2, item3, item4] of [[accessories.gloves ?? accessories.glove_l, leftArmRange, leftFingerRange], [accessories.gloves ?? accessories.glove_r, rightArmRange, rightFingerRange]]) {
       if (item2) {
-        clothingHelper10(bodyMesh, item3, items2, def.look.skin, item2.color);
-        clothingHelper10(bodyMesh, item4, roots, def.look.skin, item2.color);
+        tintGlove(bodyMesh, item3, palmGloveWeights, def.look.skin, item2.color);
+        tintGlove(bodyMesh, item4, fingerRootWeights, def.look.skin, item2.color);
       }
     }
     yield;
-    const minValue = Math.min(outfit.leg, athleteSocks - .03 * height);
-    const apply5 = (first, second) => {
-      const minValue2 = Math.min(minValue, second - .03 * height);
-      if (!detail || second - minValue2 < .06 * height) {
+    const legStartDistance = Math.min(outfit.leg, legEndDistance - .03 * height);
+    const allocateLegPatch = (first, second) => {
+      const minValue = Math.min(legStartDistance, second - .03 * height);
+      if (!detail || second - minValue < .06 * height) {
         return null;
       }
-      return atlas.rect(.36, second - minValue2, matches ? 420 : 200, (x, y, z) => paintLeg(x, z, y, body, def, first, -minValue2, seed, matches));
+      return atlas.rect(.36, second - minValue, highDetailSkin ? 420 : 200, (x, y, z) => paintLeg(x, z, y, body, def, first, -minValue, seed, highDetailSkin));
     };
-    const apply6 = function* (first, second) {
-      const value19 = yield* clothingHelper11(bodyMesh, body, weights, detail, second, Math.min(minValue, first - .03 * height), first, outfit.hem - outfit.open, outfit.open);
-      const value20 = apply4(value19);
-      bodyMesh.each(value19, (x, y, z, w) => {
-        const value21 = 1 - Math.min(.7, outfit.lap(-z, Math.atan2(y, w)) / (Math.hypot(y, w) || 1));
-        bodyMesh.pos[x * 3] *= value21;
-        bodyMesh.pos[x * 3 + 2] *= value21;
+    const buildLeg = function* (first, second) {
+      const value2 = yield* buildLegMesh(bodyMesh, body, weights, detail, second, Math.min(legStartDistance, first - .03 * height), first, outfit.hem - outfit.open, outfit.open);
+      const value3 = measureLimbDistances(value2);
+      bodyMesh.each(value2, (x, y, z, w) => {
+        const value4 = 1 - Math.min(.7, outfit.lap(-z, Math.atan2(y, w)) / (Math.hypot(y, w) || 1));
+        bodyMesh.pos[x * 3] *= value4;
+        bodyMesh.pos[x * 3 + 2] *= value4;
       });
       if (outfit.open) {
-        bodyMesh.each(value19, value21 => {
-          bodyMesh.ink[value21] *= proportionsHelper6(outfit.hem - .04 * height, outfit.hem - .015 * height, value20[value21 - value19.v0]);
+        bodyMesh.each(value2, value4 => {
+          bodyMesh.ink[value4] *= smoothBodyStep(outfit.hem - .04 * height, outfit.hem - .015 * height, value3[value4 - value2.v0]);
         });
       }
-      bodyMesh.tint(value19, apply(outfit.hem, .05 * height));
-      bodyMesh.move(value19, skin.bind[facesValue1.thighL]);
-      skeletonHelper4(bodyMesh, value19, skin.bind[facesValue1.thighL], outfit.hem);
+      bodyMesh.tint(value2, makeHemShade(outfit.hem, .05 * height));
+      bodyMesh.move(value2, skin.bind[athleteBoneIndex.thighL]);
+      applySleeveDepthBias(bodyMesh, value2, skin.bind[athleteBoneIndex.thighL], outfit.hem);
       return {
-        r: value19,
-        s: value20
+        r: value2,
+        s: value3
       };
     };
-    const value12 = apply5("l", athleteSocks);
-    const value13 = yield* apply6(athleteSocks, value12);
-    const value14 = hasRightLeg && hasLimbMarks(def.look, "leg") ? apply5("r", athleteSocks) : value12;
+    const leftLegPatch = allocateLegPatch("l", legEndDistance);
+    const leftLeg2 = yield* buildLeg(legEndDistance, leftLegPatch);
+    const rightLegPatch = hasRightLeg && hasLimbMarks(def.look, "leg") ? allocateLegPatch("r", legEndDistance) : leftLegPatch;
     if (hasRightLeg) {
-      apply3(bodyMesh.mirror(value13.r, facesHelper5, value14 ?? undefined), value13.s, "leg", -1);
+      fitSkinUnderWraps(bodyMesh.mirror(leftLeg2.r, mirrorBoneIndex, rightLegPatch ?? undefined), leftLeg2.s, "leg", -1);
     } else {
-      const value15 = accessoriesHelper3(clothes);
-      clothes.flip((yield* apply6(value15, apply5("r", value15))).r);
+      const value = bladeStartDistance(clothes);
+      clothes.flip((yield* buildLeg(value, allocateLegPatch("r", value))).r);
     }
-    apply3(value13.r, value13.s, "leg", 1);
+    fitSkinUnderWraps(leftLeg2.r, leftLeg2.s, "leg", 1);
     yield;
     const headMesh = new AthleteMeshBuilder(6e3, 3e4);
     headMesh.pen = {
       ...bodyMesh.pen,
       spec: .1,
       gloss: .4,
-      bone: facesValue1.head
+      bone: athleteBoneIndex.head
     };
-    const value16 = detail > 2 ? 22 : 15;
-    const value17 = atlas.rect(skeletonLimit8, skeletonLimit7 - skeletonLimit6, value16, function* (x, y, z) {
+    const faceTexelDensity = detail > 2 ? 22 : 15;
+    const facePatch = atlas.rect(faceTextureWidth, faceTextureMaxY - faceTextureMinY, faceTexelDensity, function* (x, y, z) {
       paintFace(x, y, def, head, z);
       yield;
-      yield* featuresHelper15(x, y, def, head, z);
+      yield* paintScalpAndBeard(x, y, def, head, z);
     });
-    const value18 = yield* buildHeadSkin(headMesh, head, detail, value17, featuresHelper10(def.look.hair.style, head, headwear2.lid));
+    const faceRange = yield* buildHeadSkin(headMesh, head, detail, facePatch, makeScalpCullingTest(def.look.hair.style, head, headwear2.lid));
     yield;
-    yield* featuresHelper99(bodyMesh, value2, headMesh, value18, body, head);
+    yield* blendNeckAndHead(bodyMesh, torsoRange, headMesh, faceRange, body, head);
     yield;
-    headMesh.mirror(skeletonHelper12(headMesh, head, detail, atlas.rect(skeletonLimit9, skeletonLimit10, value16, (x, y, z) => paintSkinDetails(x, y, def, z))), value19 => value19);
+    headMesh.mirror(buildEarMesh(headMesh, head, detail, atlas.rect(earTextureWidth, earTextureHeight, faceTexelDensity, (x, y, z) => paintSkinDetails(x, y, def, z))), value2 => value2);
     yield;
     const {
       hair,
       facialHair
     } = def.look;
     const strands = new HairMeshBuilder(headMesh, head, body, skin, dynamics, atlas, detail, hair.color, hair.tips, seed, headwear2, Math.max(.5, outfit.coat / head.sc));
-    yield* featuresHelper34(strands, facialHair);
+    yield* buildFacialHair(strands, facialHair);
     yield;
     const hairBuilder = new HeadwearBuilder(headMesh, head, strands, atlas, detail, def);
     hairBuilder.soft(accessories);
@@ -257,8 +282,8 @@ function* assembleAthlete(def, options2) {
     yield;
     hairBuilder.build(accessories);
     yield;
-    skeletonHelper13(headMesh, head, {
-      v0: value18.v0,
+    fitMeshToHead(headMesh, head, {
+      v0: faceRange.v0,
       v1: headMesh.nv,
       i1: headMesh.ni
     });
@@ -299,7 +324,7 @@ function* assembleAthlete(def, options2) {
     cleanup.push(() => inkMaterial.dispose());
     const skeleton = skin.finish();
     cleanup.push(() => skeleton.dispose());
-    const matrices = new AthleteBoneMatrices(rig, skin.bones, skeleton, facesValue2);
+    const matrices = new AthleteBoneMatrices(rig, skin.bones, skeleton, baseSkinBoneCount);
     yield;
     dynamics.update(0);
     dynamics.reset();
@@ -353,29 +378,29 @@ function* assembleAthlete(def, options2) {
       def,
       rig,
       root: rig.root,
-      setTeamLight(first, value19 = 1.5) {
+      setTeamLight(first, value2 = 1.5) {
         if (first === null) {
           uniforms.uTeamRimStrength.value = 0;
         } else {
           uniforms.uTeamRim.value.set(first);
-          uniforms.uTeamRimStrength.value = value19;
+          uniforms.uTeamRimStrength.value = value2;
         }
       },
-      setExpression(value19) {
-        expression.set(value19);
+      setExpression(value2) {
+        expression.set(value2);
       },
-      setGaze(value19) {
-        expression.look(value19);
+      setGaze(value2) {
+        expression.look(value2);
       },
-      update(value19) {
+      update(value2) {
         matrices.core();
         skin.drive();
         matrices.inner();
-        dynamics.update(value19);
+        dynamics.update(value2);
         matrices.outer();
         flex.update();
         contact.update();
-        if (scheduler.mine(expression.update(value19, rig.bones.head), value19)) {
+        if (scheduler.mine(expression.update(value2, rig.bones.head), value2)) {
           deformation.apply(expression.acts);
         }
       },
@@ -393,6 +418,7 @@ function* assembleAthlete(def, options2) {
     if (!complete) release();
   }
 }
+// Advance at least one step per fixed or dynamically budgeted slice and return null after a frame wait if demand lapses, leaving any partial registrations intact.
 async function buildAthleteModel(def, options = {}, budgetMs = 5, keepBuilding = () => true) {
   const iterator = assembleAthlete(def, options);
   try {
@@ -409,6 +435,7 @@ async function buildAthleteModel(def, options = {}, budgetMs = 5, keepBuilding =
     iterator.return();
   }
 }
+// Schedule pending facial deformations on a shared 8 ms cadence, favor longer waits among recent requests and bypass throttling after 0.07 seconds of accumulated delay.
 class ExpressionScheduler {
   static all = [];
   static next = 0;
@@ -425,18 +452,18 @@ class ExpressionScheduler {
       this.late = 0;
     }
     this.late += dt;
-    const value4 = this.asked = performance.now();
+    const nowMs = this.asked = performance.now();
     if (this.late < .07) {
-      if (value4 < ExpressionScheduler.next) {
+      if (nowMs < ExpressionScheduler.next) {
         return false;
       }
-      for (const item28 of ExpressionScheduler.all) {
-        if (item28 !== this && item28.late >= 0 && value4 - item28.asked < 50 && item28.late + dt > this.late + 1e-6 && item28.asked < value4 - 4) {
+      for (const item26 of ExpressionScheduler.all) {
+        if (item26 !== this && item26.late >= 0 && nowMs - item26.asked < 50 && item26.late + dt > this.late + 1e-6 && item26.asked < nowMs - 4) {
           return false;
         }
       }
     }
-    ExpressionScheduler.next = Math.max(value4 - 8, ExpressionScheduler.next) + 8;
+    ExpressionScheduler.next = Math.max(nowMs - 8, ExpressionScheduler.next) + 8;
     this.late = -1;
     return true;
   }
@@ -444,32 +471,33 @@ class ExpressionScheduler {
     ExpressionScheduler.all.splice(ExpressionScheduler.all.indexOf(this), 1);
   }
 }
+// Return torso skin weights for a belly spring at fullness 0.3 or higher and a chest spring when fullness exceeds 0.55 and the body shape's fem factor is below 0.5.
 function addTorsoMasses(skin, dynamics, body) {
   const {
-    h: body2,
-    y: body3
+    h: height,
+    y: heightAtFraction
   } = body;
-  const belly = body.spec.belly;
-  const items = [];
-  const apply = (value, value2, value3, value4, value5, value6, most) => {
-    const bone = skin.add(value, value2, [0, value3, .05 * body2]);
+  const bellyFullness = body.spec.belly;
+  const influences = [];
+  const addSpringInfluence = (value, value2, value3, value4, value5, value6, most) => {
+    const bone = skin.add(value, value2, [0, value3, .05 * height]);
     dynamics.mass(bone, {
       stiff: 420,
       damp: 13,
       most
     });
-    items.push({
+    influences.push({
       bone,
-      at: (x, y, z) => value6 * proportionsHelper6(1, .3, Math.hypot(x / value4, (y - value3) / value5)) * proportionsHelper6(-.01 * body2, .05 * body2, z)
+      at: (x, y, z) => value6 * smoothBodyStep(1, .3, Math.hypot(x / value4, (y - value3) / value5)) * smoothBodyStep(-.01 * height, .05 * height, z)
     });
   };
-  if (!(belly < .3)) {
-    apply("belly", facesValue1.spine, body3(.6) - .012 * body2 * belly, .13 * body2, .12 * body2, .85, .016 * body2 * (.4 + .6 * belly));
-    if (belly > .55 && body.fem < .5) {
-      apply("chest", facesValue1.chest, body3(.733), .1 * body2, .055 * body2, .7, .008 * body2);
+  if (!(bellyFullness < .3)) {
+    addSpringInfluence("belly", athleteBoneIndex.spine, heightAtFraction(.6) - .012 * height * bellyFullness, .13 * height, .12 * height, .85, .016 * height * (.4 + .6 * bellyFullness));
+    if (bellyFullness > .55 && body.fem < .5) {
+      addSpringInfluence("chest", athleteBoneIndex.chest, heightAtFraction(.733), .1 * height, .055 * height, .7, .008 * height);
     }
   }
-  return items;
+  return influences;
 }
 // Scale the lens positions for the head bone and return a transparent mesh at render order 2 with depth writes off, or null for an empty index list.
 function createGlassesLens(hairBuilder, scale) {

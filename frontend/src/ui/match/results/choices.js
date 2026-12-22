@@ -27,8 +27,9 @@ function fitWinnerName(caption) {
     fs: Math.min(112, ...lines.map(item => fitLabel(item, 880, 62)))
   };
 }
+// Put Next block first on a circuit win, offer Change crews in quick play and restrict online rematch and lobby actions to seated players.
 function resultChoices(mode, won, canRematch) {
-  const options2 = {
+  const walkHomeAction = {
     a: "menu",
     label: "Walk home"
   };
@@ -39,7 +40,7 @@ function resultChoices(mode, won, canRematch) {
     }, {
       a: "lobby",
       label: "Back to the lobby"
-    }] : []), options2];
+    }] : []), walkHomeAction];
   }
   if (mode === "circuit") {
     if (won) {
@@ -49,7 +50,7 @@ function resultChoices(mode, won, canRematch) {
       }, {
         a: "rematch",
         label: "Run it back"
-      }, options2];
+      }, walkHomeAction];
     }
     return [{
       a: "rematch",
@@ -57,7 +58,7 @@ function resultChoices(mode, won, canRematch) {
     }, {
       a: "next",
       label: "Back to the map"
-    }, options2];
+    }, walkHomeAction];
   }
   return [{
     a: "rematch",
@@ -65,7 +66,7 @@ function resultChoices(mode, won, canRematch) {
   }, ...(mode === "quick" ? [{
     a: "next",
     label: "Change crews"
-  }] : []), options2];
+  }] : []), walkHomeAction];
 }
 
 export { fitWinnerName, resultChoices, resultLockMs }

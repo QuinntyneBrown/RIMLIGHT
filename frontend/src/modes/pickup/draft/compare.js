@@ -8,18 +8,19 @@ import { CompareRatings } from '../../../ui/shared/compare.js'
 import { PregameRivalries } from './rivalry.js'
 import { MenuButton } from '../../../ui/shared/controls.js'
 
+// Name a team after its crew only when all three athletes are built-ins from that crew, show both trios with ten rounded team averages and offer undo, Pick again or Pick a court.
 function TeamComparison(props) {
   const {
     crews: crews2,
     profile
   } = useGameApp();
-  const value = teamLabels(profile.settings.colorblind);
-  const apply = (items, second) => {
-    const value2 = items.every(record => record.crew === items[0].crew && !record.id.startsWith("custom-")) ? crewForAthlete(crews2, items[0])?.name : undefined;
+  const teamLabels2 = teamLabels(profile.settings.colorblind);
+  const renderTeamNames = (items, second) => {
+    const value = items.every(record => record.crew === items[0].crew && !record.id.startsWith("custom-")) ? crewForAthlete(crews2, items[0])?.name : undefined;
     return jsx("div", {
       class: `set-names ${second}`,
       children: [jsx("p", {
-        children: value2 ?? value[second === "hot" ? 0 : 1]
+        children: value ?? teamLabels2[second === "hot" ? 0 : 1]
       }), jsx("ul", {
         children: items.map(record => jsx("li", {
           children: record.nick
@@ -39,7 +40,7 @@ function TeamComparison(props) {
       a: "confirm",
       label: "Select"
     }],
-    children: [apply(props.hot, "hot"), apply(props.cold, "cold"), jsx(CompareRatings, {
+    children: [renderTeamNames(props.hot, "hot"), renderTeamNames(props.cold, "cold"), jsx(CompareRatings, {
       hot: props.hot,
       cold: props.cold
     }), jsx(PregameRivalries, {

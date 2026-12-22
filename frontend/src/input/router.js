@@ -205,7 +205,7 @@ class InputRouter {
     if (typeof this.env.navigator?.getGamepads != "function") {
       return "missing";
     }
-    if (this.padsRefused && !this.pads.some(item28 => item28)) {
+    if (this.padsRefused && !this.pads.some(item26 => item26)) {
       return "blocked";
     }
     return "ok";
@@ -233,8 +233,8 @@ class InputRouter {
   flush() {
     if (this.changed) {
       this.changed = false;
-      for (const item28 of [...this.listeners]) {
-        item28();
+      for (const item26 of [...this.listeners]) {
+        item26();
       }
     }
   }
@@ -253,20 +253,20 @@ class InputRouter {
     if (this.masked && nowMs > this.masked.until) {
       this.dropShift(nowMs);
     }
-    for (const item28 of this.players()) {
-      const value4 = item28.nav[item28.nav.length - 1];
+    for (const item26 of this.players()) {
+      const value4 = item26.nav[item26.nav.length - 1];
       if (value4) {
-        item28.navT -= elapsedSeconds;
-        if (!(item28.navT > 0)) {
-          item28.navT = repeatInterval;
-          this.pushUi(item28, value4.dir, true, value4.dom);
+        item26.navT -= elapsedSeconds;
+        if (!(item26.navT > 0)) {
+          item26.navT = repeatInterval;
+          this.pushUi(item26, value4.dir, true, value4.dom);
         }
       }
     }
     this.flush();
   }
   players() {
-    return [this.kbm, this.kb2, ...this.pads.filter(item28 => item28 !== undefined)];
+    return [this.kbm, this.kb2, ...this.pads.filter(item26 => item26 !== undefined)];
   }
   find(deviceId) {
     if (deviceId === "kbm") {
@@ -275,7 +275,7 @@ class InputRouter {
     if (deviceId === "kb2") {
       return this.kb2;
     }
-    return this.pads.find(item28 => item28?.dev.id === deviceId);
+    return this.pads.find(item26 => item26?.dev.id === deviceId);
   }
   sample(deviceId, frameContext) {
     return this.frame(deviceId, frameContext, true);
@@ -287,7 +287,7 @@ class InputRouter {
     if (this.how !== "game") {
       return false;
     }
-    return (deviceId === undefined ? this.players() : [this.find(deviceId)]).some(item28 => item28?.latch[action].down === true && (item28 !== this.kb2 || this.second));
+    return (deviceId === undefined ? this.players() : [this.find(deviceId)]).some(item26 => item26?.latch[action].down === true && (item26 !== this.kb2 || this.second));
   }
   frame(deviceId, frameContext, consumeTransitions) {
     const command = {
@@ -357,12 +357,12 @@ class InputRouter {
   }
   takeUiEvents() {
     const events = this.uiQueue.map(({
-      ev: item28,
-      dom: item29
-    }) => item29 ? {
-      ...item28,
-      native: item28.native === true && !item29.defaultPrevented
-    } : item28);
+      ev: item26,
+      dom: item27
+    }) => item27 ? {
+      ...item26,
+      native: item26.native === true && !item27.defaultPrevented
+    } : item26);
     this.uiQueue.length = 0;
     return events;
   }
@@ -392,7 +392,7 @@ class InputRouter {
   }
   pressUi(deviceInput, sourceCode, action, keyEvent) {
     if (isMenuDirection(action)) {
-      deviceInput.nav = [...deviceInput.nav.filter(item28 => item28.from !== sourceCode), {
+      deviceInput.nav = [...deviceInput.nav.filter(item26 => item26.from !== sourceCode), {
         from: sourceCode,
         dir: action,
         dom: keyEvent
@@ -406,7 +406,7 @@ class InputRouter {
       if (deviceInput.nav[deviceInput.nav.length - 1].from === sourceCode) {
         deviceInput.navT = repeatDelay;
       }
-      deviceInput.nav = deviceInput.nav.filter(item28 => item28.from !== sourceCode);
+      deviceInput.nav = deviceInput.nav.filter(item26 => item26.from !== sourceCode);
     }
   }
   pushSystem(deviceInput, pressedActions) {
@@ -438,9 +438,9 @@ class InputRouter {
         }
       } catch {}
     } else {
-      for (const item28 of [...this.keys.keys()]) {
-        if (item28.startsWith("Mouse")) {
-          this.keyUp(item28, nowMs);
+      for (const item26 of [...this.keys.keys()]) {
+        if (item26.startsWith("Mouse")) {
+          this.keyUp(item26, nowMs);
         }
       }
       if (!this.second && this.kb2.dev.connected) {
@@ -452,8 +452,8 @@ class InputRouter {
     this.flush();
   }
   settle(nowMs = this.env.now()) {
-    for (const item28 of this.players()) {
-      item28.mute(nowMs);
+    for (const item26 of this.players()) {
+      item26.mute(nowMs);
     }
   }
   letGo = () => {
@@ -461,8 +461,8 @@ class InputRouter {
     this.keys.clear();
     this.swallow.clear();
     this.masked = null;
-    for (const item28 of this.players()) {
-      item28.clear(now);
+    for (const item26 of this.players()) {
+      item26.clear(now);
     }
     for (const pad of this.pads) {
       pad?.motor.stop(pad.raw);
@@ -585,7 +585,7 @@ class InputRouter {
       event.preventDefault();
     }
     if (isShiftKey(value4)) {
-      const codes = [...this.keys.keys()].filter(item29 => isShiftKey(item29) && (item29 === value4 || !event.shiftKey));
+      const codes = [...this.keys.keys()].filter(item27 => isShiftKey(item27) && (item27 === value4 || !event.shiftKey));
       this.masked = null;
       for (const code of codes) {
         this.keyUp(code, at);
@@ -601,18 +601,18 @@ class InputRouter {
       this.masked.until = at + 60;
     }
     if (value4.startsWith("Meta")) {
-      for (const item28 of [...this.keys.keys()]) {
-        if (!isShiftKey(item28) && !isControlKey(item28) && !item28.startsWith("Mouse")) {
-          this.keyUp(item28, at);
+      for (const item26 of [...this.keys.keys()]) {
+        if (!isShiftKey(item26) && !isControlKey(item26) && !item26.startsWith("Mouse")) {
+          this.keyUp(item26, at);
         }
       }
     }
   };
   keyUp(code, atMs) {
     this.keys.delete(code);
-    for (const item28 of [this.kbm, this.kb2]) {
-      item28.release(code, atMs);
-      this.releaseUi(item28, code);
+    for (const item26 of [this.kbm, this.kb2]) {
+      item26.release(code, atMs);
+      this.releaseUi(item26, code);
     }
   }
   mendShift(event, code, atMs) {
@@ -635,8 +635,8 @@ class InputRouter {
     return false;
   }
   dropShift(nowMs) {
-    for (const item28 of this.masked?.codes ?? []) {
-      this.keyUp(item28, nowMs);
+    for (const item26 of this.masked?.codes ?? []) {
+      this.keyUp(item26, nowMs);
     }
     this.masked = null;
   }
@@ -666,11 +666,11 @@ class InputRouter {
     if (this.how !== "game") {
       return true;
     }
-    const boundCtrlDownAtMs = [...this.keys].find(([item28]) => isControlKey(item28) && (this.kbm.uses(item28) || this.kb2.uses(item28)))?.[1];
+    const boundCtrlDownAtMs = [...this.keys].find(([item26]) => isControlKey(item26) && (this.kbm.uses(item26) || this.kb2.uses(item26)))?.[1];
     if (boundCtrlDownAtMs === undefined) {
       return true;
     }
-    if (isShiftKey(code) || code === "Space" || directionActions.some(item28 => this.bindings.kbm[item28].includes(code)) || this.second && this.kb2.uses(code)) {
+    if (isShiftKey(code) || code === "Space" || directionActions.some(item26 => this.bindings.kbm[item26].includes(code)) || this.second && this.kb2.uses(code)) {
       return false;
     }
     return event.shiftKey || atMs - boundCtrlDownAtMs < modifierGraceMs || !this.kbm.uses(code);
@@ -760,9 +760,9 @@ class InputRouter {
     } = this.cursor;
     this.point(input);
     if (input.isTrusted) {
-      for (const [item28, item29] of [[0, 1], [1, 4], [2, 2]]) {
-        if (!(input.buttons & item29) && this.keys.has(`Mouse${item28}`)) {
-          this.keyUp(`Mouse${item28}`, mousedAt);
+      for (const [item26, item27] of [[0, 1], [1, 4], [2, 2]]) {
+        if (!(input.buttons & item27) && this.keys.has(`Mouse${item26}`)) {
+          this.keyUp(`Mouse${item26}`, mousedAt);
         }
       }
     }
@@ -902,7 +902,7 @@ class InputRouter {
       if (this.how === "game") {
         this.pushSystem(padInput, value4);
       } else {
-        const value5 = Object.keys(padMenuButtons).find(item28 => first === `Pad${menuButton(item28, padInput.face)}`);
+        const value5 = Object.keys(padMenuButtons).find(item26 => first === `Pad${menuButton(item26, padInput.face)}`);
         if (value5) {
           this.pressUi(padInput, first, value5, null);
         }
@@ -946,7 +946,7 @@ class InputRouter {
   drop(deviceInput) {
     deviceInput.dev.connected = false;
     if (this.current === deviceInput.dev) {
-      this.current = this.devices().filter(item28 => item28.connected).reduce((first, second) => second.lastUsed > first.lastUsed ? second : first);
+      this.current = this.devices().filter(item26 => item26.connected).reduce((first, second) => second.lastUsed > first.lastUsed ? second : first);
     }
     this.stale();
   }
@@ -998,7 +998,7 @@ class InputRouter {
     } = this.bindings;
     this.kbm.bind(this.second ? primaryBindings : {
       ...primaryBindings,
-      ...Object.fromEntries(sharedKeys.map(item28 => [item28, [...primaryBindings[item28], ...secondBindings[item28]]]))
+      ...Object.fromEntries(sharedKeys.map(item26 => [item26, [...primaryBindings[item26], ...secondBindings[item26]]]))
     }, nowMs);
   }
   capture(deviceKind) {
@@ -1054,7 +1054,7 @@ class InputRouter {
     return this.drawGlyph(code, device ?? this.current).text;
   }
   moveGlyph(device = this.current) {
-    const directionCodes = ["up", "left", "down", "right"].map(item28 => this.bindings[device.kind][item28][0]);
+    const directionCodes = ["up", "left", "down", "right"].map(item26 => this.bindings[device.kind][item26][0]);
     if (device.kind === "pad") {
       const value4 = /^Pad([LR])[XY]/.exec(directionCodes[0] ?? "");
       if (value4) {
@@ -1063,12 +1063,12 @@ class InputRouter {
       if (directionCodes[0] === "Pad12") {
         return "D-pad";
       }
-      return directionCodes.map(item28 => item28 ? this.bindingName(item28, device) : "").join(" ");
+      return directionCodes.map(item26 => item26 ? this.bindingName(item26, device) : "").join(" ");
     }
-    if (directionCodes.every(item28 => item28?.startsWith("Arrow"))) {
+    if (directionCodes.every(item26 => item26?.startsWith("Arrow"))) {
       return "Arrows";
     }
-    const keyLabels2 = directionCodes.map(item28 => item28 ? this.bindingName(item28, device) : "");
+    const keyLabels2 = directionCodes.map(item26 => item26 ? this.bindingName(item26, device) : "");
     return keyLabels2.join(keyLabels2.every(values2 => values2.length === 1) ? "" : " ");
   }
   shown(action, device) {
@@ -1077,7 +1077,7 @@ class InputRouter {
       if (device.kind !== "kbm") {
         return items[0];
       }
-      const values2 = items.filter(item28 => !isPointerBinding(item28));
+      const values2 = items.filter(item26 => !isPointerBinding(item26));
       if (this.hand !== "keys") {
         return (this.clicks && action === "shoot" ? items.find(isPointerBinding) : values2[0]) ?? items[0];
       }
@@ -1090,8 +1090,8 @@ class InputRouter {
     return menuBindings[device.kind][menuAction][0];
   }
   faceOf(device) {
-    const knownPads = this.pads.filter(item28 => item28 !== undefined);
-    return (knownPads.find(item28 => item28.dev === device || item28.dev.id === device.id) ?? knownPads.find(item28 => item28.dev.connected))?.face ?? {
+    const knownPads = this.pads.filter(item26 => item26 !== undefined);
+    return (knownPads.find(item26 => item26.dev === device || item26.dev.id === device.id) ?? knownPads.find(item26 => item26.dev.connected))?.face ?? {
       glyphs: "xbox",
       label: "",
       usb: "",
@@ -1115,12 +1115,12 @@ class InputRouter {
     }
     const padFace = this.faceOf(device);
     const aimStick = stickRoles(this.bindings.pad).aim ?? "R";
-    const parts = chordParts(code).map(item28 => padCaption(item28, padFace, aimStick));
+    const parts = chordParts(code).map(item26 => padCaption(item26, padFace, aimStick));
     if (parts.length === 1) {
       return parts[0];
     }
     return {
-      text: parts.map(item28 => item28.text).join("+"),
+      text: parts.map(item26 => item26.text).join("+"),
       name: parts.map(entry => entry.name).join(" and "),
       shape: "combo"
     };
@@ -1143,11 +1143,11 @@ class InputRouter {
         return;
       }
       const value4 = this.how === "game" ? deviceKinds.flatMap(value5 => value5 === "pad" ? [] : bindingActions.flatMap(value6 => this.bindings[value5][value6])) : [];
-      keyboard.lock([...new Set(["Escape", ...value4.filter(item28 => !isPointerBinding(item28))])]).catch(() => {});
+      keyboard.lock([...new Set(["Escape", ...value4.filter(item26 => !isPointerBinding(item26))])]).catch(() => {});
     } catch {}
   };
   onBeforeUnload = event => {
-    const value4 = [...this.keys.keys()].some(item28 => isControlKey(item28) && (this.kbm.uses(item28) || this.kb2.uses(item28)));
+    const value4 = [...this.keys.keys()].some(item26 => isControlKey(item26) && (this.kbm.uses(item26) || this.kb2.uses(item26)));
     if (this.how === "game" && value4) {
       event.preventDefault();
     }
@@ -1175,14 +1175,14 @@ class InputRouter {
     addListener(windowTarget, "mousemove", this.onMouseMove);
     addListener(windowTarget, "mouseout", this.onMouseOut);
     addListener(windowTarget, "wheel", this.onWheel);
-    for (const item28 of ["click", "auxclick", "contextmenu"]) {
-      addListener(windowTarget, item28, this.onClick);
+    for (const item26 of ["click", "auxclick", "contextmenu"]) {
+      addListener(windowTarget, item26, this.onClick);
     }
-    for (const item29 of ["selectstart", "dragstart"]) {
-      addListener(windowTarget, item29, this.inGame);
+    for (const item27 of ["selectstart", "dragstart"]) {
+      addListener(windowTarget, item27, this.inGame);
     }
-    for (const item30 of ["pointerdown", "pointerup"]) {
-      addListener(windowTarget, item30, this.onPointer);
+    for (const item28 of ["pointerdown", "pointerup"]) {
+      addListener(windowTarget, item28, this.onPointer);
     }
     addListener(windowTarget, "blur", this.onBlur);
     addListener(windowTarget, "focus", this.onFocus);
@@ -1215,8 +1215,8 @@ class InputRouter {
   dispose() {
     this.cancelCapture();
     this.letGo();
-    for (const item28 of this.unlisten.splice(0)) {
-      item28();
+    for (const item26 of this.unlisten.splice(0)) {
+      item26();
     }
     this.listeners.clear();
   }

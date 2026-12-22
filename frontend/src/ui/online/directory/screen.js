@@ -356,22 +356,18 @@ function NoLinePanel(props) {
       children: "Nobody at the other end"
     }), jsx("p", {
       class: "m-copy",
-      children: "This copy of the game runs on its own. To play with people in other places, one of you has to switch on a server. It comes with the game:"
+      children: "We couldn’t reach a room server. This copy includes local play and the online client."
     }), jsx("ol", {
       children: [jsx("li", {
-        children: jsx("code", {
-          children: "npm run build"
-        })
+        children: "For online play, ask the host for a link to a game with a room service."
       }), jsx("li", {
-        children: jsx("code", {
-          children: "npm start"
-        })
+        children: "Open that link and choose Online."
       }), jsx("li", {
-        children: "It prints an address. Everybody opens that one instead of this."
+        children: "Join a public court or enter your friend’s room code."
       })]
     }), jsx("p", {
       class: "m-copy",
-      children: "On one couch you need none of this."
+      children: "On one couch, you can play together right here."
     }), jsx(MenuButton, {
       id: "couch",
       onClick: props.onCouch,

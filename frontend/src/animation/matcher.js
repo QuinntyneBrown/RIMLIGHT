@@ -739,14 +739,14 @@ let AthleteMotionMatcher = class {
     } else {
       const value11 = bestMirror ? mirroredFeatures : features;
       let result2 = this.off_(value11, bestRow * featureCount, descriptors, paceRatio(targetPace, paces[bestRow]), usePose, 1 / 0);
-      for (const item28 of [bestRow - 1, bestRow + 1]) {
-        if (item28 < 0 || item28 >= library.rows) {
+      for (const item26 of [bestRow - 1, bestRow + 1]) {
+        if (item26 < 0 || item26 >= library.rows) {
           continue;
         }
-        const value12 = this.off_(value11, item28 * featureCount, descriptors, paceRatio(targetPace, paces[item28]), usePose, result2);
-        if (value12 < result2 && this.sameReel(item28, bestRow)) {
+        const value12 = this.off_(value11, item26 * featureCount, descriptors, paceRatio(targetPace, paces[item26]), usePose, result2);
+        if (value12 < result2 && this.sameReel(item26, bestRow)) {
           result2 = value12;
-          bestRow = item28;
+          bestRow = item26;
         }
       }
     }

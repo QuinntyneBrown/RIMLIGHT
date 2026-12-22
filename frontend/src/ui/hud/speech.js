@@ -462,14 +462,15 @@ const insetSpeech = point => {
   return speechBounds;
 };
 const visibleSpeech = value => value.up;
+// Label athlete bubbles, delay the reply by 0.6 seconds plus 20 ms per character in the opening line and substitute visible teammates when a win scene supplies alternatives.
 class SpeechBubbles {
-  constructor(value4, env, field, value5, value6, called, swap) {
-    this.env = env;
+  constructor(parent, hud, field, tags, callouts, speakerName, recordSubstitute) {
+    this.env = hud;
     this.field = field;
-    this.called = called;
-    this.swap = swap;
-    this.all = [0, 1, 2, 3].map(() => new SpeechBubble(value4, env, field, value5, value6, this.full));
-    this.dark = new ClassFlag(value4, "is-dark");
+    this.called = speakerName;
+    this.swap = recordSubstitute;
+    this.all = [0, 1, 2, 3].map(() => new SpeechBubble(parent, hud, field, tags, callouts, this.full));
+    this.dark = new ClassFlag(parent, "is-dark");
   }
   all;
   dark;
@@ -480,19 +481,19 @@ class SpeechBubbles {
   spare = [];
   second = null;
   full = [false, false];
-  prepare(ready) {
-    if (this.ready === ready) {
+  prepare(scene) {
+    if (this.ready === scene) {
       return;
     }
-    this.ready = ready;
+    this.ready = scene;
     this.written = 0;
     this.dark.set(this.night);
-    const items = this.all.filter(item28 => !item28.up && item28.wait <= 0);
-    this.cast = [...items.filter(item28 => !item28.flying), ...items.filter(item28 => item28.flying)].slice(0, ready.lines.length);
-    this.write(ready);
+    const available = this.all.filter(item26 => !item26.up && item26.wait <= 0);
+    this.cast = [...available.filter(item26 => !item26.flying), ...available.filter(item26 => item26.flying)].slice(0, scene.lines.length);
+    this.write(scene);
   }
-  write(value4) {
-    const line = value4.lines[this.written];
+  write(scene) {
+    const line = scene.lines[this.written];
     if (line) {
       this.cast[this.written++]?.set(line, this.called(line.who));
       return true;
@@ -509,165 +510,165 @@ class SpeechBubbles {
       this.all[index16].show(9, 0);
     });
   }
-  room(first, second) {
-    if (this.ready !== first || !this.cast[0]) {
+  room(scene, frame) {
+    if (this.ready !== scene || !this.cast[0]) {
       return true;
     }
-    this.own(second);
-    const [cast] = this.cast;
-    if (first.spare) {
-      return cast.owned(first.lines[0].who) || this.other(cast, first.lines[0], first.spare) !== null;
+    this.own(frame);
+    const [firstBubble] = this.cast;
+    if (scene.spare) {
+      return firstBubble.owned(scene.lines[0].who) || this.other(firstBubble, scene.lines[0], scene.spare) !== null;
     }
-    return cast.room();
+    return firstBubble.room();
   }
-  other(x, y, z) {
-    return z.find(item28 => teamOf(item28.who) === teamOf(y.who) && x.owned(item28.who)) ?? null;
+  other(bubble, line, alternates) {
+    return alternates.find(item26 => teamOf(item26.who) === teamOf(line.who) && bubble.owned(item26.who)) ?? null;
   }
-  recast(target, second) {
-    if (target.owned(second.who)) {
+  recast(bubble, line) {
+    if (bubble.owned(line.who)) {
       return true;
     }
-    const value4 = this.other(target, second, this.spare);
-    this.swap(value4);
-    if (value4) {
-      target.set(value4, this.called(value4.who));
+    const substitute = this.other(bubble, line, this.spare);
+    this.swap(substitute);
+    if (substitute) {
+      bubble.set(substitute, this.called(substitute.who));
     }
-    return value4 !== null;
+    return substitute !== null;
   }
-  play(first, second) {
-    for (this.hush(0), this.prepare(first); this.write(first);) {
+  play(scene, frame) {
+    for (this.hush(0), this.prepare(scene); this.write(scene);) {
       ;
     }
     this.dark.set(this.night);
     this.ready = null;
-    const [cast, cast2] = this.cast;
-    if (!cast) {
+    const [firstBubble, replyBubble] = this.cast;
+    if (!firstBubble) {
       return;
     }
-    this.own(second);
-    this.spare = first.spare ?? [];
-    this.second = first.spare ? first.lines[1] ?? null : null;
-    if (first.spare) {
-      this.recast(cast, first.lines[0]);
+    this.own(frame);
+    this.spare = scene.spare ?? [];
+    this.second = scene.spare ? scene.lines[1] ?? null : null;
+    if (scene.spare) {
+      this.recast(firstBubble, scene.lines[0]);
     }
-    const value4 = cast2 ? Math.sign(this.field.head[cast2.who].x - this.field.head[cast.who].x) : 0;
-    const value5 = cast2 ? readSeconds(cast.text) : 0;
-    cast.show(Math.max(displaySeconds(cast.text), value5 + .38), value4);
-    if (cast2) {
-      cast2.wait = value5;
-      cast2.dur = displaySeconds(cast2.text);
+    const directionToReply = replyBubble ? Math.sign(this.field.head[replyBubble.who].x - this.field.head[firstBubble.who].x) : 0;
+    const replyDelaySeconds = replyBubble ? readSeconds(firstBubble.text) : 0;
+    firstBubble.show(Math.max(displaySeconds(firstBubble.text), replyDelaySeconds + .38), directionToReply);
+    if (replyBubble) {
+      replyBubble.wait = replyDelaySeconds;
+      replyBubble.dur = displaySeconds(replyBubble.text);
     }
   }
-  hush(value4 = 1) {
-    for (const item28 of this.all) {
-      item28.wait = 0;
-      if (item28.up) {
-        item28.leave(value4 || (item28.box.x < this.env.w / 2 ? -1 : 1));
+  hush(exitDirection = 1) {
+    for (const item26 of this.all) {
+      item26.wait = 0;
+      if (item26.up) {
+        item26.leave(exitDirection || (item26.box.x < this.env.w / 2 ? -1 : 1));
       }
     }
   }
   mute() {
-    for (const item28 of this.all) {
-      item28.wait = 0;
+    for (const item26 of this.all) {
+      item26.wait = 0;
     }
   }
   clear() {
-    for (const item28 of this.all) {
-      item28.clear();
+    for (const item26 of this.all) {
+      item26.clear();
     }
     this.ready = null;
     this.second = null;
   }
   get talking() {
-    for (const item28 of this.all) {
-      if (item28.wait > 0 || item28.up && item28.t < item28.dur - .25) {
+    for (const item26 of this.all) {
+      if (item26.wait > 0 || item26.up && item26.t < item26.dur - .25) {
         return true;
       }
     }
     return false;
   }
   get idle() {
-    for (const item28 of this.all) {
-      if (item28.up || item28.wait > 0) {
+    for (const item26 of this.all) {
+      if (item26.up || item26.wait > 0) {
         return false;
       }
     }
     return true;
   }
-  drop(value4) {
-    for (const item28 of this.all) {
-      if (item28.who === value4 && item28.up) {
-        item28.leave(item28.box.x < this.env.w / 2 ? -1 : 1);
+  drop(athleteIndex) {
+    for (const item26 of this.all) {
+      if (item26.who === athleteIndex && item26.up) {
+        item26.leave(item26.box.x < this.env.w / 2 ? -1 : 1);
       }
     }
   }
-  sweep(value4) {
-    for (const item28 of this.all) {
-      if (item28.up && overlapArea(item28.box, value4) > 0) {
-        item28.leave(item28.box.x + item28.box.w / 2 < this.env.w / 2 ? -1 : 1);
+  sweep(box) {
+    for (const item26 of this.all) {
+      if (item26.up && overlapArea(item26.box, box) > 0) {
+        item26.leave(item26.box.x + item26.box.w / 2 < this.env.w / 2 ? -1 : 1);
       }
     }
   }
   get spot() {
-    let result2 = null;
-    for (const item28 of this.all) {
-      if (item28.up && (!result2 || item28.t < result2.t)) {
-        result2 = item28;
+    let newestBubble = null;
+    for (const item26 of this.all) {
+      if (item26.up && (!newestBubble || item26.t < newestBubble.t)) {
+        newestBubble = item26;
       }
     }
-    return result2 && result2.box;
+    return newestBubble && newestBubble.box;
   }
   boxes() {
-    return this.all.filter(item28 => item28.up && item28.seen).map(item28 => ({
+    return this.all.filter(item26 => item26.up && item26.seen).map(item26 => ({
       kind: "say",
       box: {
-        ...item28.box
+        ...item26.box
       }
     }));
   }
-  own(value4) {
+  own(frame) {
     const {
       ball,
       volt,
       lightsTeam
-    } = value4.view;
-    for (const item28 of this.all) {
-      item28.owner = ball.owner;
+    } = frame.view;
+    for (const item26 of this.all) {
+      item26.owner = ball.owner;
     }
     this.full[0] = lightsTeam < 0 && volt[0] >= .999;
     this.full[1] = lightsTeam < 0 && volt[1] >= .999;
   }
-  update(wait, y, z) {
-    this.night = y.view.lightsTeam >= 0;
-    if (!z && this.all.some(visibleSpeech)) {
+  update(elapsedSeconds, frame, deferDarkChange) {
+    this.night = frame.view.lightsTeam >= 0;
+    if (!deferDarkChange && this.all.some(visibleSpeech)) {
       this.dark.set(this.night);
     }
     if (this.ready) {
       this.write(this.ready);
     }
-    this.own(y);
-    for (const item28 of this.all) {
-      if (item28.wait > 0 && (item28.wait -= wait, item28.wait <= 0)) {
-        item28.wait = 0;
+    this.own(frame);
+    for (const item26 of this.all) {
+      if (item26.wait > 0 && (item26.wait -= elapsedSeconds, item26.wait <= 0)) {
+        item26.wait = 0;
         if (this.second) {
           const second = this.second;
           this.second = null;
-          if (!this.recast(item28, second)) {
+          if (!this.recast(item26, second)) {
             continue;
           }
-          item28.dur = displaySeconds(item28.text);
+          item26.dur = displaySeconds(item26.text);
         }
-        const value4 = this.all.find(item29 => item29.up);
-        const value5 = value4 ? Math.sign(this.field.head[value4.who].x - this.field.head[item28.who].x) || 1 : 0;
-        item28.show(item28.dur, value5);
+        const value4 = this.all.find(item27 => item27.up);
+        const value5 = value4 ? Math.sign(this.field.head[value4.who].x - this.field.head[item26.who].x) || 1 : 0;
+        item26.show(item26.dur, value5);
         if (value4) {
           value4.dur = Math.min(value4.dur, value4.t + .34);
         }
       }
-      item28.update(wait);
-      if (item28.up && item28.t >= item28.dur) {
-        const value6 = this.all.find(item29 => item29 !== item28 && item29.up);
-        item28.leave(value6 ? value6.box.x > item28.box.x ? -1 : 1 : item28.box.x + item28.box.w / 2 < this.env.w / 2 ? -1 : 1);
+      item26.update(elapsedSeconds);
+      if (item26.up && item26.t >= item26.dur) {
+        const value6 = this.all.find(item27 => item27 !== item26 && item27.up);
+        item26.leave(value6 ? value6.box.x > item26.box.x ? -1 : 1 : item26.box.x + item26.box.w / 2 < this.env.w / 2 ? -1 : 1);
       }
     }
   }

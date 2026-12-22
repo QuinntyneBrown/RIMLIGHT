@@ -6,11 +6,11 @@ import { inputButtons, matchPhases } from '../catalog/rules.js'
 import { actionGlyph } from '../ui/hud/glyphs.js'
 
 function advanceMatch(app, match, dt) {
-  for (const item28 of app.input.takeSystemEvents()) {
-    if (item28.action === "pause" && !match.paused && !match.reported) {
+  for (const item26 of app.input.takeSystemEvents()) {
+    if (item26.action === "pause" && !match.paused && !match.reported) {
       app.pause(true);
-    } else if (item28.action === "camera" && !match.paused) {
-      const cameraChoice = cameraChoices[(cameraChoices.findIndex(item31 => item31.v === app.profile.settings.camera) + 1) % cameraChoices.length];
+    } else if (item26.action === "camera" && !match.paused) {
+      const cameraChoice = cameraChoices[(cameraChoices.findIndex(item28 => item28.v === app.profile.settings.camera) + 1) % cameraChoices.length];
       app.updateSettings({
         camera: cameraChoice.v
       });
@@ -24,25 +24,25 @@ function advanceMatch(app, match, dt) {
       match.over = resultDelaySeconds;
     }
   }
-  const value4 = match.view.replaying && !match.session.online ? emptyEvents : match.session.advance(dt, app.sample);
-  const value5 = match.view.replaying ? emptyEvents : value4;
+  const sessionEvents = match.view.replaying && !match.session.online ? emptyEvents : match.session.advance(dt, app.sample);
+  const liveEvents = match.view.replaying ? emptyEvents : sessionEvents;
   match.view.setLocal(app.localAthletes(match.session));
-  const value6 = match.view.frame(match.paused && !match.session.online ? 0 : dt, app.time, match.session.view, value5, !match.session.online);
-  for (const item29 of value6) {
-    app.audio.onEvent(item29);
+  const presentationEvents = match.view.frame(match.paused && !match.session.online ? 0 : dt, app.time, match.session.view, liveEvents, !match.session.online);
+  for (const presentationEvent of presentationEvents) {
+    app.audio.onEvent(presentationEvent);
     if (!match.view.replaying) {
-      app.ui.onEvent(item29, match.view);
-      app.rumble(match, item29);
+      app.ui.onEvent(presentationEvent, match.view);
+      app.rumble(match, presentationEvent);
     }
   }
-  for (const item30 of match.view.beats.list) {
-    app.audio.onBeat?.(item30, match.view.localAthletes.includes(item30.a));
+  for (const item27 of match.view.beats.list) {
+    app.audio.onBeat?.(item27, match.view.localAthletes.includes(item27.a));
     if (!match.view.replaying) {
-      if (item30.type === "down") {
-        app.thud(match, item30.a, 1, .4, 170);
+      if (item27.type === "down") {
+        app.thud(match, item27.a, 1, .4, 170);
       } else {
-        if (item30.type === "dash") {
-          app.thud(match, item30.a, .1, .4 * item30.v, 70);
+        if (item27.type === "dash") {
+          app.thud(match, item27.a, .1, .4 * item27.v, 70);
         }
       }
     }
@@ -79,9 +79,9 @@ function pollReplaySkip(app, match) {
   }
 }
 function showReplayLabel(app, visible) {
-  const element = document.documentElement;
-  if (element.classList.contains("replaying") !== visible) {
-    element.classList.toggle("replaying", visible);
+  const documentRoot = document.documentElement;
+  if (documentRoot.classList.contains("replaying") !== visible) {
+    documentRoot.classList.toggle("replaying", visible);
     app.skipArmed = false;
     if (!visible) {
       app.input.settle?.();
@@ -92,14 +92,14 @@ function showReplayLabel(app, visible) {
   }
 }
 function anySeatPressed(app, match, buttons) {
-  const value4 = match.session.localSlots.some((item28, index16) => {
+  const anySeatPressed = match.session.localSlots.some((item26, index16) => {
     app.ctx.cursor = null;
     app.ctx.ago = 0;
     return (app.input.sample(app.deviceFor(match, index16), app.ctx).buttons & buttons) !== 0;
   });
-  const value5 = value4 && app.skipArmed;
-  app.skipArmed = !value4;
-  return value5;
+  const freshPress = anySeatPressed && app.skipArmed;
+  app.skipArmed = !anySeatPressed;
+  return freshPress;
 }
 
 export { advanceMatch, anySeatPressed, pollReplaySkip, showReplayLabel }

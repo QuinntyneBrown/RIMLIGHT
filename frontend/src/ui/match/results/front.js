@@ -9,8 +9,9 @@ import { announcerName } from '../../hud/scripts.js'
 import { fitLabel } from '../../hud/typography.js'
 import { athleteCaption } from '../../hud/teams.js'
 
+// Bill the losing team for events across the match, counting only that team's remarks as excuses and printing the commentator's closing line.
 function AnnouncerBill(props) {
-  const value = calculateBill(props.talked.total, props.talked.nights.reduce((x, y, z) => x + (teamOf(z) === props.loser ? y.said : 0), 0), props.cfg.seed, hasBlade(props.cfg.athletes));
+  const bill = calculateBill(props.talked.total, props.talked.nights.reduce((x, y, z) => x + (teamOf(z) === props.loser ? y.said : 0), 0), props.cfg.seed, hasBlade(props.cfg.athletes));
   return jsx("div", {
     class: "rs-bill",
     children: [jsx("header", {
@@ -38,7 +39,7 @@ function AnnouncerBill(props) {
         })]
       })]
     }), jsx("ul", {
-      children: value.items.map(item => jsx("li", {
+      children: bill.items.map(item => jsx("li", {
         children: [jsx("i", {
           children: item.n
         }), jsx("span", {
@@ -52,7 +53,7 @@ function AnnouncerBill(props) {
       children: [jsx("span", {
         children: "Due now"
       }), jsx("b", {
-        children: formatBill(value.due)
+        children: formatBill(bill.due)
       })]
     }), jsx("p", {
       children: props.talked.word.replace("–", "–⁠")
@@ -67,6 +68,7 @@ function AnnouncerBill(props) {
     })]
   });
 }
+// Display the awards with athlete aliases and include the bill only when commentary supplies a closing line.
 function FrontPage(props) {
   return jsx("div", {
     class: `rs-front${props.talked?.word ? "" : " no-bill"}`,

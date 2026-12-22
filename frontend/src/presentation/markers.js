@@ -179,38 +179,39 @@ function createPlayerLabelAtlas() {
     }
   };
 }
+// Rank lob targets within 6.4 m by dunk rating, clearance and hoop distance, requiring at least 1.6 m/s toward the hoop beyond 3 m.
 function lobCandidate(scene, athleteId) {
-  const state = scene.view;
-  const value = teamOf(athleteId);
-  const value2 = value * teamSize;
-  const value3 = (1 - value) * teamSize;
-  const value4 = attackSign(value) * courtDimensions.hoopX;
-  let result = -1;
-  let result2 = 0;
-  for (let index = value2; index < value2 + teamSize; index++) {
-    const athlete = state.athletes[index];
+  const view = scene.view;
+  const team = teamOf(athleteId);
+  const teamStart = team * teamSize;
+  const opponentStart = (1 - team) * teamSize;
+  const hoopX = attackSign(team) * courtDimensions.hoopX;
+  let bestId = -1;
+  let bestScore = 0;
+  for (let index = teamStart; index < teamStart + teamSize; index++) {
+    const athlete = view.athletes[index];
     const {
       dunk
     } = scene.cfg.athletes[index].stats;
     if (index === athleteId || athlete.y > .05 || athlete.stun > 0 || dunk < alleyOops[0].need || athlete.act !== athleteActions.None && athlete.act !== athleteActions.Catch && athlete.act !== athleteActions.Land || Math.abs(athlete.x) > courtDimensions.boardX && Math.abs(athlete.z) < courtDimensions.boardHalfW + .4) {
       continue;
     }
-    const value5 = value4 - athlete.x;
-    const value6 = lengthXZ(value5, athlete.z);
-    if (value6 > 6.4 || value6 > 3 && (athlete.vx * value5 - athlete.vz * athlete.z) / value6 < 1.6) {
+    const value = hoopX - athlete.x;
+    const value2 = lengthXZ(value, athlete.z);
+    if (value2 > 6.4 || value2 > 3 && (athlete.vx * value - athlete.vz * athlete.z) / value2 < 1.6) {
       continue;
     }
-    let result3 = 5;
-    for (let index2 = value3; index2 < value3 + teamSize; index2++) {
-      result3 = Math.min(result3, lengthXZ(state.athletes[index2].x - athlete.x, state.athletes[index2].z - athlete.z));
+    let result = 5;
+    for (let index2 = opponentStart; index2 < opponentStart + teamSize; index2++) {
+      result = Math.min(result, lengthXZ(view.athletes[index2].x - athlete.x, view.athletes[index2].z - athlete.z));
     }
-    const value7 = 1 + dunk / 99 + result3 * .22 - value6 * .06;
-    if (value7 > result2) {
-      result2 = value7;
-      result = index;
+    const value3 = 1 + dunk / 99 + result * .22 - value2 * .06;
+    if (value3 > bestScore) {
+      bestScore = value3;
+      bestId = index;
     }
   }
-  return result;
+  return bestId;
 }
 function meterSide(camera, x, y, z, hoopX) {
   const elements = camera.matrixWorldInverse.elements;
@@ -225,6 +226,7 @@ function meterSide(camera, x, y, z, hoopX) {
   }
   return value;
 }
+// Batch athlete markers at 0.012 m, landing cues at 0.014 m and meters beside shooters at order 10, fading pass and lob hints independently.
 class PlayerMarkers {
   mesh;
   lobMask = 0;
@@ -253,12 +255,12 @@ class PlayerMarkers {
   };
   n = 0;
   constructor() {
-    const geometry = effectQuad();
-    this.geo.index = geometry.index;
-    this.geo.setAttribute("position", geometry.getAttribute("position"));
+    const quad = effectQuad();
+    this.geo.index = quad.index;
+    this.geo.setAttribute("position", quad.getAttribute("position"));
     this.buffer = new InstancedInterleavedBuffer(this.data, markerStride, 1);
     this.buffer.setUsage(DynamicDrawUsage);
-    ["iA", "iB", "iC", "iD", "iE"].forEach((item28, index17) => this.geo.setAttribute(item28, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
+    ["iA", "iB", "iC", "iD", "iE"].forEach((item26, index17) => this.geo.setAttribute(item26, new InterleavedBufferAttribute(this.buffer, 4, index17 * 4)));
     this.geo.instanceCount = 0;
     this.mesh = new Mesh(this.geo, effectMaterial(markerVertex, markerFragment, {
       tLabels: {
@@ -293,95 +295,95 @@ class PlayerMarkers {
       }
     }
   }
-  put(value4, value5, value6, value7, value8, value9, value10, color, value11, value12, value13, value14, value15, value16, value17, value18, value19) {
+  put(x, y, z, kind, yawOrSide, meterScale, opacity, color, glow, turboOrTime, localOrIdeal, labelOrPerfect, targetOrGood, lobOrDone, ownerOrGrade, jumpOrAge, circleOrAuto) {
     if (this.n >= markerLimit) {
       return;
     }
     const data = this.data;
-    const value20 = this.n++ * markerStride;
-    data[value20] = value4;
-    data[value20 + 1] = value5;
-    data[value20 + 2] = value6;
-    data[value20 + 3] = value7;
-    data[value20 + 4] = value8;
-    data[value20 + 5] = value9;
-    data[value20 + 6] = 1;
-    data[value20 + 7] = value10;
-    data[value20 + 8] = color.r;
-    data[value20 + 9] = color.g;
-    data[value20 + 10] = color.b;
-    data[value20 + 11] = value11;
-    data[value20 + 12] = value12;
-    data[value20 + 13] = value13;
-    data[value20 + 14] = value14;
-    data[value20 + 15] = value15;
-    data[value20 + 16] = value16;
-    data[value20 + 17] = value17;
-    data[value20 + 18] = value18;
-    data[value20 + 19] = value19;
+    const offset = this.n++ * markerStride;
+    data[offset] = x;
+    data[offset + 1] = y;
+    data[offset + 2] = z;
+    data[offset + 3] = kind;
+    data[offset + 4] = yawOrSide;
+    data[offset + 5] = meterScale;
+    data[offset + 6] = 1;
+    data[offset + 7] = opacity;
+    data[offset + 8] = color.r;
+    data[offset + 9] = color.g;
+    data[offset + 10] = color.b;
+    data[offset + 11] = glow;
+    data[offset + 12] = turboOrTime;
+    data[offset + 13] = localOrIdeal;
+    data[offset + 14] = labelOrPerfect;
+    data[offset + 15] = targetOrGood;
+    data[offset + 16] = lobOrDone;
+    data[offset + 17] = ownerOrGrade;
+    data[offset + 18] = jumpOrAge;
+    data[offset + 19] = circleOrAuto;
   }
-  slotColor(context, y, z) {
-    const value4 = teamOf(y);
-    let result2 = 0;
-    for (let index16 = 0; index16 < z; index16++) {
-      if (context.cfg.slots[index16]?.team === value4) {
-        result2++;
+  slotColor(match, athleteId, slotIndex) {
+    const team = teamOf(athleteId);
+    let earlierTeamSlots = 0;
+    for (let index16 = 0; index16 < slotIndex; index16++) {
+      if (match.cfg.slots[index16]?.team === team) {
+        earlierTeamSlots++;
       }
     }
-    const value5 = this.color.copy(context.teamLight(value4));
-    if (result2) {
-      value5.getHSL(this.hsl);
-      value5.setHSL(this.hsl.h + (result2 === 1 ? value4 ? -.1 : .055 : value4 ? .09 : -.07), 1, this.hsl.l * (result2 === 1 ? 1.05 : .96));
+    const color = this.color.copy(match.teamLight(team));
+    if (earlierTeamSlots) {
+      color.getHSL(this.hsl);
+      color.setHSL(this.hsl.h + (earlierTeamSlots === 1 ? team ? -.1 : .055 : team ? .09 : -.07), 1, this.hsl.l * (earlierTeamSlots === 1 ? 1.05 : .96));
     }
-    return value5;
+    return color;
   }
   update(dt, scene, options2, opacity) {
-    const state = scene.view;
-    const ball = state.ball;
+    const view = scene.view;
+    const ball = view.ball;
     this.n = 0;
     this.lobMask = 0;
-    const value4 = state.phase === matchPhases.Live || state.phase === matchPhases.Inbound || state.phase === matchPhases.TipOff;
-    let result2 = 0;
+    const showTargets = view.phase === matchPhases.Live || view.phase === matchPhases.Inbound || view.phase === matchPhases.TipOff;
+    let passMask = 0;
     let lobMask = 0;
-    for (let index16 = 0; index16 < state.slots.length; index16++) {
-      const athlete = state.slots[index16].athlete;
-      if (!(!scene.localAthletes.includes(athlete) || !value4)) {
-        if (ball.mode === ballModes.Held && ball.owner === athlete && state.phase === matchPhases.Live) {
-          const value5 = previewReceiver(state, scene.cfg, athlete, state.slots[index16]);
-          const value6 = lobCandidate(scene, athlete);
-          if (value5 >= 0) {
-            result2 |= 1 << value5;
+    for (let index16 = 0; index16 < view.slots.length; index16++) {
+      const athlete = view.slots[index16].athlete;
+      if (!(!scene.localAthletes.includes(athlete) || !showTargets)) {
+        if (ball.mode === ballModes.Held && ball.owner === athlete && view.phase === matchPhases.Live) {
+          const value4 = previewReceiver(view, scene.cfg, athlete, view.slots[index16]);
+          const value5 = lobCandidate(scene, athlete);
+          if (value4 >= 0) {
+            passMask |= 1 << value4;
           }
-          if (value6 >= 0) {
-            lobMask |= 1 << value6;
+          if (value5 >= 0) {
+            lobMask |= 1 << value5;
           }
         }
         if (ball.mode === ballModes.Pass && ball.to >= 0 && teamOf(athlete) === teamOf(ball.to)) {
-          result2 |= 1 << ball.to;
+          passMask |= 1 << ball.to;
         }
       }
     }
     this.lobMask = lobMask;
     for (let index17 = 0; index17 < athleteCount; index17++) {
-      const point = state.athletes[index17];
-      const value7 = scene.localAthletes.includes(index17);
-      let result3 = -1;
-      if (value7) {
-        for (let index18 = 0; index18 < state.slots.length; index18++) {
-          if (state.slots[index18].athlete === index17) {
-            result3 = index18;
+      const point = view.athletes[index17];
+      const value6 = scene.localAthletes.includes(index17);
+      let result2 = -1;
+      if (value6) {
+        for (let index18 = 0; index18 < view.slots.length; index18++) {
+          if (view.slots[index18].athlete === index17) {
+            result2 = index18;
             break;
           }
         }
       }
-      this.target[index17] = damp(this.target[index17], result2 >> index17 & 1, 20, dt);
+      this.target[index17] = damp(this.target[index17], passMask >> index17 & 1, 20, dt);
       this.loaded[index17] = damp(this.loaded[index17], lobMask >> index17 & 1, 14, dt);
       this.jump[index17] = damp(this.jump[index17], saturate(point.y / 1.1), 24, dt);
       this.owner[index17] = damp(this.owner[index17], ball.mode === ballModes.Held && ball.owner === index17 ? 1 : 0, 16, dt);
-      this.mine[index17] = value7 ? 1 : 0;
-      const value8 = value7 && result3 >= 0 ? this.slotColor(scene, index17, result3) : this.color.copy(scene.teamLight(teamOf(index17)));
-      this.put(point.x, .012, point.z, 0, point.yaw, 0, opacity, value8, 1, point.turbo, this.mine[index17], result3 + 1, this.target[index17], this.loaded[index17], this.owner[index17], this.jump[index17], teamOf(index17) ? 0 : 1);
-      this.meter(dt, scene, index17, value7 && options2.shotMeter, opacity);
+      this.mine[index17] = value6 ? 1 : 0;
+      const value7 = value6 && result2 >= 0 ? this.slotColor(scene, index17, result2) : this.color.copy(scene.teamLight(teamOf(index17)));
+      this.put(point.x, .012, point.z, 0, point.yaw, 0, opacity, value7, 1, point.turbo, this.mine[index17], result2 + 1, this.target[index17], this.loaded[index17], this.owner[index17], this.jump[index17], teamOf(index17) ? 0 : 1);
+      this.meter(dt, scene, index17, value6 && options2.shotMeter, opacity);
     }
     this.landing(dt, scene, opacity);
     this.geo.instanceCount = this.n;
@@ -392,26 +394,26 @@ class PlayerMarkers {
       this.buffer.needsUpdate = true;
     }
   }
-  meter(value4, context, value5, value6, value7) {
-    const meter = this.meters[value5];
-    const point = context.view.athletes[value5];
-    const value8 = value6 && !meter.done ? shotMeter(context.view, context.cfg, value5) : null;
-    if (value8 && point.actK >= 0) {
+  meter(effectDelta, match, athleteId, enabled2, opacity) {
+    const meter = this.meters[athleteId];
+    const athlete = match.view.athletes[athleteId];
+    const timing = enabled2 && !meter.done ? shotMeter(match.view, match.cfg, athleteId) : null;
+    if (timing && athlete.actK >= 0) {
       if (meter.on <= .01) {
-        meter.side = meterSide(context.camera, point.x, point.y + context.cfg.athletes[value5].body.height * .56, point.z, attackSign(teamOf(value5)) * courtDimensions.hoopX);
+        meter.side = meterSide(match.camera, athlete.x, athlete.y + match.cfg.athletes[athleteId].body.height * .56, athlete.z, attackSign(teamOf(athleteId)) * courtDimensions.hoopX);
       }
-      meter.on = Math.min(1, meter.on + value4 * 14);
-      meter.t = value8.t;
-      meter.ideal = value8.ideal;
-      meter.perfect = value8.perfect;
-      meter.good = value8.good;
-      meter.auto = value8.auto;
+      meter.on = Math.min(1, meter.on + effectDelta * 14);
+      meter.t = timing.t;
+      meter.ideal = timing.ideal;
+      meter.perfect = timing.perfect;
+      meter.good = timing.good;
+      meter.auto = timing.auto;
       meter.age = 0;
     } else {
       if (meter.on > 0) {
-        meter.age += value4 * (meter.done ? 1.9 : 7);
+        meter.age += effectDelta * (meter.done ? 1.9 : 7);
         meter.on = saturate(1.35 - meter.age * 1.35);
-        if (meter.age >= 1 || !value6) {
+        if (meter.age >= 1 || !enabled2) {
           meter.on = 0;
           meter.done = false;
           meter.age = 0;
@@ -421,44 +423,44 @@ class PlayerMarkers {
     if (meter.on <= .003) {
       return;
     }
-    const height = context.cfg.athletes[value5].body.height;
-    this.put(point.x, point.y + height * .56, point.z, 2, meter.side, height / 1.95, meter.on * value7, this.color.copy(context.teamLight(teamOf(value5))), 1, meter.t, meter.ideal, meter.perfect, meter.good, meter.done ? 1 : 0, meter.grade, meter.age, meter.auto);
+    const height = match.cfg.athletes[athleteId].body.height;
+    this.put(athlete.x, athlete.y + height * .56, athlete.z, 2, meter.side, height / 1.95, meter.on * opacity, this.color.copy(match.teamLight(teamOf(athleteId))), 1, meter.t, meter.ideal, meter.perfect, meter.good, meter.done ? 1 : 0, meter.grade, meter.age, meter.auto);
   }
-  landing(x, y, z) {
-    const view = y.view;
+  landing(effectDelta, match, opacity) {
+    const view = match.view;
     const ball = view.ball;
-    const point = this.drop;
-    let result2 = 0;
-    let result3 = 0;
-    let result4 = -1;
-    let result5 = -1;
+    const drop = this.drop;
+    let landingX = 0;
+    let landingZ = 0;
+    let secondsToLand = -1;
+    let team = -1;
     if (ball.mode === ballModes.Loose && view.phase === matchPhases.Live && (ball.y > 1.1 || ball.vy > 1.5)) {
-      result4 = (ball.vy + Math.sqrt(Math.max(0, ball.vy * ball.vy + 2 * gravityMetersPerSecondSquared * (ball.y - ballRadius)))) / gravityMetersPerSecondSquared;
-      result2 = ball.x + ball.vx * result4;
-      result3 = ball.z + ball.vz * result4;
-      if (result4 < .12) {
-        result4 = -1;
+      secondsToLand = (ball.vy + Math.sqrt(Math.max(0, ball.vy * ball.vy + 2 * gravityMetersPerSecondSquared * (ball.y - ballRadius)))) / gravityMetersPerSecondSquared;
+      landingX = ball.x + ball.vx * secondsToLand;
+      landingZ = ball.z + ball.vz * secondsToLand;
+      if (secondsToLand < .12) {
+        secondsToLand = -1;
       }
     } else {
       if (ball.mode === ballModes.Pass && ball.hoop !== 0 && ball.to >= 0) {
-        result4 = Math.max(0, ball.dur - ball.t);
-        result2 = ball.x + ball.vx * result4;
-        result3 = ball.z + ball.vz * result4;
-        result5 = teamOf(ball.to);
+        secondsToLand = Math.max(0, ball.dur - ball.t);
+        landingX = ball.x + ball.vx * secondsToLand;
+        landingZ = ball.z + ball.vz * secondsToLand;
+        team = teamOf(ball.to);
       }
     }
-    if (result4 >= 0) {
-      result2 = clamp(result2, -courtDimensions.boundX + .2, courtDimensions.boundX - .2);
-      result3 = clamp(result3, -courtDimensions.boundZ + .2, courtDimensions.boundZ - .2);
-      const value4 = point.a < .05 || lengthXZ(result2 - point.x, result3 - point.z) > 1.5;
-      point.x = value4 ? result2 : damp(point.x, result2, 25, x);
-      point.z = value4 ? result3 : damp(point.z, result3, 25, x);
-      point.t = result4;
-      point.team = result5;
+    if (secondsToLand >= 0) {
+      landingX = clamp(landingX, -courtDimensions.boundX + .2, courtDimensions.boundX - .2);
+      landingZ = clamp(landingZ, -courtDimensions.boundZ + .2, courtDimensions.boundZ - .2);
+      const value4 = drop.a < .05 || lengthXZ(landingX - drop.x, landingZ - drop.z) > 1.5;
+      drop.x = value4 ? landingX : damp(drop.x, landingX, 25, effectDelta);
+      drop.z = value4 ? landingZ : damp(drop.z, landingZ, 25, effectDelta);
+      drop.t = secondsToLand;
+      drop.team = team;
     }
-    point.a = damp(point.a, result4 >= 0 ? 1 : 0, 16, x);
-    if (point.a > .02) {
-      this.put(point.x, .014, point.z, 1, 0, 0, point.a * z, point.team >= 0 ? this.color.copy(y.teamLight(point.team)) : this.color.copy(paperColor), 1, Math.min(point.t, 1.4), 0, 0, 0, 0, 0, 0, 0);
+    drop.a = damp(drop.a, secondsToLand >= 0 ? 1 : 0, 16, effectDelta);
+    if (drop.a > .02) {
+      this.put(drop.x, .014, drop.z, 1, 0, 0, drop.a * opacity, drop.team >= 0 ? this.color.copy(match.teamLight(drop.team)) : this.color.copy(paperColor), 1, Math.min(drop.t, 1.4), 0, 0, 0, 0, 0, 0, 0);
     }
   }
   clear() {

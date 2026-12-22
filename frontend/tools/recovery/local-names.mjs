@@ -6,6 +6,12 @@ const clean=word=>{
   if (typeof word!=='string'||word.length<2 || word.startsWith('_') || !t.isValidIdentifier(word))return
   return lower(word)
 }
+function itemName(list) {
+  if (!list?.endsWith('s') || list.length<4 || /(?:ss|series|status)$/i.test(list)) return
+  if (/[^aeiou]ies$/i.test(list)) return clean(list.slice(0,-3)+'y')
+  if (/(?:atlases|shes|ches|sses|boxes)$/i.test(list)) return clean(list.slice(0,-2))
+  return clean(list.slice(0,-1))
+}
 const property=node=>node?.computed ? undefined : node?.property?.name
 const roles=[
  ['athletes phaseT score tick slots rng', 'state'],
@@ -75,7 +81,7 @@ function fromInitializer(init, scope, names) {
     if(array==='men') return 'player'
     if(array==='inp') return 'command'
     if(array==='ai') return 'memoryValue'
-    if(array?.endsWith('s') && array.length>3) return clean(array.slice(0,-1))
+    return itemName(array)
   }
   if(t.isCallExpression(init)) {
     const name=renamed(init.callee)??property(init.callee)
@@ -142,8 +148,7 @@ export function inferLocal(binding,names) {
   if (t.isVariableDeclarator(n) && path.parentPath.parentPath?.isForOfStatement()) {
     const right=path.parentPath.parentPath.node.right
     const list=t.isIdentifier(right)?names.get(scope.getBinding(right.name)):property(right)
-    if(list?.endsWith('s')&&list.length>3) return clean(list.slice(0,-1))??'item'
-    return 'item'
+    return itemName(list)??'item'
   }
   if (t.isVariableDeclarator(n) && t.isArrayPattern(n.id) && t.isCallExpression(n.init) &&
       t.isIdentifier(n.init.callee)&&names.get(scope.getBinding(n.init.callee.name))==='useState') {

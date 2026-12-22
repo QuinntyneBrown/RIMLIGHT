@@ -74,15 +74,16 @@ function glyphMarkup(label, device) {
   return `<span class="gl gl-key gl-wide">${escapeText(values)}</span>`;
 }
 const glyphCache = new Map();
+// Read the current binding before checking the HTML cache keyed by device kind, glyph family and label so rebinding changes prompts even on the same device.
 function actionGlyph(app, action, device = app.input.active) {
-  const value = app.input.glyph(action, device);
-  const text = `${device.kind}|${device.glyphs}|${value}`;
-  let result = glyphCache.get(text);
-  if (result === undefined) {
-    result = value ? glyphMarkup(value, device) : "";
-    glyphCache.set(text, result);
+  const label = app.input.glyph(action, device);
+  const cacheKey = `${device.kind}|${device.glyphs}|${label}`;
+  let html = glyphCache.get(cacheKey);
+  if (html === undefined) {
+    html = label ? glyphMarkup(label, device) : "";
+    glyphCache.set(cacheKey, html);
   }
-  return result;
+  return html;
 }
 function moveGlyph(app, device = app.input.active) {
   if (device.kind === "pad") {

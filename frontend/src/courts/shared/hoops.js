@@ -1725,8 +1725,8 @@ class Hoops {
     const netLightRGB = [0, 0, 0];
     for (const hoop of this.hoops) {
       hoop.b.finish(hoop.arm, grid);
-      for (const meshe of hoop.b.layer("ring").meshes) {
-        hoop.ring.add(meshe);
+      for (const mesh of hoop.b.layer("ring").meshes) {
+        hoop.ring.add(mesh);
       }
       hoop.pane.bind(hoop.b.layer("board").meshes[0]);
       netLightRGB[0] = netLightRGB[1] = netLightRGB[2] = 0;

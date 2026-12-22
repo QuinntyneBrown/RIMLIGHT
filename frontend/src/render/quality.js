@@ -750,8 +750,8 @@ class QualityPolicy {
     this.changed = this.began = this.clock;
     this.nerve = 1;
     this.blind = false;
-    for (const item28 of ["card", "script", "guess"]) {
-      this.deaf[item28] = 0;
+    for (const item26 of ["card", "script", "guess"]) {
+      this.deaf[item26] = 0;
     }
     if (full) {
       this.rose = -1 / 0;

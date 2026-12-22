@@ -16,29 +16,30 @@ const minLeadSamples = 8;
 const timingBucketMs = 8;
 const maxRttDeltaMs = 60;
 const sentOffsetCapacity = 256;
+// Keep the configured minimum or maximum for samples arriving within 8 ms of a bucket's start and cache sorted values for percentile queries over the two-second window.
 class TimingWindow {
-  constructor(best) {
-    this.best = best;
+  constructor(selectBest) {
+    this.best = selectBest;
   }
   at = [];
   v = [];
   sorted = null;
   add(nowMs, value4) {
-    const value5 = this.v.length - 1;
-    if (value5 >= 0 && nowMs - this.at[value5] < timingBucketMs) {
-      this.v[value5] = this.best(this.v[value5], value4);
+    const lastIndex = this.v.length - 1;
+    if (lastIndex >= 0 && nowMs - this.at[lastIndex] < timingBucketMs) {
+      this.v[lastIndex] = this.best(this.v[lastIndex], value4);
       this.sorted = null;
       return;
     }
     this.at.push(nowMs);
     this.v.push(value4);
-    let result2 = 0;
-    for (; this.at[result2] < nowMs - timingWindowMs;) {
-      result2++;
+    let expiredCount = 0;
+    for (; this.at[expiredCount] < nowMs - timingWindowMs;) {
+      expiredCount++;
     }
-    if (result2) {
-      this.at.splice(0, result2);
-      this.v.splice(0, result2);
+    if (expiredCount) {
+      this.at.splice(0, expiredCount);
+      this.v.splice(0, expiredCount);
     }
     this.sorted = null;
   }
@@ -51,14 +52,15 @@ class TimingWindow {
   }
   percentile(percentile) {
     this.sorted ??= [...this.v].sort((left, right) => left - right);
-    const values2 = this.sorted;
-    return values2[Math.min(values2.length - 1, Math.max(0, Math.round((values2.length - 1) * percentile)))];
+    const sortedOffsets = this.sorted;
+    return sortedOffsets[Math.min(sortedOffsets.length - 1, Math.max(0, Math.round((sortedOffsets.length - 1) * percentile)))];
   }
 }
+// Estimate fractional ticks from snapshot timing, round trips and echoed input margins, using the 10th percentile of arrival offsets for spectators and the 90th for the initial player estimate.
 class ClientClock {
-  constructor(rtt, watching) {
+  constructor(initialRttMs, watching) {
     this.watching = watching;
-    this.rtt = rtt;
+    this.rtt = initialRttMs;
   }
   time = 0;
   rtt;
@@ -90,61 +92,61 @@ class ClientClock {
     this.arrivals.add(nowMs, tick - nowMs * ticksPerMs);
   }
   roundTrip(nowMs, rttMs) {
-    const trip = this.trip;
-    if (nowMs - trip.at < timingBucketMs) {
-      if (rttMs >= trip.ms) {
+    const tripWindow = this.trip;
+    if (nowMs - tripWindow.at < timingBucketMs) {
+      if (rttMs >= tripWindow.ms) {
         return;
       }
-      this.rtt = trip.rtt;
-      this.jitter = trip.jitter;
+      this.rtt = tripWindow.rtt;
+      this.jitter = tripWindow.jitter;
     } else {
-      trip.at = nowMs;
-      trip.rtt = this.rtt;
-      trip.jitter = this.jitter;
+      tripWindow.at = nowMs;
+      tripWindow.rtt = this.rtt;
+      tripWindow.jitter = this.jitter;
     }
-    trip.ms = rttMs;
+    tripWindow.ms = rttMs;
     if (this.jitter < 0) {
       this.rtt = rttMs;
       this.jitter = rttMs * .1;
       return;
     }
-    const value4 = clamp(rttMs - this.rtt, -maxRttDeltaMs, maxRttDeltaMs);
-    this.jitter += (Math.abs(value4) - this.jitter) * .08;
-    this.rtt += value4 * .08;
+    const clampedDeltaMs = clamp(rttMs - this.rtt, -maxRttDeltaMs, maxRttDeltaMs);
+    this.jitter += (Math.abs(clampedDeltaMs) - this.jitter) * .08;
+    this.rtt += clampedDeltaMs * .08;
   }
   arrived(nowMs, tick, margin) {
-    const value4 = this.sentOffset[tick % sentOffsetCapacity];
-    if (!Number.isNaN(value4)) {
-      this.needed.add(nowMs, value4 + 1 - margin);
+    const sentOffsetTicks = this.sentOffset[tick % sentOffsetCapacity];
+    if (!Number.isNaN(sentOffsetTicks)) {
+      this.needed.add(nowMs, sentOffsetTicks + 1 - margin);
     }
   }
   goal(nowMs) {
-    const value4 = nowMs * ticksPerMs;
+    const wallTicks = nowMs * ticksPerMs;
     if (this.watching) {
-      return value4 + this.arrivals.percentile(.1) + 1;
+      return wallTicks + this.arrivals.percentile(.1) + 1;
     }
-    const value5 = this.arrivals.percentile(.9) + this.rtt * ticksPerMs + 1.5 + leadPaddingTicks;
+    const arrivalOffsetTicks = this.arrivals.percentile(.9) + this.rtt * ticksPerMs + 1.5 + leadPaddingTicks;
     if (this.needed.size < minLeadSamples) {
-      return value4 + value5;
+      return wallTicks + arrivalOffsetTicks;
     }
-    const value6 = this.needed.percentile(.95) + leadPaddingTicks;
-    if (Math.abs(value6 - value5) < 20) {
-      return value4 + value6;
+    const requiredOffsetTicks = this.needed.percentile(.95) + leadPaddingTicks;
+    if (Math.abs(requiredOffsetTicks - arrivalOffsetTicks) < 20) {
+      return wallTicks + requiredOffsetTicks;
     }
     this.needed.clear();
-    return value4 + value5;
+    return wallTicks + arrivalOffsetTicks;
   }
   advance(deltaSeconds, nowMs) {
-    const value4 = nowMs - this.at;
+    const wallElapsedMs = nowMs - this.at;
     this.at = nowMs;
-    const value5 = deltaSeconds > longFrameSeconds || value4 > deltaSeconds * 1e3 + frameDriftMs ? value4 * ticksPerMs : deltaSeconds * ticksPerSecond;
-    const time = this.goal(nowMs);
-    const value6 = time - (this.time + value5);
-    const matches = nowMs - this.startedAt < clockWarmupMs;
-    if (value6 > (matches ? 2 : clockJumpTicks) || value6 < (matches ? -4 : -30)) {
-      this.time = time;
+    const elapsedTicks = deltaSeconds > longFrameSeconds || wallElapsedMs > deltaSeconds * 1e3 + frameDriftMs ? wallElapsedMs * ticksPerMs : deltaSeconds * ticksPerSecond;
+    const goalTick = this.goal(nowMs);
+    const driftTicks = goalTick - (this.time + elapsedTicks);
+    const warmingUp = nowMs - this.startedAt < clockWarmupMs;
+    if (driftTicks > (warmingUp ? 2 : clockJumpTicks) || driftTicks < (warmingUp ? -4 : -30)) {
+      this.time = goalTick;
     } else {
-      this.time += value5 * (1 + clamp(value6 * clockGain, -maxClockRateChange, maxClockRateChange));
+      this.time += elapsedTicks * (1 + clamp(driftTicks * clockGain, -maxClockRateChange, maxClockRateChange));
     }
     this.offset = this.time - nowMs * ticksPerMs;
   }
