@@ -53,24 +53,25 @@ const RowGroup = props => jsx("h3", {
   class: "row-group",
   children: props.children
 });
+// Match presets by their JSON representation, label unmatched values “As it comes” and clone the selected preset before applying it.
 function VariantRow(props) {
-  const value = JSON.stringify(props.value);
-  const value2 = props.list.findIndex(item => JSON.stringify(item.v) === value);
-  const items = props.list.map((item, index) => ({
+  const serializedValue = JSON.stringify(props.value);
+  const selectedIndex = props.list.findIndex(item => JSON.stringify(item.v) === serializedValue);
+  const indexedOptions = props.list.map((item, index) => ({
     v: index,
     label: item.label
   }));
   return jsx(OptionRow, {
     id: props.id,
     label: props.label,
-    value: value2,
-    options: value2 < 0 ? [{
+    value: selectedIndex,
+    options: selectedIndex < 0 ? [{
       v: -1,
       label: "As it comes"
-    }, ...items] : items,
-    onChange: value3 => {
-      if (value3 >= 0) {
-        props.onChange(structuredClone(props.list[value3].v));
+    }, ...indexedOptions] : indexedOptions,
+    onChange: value => {
+      if (value >= 0) {
+        props.onChange(structuredClone(props.list[value].v));
       }
     }
   });

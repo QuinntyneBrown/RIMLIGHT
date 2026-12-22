@@ -7,8 +7,16 @@
     },
     "ze": "inputButtons",
     "w2": "neutralCommand",
-    "Ey": "difficultyNames",
-    "Hb": "minimumDifficulty",
+    "Ey": {
+      "name": "difficultyNames",
+      "purpose": "Index the four fixed CPU choices from Rookie at 0 to Nightmare at 3 in the same order used by saved rules.",
+      "issue": 101
+    },
+    "Hb": {
+      "name": "minimumDifficulty",
+      "purpose": "Allow adaptive play down to −0.5, half a level below Rookie, when restoring progress, adjusting the level and interpolating CPU settings.",
+      "issue": 101
+    },
     "ht": "athleteActions",
     "re": "ballModes",
     "jt": "matchPhases",
@@ -13065,7 +13073,11 @@
       "purpose": "Wait up to 3,000 ms for the expected feed count after a restore before checking the readiness of the feeds present.",
       "issue": 117
     },
-    "dbt": "resultsGraceMs",
+    "dbt": {
+      "name": "resultsGraceMs",
+      "purpose": "Keep sending final snapshots through 6,000 ms after game over and mark the active runner done on the first update beyond that point.",
+      "issue": 120
+    },
     "ubt": {
       "name": "maxFutureTicks",
       "purpose": "After updating feed timing and any valid acknowledgement, discard the entire batch if its newest tick is more than 90 ticks ahead of the host.",
@@ -34916,16 +34928,35 @@
       }
     },
     "Tit": "initialDifficulty",
-    "CGt": "difficultyGain",
-    "IGt": "blowoutMargin",
-    "LP": "narrowStreak",
-    "pN": "maxDifficulty",
+    "CGt": {
+      "name": "difficultyGain",
+      "purpose": "Increase difficulty by 0.3 for a qualifying win, a smaller step than the 0.4 decrease for a qualifying loss.",
+      "issue": 101
+    },
+    "IGt": {
+      "name": "blowoutMargin",
+      "purpose": "Adjust immediately when either side wins by at least eight points, even if the previous game went the other way.",
+      "issue": 101
+    },
+    "LP": {
+      "name": "narrowStreak",
+      "purpose": "Require two consecutive wins or two consecutive losses for close games, leaving room for one pending result in either direction in a save.",
+      "issue": 101
+    },
+    "pN": {
+      "name": "maxDifficulty",
+      "purpose": "Use the last fixed CPU index, 3 for Nightmare, as the highest adaptive level.",
+      "issue": 101
+    },
     "PGt": {
       "name": "adjustDifficulty",
       "locals": {
         "e": "previous",
-        "t": "margin"
-      }
+        "t": "margin",
+        "s": "signedStreak"
+      },
+      "purpose": "Ignore ties, restart the streak at +1 for a win after a loss or −1 for the reverse, and at either threshold round the level to tenths, clamp it and clear the streak even at a limit.",
+      "issue": 101
     },
     "nY": {
       "name": "readDifficulty",
@@ -34942,7 +34973,9 @@
       "locals": {
         "e": "previous",
         "t": "next"
-      }
+      },
+      "purpose": "Return no notice for an unchanged level, “Easy” for a drop or “Up” for a rise, with special wording on reaching Nightmare.",
+      "issue": 101
     },
     "i3": {
       "name": "streetRules",
@@ -34978,8 +35011,13 @@
       "locals": {
         "e": "app",
         "t": "flow",
-        "s": "score"
-      }
+        "s": "score",
+        "n": "setup",
+        "i": "humanTeamIndex",
+        "o": "previousProgress"
+      },
+      "purpose": "For adaptive Quick games with humans on exactly one side, use their score margin to update the rematch rules and save progress even when only the streak changes.",
+      "issue": 101
     },
     "NGt": {
       "name": "restoreStreetRules",
@@ -35007,8 +35045,14 @@
       "locals": {
         "e": "app",
         "t": "athleteId",
-        "s": "courtId"
-      }
+        "s": "courtId",
+        "n": "homeCrew",
+        "i": "firstTeammateId",
+        "o": "secondTeammateId",
+        "a": "opposingCrew"
+      },
+      "purpose": "Fill the two places after the selected athlete from their crew (defaulting to the first crew) and prefer the court’s residents over the first eligible opposing crew.",
+      "issue": 105
     },
     "Lit": {
       "name": "launchPractice",
@@ -35036,7 +35080,9 @@
       "name": "opponentSide",
       "locals": {
         "e": "team"
-      }
+      },
+      "purpose": "Use the opposite score index so the margin is positive for a human win on either team.",
+      "issue": 101
     },
     "UGt": {
       "name": "MenuRouteStack",
@@ -37215,8 +37261,11 @@
     "y1": {
       "name": "InputGlyph",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "app"
+      },
+      "purpose": "Subscribe to input changes and render the action using the specified device or the active one so guide buttons follow remaps.",
+      "issue": 105
     },
     "jit": "ActionHints",
     "V0": {
@@ -37670,7 +37719,11 @@
         "e": "cents"
       }
     },
-    "cqt": "resultLockMs",
+    "cqt": {
+      "name": "resultLockMs",
+      "purpose": "Guard result actions for the first 700 ms after opening while allowing players to switch between the front page and box score.",
+      "issue": 120
+    },
     "dqt": {
       "name": "fitWinnerName",
       "locals": {
@@ -37769,7 +37822,8 @@
           "u": "hasBlade",
           "f": "outcomeQuip",
           "p": "headline",
-          "g": "awards"
+          "g": "awards",
+          "h": "resultSnapshot"
         },
         "rehearse": {
           "t": "scene",
@@ -39066,7 +39120,11 @@
         "s": "value"
       }
     },
-    "QP": "accessorySlots",
+    "QP": {
+      "name": "accessorySlots",
+      "purpose": "Group accessories into eleven slots so manual changes replace the first match and random rolls skip occupied slots.",
+      "issue": 103
+    },
     "Nm": "ratingsFromValues",
     "J8": "ratingPresets",
     "_ot": "customPlayerId",
@@ -39132,7 +39190,11 @@
     },
     "oVt": "outfitPalettes",
     "aVt": "cutTemplates",
-    "DN": "characterThemes",
+    "DN": {
+      "name": "characterThemes",
+      "purpose": "Define fourteen themes that pair backstories and nickname pools with skill preset indices, build ranges, clothing choices and accessory probabilities.",
+      "issue": 103
+    },
     "rVt": "headPools",
     "lVt": "texturedHair",
     "hVt": "flowingHair",
@@ -39164,7 +39226,9 @@
         "is": {
           "t": "probability"
         }
-      }
+      },
+      "purpose": "Draw a theme then a palette from one seed, favor earlier choices with early() and round the mean of two range samples to three decimals with near().",
+      "issue": 103
     },
     "Fm": {
       "name": "hasChest",
@@ -39183,39 +39247,114 @@
       "methods": {
         "skills": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "ratingPreset"
         },
         "body": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "bulkRange",
+          "n": "isYoung",
+          "i": "withChest",
+          "o": "minHeightMeters",
+          "a": "maxHeightMeters",
+          "r": "bulk"
         },
         "skin": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "look",
+          "n": "paintWeight",
+          "i": "ageLineRange",
+          "o": "isYoung",
+          "a": "jerseyWord",
+          "r": "palette",
+          "l": "skinIndex",
+          "h": "lineIntensity",
+          "c": "marks"
         },
         "face": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "face",
+          "n": "body",
+          "i": "hasChestProfile",
+          "o": "lineIntensity",
+          "a": "headShape",
+          "r": "referenceFace",
+          "l": "featureToVary",
+          "h": "chooseFeature"
         },
         "hair": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "look",
+          "n": "body",
+          "i": "hasChestProfile",
+          "o": "theme",
+          "a": "baseColor",
+          "r": "trimColor",
+          "l": "accentColor",
+          "h": "skinDarkness",
+          "c": "lineIntensity",
+          "d": "stylePool",
+          "u": "hairStyle",
+          "f": "isGray",
+          "p": "isDyed",
+          "g": "hair",
+          "w": "facialHairChoices"
         },
         "top": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "theme",
+          "n": "baseColor",
+          "i": "trimColor",
+          "o": "accentColor",
+          "a": "lightColor",
+          "r": "topType",
+          "l": "cut",
+          "h": "allowedCutFields",
+          "c": "canTuck"
         },
         "bottom": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "theme",
+          "n": "baseColor",
+          "i": "trimColor",
+          "o": "accentColor",
+          "a": "bottomColor",
+          "r": "bottomType",
+          "l": "matchTopColors",
+          "h": "isLongPants",
+          "c": "wear"
         },
         "shoes": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "shoeChoices",
+          "n": "wearFactor",
+          "i": "baseColor",
+          "o": "trimColor",
+          "a": "accentColor",
+          "r": "bottomColor",
+          "l": "lightColor",
+          "h": "shoeType",
+          "c": "upperColor"
         },
         "extras": {
           "e": "random",
-          "t": "player"
+          "t": "player",
+          "s": "look",
+          "n": "theme",
+          "i": "baseColor",
+          "o": "trimColor",
+          "a": "accentColor",
+          "r": "bottomColor",
+          "l": "lightColor",
+          "h": "isWearingLongPants",
+          "c": "usedSlotIds"
         },
         "moves": {
           "e": "random",
@@ -39224,9 +39363,17 @@
         "name": {
           "e": "random",
           "t": "player",
-          "s": "customs"
+          "s": "customs",
+          "n": "themeNicknames",
+          "i": "originText",
+          "o": "quote",
+          "a": "bio",
+          "r": "filterUnusedNicknames",
+          "l": "availableThemeNicknames"
         }
-      }
+      },
+      "purpose": "Apply each section’s seeded choices in place, limiting Extras to five distinct accessory slots and removing the tuck when neckwear lowers the collar.",
+      "issue": 103
     },
     "NN": "creatorSeed",
     "SK": {
@@ -39234,8 +39381,12 @@
       "locals": {
         "e": "id",
         "t": "customs",
-        "s": "seed"
-      }
+        "s": "seed",
+        "n": "draft",
+        "i": "random"
+      },
+      "purpose": "Build a new athlete with the supplied ID and one seed, rolling Skills before Body so position guides height and finishing with a nickname unused by saved customs.",
+      "issue": 103
     },
     "mVt": {
       "name": "rollSection",
@@ -39243,8 +39394,15 @@
         "e": "player",
         "t": "section",
         "s": "customs",
-        "n": "seed"
-      }
+        "n": "seed",
+        "i": "nextDraft",
+        "o": "random",
+        "a": "topBase",
+        "r": "topTrim",
+        "l": "topAccent"
+      },
+      "purpose": "Deep-clone the draft and run one section’s roller, keeping the current top’s base, trim and accent as the first three palette colors unless rolling Top.",
+      "issue": 103
     },
     "gVt": {
       "name": "suggestPlayerName",
@@ -39408,40 +39566,120 @@
       "locals": {
         "e": "move",
         "t": "device",
-        "s": "bindings"
-      }
+        "s": "bindings",
+        "n": "instruction"
+      },
+      "purpose": "Return a page or move hint for the active device kind only when the hint exists and any required input code is still bound to its action.",
+      "issue": 105
     },
-    "AK": "flickInput",
-    "m7": "guidePages",
-    "TVt": "moveCatalogs",
+    "AK": {
+      "name": "flickInput",
+      "purpose": "Show the Tricks page note and the Hesitation tip for gamepads only while PadFlick is bound to the trick action.",
+      "issue": 105
+    },
+    "m7": {
+      "name": "guidePages",
+      "purpose": "Group actions, timing, directions and tips into nine ordered pages, reading the dunk threshold from tuning and adding one row per team special.",
+      "issue": 105
+    },
+    "TVt": {
+      "name": "moveCatalogs",
+      "purpose": "Resolve IDs within one of six move families so references such as layup:reverse and dunk:reverse use separate catalogs.",
+      "issue": 105
+    },
     "_Vt": {
       "name": "guideMoveName",
       "locals": {
-        "e": "reference"
-      }
+        "e": "reference",
+        "t": "family",
+        "s": "moveId"
+      },
+      "purpose": "Split a guide reference at the colon and return the catalog name or an empty string for an unknown ID within that family.",
+      "issue": 105
     },
-    "TK": "lastGuidePage",
+    "TK": {
+      "name": "lastGuidePage",
+      "purpose": "Start on the first page and remember the last selected page across guide openings for the lifetime of the module.",
+      "issue": 105
+    },
     "_K": {
       "name": "repeatedInputLabel",
       "locals": {
         "e": "inputs"
-      }
+      },
+      "purpose": "Leave a single press unmarked, count repeated combinations and label mixed sequences “last” because each row shows only the final press.",
+      "issue": 105
     },
     "ME": {
       "name": "MoveCommand",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "app",
+        "s": "renderActionGlyph"
+      },
+      "purpose": "Render presses in order, joining simultaneous inputs with plus signs and using the movement cluster or left stick for the move action.",
+      "issue": 105
     },
     "LVt": {
       "name": "MoveGuide",
       "locals": {
-        "e": "props"
+        "e": "props",
+        "t": "app",
+        "s": "compact",
+        "n": "pageId",
+        "i": "setPageId",
+        "o": "page",
+        "a": "focusedMoveId",
+        "r": "setFocusedMoveId",
+        "l": "focusedMove",
+        "h": "navigationRef",
+        "c": "deviceKind",
+        "d": "bindings",
+        "u": "selectPage",
+        "f": "cyclePage",
+        "p": "relatedMoveNames",
+        "g": "moveDeviceTip",
+        "w": "pageNotes"
+      },
+      "purpose": "Wrap between pages, focus the first move after a page change, show the selected move’s full sequence and current device tips, and pass Back to the caller.",
+      "issue": 105
+    },
+    "Hot": {
+      "name": "gymStorageKey",
+      "purpose": "Store only the last athlete ID chosen for Shoot Around under a separate key from the Pick-up lineups and court.",
+      "issue": 105
+    },
+    "EVt": {
+      "name": "OpenGym",
+      "purpose": "Restore Who from the roster or customs with Lanes as the fallback, start Where at The Underline on each mount and launch on Get the ball even if saving fails.",
+      "issue": 105,
+      "locals": {
+        "e": "menuContext",
+        "t": "nav",
+        "s": "flow",
+        "n": "app",
+        "i": "lessonPending",
+        "o": "justGraduated",
+        "a": "focusedAction",
+        "r": "setFocusedAction",
+        "l": "activePanel",
+        "h": "setActivePanel",
+        "c": "athleteId",
+        "d": "setAthleteId",
+        "u": "courtId",
+        "f": "setCourtId",
+        "p": "selectedAthlete",
+        "g": "previewAthletes",
+        "w": "selectGymAction",
+        "b": "startShootAround",
+        "x": "closePanel"
       }
     },
-    "Hot": "gymStorageKey",
-    "EVt": "OpenGym",
-    "CVt": "readGymPlayer",
+    "CVt": {
+      "name": "readGymPlayer",
+      "purpose": "Return the stored athlete ID or an empty string if the key is missing or storage access throws.",
+      "issue": 105
+    },
     "xS": {
       "name": "SwatchRow",
       "locals": {
@@ -39464,8 +39702,13 @@
     "Lb": {
       "name": "VariantRow",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "serializedValue",
+        "s": "selectedIndex",
+        "n": "indexedOptions"
+      },
+      "purpose": "Match presets by their JSON representation, label unmatched values “As it comes” and clone the selected preset before applying it.",
+      "issue": 103
     },
     "IVt": {
       "name": "NamedRange",
@@ -39507,8 +39750,24 @@
         "e": "section",
         "t": "look",
         "s": "put",
-        "n": "onText"
-      }
+        "n": "onText",
+        "i": "face",
+        "o": "hair",
+        "a": "top",
+        "r": "bottom",
+        "l": "shoes",
+        "h": "topCut",
+        "c": "bottomWear",
+        "d": "renderVariant",
+        "u": "renderNamedRange",
+        "f": "renderColor",
+        "p": "renderOptionalColor",
+        "g": "renderGarmentColor",
+        "w": "makeTopCutSetter",
+        "b": "makeBottomWearSetter"
+      },
+      "purpose": "Use control IDs as undo keys for the six appearance sections and wrap the shoe model index to fit the selected cut.",
+      "issue": 103
     },
     "LK": {
       "name": "lockerTabs",
@@ -39620,15 +39879,25 @@
       "purpose": "Read career totals without awarding credit, count games minus wins as losses and display zero blocks lit when there is no Afterhours run.",
       "issue": 102
     },
-    "RE": "creatorSections",
-    "UVt": "firstField",
+    "RE": {
+      "name": "creatorSections",
+      "purpose": "Keep the eleven tabs in wraparound order from Body through Name and use their values as keys for section rolls.",
+      "issue": 103
+    },
+    "UVt": {
+      "name": "firstField",
+      "purpose": "Give each section a default focus target, which Hair overrides with the tile for the draft’s current style.",
+      "issue": 103
+    },
     "HVt": "faceFocusFields",
     "GVt": {
       "name": "previewRegion",
       "locals": {
         "e": "section",
         "t": "field"
-      }
+      },
+      "purpose": "Frame the feet for Shoes and the face for Face, Hair, non-crew Name fields and selected Skin or Extras controls, leaving other views to the stage.",
+      "issue": 103
     },
     "$ot": "noAccessory",
     "$Vt": "beltChoices",
@@ -39676,26 +39945,44 @@
         "N": "sectionLabel",
         "F": "look",
         "H": "textRow",
-        "G": "renderFields"
-      }
+        "G": "renderFields",
+        "U": "openAccessorySlot",
+        "K": "selectedAccessory",
+        "J": "editSelectedAccessory"
+      },
+      "purpose": "Edit a cloned draft and retain up to 60 undo snapshots, updating only the timestamp of the latest entry when its key matches and less than 900 ms have elapsed.",
+      "issue": 103
     },
     "VVt": {
       "name": "AccessoryRow",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "typesWithEmptySlot",
+        "s": "selectedIndex",
+        "n": "cycleAccessory"
+      },
+      "purpose": "Cycle through Nothing and the available items in either direction and let a click equip the first item in an empty slot or open details for the equipped item.",
+      "issue": 103
     },
     "YVt": {
       "name": "AccessoryEditor",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "accessory",
+        "s": "kindOptions"
+      },
+      "purpose": "Offer variants and lettering where supported and display the primary color until the player sets a second color.",
+      "issue": 103
     },
     "KVt": {
       "name": "PerkPicker",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "focusedPerkId",
+        "s": "setFocusedPerkId"
+      },
+      "purpose": "Show the focused perk’s name and description while the grid keeps the draft’s perk selected until the player confirms a choice.",
+      "issue": 103
     },
     "C8": "blockStepX",
     "I8": "blockStepY",

@@ -12,63 +12,67 @@ import { classNames } from '../../ui/shared/styles.js'
 import { FittedMenuText } from '../../ui/shared/fitted.js'
 import { Fragment } from 'preact'
 
+// Start on the first page and remember the last selected page across guide openings for the lifetime of the module.
 let lastGuidePage = guidePages[0].id;
+// Leave a single press unmarked, count repeated combinations and label mixed sequences “last” because each row shows only the final press.
 const repeatedInputLabel = inputs => inputs.length < 2 ? "" : inputs.every(item => String(item) === String(inputs[0])) ? `x${inputs.length}` : "last";
+// Render presses in order, joining simultaneous inputs with plus signs and using the movement cluster or left stick for the move action.
 function MoveCommand(props) {
-  const value = useGameApp();
-  const apply = value2 => value2 === "move" ? jsx("span", {
+  const app = useGameApp();
+  const renderActionGlyph = value => value === "move" ? jsx("span", {
     class: "m-glyph",
     dangerouslySetInnerHTML: {
-      __html: moveGlyph(value)
+      __html: moveGlyph(app)
     }
-  }, value2) : jsx(InputGlyph, {
-    a: value2
-  }, value2);
+  }, value) : jsx(InputGlyph, {
+    a: value
+  }, value);
   return jsx("span", {
     class: "moves-press",
     children: props.press.map((item, index) => jsx("span", {
       children: (typeof item == "string" ? [item] : [...item]).map((item2, index2) => [index2 > 0 && jsx("i", {
         children: "+"
-      }, `p${index2}`), apply(item2)])
+      }, `p${index2}`), renderActionGlyph(item2)])
     }, index))
   });
 }
+// Wrap between pages, focus the first move after a page change, show the selected move’s full sequence and current device tips, and pass Back to the caller.
 function MoveGuide(props) {
-  const value = useGameApp();
+  const app = useGameApp();
   const {
     compact
   } = useMenuViewport();
   useInputChanges();
-  const [value2, setValue] = useState(lastGuidePage);
-  const value3 = guidePages.find(record => record.id === value2);
-  const [value4, onFocus] = useState(value3.moves[0].id);
-  const entry = value3.moves.find(record => record.id === value4) ?? value3.moves[0];
-  const ref = useRef(null);
+  const [pageId, setPageId] = useState(lastGuidePage);
+  const page = guidePages.find(record => record.id === pageId);
+  const [focusedMoveId, setFocusedMoveId] = useState(page.moves[0].id);
+  const focusedMove = page.moves.find(record => record.id === focusedMoveId) ?? page.moves[0];
+  const navigationRef = useRef(null);
   const {
-    kind
-  } = value.input.active;
-  const bindings = value.input.getBindings();
-  const apply = value6 => {
-    if (value6 !== value2) {
-      value.audio.ui("toggle");
-      lastGuidePage = value6;
-      setValue(value6);
+    kind: deviceKind
+  } = app.input.active;
+  const bindings = app.input.getBindings();
+  const selectPage = value => {
+    if (value !== pageId) {
+      app.audio.ui("toggle");
+      lastGuidePage = value;
+      setPageId(value);
     }
   };
-  const apply2 = value6 => apply(cycleSelection(guidePages.map(record => record.id), value2, value6));
+  const cyclePage = value => selectPage(cycleSelection(guidePages.map(record => record.id), pageId, value));
   useLayoutEffect(() => {
-    ref.current?.focus(value3.moves[0].id);
-  }, [value2]);
-  const values = [...new Set((entry.makes ?? []).map(guideMoveName).filter(item => item && item !== entry.name))];
-  const value5 = deviceInstruction(entry, kind, bindings);
-  const items = [deviceInstruction(value3, kind, bindings), ...value3.notes].filter(item => !!item);
+    navigationRef.current?.focus(page.moves[0].id);
+  }, [pageId]);
+  const relatedMoveNames = [...new Set((focusedMove.makes ?? []).map(guideMoveName).filter(item => item && item !== focusedMove.name))];
+  const moveDeviceTip = deviceInstruction(focusedMove, deviceKind, bindings);
+  const pageNotes = [deviceInstruction(page, deviceKind, bindings), ...page.notes].filter(item => !!item);
   return jsx(MenuFocusLayer, {
     class: "moves over",
-    initial: value3.moves[0].id,
+    initial: page.moves[0].id,
     onBack: props.onBack,
-    onFocus,
+    onFocus: setFocusedMoveId,
     handle: current => {
-      ref.current = current;
+      navigationRef.current = current;
     },
     acts: [{
       a: "back",
@@ -78,12 +82,12 @@ function MoveGuide(props) {
       a: "tabL",
       b: "tabR",
       label: "Next page",
-      run: () => apply2(-1)
+      run: () => cyclePage(-1)
     }, {
       a: "tabR",
       label: "",
       quiet: true,
-      run: () => apply2(1)
+      run: () => cyclePage(1)
     }],
     children: [jsx("div", {
       class: "moves-shade"
@@ -98,8 +102,8 @@ function MoveGuide(props) {
       children: guidePages.map(record => jsx("button", {
         type: "button",
         tabIndex: -1,
-        class: classNames(record.id === value2 && "on"),
-        onClick: () => apply(record.id),
+        class: classNames(record.id === pageId && "on"),
+        onClick: () => selectPage(record.id),
         children: record.title
       }, record.id))
     }), jsx("div", {
@@ -107,8 +111,8 @@ function MoveGuide(props) {
       "data-wrap": "y",
       "data-scroll": true,
       children: [jsx("p", {
-        children: value3.when
-      }), value3.moves.map(record => jsx(MenuButton, {
+        children: page.when
+      }), page.moves.map(record => jsx(MenuButton, {
         id: record.id,
         class: "m-row",
         snd: "none",
@@ -122,9 +126,9 @@ function MoveGuide(props) {
           press: record.actions.slice(-1)
         })]
       }, record.id))]
-    }, value2), jsx("div", {
+    }, pageId), jsx("div", {
       class: "moves-about",
-      children: items.map(children => jsx("p", {
+      children: pageNotes.map(children => jsx("p", {
         children
       }, children))
     }), jsx("article", {
@@ -132,34 +136,34 @@ function MoveGuide(props) {
       children: [jsx("div", {
         class: "moves-name",
         children: jsx(FittedMenuText, {
-          text: entry.name,
+          text: focusedMove.name,
           max: 150,
           class: "nick-word"
         })
       }), jsx("p", {
         class: "moves-how",
         children: [jsx("b", {
-          children: triggerDescriptions[entry.touch]
-        }), entry.way && jsx("span", {
-          children: directionDescriptions[entry.way]
-        }), entry.or && jsx("span", {
+          children: triggerDescriptions[focusedMove.touch]
+        }), focusedMove.way && jsx("span", {
+          children: directionDescriptions[focusedMove.way]
+        }), focusedMove.or && jsx("span", {
           class: "moves-or",
           children: ["or ", jsx(MoveCommand, {
-            press: entry.or
+            press: focusedMove.or
           })]
         })]
-      }), entry.actions.length > 1 && jsx(MoveCommand, {
-        press: entry.actions
+      }), focusedMove.actions.length > 1 && jsx(MoveCommand, {
+        press: focusedMove.actions
       }), jsx("p", {
         class: "moves-tip",
-        children: [entry.tip, value5 && jsx(Fragment, {
-          children: [" ", value5]
+        children: [focusedMove.tip, moveDeviceTip && jsx(Fragment, {
+          children: [" ", moveDeviceTip]
         })]
-      }), values.length > 0 && jsx("p", {
+      }), relatedMoveNames.length > 0 && jsx("p", {
         class: "moves-makes",
-        children: values.length > 6 ? `${values.slice(0, 6).join(", ")} and ${values.length - 6} more` : values.join(", ")
+        children: relatedMoveNames.length > 6 ? `${relatedMoveNames.slice(0, 6).join(", ")} and ${relatedMoveNames.length - 6} more` : relatedMoveNames.join(", ")
       })]
-    }, value4)]
+    }, focusedMoveId)]
   });
 }
 

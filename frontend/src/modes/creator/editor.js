@@ -31,6 +31,7 @@ import { PerkPicker } from './perks.js'
 import { TextEntryDialog } from '../../ui/shared/entry.js'
 import { ConfirmDialog } from '../../ui/shared/confirmation.js'
 
+// Edit a cloned draft and retain up to 60 undo snapshots, updating only the timestamp of the latest entry when its key matches and less than 900 ms have elapsed.
 function CreatorScreen(props) {
   const {
     nav
@@ -69,15 +70,15 @@ function CreatorScreen(props) {
     padR: 60
   });
   const edit = (first, callback) => {
-    const value2 = structuredClone(currentDraft.current);
-    callback(value2);
-    commit(first, value2);
+    const value = structuredClone(currentDraft.current);
+    callback(value);
+    commit(first, value);
   };
   const commit = (key, current) => {
     const now = performance.now();
-    const value2 = undoStack.current.at(-1);
-    if (value2?.key === key && now - value2.t < 900) {
-      value2.t = now;
+    const value = undoStack.current.at(-1);
+    if (value?.key === key && now - value.t < 900) {
+      value.t = now;
     } else {
       undoStack.current.push({
         c: currentDraft.current,
@@ -93,14 +94,14 @@ function CreatorScreen(props) {
     setDraft(current);
   };
   const undo = () => {
-    const value2 = undoStack.current.pop();
-    if (!value2) {
+    const value = undoStack.current.pop();
+    if (!value) {
       app.audio.ui("error");
       return;
     }
     app.audio.ui("back");
-    currentDraft.current = value2.c;
-    setDraft(value2.c);
+    currentDraft.current = value.c;
+    setDraft(value.c);
   };
   const rollCurrentSection = () => {
     app.audio.ui("pick");
@@ -120,31 +121,31 @@ function CreatorScreen(props) {
     }
   };
   const save = () => {
-    const value2 = validateAthlete(currentDraft.current);
-    if (!value2.ok) {
+    const value = validateAthlete(currentDraft.current);
+    if (!value.ok) {
       app.audio.ui("error");
-      setError(value2.errors[0]);
+      setError(value.errors[0]);
       return;
     }
     const items = app.profile.customs;
     app.audio.ui("lock");
-    focusCustom(value2.def.id);
+    focusCustom(value.def.id);
     app.updateProfile({
-      customs: items.some(record => record.id === value2.def.id) ? items.map(record => record.id === value2.def.id ? value2.def : record) : [...items, value2.def]
+      customs: items.some(record => record.id === value.def.id) ? items.map(record => record.id === value.def.id ? value.def : record) : [...items, value.def]
     });
     nav.back();
   };
-  const selectSection = value2 => {
-    if (value2 !== section) {
+  const selectSection = value => {
+    if (value !== section) {
       app.audio.ui("toggle");
       setPreviewStyle(null);
-      setSection(value2);
+      setSection(value);
     }
   };
   useLayoutEffect(() => {
     menu.current?.focus(section === "hair" ? `hair:${currentDraft.current.look.hair.style}` : firstField[section]);
   }, [section]);
-  const nextSection = value2 => cycleSelection(creatorSections.map(item => item.v), section, value2);
+  const nextSection = value => cycleSelection(creatorSections.map(item => item.v), section, value);
   const sectionLabel = creatorSections.find(item => item.v === section).label;
   const look = draft.look;
   const textRow = (id, label) => jsx(TextRow, {
@@ -168,9 +169,9 @@ function CreatorScreen(props) {
             min,
             max,
             step: id === "height" ? .01 : (max - min) / 20,
-            show: value5 => id === "height" ? formatHeight(value5) : `${Math.round((value5 - min) / (max - min) * 100)}`,
-            onChange: value5 => edit(`body.${id}`, value6 => {
-              value6.body[id] = value5;
+            show: value4 => id === "height" ? formatHeight(value4) : `${Math.round((value4 - min) / (max - min) * 100)}`,
+            onChange: value4 => edit(`body.${id}`, value5 => {
+              value5.body[id] = value4;
             })
           }, id);
         });
@@ -186,7 +187,7 @@ function CreatorScreen(props) {
           onText: setTextField,
           put: (first, callback) => {
             setPreviewStyle(null);
-            edit(first, value5 => callback(value5.look));
+            edit(first, value4 => callback(value4.look));
           }
         });
       case "extras":
@@ -199,22 +200,22 @@ function CreatorScreen(props) {
               items: record.items,
               has,
               onOpen: () => setAccessorySlot(record.id),
-              onChange: value5 => {
-                if (value5 && !has && look.acc.length >= maxAccessories) {
+              onChange: value4 => {
+                if (value4 && !has && look.acc.length >= maxAccessories) {
                   app.audio.ui("error");
                   setError(`${maxAccessories} is plenty. Take something off first.`);
                   return;
                 }
                 app.audio.ui("toggle");
                 edit(`acc ${record.id}`, ({
-                  look: value6
+                  look: value5
                 }) => {
-                  const value7 = value6.acc.find(event => record.items.includes(event.type));
-                  value6.acc = value6.acc.filter(item => item !== value7);
-                  if (value5) {
-                    value6.acc.push(chooseAccessory(value5, value7, value6));
+                  const value6 = value5.acc.find(event => record.items.includes(event.type));
+                  value5.acc = value5.acc.filter(item => item !== value6);
+                  if (value4) {
+                    value5.acc.push(chooseAccessory(value4, value6, value5));
                   }
-                  fitCollar(value6);
+                  fitCollar(value5);
                 });
               }
             }, record.id);
@@ -225,7 +226,7 @@ function CreatorScreen(props) {
               label: "At the hip",
               value: look.carry,
               list: beltChoices,
-              onChange: value5 => edit("hip", value6 => setOptionalField(value6.look, "carry", value5))
+              onChange: value4 => edit("hip", value5 => setOptionalField(value5.look, "carry", value4))
             })
           }), jsx("div", {
             class: classNames("hung", !look.pinned && "bare"),
@@ -234,43 +235,43 @@ function CreatorScreen(props) {
               label: "On the chest",
               value: look.pinned,
               list: pinChoices,
-              onChange: value5 => edit("pinned", value6 => setOptionalField(value6.look, "pinned", value5))
+              onChange: value4 => edit("pinned", value5 => setOptionalField(value5.look, "pinned", value4))
             })
           })]
         });
       case "skills":
         {
-          const value2 = ratingBudget - sumRatings(draft.stats);
-          const value3 = ratingPresets.findIndex(item => ratingKeys.every(item2 => item.stats[item2] === draft.stats[item2]));
+          const value = ratingBudget - sumRatings(draft.stats);
+          const value2 = ratingPresets.findIndex(item => ratingKeys.every(item2 => item.stats[item2] === draft.stats[item2]));
           return jsx(Fragment, {
             children: [jsx("p", {
-              class: classNames("purse", value2 === 0 && "dry"),
+              class: classNames("purse", value === 0 && "dry"),
               children: [jsx("b", {
                 children: jsx(AnimatedCount, {
-                  v: value2,
+                  v: value,
                   ms: 120
                 })
               }), jsx("span", {
-                children: value2 === 0 ? "All spent. Take from one to give to another." : value2 === 1 ? "point left to hand out" : "points left to hand out"
+                children: value === 0 ? "All spent. Take from one to give to another." : value === 1 ? "point left to hand out" : "points left to hand out"
               })]
             }), jsx(OptionRow, {
               id: "kind",
               label: "Start as",
-              value: value3,
-              options: [...(value3 < 0 ? [{
+              value: value2,
+              options: [...(value2 < 0 ? [{
                 v: -1,
                 label: "Your own mix"
               }] : []), ...ratingPresets.map((item, index) => ({
                 v: index,
                 label: item.label
               }))],
-              onChange: value5 => {
-                if (value5 >= 0) {
-                  edit("kind", value6 => {
-                    value6.stats = {
-                      ...ratingPresets[value5].stats
+              onChange: value4 => {
+                if (value4 >= 0) {
+                  edit("kind", value5 => {
+                    value5.stats = {
+                      ...ratingPresets[value4].stats
                     };
-                    value6.pos = ratingPresets[value5].pos;
+                    value5.pos = ratingPresets[value4].pos;
                   });
                 }
               }
@@ -279,8 +280,8 @@ function CreatorScreen(props) {
               label: "Position",
               value: draft.pos,
               options: asOptions(positions),
-              onChange: pos => edit("pos", value5 => {
-                value5.pos = pos;
+              onChange: pos => edit("pos", value4 => {
+                value4.pos = pos;
               })
             }), ratingKeys.map(id => jsx(SliderRow, {
               id,
@@ -288,18 +289,18 @@ function CreatorScreen(props) {
               value: draft.stats[id],
               min: ratingBounds[0],
               max: ratingBounds[1],
-              cap: draft.stats[id] + value2,
+              cap: draft.stats[id] + value,
               step: 1,
-              onChange: value5 => edit(`stat ${id}`, value6 => {
-                value6.stats[id] = value5;
+              onChange: value4 => edit(`stat ${id}`, value5 => {
+                value5.stats[id] = value4;
               })
             }, id))]
           });
         }
       case "moves":
         {
-          const value4 = dunks.find(record => record.id === draft.sigDunk);
-          const matches = value4.need > draft.stats.dunk;
+          const value3 = dunks.find(record => record.id === draft.sigDunk);
+          const matches = value3.need > draft.stats.dunk;
           return jsx(Fragment, {
             children: [jsx(MenuButton, {
               id: "perk",
@@ -322,8 +323,8 @@ function CreatorScreen(props) {
                 v: item,
                 label: tricks.find(record => record.id === item).name
               })),
-              onChange: sigTrick => edit("trick", value5 => {
-                value5.sigTrick = sigTrick;
+              onChange: sigTrick => edit("trick", value4 => {
+                value4.sigTrick = sigTrick;
               })
             }), jsx(OptionRow, {
               id: "dunk",
@@ -333,10 +334,10 @@ function CreatorScreen(props) {
                 v: record.id,
                 label: record.name
               })),
-              onChange: sigDunk => edit("dunk", value5 => {
-                value5.sigDunk = sigDunk;
+              onChange: sigDunk => edit("dunk", value4 => {
+                value4.sigDunk = sigDunk;
               }),
-              note: value4.tier === 5 ? "Only with the lights out." : matches ? `Too much for you. Needs ${value4.need} in Dunk.` : undefined
+              note: value3.tier === 5 ? "Only with the lights out." : matches ? `Too much for you. Needs ${value3.need} in Dunk.` : undefined
             }), jsx(OptionRow, {
               id: "taunt",
               label: "After a big one",
@@ -345,8 +346,8 @@ function CreatorScreen(props) {
                 v: record.id,
                 label: record.name
               })),
-              onChange: taunt => edit("taunt", value5 => {
-                value5.taunt = taunt;
+              onChange: taunt => edit("taunt", value4 => {
+                value4.taunt = taunt;
               })
             }), jsx(OptionRow, {
               id: "hand",
@@ -359,8 +360,8 @@ function CreatorScreen(props) {
                 v: "L",
                 label: "Left"
               }],
-              onChange: hand => edit("hand", value5 => {
-                value5.hand = hand;
+              onChange: hand => edit("hand", value4 => {
+                value4.hand = hand;
               })
             }), jsx(SliderRow, {
               id: "release",
@@ -369,9 +370,9 @@ function CreatorScreen(props) {
               min: proportionBounds[0],
               max: proportionBounds[1],
               step: .01,
-              show: value5 => rangeCaption(value5, proportionBounds, ["Snap", "Quick", "Even", "Slow", "Lazy"]),
-              onChange: release => edit("release", value5 => {
-                value5.release = release;
+              show: value4 => rangeCaption(value4, proportionBounds, ["Snap", "Quick", "Even", "Slow", "Lazy"]),
+              onChange: release => edit("release", value4 => {
+                value4.release = release;
               })
             }), jsx(SliderRow, {
               id: "voice",
@@ -380,9 +381,9 @@ function CreatorScreen(props) {
               min: featureBounds[0],
               max: featureBounds[1],
               step: .05,
-              show: value5 => rangeCaption(value5, featureBounds, ["Cellar", "Low", "Even", "High", "Kettle"]),
-              onChange: voice => edit("voice", value5 => {
-                value5.voice = voice;
+              show: value4 => rangeCaption(value4, featureBounds, ["Cellar", "Low", "Even", "High", "Kettle"]),
+              onChange: voice => edit("voice", value4 => {
+                value4.voice = voice;
               })
             })]
           });
@@ -394,16 +395,16 @@ function CreatorScreen(props) {
             label: "Runs with",
             value: draft.crew,
             list: crewChoices,
-            onChange: crew => edit("crew", value5 => {
-              value5.crew = crew;
+            onChange: crew => edit("crew", value4 => {
+              value4.crew = crew;
             })
           })]
         });
     }
   };
-  const value = accessorySlots.find(record => record.id === accessorySlot);
-  const of = value && look.acc.find(event => value.items.includes(event.type));
-  const onChange = (first, callback) => edit(`acc ${accessorySlot} ${first}`, value2 => callback(value2.look.acc.find(event => event.type === of.type)));
+  const openAccessorySlot = accessorySlots.find(record => record.id === accessorySlot);
+  const selectedAccessory = openAccessorySlot && look.acc.find(event => openAccessorySlot.items.includes(event.type));
+  const editSelectedAccessory = (first, callback) => edit(`acc ${accessorySlot} ${first}`, value => callback(value.look.acc.find(event => event.type === selectedAccessory.type)));
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
       class: classNames("creator", (accessorySlot || choosingPerk) && "under"),
@@ -503,35 +504,35 @@ function CreatorScreen(props) {
           children: error
         }, error)]
       })]
-    }), of && jsx(AccessoryEditor, {
-      of,
+    }), selectedAccessory && jsx(AccessoryEditor, {
+      of: selectedAccessory,
       onClose: () => setAccessorySlot(null),
-      onChange,
+      onChange: editSelectedAccessory,
       onText: () => setTextField("tape")
     }), choosingPerk && jsx(PerkPicker, {
       value: draft.perk,
       onClose: () => setChoosingPerk(false),
       onPick: perk => {
         setChoosingPerk(false);
-        edit("perk", value2 => {
-          value2.perk = perk;
+        edit("perk", value => {
+          value.perk = perk;
         });
       }
     }), textField && jsx(TextEntryDialog, {
       ...textPrompts[textField],
-      value: (textField === "tape" ? of?.text : textField === "number" || textField === "text" ? look.top[textField] : draft[textField]) ?? "",
-      onDone: value2 => {
+      value: (textField === "tape" ? selectedAccessory?.text : textField === "number" || textField === "text" ? look.top[textField] : draft[textField]) ?? "",
+      onDone: value => {
         const textField2 = textField;
         setTextField(null);
-        if (value2 !== null) {
+        if (value !== null) {
           if (textField2 === "tape") {
-            onChange("text", value3 => setOptionalField(value3, "text", value2 || undefined));
+            editSelectedAccessory("text", value2 => setOptionalField(value2, "text", value || undefined));
           } else {
-            edit(textField2, value3 => {
+            edit(textField2, value2 => {
               if (textField2 === "number" || textField2 === "text") {
-                value3.look.top[textField2] = value2;
+                value2.look.top[textField2] = value;
               } else {
-                value3[textField2] = value2;
+                value2[textField2] = value;
               }
             });
           }

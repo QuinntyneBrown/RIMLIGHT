@@ -17,17 +17,20 @@ const triggerDescriptions = {
   hold: "Hold",
   release: "Hold, then let go"
 };
+// Return a page or move hint for the active device kind only when the hint exists and any required input code is still bound to its action.
 function deviceInstruction(move, device, bindings) {
-  const value = move.on?.[device];
-  if (value) {
-    if (value.while && !bindings[device][value.while[0]]?.includes(value.while[1])) {
+  const instruction = move.on?.[device];
+  if (instruction) {
+    if (instruction.while && !bindings[device][instruction.while[0]]?.includes(instruction.while[1])) {
       return null;
     }
-    return value.text;
+    return instruction.text;
   }
   return null;
 }
+// Show the Tricks page note and the Hesitation tip for gamepads only while PadFlick is bound to the trick action.
 const flickInput = ["trick", "PadFlick"];
+// Group actions, timing, directions and tips into nine ordered pages, reading the dunk threshold from tuning and adding one row per team special.
 const guidePages = [{
   id: "feet",
   title: "Getting around",
@@ -503,6 +506,7 @@ const guidePages = [{
     tip: "Everything stops. Online it goes on without you."
   }]
 }];
+// Resolve IDs within one of six move families so references such as layup:reverse and dunk:reverse use separate catalogs.
 const moveCatalogs = {
   trick: tricks,
   shot: jumpShots,
@@ -511,9 +515,10 @@ const moveCatalogs = {
   oop: alleyOops,
   pass: passes
 };
+// Split a guide reference at the colon and return the catalog name or an empty string for an unknown ID within that family.
 const guideMoveName = reference => {
-  const [value, value2] = reference.split(":");
-  return moveCatalogs[value].find(record => record.id === value2)?.name ?? "";
+  const [family, moveId] = reference.split(":");
+  return moveCatalogs[family].find(record => record.id === moveId)?.name ?? "";
 };
 
 export { deviceInstruction, directionDescriptions, guideMoveName, guidePages, triggerDescriptions }

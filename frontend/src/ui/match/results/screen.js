@@ -260,7 +260,7 @@ class ResultsController {
     const {
       app
     } = this.env;
-    const final = {
+    const resultSnapshot = {
       stats: finalState.stats.map(item26 => ({
         ...item26
       })),
@@ -268,11 +268,11 @@ class ResultsController {
       winner: finalState.winner === 1 ? 1 : 0
     };
     const localTeams = new Set(localSlots.map(item26 => cfg.slots[item26]?.team));
-    const storySeed = (cfg.seed ^ final.score[0] * 64 + final.score[1]) >>> 0;
+    const storySeed = (cfg.seed ^ resultSnapshot.score[0] * 64 + resultSnapshot.score[1]) >>> 0;
     const hasBlade2 = hasBlade(cfg.athletes);
-    const outcomeQuip = closingLine(localTeams.size !== 1 ? "even" : localTeams.has(final.winner) ? "won" : "lost", storySeed, hasBlade2);
-    const headline = writeHeadline(final.score, final.winner, this.log.behind(final.winner), [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], getCourt(cfg.court).name, storySeed, hasBlade2);
-    const awards = giveAwards(final.stats, talked?.nights ?? final.stats.map(nightFromStats), final.winner, mostValuablePlayer(final.stats, final.winner), storySeed, hasBlade2);
+    const outcomeQuip = closingLine(localTeams.size !== 1 ? "even" : localTeams.has(resultSnapshot.winner) ? "won" : "lost", storySeed, hasBlade2);
+    const headline = writeHeadline(resultSnapshot.score, resultSnapshot.winner, this.log.behind(resultSnapshot.winner), [teamCaption(app, cfg, 0), teamCaption(app, cfg, 1)], getCourt(cfg.court).name, storySeed, hasBlade2);
+    const awards = giveAwards(resultSnapshot.stats, talked?.nights ?? resultSnapshot.stats.map(nightFromStats), resultSnapshot.winner, mostValuablePlayer(resultSnapshot.stats, resultSnapshot.winner), storySeed, hasBlade2);
     lastResultPage = "front";
     return new Promise(callback => {
       const onPick = value4 => {
@@ -298,9 +298,9 @@ class ResultsController {
         app,
         cfg,
         mode,
-        final,
+        final: resultSnapshot,
         colors,
-        moments: this.log.pick(final, 3),
+        moments: this.log.pick(resultSnapshot, 3),
         news: [...(news ? [news] : []), ...this.log.news(app, hasBlade2)].slice(0, 2),
         say: outcomeQuip,
         deck: headline,

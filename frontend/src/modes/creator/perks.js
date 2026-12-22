@@ -6,13 +6,14 @@ import { MenuFocusLayer } from '../../ui/navigation/focus.js'
 import { perkIds, perks } from '../../catalog/roster.js'
 import { OptionGrid } from './controls.js'
 
+// Show the focused perk’s name and description while the grid keeps the draft’s perk selected until the player confirms a choice.
 function PerkPicker(props) {
-  const [value, setValue] = useState(props.value);
+  const [focusedPerkId, setFocusedPerkId] = useState(props.value);
   return jsx(MenuFocusLayer, {
     class: "creator-sub",
     initial: `perk:${props.value}`,
     onBack: props.onClose,
-    onFocus: values => setValue(values.slice(5)),
+    onFocus: values => setFocusedPerkId(values.slice(5)),
     acts: [{
       a: "back",
       label: "Never mind",
@@ -26,10 +27,10 @@ function PerkPicker(props) {
       "data-scroll": true,
       "data-look": true,
       children: [jsx("h2", {
-        children: perks[value].name
+        children: perks[focusedPerkId].name
       }), jsx("p", {
         class: "perk-text",
-        children: perks[value].text
+        children: perks[focusedPerkId].text
       }), jsx(OptionGrid, {
         id: "perk",
         cols: 2,

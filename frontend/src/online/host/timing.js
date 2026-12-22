@@ -20,6 +20,7 @@ const loadTimeoutMs = 12e3;
 const heldSnapshotMs = 100;
 // Wait up to 3,000 ms for the expected feed count after a restore before checking the readiness of the feeds present.
 const feedJoinWaitMs = 3e3;
+// Keep sending final snapshots through 6,000 ms after game over and mark the active runner done on the first update beyond that point.
 const resultsGraceMs = 6e3;
 // After updating feed timing and any valid acknowledgement, discard the entire batch if its newest tick is more than 90 ticks ahead of the host.
 const maxFutureTicks = 90;

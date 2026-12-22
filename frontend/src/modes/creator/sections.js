@@ -3,6 +3,7 @@
 import { asOptions } from './draft/options.js'
 import { beltItems, pins, textLimits } from '../../catalog/validation.js'
 
+// Keep the eleven tabs in wraparound order from Body through Name and use their values as keys for section rolls.
 const creatorSections = [{
   v: "body",
   label: "Body"
@@ -37,6 +38,7 @@ const creatorSections = [{
   v: "name",
   label: "Name"
 }];
+// Give each section a default focus target, which Hair overrides with the tile for the draft’s current style.
 const firstField = {
   body: "height",
   skin: "skin",
@@ -51,6 +53,7 @@ const firstField = {
   name: "nick"
 };
 const faceFocusFields = new Set(["skin", "lines", "freckles", "moles", "scar", "paint", "paintc", "x:head", "x:eyes", "x:ears", "x:neck"]);
+// Frame the feet for Shoes and the face for Face, Hair, non-crew Name fields and selected Skin or Extras controls, leaving other views to the stage.
 const previewRegion = (section, field) => section === "shoes" ? "feet" : section === "face" || section === "hair" || section === "name" && field !== "crew" || faceFocusFields.has(field) ? "face" : undefined;
 const noAccessory = {
   v: undefined,

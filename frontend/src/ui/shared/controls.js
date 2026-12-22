@@ -5,6 +5,7 @@ import { jsx } from 'preact/jsx-runtime'
 import { actionGlyph } from '../hud/glyphs.js'
 import { classNames } from './styles.js'
 
+// Subscribe to input changes and render the action using the specified device or the active one so guide buttons follow remaps.
 function InputGlyph(props) {
   const {
     app

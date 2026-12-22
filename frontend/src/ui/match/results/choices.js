@@ -2,6 +2,7 @@
 
 import { fitLabel } from '../../hud/typography.js'
 
+// Guard result actions for the first 700 ms after opening while allowing players to switch between the front page and box score.
 const resultLockMs = 700;
 function fitWinnerName(caption) {
   const value = fitLabel(caption, 880, 62);

@@ -3,6 +3,7 @@
 import { characterThemes, outfitPalettes } from './themes.js'
 import { randomIndex, randomRange, randomUnit } from '../../../match/math.js'
 
+// Draw a theme then a palette from one seed, favor earlier choices with early() and round the mean of two range samples to three decimals with near().
 class CreatorRandom {
   rng;
   trade;

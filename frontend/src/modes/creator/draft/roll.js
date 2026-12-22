@@ -15,6 +15,7 @@ import { CreatorRandom } from './random.js'
 
 const hasChest = player => player.body.chest > .1;
 const colorDarkness = hex => 1 - (parseInt(hex.slice(1, 3), 16) * .3 + parseInt(hex.slice(3, 5), 16) * .59 + parseInt(hex.slice(5, 7), 16) * .11) / 255;
+// Apply each section’s seeded choices in place, limiting Extras to five distinct accessory slots and removing the tuck when neckwear lowers the collar.
 const sectionRollers = {
   skills(random, player) {
     const ratingPreset = ratingPresets[random.any(random.trade.play)];
@@ -34,27 +35,27 @@ const sectionRollers = {
   },
   body(random, player) {
     const {
-      bulk,
-      young
+      bulk: bulkRange,
+      young: isYoung
     } = random.trade;
-    const value = random.is(.5);
-    const [value2, value3] = young ? [1.64, 1.78] : {
+    const withChest = random.is(.5);
+    const [minHeightMeters, maxHeightMeters] = isYoung ? [1.64, 1.78] : {
       GUARD: [1.68, 1.88],
       WING: [1.8, 2],
       BIG: [1.94, 2.14]
     }[player.pos];
-    const bulk2 = Number((random.near(...bulk) * (value ? .88 : 1)).toFixed(3));
+    const bulk = Number((random.near(...bulkRange) * (withChest ? .88 : 1)).toFixed(3));
     player.body = {
-      height: clamp(Number((random.near(value2, value3) * (value ? .965 : 1)).toFixed(3)), 1.62, 2.18),
-      bulk: bulk2,
-      muscle: young ? random.near(.15, .55) : random.near(.3, 1),
-      shoulders: value ? random.near(.88, 1.06) : random.near(.94, 1.17),
-      hips: value ? random.near(.96, 1.14) : random.near(.88, 1.06),
-      chest: value ? young ? random.near(.16, .3) : random.near(.24, .62) : 0,
-      belly: bulk2 > .62 ? random.near(.15, .85) : 0,
+      height: clamp(Number((random.near(minHeightMeters, maxHeightMeters) * (withChest ? .965 : 1)).toFixed(3)), 1.62, 2.18),
+      bulk,
+      muscle: isYoung ? random.near(.15, .55) : random.near(.3, 1),
+      shoulders: withChest ? random.near(.88, 1.06) : random.near(.94, 1.17),
+      hips: withChest ? random.near(.96, 1.14) : random.near(.88, 1.06),
+      chest: withChest ? isYoung ? random.near(.16, .3) : random.near(.24, .62) : 0,
+      belly: bulk > .62 ? random.near(.15, .85) : 0,
       legs: random.near(.98, 1.08),
       arms: random.near(.96, 1.08),
-      head: young ? random.near(1.05, 1.12) : random.near(.95, 1.05)
+      head: isYoung ? random.near(1.05, 1.12) : random.near(.95, 1.05)
     };
   },
   skin(random, player) {
@@ -63,201 +64,201 @@ const sectionRollers = {
     } = player;
     const {
       trade: {
-        paint: random2,
-        years: random3,
-        young: random4,
-        word: random5
+        paint: paintWeight,
+        years: ageLineRange,
+        young: isYoung,
+        word: jerseyWord
       },
       palette
     } = random;
-    const value = randomIndex(random, skinColors.length);
-    const value2 = random3 ? random.near(...random3) : random.is(.28) ? random.near(.3, .56) : 0;
-    const value3 = random.is(random4 ? .75 : .22) ? structuredClone(random.any(bodyMarks.slice(1)).v) : undefined;
-    look.skin = skinColors[value];
-    look.face.eyeColor = irisColors[randomIndex(random, value > 5 ? 3 : irisColors.length)];
+    const skinIndex = randomIndex(random, skinColors.length);
+    const lineIntensity = ageLineRange ? random.near(...ageLineRange) : random.is(.28) ? random.near(.3, .56) : 0;
+    const marks = random.is(isYoung ? .75 : .22) ? structuredClone(random.any(bodyMarks.slice(1)).v) : undefined;
+    look.skin = skinColors[skinIndex];
+    look.face.eyeColor = irisColors[randomIndex(random, skinIndex > 5 ? 3 : irisColors.length)];
     look.face.moles = random.is(.5) ? structuredClone(random.any(moleChoices.slice(1)).v) : [];
-    setOptionalField(look.face, "lines", value2 > .27 && value2);
-    setOptionalField(look.face, "freckles", random.is(value < 6 ? .3 : .08));
+    setOptionalField(look.face, "lines", lineIntensity > .27 && lineIntensity);
+    setOptionalField(look.face, "freckles", random.is(skinIndex < 6 ? .3 : .08));
     setOptionalField(look.face, "scar", random.is(.1) && random.any(scarLocations));
-    setOptionalField(look.face, "paint", random.is(random2 * .45) && {
+    setOptionalField(look.face, "paint", random.is(paintWeight * .45) && {
       style: random.any(facePaintStyles),
       color: palette[2]
     });
-    setOptionalField(look, "nails", random.is(random2 * (hasChest(player) ? 1 : .5)) && palette[random.is(.7) ? 2 : 1]);
-    setOptionalField(look, "tan", value < 8 && random.is(random5 === "TIDE" ? .7 : .12) && random.near(.4, .62));
-    for (const item of value3 ?? []) {
+    setOptionalField(look, "nails", random.is(paintWeight * (hasChest(player) ? 1 : .5)) && palette[random.is(.7) ? 2 : 1]);
+    setOptionalField(look, "tan", skinIndex < 8 && random.is(jerseyWord === "TIDE" ? .7 : .12) && random.near(.4, .62));
+    for (const item of marks ?? []) {
       if (item.kind === "plaster") {
         item.color = random.is(.5) ? bandageColor : palette[2];
       }
     }
-    setOptionalField(look, "marks", value3);
+    setOptionalField(look, "marks", marks);
   },
   face(random, player) {
     const {
       look: {
-        face: player2
+        face
       },
       body
     } = player;
-    const value = hasChest(player);
-    const value2 = player2.lines ?? 0;
-    const value3 = random.any(headPools[value ? "her" : value2 > .5 ? "old" : body.head > 1.05 ? "young" : body.bulk > .66 ? "heavy" : body.bulk > .42 ? "strong" : "thin"]);
-    const face = roster.find(item => item.look.face.head === value3).look.face;
-    const value4 = random.any(["eyes", "nose", "brows"]);
-    const apply = (x, y, z, w) => x === value4 || random.is(.3) ? random.any(z.filter(item => item !== y && (!value || item !== w))) : y;
-    player2.head = value3;
-    player2.eyes = apply("eyes", face.eyes, eyeShapes);
-    player2.nose = apply("nose", face.nose, noseShapes, "hook");
-    player2.brows = apply("brows", face.brows, browShapes, "thick");
-    player2.jaw = random.is(.3) ? random.any(jawShapes.filter(item => !value || item !== "heavy")) : face.jaw;
-    player2.lips = clamp(Number((face.lips + randomRange(random, -.15, .15)).toFixed(2)), .15, 1);
-    player2.cheeks = random.near(-.45, value ? .35 : .5);
-    player2.eyeGap = random.near(-.6, .6);
-    player2.ears = random.near(-.7, .7);
-    player2.teeth = random.is(.12) ? "gap" : random.is(.06) ? "chip" : "even";
-    setOptionalField(player2, "lipColor", value && random.is(.45) && random.any(lipColors));
+    const hasChestProfile = hasChest(player);
+    const lineIntensity = face.lines ?? 0;
+    const headShape = random.any(headPools[hasChestProfile ? "her" : lineIntensity > .5 ? "old" : body.head > 1.05 ? "young" : body.bulk > .66 ? "heavy" : body.bulk > .42 ? "strong" : "thin"]);
+    const referenceFace = roster.find(item => item.look.face.head === headShape).look.face;
+    const featureToVary = random.any(["eyes", "nose", "brows"]);
+    const chooseFeature = (x, y, z, w) => x === featureToVary || random.is(.3) ? random.any(z.filter(item => item !== y && (!hasChestProfile || item !== w))) : y;
+    face.head = headShape;
+    face.eyes = chooseFeature("eyes", referenceFace.eyes, eyeShapes);
+    face.nose = chooseFeature("nose", referenceFace.nose, noseShapes, "hook");
+    face.brows = chooseFeature("brows", referenceFace.brows, browShapes, "thick");
+    face.jaw = random.is(.3) ? random.any(jawShapes.filter(item => !hasChestProfile || item !== "heavy")) : referenceFace.jaw;
+    face.lips = clamp(Number((referenceFace.lips + randomRange(random, -.15, .15)).toFixed(2)), .15, 1);
+    face.cheeks = random.near(-.45, hasChestProfile ? .35 : .5);
+    face.eyeGap = random.near(-.6, .6);
+    face.ears = random.near(-.7, .7);
+    face.teeth = random.is(.12) ? "gap" : random.is(.06) ? "chip" : "even";
+    setOptionalField(face, "lipColor", hasChestProfile && random.is(.45) && random.any(lipColors));
   },
   hair(random, player) {
     const {
       look,
       body
     } = player;
-    const value = hasChest(player);
+    const hasChestProfile = hasChest(player);
     const {
-      trade,
-      palette: [random2, random3, random4]
+      trade: theme,
+      palette: [baseColor, trimColor, accentColor]
     } = random;
-    const value2 = colorDarkness(look.skin);
-    const value3 = look.face.lines ?? 0;
-    const value4 = random.is(clamp(1.5 * value2 - .12, .1, .88)) ? texturedHair : flowingHair;
-    const style = random.any(hairStyles.filter(item => !(value ? shortCuts : longCuts).includes(item) && (value4.includes(item) || item === "bald" && value3 > .4)));
-    const value5 = value3 > .45 && random.is(value3);
-    const value6 = !value5 && random.is(.08 + .55 * trade.paint);
-    const options2 = {
-      style,
-      color: value5 ? random.any(["#b8b4ae", "#f4efe6"]) : value6 ? random.any([random4, random3 === "#fdf8f2" ? random2 : random3, "#efe0bd"]) : random.any((value2 > .5 ? hairColors.slice(0, 3) : value2 > .3 ? hairColors.slice(0, 5) : [...hairColors.slice(1, 7), "#a63a22"]).filter(item => Math.abs(colorDarkness(item) - value2) > .17 - .15 * value2))
+    const skinDarkness = colorDarkness(look.skin);
+    const lineIntensity = look.face.lines ?? 0;
+    const stylePool = random.is(clamp(1.5 * skinDarkness - .12, .1, .88)) ? texturedHair : flowingHair;
+    const hairStyle = random.any(hairStyles.filter(item => !(hasChestProfile ? shortCuts : longCuts).includes(item) && (stylePool.includes(item) || item === "bald" && lineIntensity > .4)));
+    const isGray = lineIntensity > .45 && random.is(lineIntensity);
+    const isDyed = !isGray && random.is(.08 + .55 * theme.paint);
+    const hair = {
+      style: hairStyle,
+      color: isGray ? random.any(["#b8b4ae", "#f4efe6"]) : isDyed ? random.any([accentColor, trimColor === "#fdf8f2" ? baseColor : trimColor, "#efe0bd"]) : random.any((skinDarkness > .5 ? hairColors.slice(0, 3) : skinDarkness > .3 ? hairColors.slice(0, 5) : [...hairColors.slice(1, 7), "#a63a22"]).filter(item => Math.abs(colorDarkness(item) - skinDarkness) > .17 - .15 * skinDarkness))
     };
-    if (!value6 && !value5 && random.is(.24)) {
-      options2.tips = random.is(.6) ? random4 : random.any(hairColors.slice(4, 8));
+    if (!isDyed && !isGray && random.is(.24)) {
+      hair.tips = random.is(.6) ? accentColor : random.any(hairColors.slice(4, 8));
     }
     if (random.is(.3)) {
-      options2.line = value3 > .5 && !value ? "high" : random.any(value ? hairlines.slice(0, 2) : hairlines.slice(2));
+      hair.line = lineIntensity > .5 && !hasChestProfile ? "high" : random.any(hasChestProfile ? hairlines.slice(0, 2) : hairlines.slice(2));
     }
-    if (shavedStyles.has(style) && random.is(.35)) {
-      options2.shave = random.any(shavePatterns);
+    if (shavedStyles.has(hairStyle) && random.is(.35)) {
+      hair.shave = random.any(shavePatterns);
     }
-    if (beadedStyles.has(style) && random.is(.6)) {
-      const value7 = random.any(beadChoices.slice(1)).v;
-      options2.beads = {
-        ...value7,
-        color: value7.metal ? random.any([goldMetal, silverMetal]) : random4
+    if (beadedStyles.has(hairStyle) && random.is(.6)) {
+      const value = random.any(beadChoices.slice(1)).v;
+      hair.beads = {
+        ...value,
+        color: value.metal ? random.any([goldMetal, silverMetal]) : accentColor
       };
     }
-    if (tiedStyles.has(style)) {
-      options2.tie = random.is(.7) ? random4 : random3;
+    if (tiedStyles.has(hairStyle)) {
+      hair.tie = random.is(.7) ? accentColor : trimColor;
     }
-    if (tiedStyles.has(style) && value && value2 > .3 && random.is(.4)) {
-      options2.laid = true;
+    if (tiedStyles.has(hairStyle) && hasChestProfile && skinDarkness > .3 && random.is(.4)) {
+      hair.laid = true;
     }
-    if (style === "long") {
-      options2.wave = random.near(0, .9);
+    if (hairStyle === "long") {
+      hair.wave = random.near(0, .9);
     }
-    if (trade.pin && random.is(.5)) {
-      options2.pin = trade.pin;
+    if (theme.pin && random.is(.5)) {
+      hair.pin = theme.pin;
     }
-    look.hair = options2;
-    const value8 = value3 > .5 ? ["full_beard", "beard", "mustache", "goatee", "muttonchops"] : ["stubble", "stubble", "goatee", "mustache", "beard", "chinstrap"];
-    look.facialHair = value || body.head > 1.05 || !random.is(body.bulk > .6 || value3 ? .7 : .45) ? "none" : random.any(value8);
+    look.hair = hair;
+    const facialHairChoices = lineIntensity > .5 ? ["full_beard", "beard", "mustache", "goatee", "muttonchops"] : ["stubble", "stubble", "goatee", "mustache", "beard", "chinstrap"];
+    look.facialHair = hasChestProfile || body.head > 1.05 || !random.is(body.bulk > .6 || lineIntensity ? .7 : .45) ? "none" : random.any(facialHairChoices);
   },
   top(random, player) {
     const {
-      trade,
-      palette: [base, trim, accent,, random2]
+      trade: theme,
+      palette: [baseColor, trimColor, accentColor,, lightColor]
     } = random;
-    const type = random.early(trade.tops);
-    const cut = structuredClone(cutTemplates[random.any(trade.cuts)]);
-    const cutField = cutFields[type];
-    const value = cutField.includes("tuck");
+    const topType = random.early(theme.tops);
+    const cut = structuredClone(cutTemplates[random.any(theme.cuts)]);
+    const allowedCutFields = cutFields[topType];
+    const canTuck = allowedCutFields.includes("tuck");
     for (const item of Object.keys(cut)) {
-      if (!cutField.includes(item)) {
+      if (!allowedCutFields.includes(item)) {
         delete cut[item];
       }
     }
-    setOptionalField(cut, "vee", cutField.includes("vee") && random.is(.25));
-    setOptionalField(cut, "worn", value && random.is(.25 * trade.used));
+    setOptionalField(cut, "vee", allowedCutFields.includes("vee") && random.is(.25));
+    setOptionalField(cut, "worn", canTuck && random.is(.25 * theme.used));
     player.look.top = {
-      type,
-      base,
-      trim,
-      accent,
-      pattern: !value && random.is(.6) ? "solid" : random.early(trade.patterns),
-      under: random.is(.6) ? random2 : trim,
+      type: topType,
+      base: baseColor,
+      trim: trimColor,
+      accent: accentColor,
+      pattern: !canTuck && random.is(.6) ? "solid" : random.early(theme.patterns),
+      under: random.is(.6) ? lightColor : trimColor,
       number: random.is(.12) ? `0${randomIndex(random, 10)}` : String(randomIndex(random, 100)),
       cut,
-      ...(value && random.is(.5) ? {
-        text: trade.word
+      ...(canTuck && random.is(.5) ? {
+        text: theme.word
       } : {})
     };
   },
   bottom(random, player) {
     const {
-      trade,
-      palette: [random2, random3, random4, random5]
+      trade: theme,
+      palette: [baseColor, trimColor, accentColor, bottomColor]
     } = random;
-    const type = random.early(trade.bottoms);
-    const value = random.is(.3);
-    const value2 = type === "track_pants" || type === "joggers";
-    const wear = type === "track_pants" ? structuredClone(random.any(trackFasteners).v) : {};
-    setOptionalField(wear, "tug", !value2 && random.is(.3) && structuredClone(random.any(hemLiftChoices.slice(1)).v));
+    const bottomType = random.early(theme.bottoms);
+    const matchTopColors = random.is(.3);
+    const isLongPants = bottomType === "track_pants" || bottomType === "joggers";
+    const wear = bottomType === "track_pants" ? structuredClone(random.any(trackFasteners).v) : {};
+    setOptionalField(wear, "tug", !isLongPants && random.is(.3) && structuredClone(random.any(hemLiftChoices.slice(1)).v));
     setOptionalField(wear, "lace", random.is(.4) && structuredClone(random.any(cordChoices.slice(1)).v));
-    if (type === "cargo_shorts" && random.is(.3)) {
+    if (bottomType === "cargo_shorts" && random.is(.3)) {
       wear.flap = random.is(.5) ? 0 : 1;
     }
-    if (["track_pants", "shorts", "short_shorts"].includes(type) && random.is(.3)) {
+    if (["track_pants", "shorts", "short_shorts"].includes(bottomType) && random.is(.3)) {
       wear.satin = true;
     }
     player.look.bottom = {
-      type,
-      base: value ? random2 : random5,
-      trim: value ? random3 : random4,
-      accent: value ? random4 : random2,
-      pattern: random.is(.45) ? "sides" : random.is(.6) ? "solid" : random.any(trade.patterns),
-      under: value ? random5 : random4,
+      type: bottomType,
+      base: matchTopColors ? baseColor : bottomColor,
+      trim: matchTopColors ? trimColor : accentColor,
+      accent: matchTopColors ? accentColor : baseColor,
+      pattern: random.is(.45) ? "sides" : random.is(.6) ? "solid" : random.any(theme.patterns),
+      under: matchTopColors ? bottomColor : accentColor,
       wear
     };
   },
   shoes(random, player) {
     const {
       trade: {
-        shoes: random2,
-        used: random3
+        shoes: shoeChoices,
+        used: wearFactor
       },
-      palette: [random4, random5, patch, random6, random7]
+      palette: [baseColor, trimColor, accentColor, bottomColor, lightColor]
     } = random;
-    const type = random.early(random2);
-    const base = random.any([random7, random7, random6, patch, random4]);
+    const shoeType = random.early(shoeChoices);
+    const upperColor = random.any([lightColor, lightColor, bottomColor, accentColor, baseColor]);
     player.look.shoes = {
-      type,
-      base,
-      sole: base === random7 && random.is(.4) ? patch : random7,
-      accent: base === patch ? random5 : patch,
-      sock: random.is(.65) ? random7 : random.is(.5) ? random4 : patch,
-      sockH: random.near(.1, lowShoes.has(type) ? .7 : .95),
-      model: randomIndex(random, shoeModelCounts[type]),
+      type: shoeType,
+      base: upperColor,
+      sole: upperColor === lightColor && random.is(.4) ? accentColor : lightColor,
+      accent: upperColor === accentColor ? trimColor : accentColor,
+      sock: random.is(.65) ? lightColor : random.is(.5) ? baseColor : accentColor,
+      sockH: random.near(.1, lowShoes.has(shoeType) ? .7 : .95),
+      model: randomIndex(random, shoeModelCounts[shoeType]),
       slouch: random.is(.35) ? 0 : random.near(.2, 1),
       ...(random.is(.3) ? {
-        lace2: base === random4 ? random5 : random4
+        lace2: upperColor === baseColor ? trimColor : baseColor
       } : {}),
-      ...(random.is(.14 * random3) ? {
-        patch
+      ...(random.is(.14 * wearFactor) ? {
+        patch: accentColor
       } : {}),
-      ...(random.is(.12 * random3) ? {
+      ...(random.is(.12 * wearFactor) ? {
         tape: chalkWhite
       } : {}),
       ...(random.is(.25) ? {
         loose: 1 + randomIndex(random, 2)
       } : {}),
-      ...(random3 > .55 ? {
+      ...(wearFactor > .55 ? {
         scuff: 1 + randomIndex(random, 5)
       } : {}),
       ...(random.is(.25) ? {
@@ -270,25 +271,25 @@ const sectionRollers = {
       look
     } = player;
     const {
-      trade,
-      palette: [random2, random3, random4, random5, random6]
+      trade: theme,
+      palette: [baseColor, trimColor, accentColor, bottomColor, lightColor]
     } = random;
-    const value = look.bottom.type === "joggers" || look.bottom.type === "track_pants";
-    const seen = new Set();
+    const isWearingLongPants = look.bottom.type === "joggers" || look.bottom.type === "track_pants";
+    const usedSlotIds = new Set();
     look.acc = [];
-    for (const [type, item, ...item2] of trade.acc) {
+    for (const [type, item, ...item2] of theme.acc) {
       const {
         id
       } = accessorySlots.find(item3 => item3.items.includes(type));
-      if (seen.has(id) || look.acc.length > 4 || !random.is(item * 1.25) || value && /knee|leg/.test(type) || type === "flower" && (!hasChest(player) || shavedStyles.has(look.hair.style)) || id === "head" && (look.hair.pin || look.hair.style === "flattop")) {
+      if (usedSlotIds.has(id) || look.acc.length > 4 || !random.is(item * 1.25) || isWearingLongPants && /knee|leg/.test(type) || type === "flower" && (!hasChest(player) || shavedStyles.has(look.hair.style)) || id === "head" && (look.hair.pin || look.hair.style === "flattop")) {
         continue;
       }
-      seen.add(id);
-      const color = /chain|earrings|pendant|watch/.test(type) ? random.any([goldMetal, silverMetal]) : /tattoo/.test(type) ? charcoal : /tape/.test(type) ? random.is(.7) ? chalkWhite : random4 : /glasses|shades/.test(type) ? random.is(.5) ? random5 : random4 : type === "towel" ? random6 : random.is(.6) ? random4 : random2;
+      usedSlotIds.add(id);
+      const color = /chain|earrings|pendant|watch/.test(type) ? random.any([goldMetal, silverMetal]) : /tattoo/.test(type) ? charcoal : /tape/.test(type) ? random.is(.7) ? chalkWhite : accentColor : /glasses|shades/.test(type) ? random.is(.5) ? bottomColor : accentColor : type === "towel" ? lightColor : random.is(.6) ? accentColor : baseColor;
       const event = {
         type,
         color,
-        color2: color === random3 ? random4 : random3
+        color2: color === trimColor ? accentColor : trimColor
       };
       if (item2.length > 1 || item2.length && random.is(.6)) {
         event.kind = random.any(item2);
@@ -298,8 +299,8 @@ const sectionRollers = {
       }
       look.acc.push(event);
     }
-    setOptionalField(look, "carry", !hasAccessory(look, "apron", "tool_belt", "waist_shirt") && random.is(.6) && random.any(trade.carry));
-    setOptionalField(look, "pinned", !hasAccessory(look, "towel", "scarf", "pendant", "chain_heavy") && random.is(.4) && trade.pinned);
+    setOptionalField(look, "carry", !hasAccessory(look, "apron", "tool_belt", "waist_shirt") && random.is(.6) && random.any(theme.carry));
+    setOptionalField(look, "pinned", !hasAccessory(look, "towel", "scarf", "pendant", "chain_heavy") && random.is(.4) && theme.pinned);
     fitCollar(look);
     if (look.top.cut?.low) {
       delete look.top.cut.tuck;
@@ -318,45 +319,47 @@ const sectionRollers = {
   },
   name(random, player, customs) {
     const {
-      nicks,
-      from,
+      nicks: themeNicknames,
+      from: originText,
       quote,
       bio
     } = random.trade;
-    const apply = value => value.filter(item => customs.every(item2 => item2.nick !== item));
-    const values = apply(nicks);
+    const filterUnusedNicknames = value => value.filter(item => customs.every(item2 => item2.nick !== item));
+    const availableThemeNicknames = filterUnusedNicknames(themeNicknames);
     Object.assign(player, {
       crew: random.any(crewChoices).v,
-      nick: random.any(values.length ? values : apply(characterThemes.flatMap(value => value.nicks))),
+      nick: random.any(availableThemeNicknames.length ? availableThemeNicknames : filterUnusedNicknames(characterThemes.flatMap(value => value.nicks))),
       name: `${random.any(firstNames[hasChest(player) ? 1 : 0])} ${random.any(familyNames)}`,
-      from,
+      from: originText,
       quote,
       bio
     });
   }
 };
 const creatorSeed = () => Math.floor(Math.random() * 2 ** 32);
+// Build a new athlete with the supplied ID and one seed, rolling Skills before Body so position guides height and finishing with a nickname unused by saved customs.
 function rollAthlete(id, customs, seed = creatorSeed()) {
-  const customAthlete = createCustomAthlete(id);
-  const creatorRandom = new CreatorRandom(seed);
+  const draft = createCustomAthlete(id);
+  const random = new CreatorRandom(seed);
   for (const item of ["skills", "body", "skin", "face", "hair", "top", "bottom", "shoes", "extras", "moves", "name"]) {
-    sectionRollers[item](creatorRandom, customAthlete, customs);
+    sectionRollers[item](random, draft, customs);
   }
-  return customAthlete;
+  return draft;
 }
+// Deep-clone the draft and run one section’s roller, keeping the current top’s base, trim and accent as the first three palette colors unless rolling Top.
 function rollSection(player, section, customs, seed = creatorSeed()) {
-  const value = structuredClone(player);
-  const creatorRandom = new CreatorRandom(seed);
+  const nextDraft = structuredClone(player);
+  const random = new CreatorRandom(seed);
   const {
-    base,
-    trim,
-    accent
-  } = value.look.top;
+    base: topBase,
+    trim: topTrim,
+    accent: topAccent
+  } = nextDraft.look.top;
   if (section !== "top") {
-    creatorRandom.palette = [base, trim, accent, creatorRandom.any([charcoal, "#15141c", "#363a63", "#fbe9cc"]), "#fdf8f2"];
+    random.palette = [topBase, topTrim, topAccent, random.any([charcoal, "#15141c", "#363a63", "#fbe9cc"]), "#fdf8f2"];
   }
-  sectionRollers[section](creatorRandom, value, customs);
-  return value;
+  sectionRollers[section](random, nextDraft, customs);
+  return nextDraft;
 }
 // Pick a random nickname from the combined nickname lists after filtering to the name prompt's length limit.
 const suggestPlayerName = maxLength => new CreatorRandom(creatorSeed()).any(characterThemes.flatMap(value => value.nicks).filter(values => values.length <= maxLength));

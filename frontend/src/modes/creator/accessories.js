@@ -12,16 +12,17 @@ import { secondaryAccessories } from '../../catalog/validation.js'
 import { fabricColors } from './draft/colors.js'
 import { MenuIcon } from '../../ui/shared/icons.js'
 
+// Cycle through Nothing and the available items in either direction and let a click equip the first item in an empty slot or open details for the equipped item.
 function AccessoryRow(props) {
-  const values = [null, ...props.items];
-  const value = values.indexOf(props.has?.type ?? null);
-  const apply = value2 => props.onChange(values[(value + value2 + values.length) % values.length]);
+  const typesWithEmptySlot = [null, ...props.items];
+  const selectedIndex = typesWithEmptySlot.indexOf(props.has?.type ?? null);
+  const cycleAccessory = value => props.onChange(typesWithEmptySlot[(selectedIndex + value + typesWithEmptySlot.length) % typesWithEmptySlot.length]);
   return jsx(MenuButton, {
     id: props.id,
     class: "m-row m-opt",
     snd: props.has ? "confirm" : "none",
-    onClick: () => props.has ? props.onOpen() : apply(1),
-    onNav: value2 => value2 === "left" ? (apply(-1), true) : value2 === "right" ? (apply(1), true) : false,
+    onClick: () => props.has ? props.onOpen() : cycleAccessory(1),
+    onNav: value => value === "left" ? (cycleAccessory(-1), true) : value === "right" ? (cycleAccessory(1), true) : false,
     children: [jsx("span", {
       class: "m-opt-k",
       children: props.label
@@ -42,27 +43,28 @@ function AccessoryRow(props) {
       class: classNames("m-opt-v", !props.has && "none"),
       children: [jsx("i", {
         class: "m-arrow l",
-        onClick: value2 => {
-          value2.stopPropagation();
-          apply(-1);
+        onClick: value => {
+          value.stopPropagation();
+          cycleAccessory(-1);
         }
       }), jsx("b", {
         children: props.has ? optionLabel(props.has.type) : "Nothing"
-      }, value), jsx("i", {
+      }, selectedIndex), jsx("i", {
         class: "m-arrow r",
-        onClick: value2 => {
-          value2.stopPropagation();
-          apply(1);
+        onClick: value => {
+          value.stopPropagation();
+          cycleAccessory(1);
         }
       })]
     })]
   });
 }
+// Offer variants and lettering where supported and display the primary color until the player sets a second color.
 function AccessoryEditor(props) {
   const {
-    of
+    of: accessory
   } = props;
-  const list = accessoryKinds(of.type);
+  const kindOptions = accessoryKinds(accessory.type);
   return jsx(MenuFocusLayer, {
     class: "creator-sub",
     initial: "c1",
@@ -79,22 +81,22 @@ function AccessoryEditor(props) {
     children: jsx("div", {
       class: "m-rows creator-rows",
       children: [jsx("h2", {
-        children: optionLabel(of.type)
-      }), !!list.length && jsx(VariantRow, {
+        children: optionLabel(accessory.type)
+      }), !!kindOptions.length && jsx(VariantRow, {
         id: "kind",
         label: "Which",
-        value: of.kind,
-        list,
+        value: accessory.kind,
+        list: kindOptions,
         onChange: value => props.onChange("kind", value2 => setOptionalField(value2, "kind", value))
-      }), secondaryAccessories.has(of.type) && jsx(TextRow, {
+      }), secondaryAccessories.has(accessory.type) && jsx(TextRow, {
         id: "tape",
         label: "Written on it",
-        value: of.text,
+        value: accessory.text,
         onClick: props.onText
       }), jsx(SwatchRow, {
         id: "c1",
         label: "Mostly",
-        value: of.color,
+        value: accessory.color,
         colors: fabricColors,
         onChange: value => props.onChange("color", value2 => {
           value2.color = value ?? fabricColors[0];
@@ -102,7 +104,7 @@ function AccessoryEditor(props) {
       }), jsx(SwatchRow, {
         id: "c2",
         label: "A bit of",
-        value: of.color2 ?? of.color,
+        value: accessory.color2 ?? accessory.color,
         colors: fabricColors,
         onChange: value => props.onChange("color2", value2 => {
           value2.color2 = value ?? fabricColors[0];

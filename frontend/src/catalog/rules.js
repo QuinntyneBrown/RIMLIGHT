@@ -23,7 +23,9 @@ const neutralCommand = Object.freeze({
   az: 0,
   buttons: 0
 });
+// Index the four fixed CPU choices from Rookie at 0 to Nightmare at 3 in the same order used by saved rules.
 const difficultyNames = ["Rookie", "Regular", "Ringer", "Nightmare"];
+// Allow adaptive play down to −0.5, half a level below Rookie, when restoring progress, adjusting the level and interpolating CPU settings.
 const minimumDifficulty = -.5;
 var athleteActions = (value => {
   value[value.None = 0] = "None";

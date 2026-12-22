@@ -7,19 +7,24 @@ const initialDifficulty = {
   level: 0,
   run: 0
 };
+// Increase difficulty by 0.3 for a qualifying win, a smaller step than the 0.4 decrease for a qualifying loss.
 const difficultyGain = .3;
+// Adjust immediately when either side wins by at least eight points, even if the previous game went the other way.
 const blowoutMargin = 8;
+// Require two consecutive wins or two consecutive losses for close games, leaving room for one pending result in either direction in a save.
 const narrowStreak = 2;
+// Use the last fixed CPU index, 3 for Nightmare, as the highest adaptive level.
 const maxDifficulty = difficultyNames.length - 1;
+// Ignore ties, restart the streak at +1 for a win after a loss or −1 for the reverse, and at either threshold round the level to tenths, clamp it and clear the streak even at a limit.
 function adjustDifficulty(previous, margin) {
   if (!margin) {
     return previous;
   }
-  const run = margin > 0 ? Math.max(previous.run, 0) + 1 : Math.min(previous.run, 0) - 1;
-  if (Math.abs(margin) < blowoutMargin && Math.abs(run) < narrowStreak) {
+  const signedStreak = margin > 0 ? Math.max(previous.run, 0) + 1 : Math.min(previous.run, 0) - 1;
+  if (Math.abs(margin) < blowoutMargin && Math.abs(signedStreak) < narrowStreak) {
     return {
       level: previous.level,
-      run
+      run: signedStreak
     };
   }
   return {
@@ -35,6 +40,7 @@ function readDifficulty(saved, wins) {
     run: Number.isInteger(progress.run) ? clamp(progress.run, 1 - narrowStreak, narrowStreak - 1) : 0
   };
 }
+// Return no notice for an unchanged level, “Easy” for a drop or “Up” for a rise, with special wording on reaching Nightmare.
 function difficultyNews(previous, next) {
   if (next.level === previous.level) {
     return null;
@@ -60,18 +66,20 @@ function activeRules(flow) {
   }
   return flow.rules;
 }
+// For adaptive Quick games with humans on exactly one side, use their score margin to update the rematch rules and save progress even when only the streak changes.
 function applyAdaptiveResult(app, flow, score) {
-  const config = app.match?.setup;
-  const team = config?.humans[0]?.team;
-  if (!flow.eases || config?.mode !== "quick" || team === undefined || config.humans.some(item => item.team !== team)) {
+  const setup = app.match?.setup;
+  const humanTeamIndex = setup?.humans[0]?.team;
+  if (!flow.eases || setup?.mode !== "quick" || humanTeamIndex === undefined || setup.humans.some(item => item.team !== humanTeamIndex)) {
     return null;
   }
-  const climb = flow.climb;
-  flow.climb = adjustDifficulty(climb, score[team] - score[opponentSide(team)]);
-  config.rules = activeRules(flow);
+  const previousProgress = flow.climb;
+  flow.climb = adjustDifficulty(previousProgress, score[humanTeamIndex] - score[opponentSide(humanTeamIndex)]);
+  setup.rules = activeRules(flow);
   flow.save();
-  return difficultyNews(climb, flow.climb);
+  return difficultyNews(previousProgress, flow.climb);
 }
+// Use the opposite score index so the margin is positive for a human win on either team.
 const opponentSide = team => team === 0 ? 1 : 0;
 
 export { activeRules, applyAdaptiveResult, initialDifficulty, readDifficulty }
