@@ -27,11 +27,12 @@ function adjustDifficulty(previous, margin) {
     run: 0
   };
 }
+// Round valid levels to tenths, default to level 1 after a career win or 0 otherwise, and clamp the signed streak to one game in either direction.
 function readDifficulty(saved, wins) {
-  const value = saved && typeof saved == "object" ? saved : {};
+  const progress = saved && typeof saved == "object" ? saved : {};
   return {
-    level: typeof value.level == "number" && value.level >= minimumDifficulty && value.level <= maxDifficulty ? Math.round(value.level * 10) / 10 : wins > 0 ? 1 : initialDifficulty.level,
-    run: Number.isInteger(value.run) ? clamp(value.run, 1 - narrowStreak, narrowStreak - 1) : 0
+    level: typeof progress.level == "number" && progress.level >= minimumDifficulty && progress.level <= maxDifficulty ? Math.round(progress.level * 10) / 10 : wins > 0 ? 1 : initialDifficulty.level,
+    run: Number.isInteger(progress.run) ? clamp(progress.run, 1 - narrowStreak, narrowStreak - 1) : 0
   };
 }
 function difficultyNews(previous, next) {
@@ -49,6 +50,7 @@ function difficultyNews(previous, next) {
     text: "The next crew owes you a favor."
   };
 }
+// Copy the current CPU level into the pending rules when adaptive play is on and return the effective rules in either mode.
 function activeRules(flow) {
   if (flow.eases) {
     flow.rules = {

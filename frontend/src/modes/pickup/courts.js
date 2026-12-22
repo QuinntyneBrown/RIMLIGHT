@@ -15,30 +15,31 @@ import { CourtPreviewImage } from '../../ui/shared/court-preview.js'
 import { MenuIcon } from '../../ui/shared/icons.js'
 import { FittedMenuText } from '../../ui/shared/fitted.js'
 
+// Preview the first court for Anywhere, save rule edits immediately and store both drafted trios and the unresolved court choice before launching a quick match.
 function CourtSelection() {
   const {
     nav,
     flow
   } = useGameUiContext();
   const app = useGameApp();
-  const [at, setValue] = useState(flow.court);
-  const [rules, setValue2] = useState(() => activeRules(flow));
-  const [value, setValue3] = useState(false);
-  const court = app.courts.find(record => record.id === at) ?? null;
+  const [focusedChoice, setFocusedChoice] = useState(flow.court);
+  const [rules, setRules] = useState(() => activeRules(flow));
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const focusedCourt = app.courts.find(record => record.id === focusedChoice) ?? null;
   useMenuStage("court", {
-    court: court?.id ?? app.courts[0].id,
-    cast: flow.teams?.flat().map(value2 => app.character(value2))
+    court: focusedCourt?.id ?? app.courts[0].id,
+    cast: flow.teams?.flat().map(value => app.character(value))
   });
-  const onPick = court2 => {
+  const launchMatch = court => {
     if (flow.teams) {
-      flow.court = court2;
+      flow.court = court;
       flow.rules = rules;
       flow.last = flow.teams;
       flow.save();
       app.audio.ui("start");
       launchSetup(app, flow, {
         mode: "quick",
-        court: resolveCourtChoice(app, court2),
+        court: resolveCourtChoice(app, court),
         rules,
         home: flow.teams[0],
         away: flow.teams[1],
@@ -46,20 +47,20 @@ function CourtSelection() {
       });
     }
   };
-  const onChange = rules2 => {
+  const saveRules = rules2 => {
     flow.rules = rules2;
-    setValue2(activeRules(flow));
+    setRules(activeRules(flow));
     flow.save();
   };
-  const apply = () => {
+  const openRules = () => {
     app.audio.ui("whoosh");
-    setValue3(true);
+    setRulesOpen(true);
   };
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
       class: "courts",
       name: "courts",
-      initial: `c:${at}`,
+      initial: `c:${focusedChoice}`,
       onBack: () => nav.back(),
       acts: [{
         a: "back",
@@ -69,40 +70,40 @@ function CourtSelection() {
         a: "alt",
         label: "Rules",
         quiet: true,
-        run: apply
+        run: openRules
       }, {
         a: "confirm",
         label: "Tip off"
       }],
       onFocus: values => {
         if (values.startsWith("c:")) {
-          setValue(values.slice(2));
+          setFocusedChoice(values.slice(2));
         }
       },
       children: [jsx(CourtStrip, {
-        at,
-        onPick
+        at: focusedChoice,
+        onPick: launchMatch
       }), jsx(MenuButton, {
         id: "rules",
         class: "courts-rules",
         snd: "none",
-        onClick: apply,
+        onClick: openRules,
         children: [jsx(InputGlyph, {
           a: "alt"
         }), describeRules(rules, flow.eases).map(children => jsx("span", {
           children
         }, children))]
       })]
-    }), value && jsx(MenuFocusLayer, {
+    }), rulesOpen && jsx(MenuFocusLayer, {
       class: "drawer",
       initial: "target",
-      onBack: () => setValue3(false),
+      onBack: () => setRulesOpen(false),
       acts: [{
         a: "back",
         label: "Done",
         run: () => {
           app.audio.ui("back");
-          setValue3(false);
+          setRulesOpen(false);
         }
       }, {
         a: "left",
@@ -111,7 +112,7 @@ function CourtSelection() {
       }],
       children: [jsx("div", {
         class: "drawer-shade",
-        onClick: () => setValue3(false)
+        onClick: () => setRulesOpen(false)
       }), jsx(MenuSlab, {
         side: "r",
         w: 860,
@@ -121,26 +122,27 @@ function CourtSelection() {
           children: "Rules"
         }), jsx(RulesPanel, {
           rules,
-          court,
-          onChange,
+          court: focusedCourt,
+          onChange: saveRules,
           eases: flow.eases,
           onEase: eases => {
             flow.eases = eases;
-            onChange(rules);
+            saveRules(rules);
           }
         })]
       })]
     })]
   });
 }
+// Show the focused venue’s details and house rule, append Anywhere after the venues and pass its random choice to the caller without drawing a court.
 function CourtStrip(props) {
   const app = useGameApp();
-  const items = useMemo(() => [...app.courts, null], []);
+  const courtsWithAnywhere = useMemo(() => [...app.courts, null], []);
   return jsx("div", {
     class: "fence",
     "data-wrap": "x",
     "data-look": true,
-    children: items.map(record => {
+    children: courtsWithAnywhere.map(record => {
       const value = record?.id ?? "random";
       const matches = props.at === value;
       const entry = record && crewForAthlete(app.crews, {

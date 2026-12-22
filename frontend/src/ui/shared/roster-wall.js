@@ -7,36 +7,37 @@ import { AthletePortrait } from './athletes.js'
 
 const athleteFocusId = athleteId => `a:${athleteId}`;
 const athleteIdFromFocus = id => id.startsWith("a:") ? id.slice(2) : null;
+// Group portraits in crew membership order, then size the optional Yours section in rows of six with one and a half slots for the extra tile.
 function RosterWall(props) {
-  const value = useGameApp();
-  const apply = record => {
-    const value3 = props.taken?.(record.id) ?? null;
-    const value4 = props.dark?.(record) ?? false;
+  const app = useGameApp();
+  const renderAthleteButton = record => {
+    const value = props.taken?.(record.id) ?? null;
+    const value2 = props.dark?.(record) ?? false;
     return jsx("button", {
       type: "button",
       tabIndex: -1,
-      "data-f": value4 ? undefined : athleteFocusId(record.id),
+      "data-f": value2 ? undefined : athleteFocusId(record.id),
       "data-snd": "none",
-      "aria-disabled": value3 !== null ? "true" : undefined,
+      "aria-disabled": value !== null ? "true" : undefined,
       "aria-label": record.nick,
-      class: classNames("wall-cell", value4 && "dark", value3 === 0 && "gone hot", value3 === 1 && "gone cold", props.ghost === record.id && "ghost"),
+      class: classNames("wall-cell", value2 && "dark", value === 0 && "gone hot", value === 1 && "gone cold", props.ghost === record.id && "ghost"),
       onClick: () => props.onPick(record),
       children: jsx(AthletePortrait, {
         c: record
       })
     }, record.id);
   };
-  const value2 = (props.customs?.length ?? 0) + (props.extra ? 1.5 : 0);
+  const customSectionSlots = (props.customs?.length ?? 0) + (props.extra ? 1.5 : 0);
   return jsx("div", {
     class: classNames("wall", props.class),
     style: cssVariables({
-      "--rows": Math.ceil(props.crews.length / 2) + Math.ceil(value2 / 6)
+      "--rows": Math.ceil(props.crews.length / 2) + Math.ceil(customSectionSlots / 6)
     }),
     "data-scroll": true,
     "data-look": true,
     "data-wrap": "xy",
     children: [props.crews.map(entry => {
-      const items = entry.members.map(item => value.roster.find(record => record.id === item)).filter(item => item !== undefined);
+      const items = entry.members.map(item => app.roster.find(record => record.id === item)).filter(item => item !== undefined);
       return jsx("section", {
         class: classNames("wall-crew", items.every(item => props.dark?.(item)) && "dark"),
         style: cssVariables({
@@ -48,7 +49,7 @@ function RosterWall(props) {
           children: entry.name
         }), jsx("div", {
           class: "wall-row",
-          children: items.map(apply)
+          children: items.map(renderAthleteButton)
         })]
       }, entry.id);
     }), !!(props.customs?.length || props.extra) && jsx("section", {
@@ -62,7 +63,7 @@ function RosterWall(props) {
         children: "Yours"
       }), jsx("div", {
         class: "wall-row",
-        children: [props.customs?.map(apply), props.extra]
+        children: [props.customs?.map(renderAthleteButton), props.extra]
       })]
     })]
   });

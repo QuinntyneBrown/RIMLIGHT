@@ -16,6 +16,7 @@ import { MenuIcon } from '../../ui/shared/icons.js'
 import { AthleteSheet } from '../../ui/shared/player.js'
 import { ConfirmDialog } from '../../ui/shared/confirmation.js'
 
+// Pair each close-up framing with the hint shown before advancing to it, cycling from knees up through face, feet and full body.
 const inspectionViews = [{
   hint: "Knees up",
   to: {}
@@ -37,6 +38,7 @@ const inspectionViews = [{
     padB: 72
   }
 }];
+// Offer practice to everyone, a crew link to built-ins and editing, copying and removal to customs, clearing Afterhours only on confirmed removal of a squad member.
 function PlayerCard(props) {
   const {
     nav,
@@ -44,56 +46,56 @@ function PlayerCard(props) {
   } = useGameUiContext();
   const app = useGameApp();
   const {
-    c: record
+    c: athlete
   } = props;
-  const value = record.id.startsWith("custom-");
-  const [value2, setValue] = useState(false);
-  const [value3, setValue2] = useState(0);
+  const isCustom = athlete.id.startsWith("custom-");
+  const [isRemovalPromptOpen, setRemovalPromptOpen] = useState(false);
+  const [viewIndex, setViewIndex] = useState(0);
   useMenuStage("locker", {
-    focus: record,
+    focus: athlete,
     clip: "idle_cool",
     padL: 820,
     padR: 546,
-    ...inspectionViews[value3].to
+    ...inspectionViews[viewIndex].to
   });
-  const value4 = (value3 + 1) % inspectionViews.length;
-  const apply = () => {
+  const nextViewIndex = (viewIndex + 1) % inspectionViews.length;
+  const cycleCameraView = () => {
     app.audio.ui("toggle");
-    setValue2(value4);
+    setViewIndex(nextViewIndex);
   };
   const {
     customs
   } = app.profile;
-  const onClick = () => {
-    const record2 = makeTwin(record, customs);
+  const saveTwinAndOpenEditor = () => {
+    const record = makeTwin(athlete, customs);
     app.updateProfile({
-      customs: [...customs, record2]
+      customs: [...customs, record]
     });
-    lockerSelection.who = record2.id;
+    lockerSelection.who = record.id;
     nav.go({
       name: "creator",
-      id: record2.id
+      id: record.id
     });
   };
-  const onYes = () => {
-    setValue(false);
+  const removeCustomAthlete = () => {
+    setRemovalPromptOpen(false);
     lockerSelection.who = "";
     props.onBack();
     app.updateProfile({
-      customs: customs.filter(record2 => record2.id !== record.id),
-      ...(enabled ? {
+      customs: customs.filter(record => record.id !== athlete.id),
+      ...(isInAfterhoursSquad ? {
         circuit: null
       } : {})
     });
   };
-  const enabled = !!app.profile.circuit?.squad.includes(record.id);
+  const isInAfterhoursSquad = !!app.profile.circuit?.squad.includes(athlete.id);
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
       class: "close over",
-      initial: value ? "edit" : "gym",
+      initial: isCustom ? "edit" : "gym",
       onBack: props.onBack,
       style: cssVariables({
-        "--c": athleteAccent(app.crews, record)
+        "--c": athleteAccent(app.crews, athlete)
       }),
       acts: [{
         a: "back",
@@ -117,8 +119,8 @@ function PlayerCard(props) {
         }
       }, {
         a: "alt",
-        label: inspectionViews[value4].hint,
-        run: apply
+        label: inspectionViews[nextViewIndex].hint,
+        run: cycleCameraView
       }, {
         a: "confirm",
         label: "Select"
@@ -127,8 +129,8 @@ function PlayerCard(props) {
         type: "button",
         tabIndex: -1,
         class: "close-body",
-        "aria-label": inspectionViews[value4].hint,
-        onClick: apply
+        "aria-label": inspectionViews[nextViewIndex].hint,
+        onClick: cycleCameraView
       }), jsx(MenuSlab, {
         side: "l",
         w: 880
@@ -141,59 +143,59 @@ function PlayerCard(props) {
           class: "close-nick",
           children: jsx(FittedMenuText, {
             class: "nick-word",
-            text: record.nick,
+            text: athlete.nick,
             max: 214,
             width: 690
           })
-        }), record.quote && jsx("q", {
+        }), athlete.quote && jsx("q", {
           class: "close-quote",
-          children: record.quote
+          children: athlete.quote
         }), jsx("p", {
           class: "close-bio",
-          children: record.bio
+          children: athlete.bio
         })]
-      }, record.id), jsx("div", {
+      }, athlete.id), jsx("div", {
         class: "close-go",
-        children: [value && jsx(MenuButton, {
+        children: [isCustom && jsx(MenuButton, {
           id: "edit",
           onClick: () => nav.go({
             name: "creator",
-            id: record.id
+            id: athlete.id
           }),
           children: "Change"
-        }), value && jsx(MenuButton, {
+        }), isCustom && jsx(MenuButton, {
           id: "copy",
           off: customs.length >= customRosterCapacity,
-          onClick,
+          onClick: saveTwinAndOpenEditor,
           children: "Make a twin"
         }), jsx(MenuButton, {
           id: "gym",
           snd: "start",
-          onClick: () => launchPractice(app, flow, record.id, app.courts[0].id),
+          onClick: () => launchPractice(app, flow, athlete.id, app.courts[0].id),
           children: [jsx(MenuIcon, {
             n: "ball"
           }), "Shoot around"]
-        }), !value && jsx(MenuButton, {
+        }), !isCustom && jsx(MenuButton, {
           id: "crew",
-          onClick: () => props.onCrew(record.crew),
+          onClick: () => props.onCrew(athlete.crew),
           children: "The other two"
-        }), value && jsx(MenuButton, {
+        }), isCustom && jsx(MenuButton, {
           id: "drop",
           class: "m-btn bad",
-          onClick: () => setValue(true),
+          onClick: () => setRemovalPromptOpen(true),
           children: "Let go"
         })]
       }), jsx(AthleteSheet, {
-        c: record,
+        c: athlete,
         class: "side-sheet hot"
       })]
-    }), value2 && jsx(ConfirmDialog, {
-      title: `Goodbye, ${record.nick}?`,
-      text: enabled ? "Playing for you in Afterhours. That run ends too." : "Nobody else has a picture of this face.",
+    }), isRemovalPromptOpen && jsx(ConfirmDialog, {
+      title: `Goodbye, ${athlete.nick}?`,
+      text: isInAfterhoursSquad ? "Playing for you in Afterhours. That run ends too." : "Nobody else has a picture of this face.",
       yes: "Let go",
       no: "Keep",
-      onNo: () => setValue(false),
-      onYes
+      onNo: () => setRemovalPromptOpen(false),
+      onYes: removeCustomAthlete
     })]
   });
 }

@@ -3,6 +3,7 @@
 import { restoreStreetRules, streetRules } from '../modes/pickup/rules.js'
 import { initialDifficulty, readDifficulty } from '../modes/pickup/difficulty.js'
 
+// Keep the last lineups, court choice, rules and CPU preferences in a separate storage entry from the career profile.
 const uiStorageKey = "rimlight.ui.v1";
 // Start each visit with no human assignments, teams or draft, restoring only saved setup choices and accepting the last two lineups only if each contains three distinct known athlete IDs.
 function createMenuFlow(app) {

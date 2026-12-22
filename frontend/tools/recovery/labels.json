@@ -34931,8 +34931,11 @@
       "name": "readDifficulty",
       "locals": {
         "e": "saved",
-        "t": "wins"
-      }
+        "t": "wins",
+        "s": "progress"
+      },
+      "purpose": "Round valid levels to tenths, default to level 1 after a career win or 0 otherwise, and clamp the signed streak to one game in either direction.",
+      "issue": 100
     },
     "zGt": {
       "name": "difficultyNews",
@@ -34941,8 +34944,16 @@
         "t": "next"
       }
     },
-    "i3": "streetRules",
-    "iY": "uiStorageKey",
+    "i3": {
+      "name": "streetRules",
+      "purpose": "Set a 21-point target with win by two, a 20-second clock, a change of possession after scores, specials and house rules on, and CPU index 1.",
+      "issue": 100
+    },
+    "iY": {
+      "name": "uiStorageKey",
+      "purpose": "Keep the last lineups, court choice, rules and CPU preferences in a separate storage entry from the career profile.",
+      "issue": 100
+    },
     "DGt": {
       "name": "createMenuFlow",
       "purpose": "Start each visit with no human assignments, teams or draft, restoring only saved setup choices and accepting the last two lineups only if each contains three distinct known athlete IDs.",
@@ -34958,7 +34969,9 @@
       "name": "activeRules",
       "locals": {
         "e": "flow"
-      }
+      },
+      "purpose": "Copy the current CPU level into the pending rules when adaptive play is on and return the effective rules in either mode.",
+      "issue": 100
     },
     "OGt": {
       "name": "applyAdaptiveResult",
@@ -34971,16 +34984,23 @@
     "NGt": {
       "name": "restoreStreetRules",
       "locals": {
-        "e": "saved"
-      }
+        "e": "saved",
+        "t": "defaults",
+        "s": "booleanOrDefault"
+      },
+      "purpose": "Accept targets of 11, 15 or 21, clocks of 0, 12, 20 or 30 seconds, boolean switches and CPU indices 0–3, defaulting invalid fields individually and clearing practice mode.",
+      "issue": 100
     },
     "zR": {
       "name": "launchSetup",
       "locals": {
         "e": "app",
         "t": "flow",
-        "s": "setup"
-      }
+        "s": "setup",
+        "n": "isPractice"
+      },
+      "purpose": "Prepare the loading screen before starting local play, hiding the opponent in practice and the rule callout in practice or when house rules are off.",
+      "issue": 100
     },
     "_it": {
       "name": "practiceTeams",
@@ -34996,15 +35016,21 @@
         "e": "app",
         "t": "flow",
         "s": "athleteId",
-        "n": "court"
-      }
+        "n": "court",
+        "i": "homeLineup",
+        "o": "awayLineup"
+      },
+      "purpose": "Start practice on the requested court with the selected athlete leading the home lineup and the active device controlling the only human slot.",
+      "issue": 102
     },
     "FGt": {
       "name": "resolveCourtChoice",
       "locals": {
         "e": "app",
         "t": "selectedCourt"
-      }
+      },
+      "purpose": "Use one uniform draw across the court list for Anywhere and pass explicit court IDs through without consuming a draw.",
+      "issue": 100
     },
     "BGt": {
       "name": "opponentSide",
@@ -37276,7 +37302,9 @@
       "name": "RatingBars",
       "locals": {
         "e": "props"
-      }
+      },
+      "purpose": "Divide each of the ten ratings and any comparison values by 99 for the bars, highlighting ratings of at least 90 or below 45.",
+      "issue": 102
     },
     "AN": {
       "name": "AnimatedCount",
@@ -38318,8 +38346,13 @@
     "GR": {
       "name": "RosterWall",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "app",
+        "s": "renderAthleteButton",
+        "n": "customSectionSlots"
+      },
+      "purpose": "Group portraits in crew membership order, then size the optional Yours section in rows of six with one and a half slots for the extra tile.",
+      "issue": 102
     },
     "aXt": {
       "name": "trickName",
@@ -38337,14 +38370,21 @@
     "Zg": {
       "name": "AthleteSheet",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "crews",
+        "s": "athlete",
+        "n": "crew"
+      },
+      "purpose": "Show position, height in metres to two decimals, handedness and identity alongside comparable ratings, perk details and both signature moves.",
+      "issue": 102
     },
     "$R": {
       "name": "NicknameCard",
       "locals": {
         "e": "props"
-      }
+      },
+      "purpose": "Key the fitted nickname by athlete ID so it resizes when the selection changes, then display the biography below it.",
+      "issue": 102
     },
     "fot": {
       "name": "CompareRatings",
@@ -38918,27 +38958,65 @@
         "a": "getMenuHint"
       }
     },
-    "KP": "adaptiveChoice",
-    "WXt": "difficultyHints",
+    "KP": {
+      "name": "adaptiveChoice",
+      "purpose": "Supply the adaptive CPU option label, its explanation in the drawer and the shorter line in the rules summary.",
+      "issue": 100
+    },
+    "WXt": {
+      "name": "difficultyHints",
+      "purpose": "Describe the four fixed CPU settings in the same order as the difficulty selector, from Rookie to Nightmare.",
+      "issue": 100
+    },
     "kot": {
       "name": "describeRules",
       "locals": {
         "e": "rules",
         "t": "adaptive"
-      }
+      },
+      "purpose": "List the target and clock first, add lines for winner's ball and any disabled specials or house rule, then show the CPU setting.",
+      "issue": 100
     },
     "Mot": {
       "name": "RulesPanel",
       "locals": {
-        "e": "props"
+        "e": "props",
+        "t": "rules",
+        "s": "adaptiveCpu",
+        "n": "patchRules"
+      },
+      "purpose": "Merge each control change into the current rules and, on reset, enable adaptive CPU play where available before sending a fresh copy of the street defaults.",
+      "issue": 100
+    },
+    "qXt": {
+      "name": "CourtSelection",
+      "purpose": "Preview the first court for Anywhere, save rule edits immediately and store both drafted trios and the unresolved court choice before launching a quick match.",
+      "issue": 100,
+      "locals": {
+        "e": "nav",
+        "t": "flow",
+        "s": "app",
+        "n": "focusedChoice",
+        "i": "setFocusedChoice",
+        "o": "rules",
+        "a": "setRules",
+        "r": "rulesOpen",
+        "l": "setRulesOpen",
+        "h": "focusedCourt",
+        "c": "launchMatch",
+        "d": "saveRules",
+        "u": "openRules"
       }
     },
-    "qXt": "CourtSelection",
     "Sot": {
       "name": "CourtStrip",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "app",
+        "s": "courtsWithAnywhere"
+      },
+      "purpose": "Show the focused venue’s details and house rule, append Anywhere after the venues and pass its random choice to the caller without drawing a court.",
+      "issue": 100
     },
     "Rot": {
       "name": "AthletePicker",
@@ -39432,39 +39510,115 @@
         "n": "onText"
       }
     },
-    "LK": "lockerTabs",
-    "Hh": "lockerSelection",
+    "LK": {
+      "name": "lockerTabs",
+      "purpose": "Keep People, Crews and Numbers in wraparound order with records as the internal value for Numbers.",
+      "issue": 102
+    },
+    "Hh": {
+      "name": "lockerSelection",
+      "purpose": "Remember the tab, athlete ID and crew ID across Locker mounts for the current session.",
+      "issue": 102
+    },
     "zVt": {
       "name": "focusCustom",
       "locals": {
         "e": "athleteId"
+      },
+      "purpose": "Select People and the saved athlete ID before the editor updates the profile and navigates back.",
+      "issue": 102
+    },
+    "DVt": {
+      "name": "LockerScreen",
+      "purpose": "Wrap tab navigation in both directions and remember the destination crew or athlete before switching panels.",
+      "issue": 102,
+      "locals": {
+        "e": "app",
+        "t": "activeTab",
+        "s": "setActiveTab",
+        "n": "switchTab",
+        "i": "tabActions",
+        "o": "header"
       }
     },
-    "DVt": "LockerScreen",
     "OVt": {
       "name": "PeopleTab",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "nav",
+        "s": "app",
+        "n": "athletes",
+        "i": "selectedId",
+        "o": "setSelectedId",
+        "a": "isCloseUpOpen",
+        "r": "setCloseUpOpen",
+        "l": "isCreateFocused",
+        "h": "setCreateFocused",
+        "c": "selectedAthlete",
+        "d": "focusHandleRef",
+        "u": "selectAthlete",
+        "f": "isCustomRosterFull"
+      },
+      "purpose": "Keep the creation tile focusable in the grid while close-up navigation wraps through built-ins followed by local customs.",
+      "issue": 102
     },
-    "eM": "inspectionViews",
+    "eM": {
+      "name": "inspectionViews",
+      "purpose": "Pair each close-up framing with the hint shown before advancing to it, cycling from knees up through face, feet and full body.",
+      "issue": 102
+    },
     "NVt": {
       "name": "PlayerCard",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "nav",
+        "s": "flow",
+        "n": "app",
+        "i": "athlete",
+        "o": "isCustom",
+        "a": "isRemovalPromptOpen",
+        "r": "setRemovalPromptOpen",
+        "l": "viewIndex",
+        "h": "setViewIndex",
+        "c": "nextViewIndex",
+        "d": "cycleCameraView",
+        "u": "customs",
+        "f": "saveTwinAndOpenEditor",
+        "p": "removeCustomAthlete",
+        "g": "isInAfterhoursSquad"
+      },
+      "purpose": "Offer practice to everyone, a crew link to built-ins and editing, copying and removal to customs, clearing Afterhours only on confirmed removal of a squad member.",
+      "issue": 102
     },
     "FVt": {
       "name": "CrewsTab",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "nav",
+        "s": "app",
+        "n": "selectedCrewId",
+        "i": "setSelectedCrewId",
+        "o": "selectedCrew",
+        "a": "homeCourt",
+        "r": "members",
+        "l": "adjacentCrewMembers"
+      },
+      "purpose": "Show the crew's court and slogan, put the second member at the center of the podium and open the first member in People for Meet them.",
+      "issue": 102
     },
     "BVt": {
       "name": "CareerNumbers",
       "locals": {
-        "e": "props"
-      }
+        "e": "props",
+        "t": "nav",
+        "s": "app",
+        "n": "records",
+        "i": "blocksLit",
+        "o": "losses",
+        "a": "numberRows"
+      },
+      "purpose": "Read career totals without awarding credit, count games minus wins as losses and display zero blocks lit when there is no Afterhours run.",
+      "issue": 102
     },
     "RE": "creatorSections",
     "UVt": "firstField",

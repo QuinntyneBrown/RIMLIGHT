@@ -18,93 +18,95 @@ import { cssVariables } from '../../ui/shared/styles.js'
 import { athleteAccent } from '../../ui/shared/ratings.js'
 import { PlayerCard } from './card.js'
 
+// Wrap tab navigation in both directions and remember the destination crew or athlete before switching panels.
 function LockerScreen() {
   const {
     app
   } = useGameUiContext();
-  const [value, setValue] = useState(lockerSelection.tab);
-  const onChange = tab => {
+  const [activeTab, setActiveTab] = useState(lockerSelection.tab);
+  const switchTab = tab => {
     lockerSelection.tab = tab;
     app.audio.ui("toggle");
-    setValue(tab);
+    setActiveTab(tab);
   };
-  const turn = [["tabL", -1], ["tabR", 1]].map(([item, item2]) => ({
+  const tabActions = [["tabL", -1], ["tabR", 1]].map(([item, item2]) => ({
     a: item,
     label: "",
     quiet: true,
-    run: () => onChange(cycleSelection(lockerTabs.map(item3 => item3.v), value, item2))
+    run: () => switchTab(cycleSelection(lockerTabs.map(item3 => item3.v), activeTab, item2))
   }));
-  const head = jsx("div", {
+  const header = jsx("div", {
     class: "locker-head",
     children: [jsx("h1", {
       class: "m-title",
       children: "Locker"
     }), jsx(TabStrip, {
       items: lockerTabs,
-      value,
-      onChange
+      value: activeTab,
+      onChange: switchTab
     })]
   });
-  if (value === "crews") {
+  if (activeTab === "crews") {
     return jsx(CrewsTab, {
-      head,
-      turn,
+      head: header,
+      turn: tabActions,
       onPeople: who => {
         lockerSelection.who = who;
-        onChange("people");
+        switchTab("people");
       }
     });
   }
-  if (value === "records") {
+  if (activeTab === "records") {
     return jsx(CareerNumbers, {
-      head,
-      turn
+      head: header,
+      turn: tabActions
     });
   }
   return jsx(PeopleTab, {
-    head,
-    turn,
+    head: header,
+    turn: tabActions,
     onCrew: crew => {
       lockerSelection.crew = crew;
-      onChange("crews");
+      switchTab("crews");
     }
   });
 }
+// Keep the creation tile focusable in the grid while close-up navigation wraps through built-ins followed by local customs.
 function PeopleTab(props) {
   const {
     nav
   } = useGameUiContext();
   const app = useGameApp();
-  const values = [...app.roster, ...app.profile.customs];
-  const [value, setValue] = useState(() => values.some(record => record.id === lockerSelection.who) ? lockerSelection.who : app.roster[0].id);
-  const [value2, setValue2] = useState(false);
-  const [value3, setValue3] = useState(false);
-  const focus = values.find(record => record.id === value) ?? values[0];
-  const ref = useRef(null);
+  const athletes = [...app.roster, ...app.profile.customs];
+  const [selectedId, setSelectedId] = useState(() => athletes.some(record => record.id === lockerSelection.who) ? lockerSelection.who : app.roster[0].id);
+  const [isCloseUpOpen, setCloseUpOpen] = useState(false);
+  const [isCreateFocused, setCreateFocused] = useState(false);
+  const selectedAthlete = athletes.find(record => record.id === selectedId) ?? athletes[0];
+  const focusHandleRef = useRef(null);
   useMenuStage("select", {
-    focus,
+    focus: selectedAthlete,
     padL: 934,
     padR: 546,
     padB: 326
   });
-  const apply = who => {
+  const selectAthlete = who => {
     lockerSelection.who = who;
-    setValue(who);
+    setSelectedId(who);
   };
-  const off = app.profile.customs.length >= customRosterCapacity;
+  const isCustomRosterFull = app.profile.customs.length >= customRosterCapacity;
   return jsx(Fragment, {
     children: [jsx(MenuFocusLayer, {
       class: "locker",
-      initial: athleteFocusId(focus.id),
+      initial: athleteFocusId(selectedAthlete.id),
       onBack: () => nav.back(),
       handle: current => {
-        ref.current = current;
+        focusHandleRef.current = current;
       },
-      onFocus: value4 => {
-        const value5 = athleteIdFromFocus(value4);
-        setValue3(value4 === "make");
-        if (value5) {
-          apply(value5);
+      onFocus: value => {
+        const value2 = athleteIdFromFocus(value);
+        setCreateFocused(value === "make");
+        if (value2) {
+          selectAthlete(value2);
         }
       },
       acts: [{
@@ -113,7 +115,7 @@ function PeopleTab(props) {
         run: () => nav.back()
       }, ...props.turn, {
         a: "confirm",
-        label: value3 ? "Make one" : "Closer"
+        label: isCreateFocused ? "Make one" : "Closer"
       }],
       children: [jsx(MenuSlab, {
         side: "l",
@@ -127,13 +129,13 @@ function PeopleTab(props) {
         customs: app.profile.customs,
         onPick: record => {
           app.audio.ui("confirm");
-          apply(record.id);
-          setValue2(true);
+          selectAthlete(record.id);
+          setCloseUpOpen(true);
         },
         extra: jsx(MenuButton, {
           id: "make",
           class: "wall-new",
-          off,
+          off: isCustomRosterFull,
           onClick: () => nav.go({
             name: "creator",
             id: null
@@ -141,30 +143,30 @@ function PeopleTab(props) {
           children: [jsx(MenuIcon, {
             n: "plus"
           }), jsx("span", {
-            children: off ? "No room left" : "Somebody new"
+            children: isCustomRosterFull ? "No room left" : "Somebody new"
           })]
         })
       }), jsx(AthleteSheet, {
-        c: focus,
+        c: selectedAthlete,
         class: "side-sheet hot"
       }), jsx("div", {
         class: "foot-nick",
         style: cssVariables({
-          "--c": athleteAccent(app.crews, focus)
+          "--c": athleteAccent(app.crews, selectedAthlete)
         }),
         children: jsx(NicknameCard, {
-          c: focus
+          c: selectedAthlete
         })
       })]
-    }), value2 && jsx(PlayerCard, {
-      c: focus,
+    }), isCloseUpOpen && jsx(PlayerCard, {
+      c: selectedAthlete,
       onBack: () => {
-        setValue2(false);
-        ref.current?.focus(athleteFocusId(lockerSelection.who));
+        setCloseUpOpen(false);
+        focusHandleRef.current?.focus(athleteFocusId(lockerSelection.who));
       },
-      onTurn: value4 => {
-        const value5 = values.indexOf(focus);
-        apply(values[(value5 + value4 + values.length) % values.length].id);
+      onTurn: value => {
+        const value2 = athletes.indexOf(selectedAthlete);
+        selectAthlete(athletes[(value2 + value + athletes.length) % athletes.length].id);
       },
       onCrew: props.onCrew
     })]

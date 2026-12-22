@@ -6,23 +6,27 @@ import { OptionRow, toggleOptions } from '../../ui/shared/options.js'
 import { MenuButton } from '../../ui/shared/controls.js'
 import { streetRules } from './rules.js'
 
+// Supply the adaptive CPU option label, its explanation in the drawer and the shorter line in the rules summary.
 const adaptiveChoice = {
   label: "Your level",
   note: "Tougher when you win, kinder when you lose.",
   line: "CPU at your level"
 };
+// Describe the four fixed CPU settings in the same order as the difficulty selector, from Rookie to Nightmare.
 const difficultyHints = ["Leaves you open. Says sorry.", "Plays the way your cousin does.", "Has done this for money.", "Read your mind on the way here."];
+// List the target and clock first, add lines for winner's ball and any disabled specials or house rule, then show the CPU setting.
 function describeRules(rules, adaptive = false) {
   return [`First to ${rules.target}${rules.winByTwo ? ", by two" : ""}`, rules.shotClock ? `${rules.shotClock} second clock` : "No clock", ...(rules.makeItTakeIt ? ["Winner's ball"] : []), ...(rules.lightsOut ? [] : ["No specials"]), ...(rules.houseRule ? [] : ["No house rule"]), adaptive ? adaptiveChoice.line : `${difficultyNames[Math.max(0, Math.round(rules.difficulty))]} CPU`];
 }
+// Merge each control change into the current rules and, on reset, enable adaptive CPU play where available before sending a fresh copy of the street defaults.
 function RulesPanel(props) {
   const {
     rules
   } = props;
-  const value = !!props.onEase && !!props.eases;
-  const apply = value2 => props.onChange({
+  const adaptiveCpu = !!props.onEase && !!props.eases;
+  const patchRules = value => props.onChange({
     ...rules,
-    ...value2
+    ...value
   });
   return jsx("div", {
     class: "m-rows",
@@ -36,7 +40,7 @@ function RulesPanel(props) {
         v: item,
         label: String(item)
       })),
-      onChange: target => apply({
+      onChange: target => patchRules({
         target
       })
     }), jsx(OptionRow, {
@@ -44,7 +48,7 @@ function RulesPanel(props) {
       label: "Win by two",
       value: rules.winByTwo,
       options: toggleOptions,
-      onChange: winByTwo => apply({
+      onChange: winByTwo => patchRules({
         winByTwo
       })
     }), jsx(OptionRow, {
@@ -55,7 +59,7 @@ function RulesPanel(props) {
         v: item,
         label: item ? `${item} sec` : "Off"
       })),
-      onChange: shotClock => apply({
+      onChange: shotClock => patchRules({
         shotClock
       })
     }), jsx(OptionRow, {
@@ -64,7 +68,7 @@ function RulesPanel(props) {
       note: "Score and you keep it.",
       value: rules.makeItTakeIt,
       options: toggleOptions,
-      onChange: makeItTakeIt => apply({
+      onChange: makeItTakeIt => patchRules({
         makeItTakeIt
       })
     }), jsx(OptionRow, {
@@ -73,7 +77,7 @@ function RulesPanel(props) {
       note: "Fill the tube, fire one of five.",
       value: rules.lightsOut,
       options: toggleOptions,
-      onChange: lightsOut => apply({
+      onChange: lightsOut => patchRules({
         lightsOut
       })
     }), jsx(OptionRow, {
@@ -82,14 +86,14 @@ function RulesPanel(props) {
       note: props.court ? `${props.court.rule.name}. ${props.court.rule.text}` : "Whatever the court says.",
       value: rules.houseRule,
       options: toggleOptions,
-      onChange: houseRule2 => apply({
+      onChange: houseRule2 => patchRules({
         houseRule: houseRule2
       })
     }), jsx(OptionRow, {
       id: "cpu",
       label: "CPU",
-      note: value ? adaptiveChoice.note : difficultyHints[rules.difficulty],
-      value: value ? "auto" : rules.difficulty,
+      note: adaptiveCpu ? adaptiveChoice.note : difficultyHints[rules.difficulty],
+      value: adaptiveCpu ? "auto" : rules.difficulty,
       options: [...(props.onEase ? [{
         v: "auto",
         label: adaptiveChoice.label
@@ -100,7 +104,7 @@ function RulesPanel(props) {
       onChange: difficulty => {
         props.onEase?.(difficulty === "auto");
         if (difficulty !== "auto") {
-          apply({
+          patchRules({
             difficulty
           });
         }

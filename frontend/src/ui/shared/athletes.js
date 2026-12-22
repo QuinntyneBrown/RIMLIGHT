@@ -38,6 +38,7 @@ function AthletePortrait(props) {
     })
   });
 }
+// Divide each of the ten ratings and any comparison values by 99 for the bars, highlighting ratings of at least 90 or below 45.
 function RatingBars(props) {
   return jsx("div", {
     class: classNames("m-bars", props.class),

@@ -16,63 +16,65 @@ const positionNames = {
   WING: "Wing",
   BIG: "Big"
 };
+// Show position, height in metres to two decimals, handedness and identity alongside comparable ratings, perk details and both signature moves.
 function AthleteSheet(props) {
   const {
     crews: crews2
   } = useGameApp();
   const {
-    c: entry
+    c: athlete
   } = props;
-  const entry2 = crewForAthlete(crews2, entry);
+  const crew = crewForAthlete(crews2, athlete);
   return jsx("div", {
     class: classNames("sheet", props.class),
     style: cssVariables({
-      "--c": athleteAccent(crews2, entry)
+      "--c": athleteAccent(crews2, athlete)
     }),
     children: [jsx("div", {
       class: "sheet-head",
       children: [jsx("b", {
-        children: positionNames[entry.pos]
+        children: positionNames[athlete.pos]
       }), jsx("b", {
         class: "unit",
-        children: formatHeight(entry.body.height)
+        children: formatHeight(athlete.body.height)
       }), jsx("b", {
-        children: entry.hand === "L" ? "Lefty" : "Righty"
+        children: athlete.hand === "L" ? "Lefty" : "Righty"
       })]
     }), jsx("p", {
       class: "sheet-who",
-      children: [entry.name, jsx("br", {}), jsx("span", {
-        children: [entry.id.startsWith("custom-") && "Runs with ", entry2 ? entry2.name : "No crew", entry.from && jsx("i", {
-          children: [", ", entry.from]
+      children: [athlete.name, jsx("br", {}), jsx("span", {
+        children: [athlete.id.startsWith("custom-") && "Runs with ", crew ? crew.name : "No crew", athlete.from && jsx("i", {
+          children: [", ", athlete.from]
         })]
       })]
     }), jsx("h3", {
       class: "sheet-stats",
       children: "Stats"
     }), jsx(RatingBars, {
-      c: entry,
+      c: athlete,
       than: props.than
     }), jsx("div", {
       class: "sheet-perk",
       children: [jsx("b", {
-        children: perks[entry.perk].name
+        children: perks[athlete.perk].name
       }), jsx("p", {
-        children: perks[entry.perk].text
+        children: perks[athlete.perk].text
       })]
     }), jsx("dl", {
       class: "sheet-sig",
       children: [jsx("dt", {
         children: "Trick"
       }), jsx("dd", {
-        children: trickName(entry.sigTrick)
+        children: trickName(athlete.sigTrick)
       }), jsx("dt", {
         children: "Dunk"
       }), jsx("dd", {
-        children: dunkName(entry.sigDunk)
+        children: dunkName(athlete.sigDunk)
       })]
     }), props.children]
   });
 }
+// Key the fitted nickname by athlete ID so it resizes when the selection changes, then display the biography below it.
 function NicknameCard(props) {
   return jsx("div", {
     class: classNames("nick", props.class),

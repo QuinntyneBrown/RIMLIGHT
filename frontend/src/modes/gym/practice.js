@@ -9,13 +9,14 @@ function practiceTeams(app, athleteId, courtId) {
   const value2 = app.crews.find(item => item !== value && item.court === courtId) ?? app.crews.find(item => item !== value);
   return [[athleteId, items, items2], value2.members];
 }
+// Start practice on the requested court with the selected athlete leading the home lineup and the active device controlling the only human slot.
 function launchPractice(app, flow, athleteId, court) {
-  const [home, away] = practiceTeams(app, athleteId, court);
+  const [homeLineup, awayLineup] = practiceTeams(app, athleteId, court);
   launchSetup(app, flow, {
     mode: "practice",
     court,
-    home,
-    away,
+    home: homeLineup,
+    away: awayLineup,
     rules: {
       ...streetRules,
       practice: true

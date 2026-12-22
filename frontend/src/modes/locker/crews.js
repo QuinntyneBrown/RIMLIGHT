@@ -9,34 +9,35 @@ import { cssVariables } from '../../ui/shared/styles.js'
 import { WordMenu } from '../../ui/shared/words.js'
 import { CourtPreviewImage } from '../../ui/shared/court-preview.js'
 
+// Show the crew's court and slogan, put the second member at the center of the podium and open the first member in People for Meet them.
 function CrewsTab(props) {
   const {
     nav
   } = useGameUiContext();
   const app = useGameApp();
-  const [value, setValue] = useState(() => app.crews.some(record => record.id === lockerSelection.crew) ? lockerSelection.crew : app.crews[0].id);
-  const value2 = app.crews.find(record => record.id === value);
-  const entry = app.courts.find(record => record.id === value2.court);
-  const items = value2.members.map(item => app.character(item));
-  const soon = [1, -1].flatMap(value3 => cycleSelection(app.crews, value2, value3).members).map(item => app.character(item));
+  const [selectedCrewId, setSelectedCrewId] = useState(() => app.crews.some(record => record.id === lockerSelection.crew) ? lockerSelection.crew : app.crews[0].id);
+  const selectedCrew = app.crews.find(record => record.id === selectedCrewId);
+  const homeCourt = app.courts.find(record => record.id === selectedCrew.court);
+  const members = selectedCrew.members.map(item => app.character(item));
+  const adjacentCrewMembers = [1, -1].flatMap(value => cycleSelection(app.crews, selectedCrew, value).members).map(item => app.character(item));
   useMenuStage("podium", {
-    winners: [items[1], items[0], items[2]],
+    winners: [members[1], members[0], members[2]],
     clip: "idle_cool",
-    soon,
+    soon: adjacentCrewMembers,
     padL: 620,
     padR: 440
   });
   return jsx(MenuFocusLayer, {
     class: "crews",
-    initial: value,
+    initial: selectedCrewId,
     onBack: () => nav.back(),
     style: cssVariables({
-      "--edge": value2.colors.primary
+      "--edge": selectedCrew.colors.primary
     }),
     onFocus: crew => {
       if (app.crews.some(record => record.id === crew)) {
         lockerSelection.crew = crew;
-        setValue(crew);
+        setSelectedCrewId(crew);
       }
     },
     acts: [{
@@ -54,34 +55,34 @@ function CrewsTab(props) {
       look: true,
       size: 86,
       floor: .5,
-      at: value,
+      at: selectedCrewId,
       items: app.crews.map(record => ({
         id: record.id,
         word: record.name
       })),
-      onPick: value3 => props.onPeople(app.crews.find(record => record.id === value3).members[0])
+      onPick: value => props.onPeople(app.crews.find(record => record.id === value).members[0])
     }), jsx("div", {
       class: "crews-court",
       children: [jsx(CourtPreviewImage, {
-        c: entry
+        c: homeCourt
       }), jsx("b", {
-        children: entry.name
+        children: homeCourt.name
       })]
-    }, value), jsx("div", {
+    }, selectedCrewId), jsx("div", {
       class: "crews-foot",
       style: cssVariables({
-        "--c": value2.colors.primary
+        "--c": selectedCrew.colors.primary
       }),
       children: [jsx("q", {
-        children: value2.tagline
+        children: selectedCrew.tagline
       }), jsx("ul", {
-        children: items.map(entry2 => jsx("li", {
+        children: members.map(entry => jsx("li", {
           children: [jsx("b", {
-            children: entry2.nick
-          }), entry2.name]
-        }, entry2.id))
+            children: entry.nick
+          }), entry.name]
+        }, entry.id))
       })]
-    }, `f${value}`)]
+    }, `f${selectedCrewId}`)]
   });
 }
 

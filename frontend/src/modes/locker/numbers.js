@@ -6,17 +6,18 @@ import { MenuSlab } from '../../ui/shared/slab.js'
 import { classNames } from '../../ui/shared/styles.js'
 import { AnimatedCount } from '../../ui/shared/counter.js'
 
+// Read career totals without awarding credit, count games minus wins as losses and display zero blocks lit when there is no Afterhours run.
 function CareerNumbers(props) {
   const {
     nav
   } = useGameUiContext();
   const app = useGameApp();
   const records = app.profile.records;
-  const value = app.profile.circuit?.beaten.length ?? 0;
-  const value2 = records.games - records.wins;
-  const items = [{
+  const blocksLit = app.profile.circuit?.beaten.length ?? 0;
+  const losses = records.games - records.wins;
+  const numberRows = [{
     n: records.games,
-    text: records.games ? `games. ${records.wins} won, ${value2 ? `${value2} we do not talk about` : "none lost"}.` : "games. Go outside."
+    text: records.games ? `games. ${records.wins} won, ${losses ? `${losses} we do not talk about` : "none lost"}.` : "games. Go outside."
   }, {
     n: records.points,
     text: "points, counting the lucky ones."
@@ -33,7 +34,7 @@ function CareerNumbers(props) {
     n: records.bestRun,
     text: "in a row, your best run."
   }, {
-    n: value,
+    n: blocksLit,
     text: "of ten blocks lit in Afterhours."
   }];
   useMenuStage("title", {
@@ -53,7 +54,7 @@ function CareerNumbers(props) {
       w: 1180
     }), props.head, jsx("ul", {
       class: classNames("numbers-list", !records.games && "none"),
-      children: items.map(item => jsx("li", {
+      children: numberRows.map(item => jsx("li", {
         children: [jsx("b", {
           children: jsx(AnimatedCount, {
             v: item.n,
