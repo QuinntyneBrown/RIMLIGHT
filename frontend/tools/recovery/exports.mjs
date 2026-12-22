@@ -1,7 +1,7 @@
 // Record public names across the old chunk boundary and the ordinary ES modules that replaced them.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {moduleId} from '../reference/inventory.mjs'
+import {moduleId} from '../reference/module-id.mjs'
 import {resolveBinding} from './regions.mjs'
 
 const manifest=JSON.parse(readFileSync(new URL('../reference/manifest.json',import.meta.url)))

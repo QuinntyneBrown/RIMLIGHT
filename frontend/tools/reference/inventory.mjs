@@ -1,4 +1,6 @@
 // Read-only discovery. Parse code and decode string literals without booting any game script.
+import {moduleId} from './module-id.mjs'
+export {moduleId}
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,10 +38,6 @@ export function bytePositions(text) {
 
 export function units(program) {
   return program.body.flatMap(statement => statement.declarations ?? [statement]);
-}
-
-export function moduleId(file) {
-  return file.split('/').pop().replace(/-.{8}\.js$/, '');
 }
 
 function classify(path) {

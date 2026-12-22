@@ -1,0 +1,152 @@
+module	start	end	units	issues	purpose	destinations
+acts	0	788511	26	062,063	packed movement data	motion/data/actions.js
+base	0	45375	58	042	Imports, material and geometry utilities, batching and placement	courts/shared/primitives.js
+base	45375	125722	42	045	Crowd layout, figure generation, shader and reactions	courts/shared/crowd.js
+base	125722	162504	19	043	Surface presets, paint, floor shader and construction	courts/shared/surfaces.js
+base	162504	211255	76	044	Boards, hoops, supports, net and response	courts/shared/hoops.js
+base	211255	245816	33	046	Textures, signage, lighting, sky and common court lifecycle	courts/shared/environment.js
+base	245816	246049	1	042,046	Named exports used by individual venue and prop modules	build:direct-module-exports
+city	0	15198	14	047	venue or props	courts/props/city.js
+cloth	0	4047	12	047	venue or props	courts/props/cloth.js
+crown	0	72738	110	060	venue or props	courts/venues/crown.js
+data	0	878320	3	062,063	packed movement data	motion/data/movement.js
+deepend	0	57750	120	052	venue or props	courts/venues/deepend.js
+glasshouse	0	97883	159	059	venue or props	courts/venues/glasshouse.js
+icebox	0	90858	134	057	venue or props	courts/venues/icebox.js
+index	0	1369	2	005,049	Preload map and module link support	build:module-preload
+index	1369	577060	823	008	Three.js core and renderer	npm:three
+index	577060	632210	64	011	Shared identifiers, court dimensions, crews, perks and roster	catalog/courts.js,catalog/roster.js,catalog/rules.js,match/math.js
+index	632210	640446	36	023,026	Move tables, action windows, signatures and powers	catalog/moves.js
+index	640446	651955	67	012	Appearance schema, validation and built-in checks	catalog/validation.js
+index	651955	653560	14	011,021,007	Catalog lookups and match configuration	catalog/lookups.js,match/config.js
+index	653560	660681	45	021,022	Seeded state, descriptors, snapshots and athlete normalization	match/state.js
+index	660681	672364	45	023,026	Attribute and action tuning, perk effects	match/attributes.js
+index	672364	676388	27	024	Ball and surface contact math	match/ball/physics.js
+index	676388	680418	38	021,023	Match context, per-athlete data and action predicates	match/context.js
+index	680418	691326	42	023,035	Movement constraints and athlete collisions	match/context.js,match/movement.js
+index	691326	695977	30	036,037	Computer memory, difficulty and steering	match/cpu/steering.js
+index	695977	699490	23	025,026	Charge, team energy, timed effects and counters	match/energy.js,match/possession.js
+index	699490	708042	34	027,028	Possession, catch, scoring and phase transitions	match/possession.js
+index	708042	713052	33	034	Directional tricks, linked rewards and their effects	match/actions/tricks.js
+index	713052	723856	35	035	Challenges, falls, block windows and body contact	match/actions/defense.js,match/actions/shoot.js
+index	723856	731191	47	031	Jumper selection, release, contest and launch	match/actions/finish.js,match/actions/shoot.js
+index	731191	741028	44	032	Layup, dunk and finish contact	match/actions/finish.js,match/actions/shoot.js
+index	741028	746655	28	033	Pass and lob selection, launch and interception	match/actions/pass.js
+index	746655	753756	26	026,030,033,035	Special activation, press buffering and dispatch by role	match/actions/controls.js,match/actions/specials.js
+index	753756	759849	36	023,030,037	Per-athlete step and shot assessment	match/athletes.js,match/cpu/evaluation.js,match/cpu/support.js
+index	759849	770604	31	036	Computer support, positioning and recovery	match/cpu/handler.js,match/cpu/support.js
+index	770604	790319	63	037,036	Computer attacks, receiver decisions and role dispatch	match/cpu/handler.js
+index	790319	799593	30	024,027	Held and airborne ball update, rebounds and contacts	match/ball/advance.js,match/phases.js
+index	799593	804988	15	028,030	Phase restrictions, live commands and control reassignment	match/controls.js,match/phases.js
+index	804988	805736	10	030,116	Bounded controls and wire encoding	match/commands.js
+index	805736	806785	3	038,030	Simulation entry, tick ordering and input assignment	match/tick.js
+index	806785	868562	9	008	Upstream postprocessing and antialiasing	npm:three/addons
+index	868562	911974	52	040	Game-specific lighting, passes, shaders and graphics wrapper	render/graphics.js
+index	911974	929703	50	041	Display measurement, automatic resolution and quality control	render/quality.js
+index	929703	937472	36	019,013	Settings options, input maps and labels	input/bindings.js
+index	937472	949271	60	014	Controller identification, sampling, repeat and motors	input/bindings.js,input/gamepads.js
+index	949271	968439	30	013,015	Menu actions, pointer and device routing	input/router.js
+index	968439	1000568	116	082	Synthesis primitives, filters and generated sounds	audio/ambience.js,audio/crowd.js,audio/parameters.js,audio/percussion.js,audio/synthesis.js
+index	1000568	1005270	2	087	Mixer and playback control	audio/mixer.js
+index	1005270	1051157	88	084	Track queue, catalog, music selection and playback	audio/accompaniment.js,audio/chants.js,audio/mixer.js,audio/music.js,audio/parameters.js,audio/pieces.js,audio/playlist.js
+index	1051157	1145816	101	085	Procedural score tables, instruments and beat scheduling	audio/music.js,audio/notation.js,audio/parts.js,audio/score.js,audio/scores.js
+index	1145816	1209067	88	082,086	Court and athlete sound recipes, cues and mixer events	audio/audience.js,audio/cues.js,audio/impacts.js,audio/kits.js,audio/location.js,audio/player.js,audio/score.js,audio/shots.js,audio/soundscapes.js,audio/voices.js
+index	1209067	1246156	98	082	More effect generators and job dispatch	audio/effects.js,audio/instruments.js,audio/loop.js,audio/powers.js,audio/signals.js,audio/turntable.js
+index	1246156	1350218	7	083	Embedded audio worker, launch, buffer bank and fallback	audio/bank.js,audio/worker-factory.js,audio/worker.js
+index	1350218	1355395	18	087	Audio lifecycle, volume, unlock and service creation	audio/service.js
+index	1355395	1356619	4	005,049,009	Bundler preload function for dynamic imports	build:dynamic-imports
+index	1356619	1370710	145	063	Pose channel math, movement decompression and sampling	motion/decoder.js,motion/load.js
+index	1370710	1375519	16	062,063	Motion asset requests, retry and data access	motion/decoder.js,motion/load.js
+index	1375519	1385724	45	110	Compatibility checks, errors, timing and message validation	online/protocol/fields.js,online/protocol/game.js,online/protocol/json.js,online/protocol/lobby.js,online/protocol/requests.js,online/protocol/responses.js,online/protocol/resume.js,online/protocol/rules.js,online/protocol/timeouts.js
+index	1385724	1390968	24	116	Event, state and input packet formats	online/codec/format.js,online/codec/inputs.js,online/codec/snapshots.js,online/protocol/resume.js
+index	1390968	1395191	16	117	Feed buffer and page-host simulation	online/host/inputs.js,online/host/session.js,online/host/timing.js
+index	1395191	1409300	43	118,038	Estimation, event confirmation, interpolation and prediction	online/client/clock.js,online/client/events.js,online/client/interpolate.js,online/client/session.js
+index	1409300	1416027	12	111,112,119	Discovery and connection state	online/client/connection.js
+index	1416027	1421383	38	113	Stream fragmentation, message assembly and page transport	online/client/lobby.js,online/host/limits.js,online/page/chunks.js,online/page/guest.js,online/page/headers.js
+index	1421383	1438639	2	114,120	Page lobby, client roles and host actions	online/host/limits.js,online/host/lobby.js
+index	1438639	1449969	24	113,119	Hosting channel and presence coordination	online/page/carrier.js,online/page/channel.js,online/page/host.js
+index	1449969	1451323	7	111	Network interval worker, timing adapters and WebSocket transport	online/interval-worker.js,online/timer.js,online/transports/socket.js
+index	1451323	1452262	11	111,119	Carrier discovery and stored room return state	online/client/visit.js,online/transports/client.js,online/transports/discovery.js
+index	1452262	1452873	5	038	Fixed-step local session	match/session.js
+index	1452873	1455576	13	089	Action focus and tracking	presentation/focus.js
+index	1455576	1469078	36	042	Shared scene, shader, texture and geometry utilities	presentation/spring.js,render/geometry.js
+index	1469078	1496176	30	089	Framing presets, transforms and camera controller	presentation/camera.js,presentation/lens.js
+index	1496176	1632199	131	090	Ball, marks, action indicators, particles and effect controller	presentation/ball.js,presentation/bolts.js,presentation/chalk.js,presentation/effect-pool.js,presentation/effects.js,presentation/field.js,presentation/floor-overlays.js,presentation/highlights.js,presentation/impact.js,presentation/lens.js,presentation/markers.js,presentation/particles.js,presentation/powers.js,presentation/prints.js,presentation/ribbons.js,presentation/stamps.js,render/toon.js
+index	1632199	1661385	45	066	Contact events, phase and footwork	animation/contacts.js
+index	1661385	1786451	337	064	Pose helpers, authored frames and variation pools	animation/poses.js
+index	1786451	1880133	219	065	Individual style, gestures, samples and blending	animation/style.js
+index	1880133	1946763	202	066	Speed, gait, foot targets and movement styles	animation/gait.js
+index	1946763	2066843	349	067	Body motion, transfer, contact and reaction tracks	animation/body.js
+index	2066843	2269687	330	068	Takeoff, finish and release pose recipes	animation/finishes.js
+index	2269687	2444456	290	069	Trick tracks, dribble variants and stage poses	animation/dribble.js,athletes/rig.js
+index	2444456	2484396	50	070	Pose constraints and hand placement	animation/constraints.js
+index	2484396	2546879	60	071	Per-frame animation and reset	animation/frame.js,animation/parameters.js
+index	2546879	2584008	85	073	Body proportions, rig helpers and dimensions	athletes/proportions.js
+index	2584008	2601074	24	074	Facial parameters and athlete overrides	athletes/faces.js
+index	2601074	2646151	61	073	Skeleton transforms and mesh construction	athletes/skeleton.js
+index	2646151	2724698	150	074	Head, face, hand and body features	athletes/features.js
+index	2724698	2850519	151	075	Clothing and footwear generation	athletes/clothing.js
+index	2850519	2903339	51	074,075	Body surfaces and garment coverage	athletes/surfaces.js
+index	2903339	2959258	28	076	Skinning, shading and material parameters	athletes/materials.js
+index	2959258	3051483	107	077	Accessory anchors and item recipes	athletes/accessories.js
+index	3051483	3098683	37	078	Secondary motion and attachment dynamics	athletes/dynamics.js,athletes/hair.js
+index	3098683	3185108	17	077	Hair and accessory meshes	athletes/hair.js
+index	3185108	3225685	50	079,076	Appearance textures, model generator and cache	athletes/model.js,athletes/paint.js,athletes/pool.js,athletes/portrait-renderer.js
+index	3225685	3225777	4	092	Team palettes and display names	presentation/teams.js
+index	3225777	3230193	14	094	Replay buffers, candidate choice and event filtering	presentation/replay.js
+index	3230193	3244867	15	091,094	Shader rehearsal and live presentation controller	presentation/live.js,presentation/warmup.js
+index	3244867	3248826	5	049	Lazy court registry and scene lifetime	courts/load.js,courts/scene.js
+index	3248826	3263152	79	008	Preact runtime and hooks	npm:preact
+index	3263152	3273096	34	017	Input focus management, UI context and navigation hooks	modes/pickup/difficulty.js,ui/navigation/focus.js
+index	3273096	3276265	16	098,099,100,101,105	Setup, saved choices, difficulty and local mode helpers	modes/gym/practice.js,modes/pickup/difficulty.js,modes/pickup/rules.js,modes/pickup/setup.js,profile/options.js
+index	3276265	3276960	1	017	Route stack	ui/navigation/stack.js
+index	3276960	3281505	21	107,108	Campaign tiers, rivals, substitutions and map text	modes/afterhours/challenge.js,modes/afterhours/map/tiers.js,modes/afterhours/squad.js,modes/afterhours/stories.js
+index	3281505	3285200	11	017	Shared icons, colors, style and DOM helpers	ui/icons.js
+index	3285200	3316083	87	092	HUD elements, team score and marker positions	ui/hud/dom.js,ui/hud/glyphs.js,ui/hud/ink.js,ui/hud/layout.js,ui/hud/palette.js,ui/hud/score.js,ui/hud/specials.js,ui/hud/teams.js,ui/hud/tube.js,ui/hud/typography.js
+index	3316083	3376924	64	093	Callout templates, labels and scheduling	ui/hud/callouts.js,ui/hud/cards.js,ui/hud/combo.js,ui/hud/lines.js,ui/hud/paint.js,ui/hud/phrases.js
+index	3376924	3393284	17	092	Indicators and teaching prompts	ui/hud/hints.js,ui/hud/indicators.js
+index	3393284	3542647	54	093	Commentary data, rivalries and introductions	ui/hud/commentary.js,ui/hud/highlights.js,ui/hud/hints.js,ui/hud/history.js,ui/hud/introduction.js,ui/hud/rivalries.js,ui/hud/scripts.js,ui/hud/speech.js
+index	3542647	3550249	11	092,096	Highlight log, live stats and totals	ui/hud/highlights.js,ui/hud/statistics.js
+index	3550249	3566377	46	095,019	Pause menu, settings and subpages	ui/match/pause/actions.js,ui/match/pause/menu.js,ui/match/pause/moves.js,ui/match/pause/overlay.js,ui/match/pause/reasons.js,ui/match/pause/settings.js,ui/music/credits.js,ui/music/playback.js,ui/shared/athletes.js,ui/shared/confirmation.js,ui/shared/controls.js,ui/shared/counter.js,ui/shared/options.js,ui/shared/ratings.js,ui/shared/styles.js,ui/shared/tabs.js,ui/shared/words.js
+index	3566377	3587138	40	096,120	Result story, statistics and rematch controls	ui/hud/commentary-banner.js,ui/hud/high-stakes.js,ui/match/results/bill.js,ui/match/results/choices.js,ui/match/results/front.js,ui/match/results/screen.js,ui/match/results/stories.js
+index	3587138	3598069	26	093,092	Speech and HUD coordination	ui/hud/director.js,ui/hud/lesson.js,ui/hud/overlay.js
+index	3598069	3612193	28	095,091	Loading pages and progress store	ui/loading.js
+index	3612193	3617830	10	106	Lesson objectives, progression and timings	modes/gym/lesson.js
+index	3617830	3621443	19	016	Profile schema, filtering, migration and save retry	profile/storage.js
+index	3621443	3622100	3	080	Portrait keys, loading and eviction	athletes/portraits.js
+index	3622100	3629081	22	017,102	Shared layout and player components	ui/shared.js,ui/shared/compare.js,ui/shared/entry.js,ui/shared/player.js,ui/shared/roster-wall.js,ui/shared/slab.js
+index	3629081	3643076	24	019,013	Binding capture, settings, audio and credits	ui/settings.js
+index	3643076	3644110	1	018	Title activation	ui/title.js
+index	3644110	3644572	4	112	Invite links and sharing controls	online/invites.js
+index	3644572	3646075	6	093	Pregame exchange and comparison text	modes/pickup/draft/rivalry.js
+index	3646075	3654955	20	099	Draft order, duplicate guards, auto-fill and team comparison	modes/pickup/draft/compare.js,modes/pickup/draft/computer.js,modes/pickup/draft/order.js,modes/pickup/draft/screen.js,modes/pickup/limits.js,modes/pickup/seats.js
+index	3654955	3660375	3	098	Side selection and readiness	modes/pickup/seats.js,ui/pickup/sides.js
+index	3660375	3661447	1	018	Home menu and live hints	ui/menu.js
+index	3661447	3667324	7	100,101,105	Rules, difficulty and court and athlete choices	modes/pickup/courts.js,modes/pickup/rules-panel.js,ui/shared/picker.js
+index	3667324	3693435	65	103,104	Appearance presets, editor options, randomization and identities	modes/creator/draft/accessories.js,modes/creator/draft/colors.js,modes/creator/draft/options.js,modes/creator/draft/presets.js,modes/creator/draft/random.js,modes/creator/draft/roll.js,modes/creator/draft/style.js,modes/creator/draft/themes.js,modes/locker/customs.js
+index	3693435	3709600	10	112,115	Online entry, lobby and spectator controls	ui/online/directory/screen.js,ui/online/lobby/court-picker.js,ui/online/lobby/screen.js
+index	3709600	3726345	14	105	Moves guide and gym selectors	modes/gym/guide.js,modes/gym/moves.js,modes/gym/screen.js
+index	3726345	3736278	13	103	Creator controls and appearance details	modes/creator/appearance.js,modes/creator/controls.js,modes/locker/selection.js
+index	3736278	3742073	7	102,104	Locker tabs, close-up, copy and delete	modes/locker/card.js,modes/locker/crews.js,modes/locker/numbers.js,modes/locker/people.js,modes/locker/selection.js
+index	3742073	3752877	12	103,104	Editor history, validation and save controls	modes/creator/accessories.js,modes/creator/editor.js,modes/creator/perks.js,modes/creator/sections.js
+index	3752877	3773607	27	107,108	City map, challenge, recruitment and ending	modes/afterhours/ending.js,modes/afterhours/lineup.js,modes/afterhours/map/canvas.js,modes/afterhours/map/layout.js,modes/afterhours/map/renderer.js,modes/afterhours/map/screen.js,modes/afterhours/recruit.js,modes/afterhours/start.js
+index	3773607	3777564	8	017,018	Route dispatch, music changes, mounting and teardown	ui/routes.js
+index	3777564	3803163	32	080	Preview studio, menu stage, roster layout and portraits	presentation/stage.js
+index	3803163	3803879	3	041	Frame counter and timing	app/frame.js
+index	3803879	3803894	2	096	Results timing constants	app/timing.js
+index	3803894	3818469	1	018,091,095,096,119,006	Application wiring and lifecycle across modes	app/application.js
+index	3818469	3819754	8	018	Startup guard, fallback and inspection hook	app/timing.js,main.js
+index	3819754	3820753	1	007,042	Public aliases used by court modules	build:direct-module-exports
+land	0	5886	8	048	venue or props	courts/props/land.js
+lantern	0	107587	131	058	venue or props	courts/venues/lantern.js
+lights	0	5905	10	048	venue or props	courts/props/lights.js
+mirage	0	107187	153	056	venue or props	courts/venues/mirage.js
+morro	0	87209	161	055	venue or props	courts/venues/morro.js
+nature	0	7677	9	048	venue or props	courts/props/nature.js
+nineclouds	0	81940	122	053	venue or props	courts/venues/nineclouds.js
+pier	0	93338	147	054	venue or props	courts/venues/pier.js
+plants	0	7361	17	048	venue or props	courts/props/plants.js
+props	0	16658	28	047	venue or props	courts/props/props.js
+steel	0	4339	6	048	venue or props	courts/props/steel.js
+underline	0	28908	61	051	venue or props	courts/venues/underline.js
+vehicles	0	11693	11	047	venue or props	courts/props/vehicles.js
