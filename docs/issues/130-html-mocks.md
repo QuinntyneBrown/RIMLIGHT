@@ -24,11 +24,11 @@ A reviewer can open every game interface from disk, follow its actions through t
 - [x] 5. Check theme contrast and use a shared component kit ready for extraction.
 - [x] 6. Existing [design guides](../detailed-designs/README.md) cover the game behavior.
 - [x] 7. Validate coverage, render six views per file and exercise the keyboard paths.
-- [x] 8. Commit the gallery, usage instructions and evidence. Publication is separate.
+- [x] 8. Commit the gallery, usage instructions and evidence in [pull request 3](https://github.com/QuinntyneBrown/RIMLIGHT/pull/3).
 
 ## Notes
 
-Scope covers the static review set. The shipped game and design-system extraction have separate work products.
+The gallery uses the shared styles described in [issue 131](131-design-system.md). The shipped game remains unchanged.
 
 The [gallery](../mocks/index.html) contains 534 page states, 137 dialog states and 49 notification states. All 312 catalog entries have reference links. The [review instructions](../mocks/README.md#rebuild-and-check) reproduce validation.
 

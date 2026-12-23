@@ -23,7 +23,7 @@ Designers and engineers can inspect a component, try its states and use the same
 - [x] 5. Publish the token files, foundations, component library and interaction patterns in the repository.
 - [x] 6. Preserve the existing [technical designs](../detailed-designs/README.md).
 - [x] 7. Check structure, links, contrast, screenshots and keyboard movement after sharing the styles.
-- [x] 8. Record drift and verification results. Track distribution separately.
+- [x] 8. Record drift and verification results in [pull request 3](https://github.com/QuinntyneBrown/RIMLIGHT/pull/3).
 
 ## Notes
 
