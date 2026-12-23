@@ -23,7 +23,7 @@ Designers can look up a legacy screen, dialog, control, font, icon or effect, op
 - [x] 5. Inventory the captured visual elements, fonts, icons and effects with direct design links.
 - [x] 6. Document how captures and fixture states were produced.
 - [x] 7. Check the catalog, screenshots and repository tests.
-- [ ] 8. Publish through a pull request to main.
+- [x] 8. Publish through [pull request 2](https://github.com/QuinntyneBrown/RIMLIGHT/pull/2) to main.
 - [ ] 9. Resolve outstanding visual differences and verify remaining states.
 
 ## Notes
