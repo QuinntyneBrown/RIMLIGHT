@@ -18,11 +18,16 @@ Designers can look up a legacy screen, dialog, control, font, icon or effect, op
 ## Definition of done
 
 - [x] 1–2. N/A for requirements and journeys. This documents the existing export.
-- [ ] 3. Reproduce the legacy screens and dialogs in Magic Patterns.
-- [ ] 4. Compare each design with its browser reference at least five times and record differences.
-- [ ] 5. Inventory the visual elements, fonts, icons and effects with direct design links.
-- [ ] 6. Document how captures and fixture states were produced.
-- [ ] 7. Check the catalog, screenshots and repository tests.
+- [x] 3. Reproduce the captured legacy screens and dialogs in Magic Patterns.
+- [x] 4. Compare each design with its browser reference at least five times and record differences.
+- [x] 5. Inventory the captured visual elements, fonts, icons and effects with direct design links.
+- [x] 6. Document how captures and fixture states were produced.
+- [x] 7. Check the catalog, screenshots and repository tests.
 - [ ] 8. Publish through a pull request to main.
+- [ ] 9. Resolve outstanding visual differences and verify remaining states.
 
 ## Notes
+
+The [screen table](../design-catalog/screens.md) covers 312 designs. The [five-pass report](../design-catalog/review.md) records 183 exact screens and 15,120 exact regions out of 17,465. The [coverage audit](../design-catalog/coverage.md) explains which styles still need examples and which ones belong to parents or hidden controls. WebGL layers are sampled stills.
+
+All six catalog and browser viewer checks passed. Of 224 frontend tests, 216 passed in the first run and another six passed on serial retry. The live match frame comparison in `presentation/live.test.mjs` and the results wait in `standalone/play.test.mjs` still failed on a further retry. The legacy game, frontend and its tests are unchanged.

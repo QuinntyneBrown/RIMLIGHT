@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RIMLIGHT · Element viewer</title>
+<style>
+*{box-sizing:border-box}
+:root{--hot:#ff8a1f;--cold:#62caff;--line:#3a354b;--sub:#c2bdd2;--ink:#0b0a12}
+body{margin:0;background:var(--ink);color:#f4efe6;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1490px;margin:auto;padding:clamp(14px,3vw,42px)}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid var(--hot);padding-bottom:16px;margin-bottom:22px}
+.brand{font-size:clamp(24px,4vw,40px);font-weight:1000;font-style:italic;letter-spacing:-.06em}
+.brand i{color:var(--hot)}.brand i+i{color:var(--cold)}
+h1{display:inline;font-size:1.05em;font-weight:600;margin-left:18px}
+h2,p{margin:0}h2{font-size:clamp(20px,2.2vw,30px);line-height:1.2}
+a{color:var(--cold);text-underline-offset:4px}a:hover{color:white}
+.layout{display:grid;grid-template-columns:minmax(270px,31%) minmax(0,1fr);gap:clamp(14px,3vw,40px)}
+aside,article,fieldset{min-width:0}
+label,.eyebrow,dt,th{display:block;color:var(--sub);font-size:.8rem;font-weight:680;letter-spacing:.04em}
+input,button,select{font:inherit;background:#1b1828;border:1px solid var(--line);color:inherit;padding:9px 12px;border-radius:5px}
+input,select{width:100%;display:block;margin:5px 0 12px}
+button{cursor:pointer;font-weight:610}button:hover:not(:disabled){border-color:var(--hot)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+#results{list-style:none;margin:9px 0;padding:4px;overflow:auto;max-height:55vh;scrollbar-color:#615777 transparent}
+#results button{background:none;text-align:left;border:1px solid transparent;border-bottom-color:var(--line);width:100%;font-weight:500}
+#results button[aria-pressed=true]{background:#302131;border-color:var(--hot);box-shadow:inset 4px 0 var(--hot)}
+#results span,#results small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,#count,#range,#selector,.help{color:var(--sub);font-size:.86rem}
+code,#selector,article{overflow-wrap:anywhere}
+#slug{color:var(--hot);margin-bottom:6px}
+#selector{font-family:ui-monospace,monospace;margin-top:6px}
+.preview{min-height:190px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#151320 radial-gradient(#373146 1px,transparent 1px) 0 0/14px 14px;border:1px solid var(--line);padding:14px;margin:18px 0}
+canvas{width:auto;height:auto;max-width:100%;max-height:46vh;object-fit:contain;box-shadow:0 0 0 1px #fff2}
+#download{background:var(--hot);border-color:var(--hot);color:var(--ink)}
+#download:hover:not(:disabled){background:#ffb56e}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px;margin:22px 0}
+dd{margin:3px 0 0;font-weight:675}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+caption{text-align:left;font-weight:650;margin-bottom:10px}
+th{display:table-cell}
+th,td{padding:8px 1px;border:1px solid var(--line)}
+td{font-size:clamp(.75rem,1.6vw,1rem);color:var(--hot)}
+td.equal{color:var(--cold)}
+.help{margin-top:10px}
+#guide{padding:18px;border-left:4px solid var(--hot);background:#211e2f}
+#guide code{display:block;margin:14px 0;color:var(--cold)}
+[hidden]{display:none!important}
+@media(max-width:790px){.layout{grid-template-columns:1fr}#results{max-height:25vh}nav{font-size:.94rem}h1{display:block;margin:0}}
+</style>
+<main>
+  <header>
+    <div><span class="brand">R<i>I</i>ML<i>I</i>GHT</span><h1>Element viewer</h1></div>
+    <a href="README.md">Design catalog</a>
+  </header>
+  <section id="guide" hidden>
+    <h2>Open the viewer on a local server</h2>
+    <p>From the repository root, run</p>
+    <code>python -m http.server 49180 --bind 127.0.0.1 --directory docs/design-catalog</code>
+    <p>Then open <a href="http://127.0.0.1:49180/elements.html">http://127.0.0.1:49180/elements.html</a>. Keep regions.tsv and the screens folder alongside this file.</p>
+  </section>
+  <p id="status" role="status">Loading measurements…</p>
+  <div class="layout" id="viewer" hidden>
+    <aside aria-label="Find an element">
+      <label for="query">Search screens, labels, controls and elements</label>
+      <input type="search" id="query" placeholder="e.g. dunk, m-btn, lobby" autocomplete="off">
+      <label for="screen">Screen</label>
+      <select id="screen"><option value="">All screens</option></select>
+      <label for="comparison">Comparison</label>
+      <select id="comparison">
+        <option value="">All regions</option>
+        <option value="exact">Exact on all five passes</option>
+        <option value="different">Differences in any pass</option>
+      </select>
+      <div class="row"><span id="count" role="status"></span><a id="skip" href="#detail">Skip to preview</a></div>
+      <ul id="results" aria-label="Matching elements"></ul>
+      <div class="row"><button id="prev">Previous</button><span id="range"></span><button id="next">Next</button></div>
+    </aside>
+    <article id="detail" tabindex="-1" aria-labelledby="name">
+      <div aria-live="polite">
+        <p class="eyebrow" id="slug"></p>
+        <h2 id="name"></h2>
+        <p id="selector"></p>
+      </div>
+      <div class="preview"><p id="loading" role="status"></p><canvas id="crop" role="img"></canvas></div>
+      <nav aria-label="Selected region">
+        <button id="download" disabled>Download PNG</button>
+        <a id="full" target="_blank" rel="noopener">Full screenshot ↗</a>
+        <a id="design" target="_blank" rel="noopener noreferrer">Magic Patterns ↗</a>
+      </nav>
+      <dl>
+        <div><dt>Size</dt><dd id="size"></dd></div>
+        <div><dt>Origin (x, y)</dt><dd id="origin"></dd></div>
+        <div><dt>Pixels</dt><dd id="area"></dd></div>
+        <div><dt>Exact passes</dt><dd id="exact"></dd></div>
+      </dl>
+      <table>
+        <caption>Pixels different from the legacy capture</caption>
+        <thead><tr><th>Pass 1</th><th>Pass 2</th><th>Pass 3</th><th>Pass 4</th><th>Pass 5</th></tr></thead>
+        <tbody><tr id="metrics"></tr></tbody>
+      </table>
+      <p class="help">Zero means all RGBA values matched. The preview and PNG use the first Magic Patterns screenshot, cropped to the measured box. Nearby artwork inside that box is included.</p>
+    </article>
+  </div>
+</main>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const format = n => n.toLocaleString('en-US')
+const results = byId('results'), crop = byId('crop'), screenFilter = byId('screen')
+const pageSize = 40
+let rows = [], filtered = [], offset = 0, generation = 0
+function parse(line,index) {
+  const fields = line.split('\t')
+  const [slug,element,control,label] = fields.slice(0,4).map(s => s.replaceAll('&#124;','|').replaceAll('&lt;','<'))
+  const [x,y,w,h,...passes] = fields.slice(4,13).map(Number)
+  const url = fields[13]
+  if (fields.length !== 15 || !/^[a-z0-9-]+$/.test(slug) ||
+      !/^https:\/\/www\.magicpatterns\.com\/os\/2hf2Nyr32g98TnUWyKCPRZ\?file=[a-zA-Z0-9]+$/.test(url) ||
+      ![x,y,w,h,...passes].every(n => Number.isSafeInteger(n) && n >= 0) || !w || !h ||
+      passes.some(n => n > w*h)) throw Error('Cannot read measurement on line '+(index+2))
+  return {slug,element,control,label,x,y,w,h,passes,url,index,
+    search:[slug,element,control,label].join(' ').toLowerCase(), exact:passes.every(n => !n)}
+}
+async function select(row,button) {
+  const current = ++generation
+  for (const el of results.querySelectorAll('button')) el.setAttribute('aria-pressed',String(el===button))
+  const {slug,element,label,control,x,y,w,h,passes} = row
+  const name = label || control || element
+  byId('slug').textContent = slug
+  byId('name').textContent = name
+  byId('selector').textContent = [element,control].filter(Boolean).join(' · ')
+  byId('size').textContent = w+' × '+h+' px'
+  byId('origin').textContent = x+', '+y
+  byId('area').textContent = format(w*h)
+  byId('exact').textContent = passes.filter(n=>!n).length+' / 5'
+  byId('metrics').replaceChildren(...passes.map(n=>{
+    const td = document.createElement('td')
+    td.textContent = format(n)
+    if (!n) td.className = 'equal'
+    return td
+  }))
+  // The TSV's final column can point to an already cropped detail.
+  const source = 'screens/'+slug+'.webp'
+  byId('full').href = source
+  byId('design').href = row.url
+  crop.hidden = true
+  byId('loading').textContent = 'Loading screenshot…'
+  byId('download').disabled = true
+  const image = new Image()
+  image.src = source
+  try {
+    await image.decode()
+    if (current !== generation) return
+    if (x+w > image.naturalWidth || y+h > image.naturalHeight) throw Error()
+    crop.width = w
+    crop.height = h
+    crop.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h)
+    crop.setAttribute('aria-label',name+' from '+slug)
+    crop.hidden = false
+    byId('loading').textContent = ''
+    byId('download').disabled = false
+    byId('download').onclick = () => {
+      const link = document.createElement('a')
+      link.download = slug+'-'+(row.index+1)+'.png'
+      link.href = crop.toDataURL('image/png')
+      link.click()
+    }
+  } catch {
+    if (current === generation) byId('loading').textContent = 'Could not crop '+source+'. Check that the catalog and screenshots match.'
+  }
+}
+function render() {
+  generation++
+  results.replaceChildren()
+  byId('detail').hidden = byId('skip').hidden = !filtered.length
+  byId('count').textContent = filtered.length ? format(filtered.length)+' regions' : 'No results. Try removing a filter.'
+  byId('prev').disabled = !offset
+  byId('next').disabled = offset+pageSize >= filtered.length
+  byId('range').textContent = filtered.length ? format(offset+1)+'–'+format(Math.min(offset+pageSize,filtered.length)) : ''
+  for (const row of filtered.slice(offset,offset+pageSize)) {
+    const item = document.createElement('li'), button = document.createElement('button')
+    const name = document.createElement('span'), meta = document.createElement('small')
+    name.textContent = row.label || row.control || row.element
+    meta.textContent = row.slug+' · '+row.element+' · '+row.w+'×'+row.h
+    button.append(name,meta)
+    button.onclick = () => select(row,button)
+    item.append(button)
+    results.append(item)
+  }
+  results.scrollTop = 0
+  if (filtered.length) select(filtered[offset],results.querySelector('button'))
+}
+function filter() {
+  const terms = byId('query').value.toLowerCase().trim().split(/\s+/)
+  const mode = byId('comparison').value, slug = screenFilter.value
+  filtered = rows.filter(row => (!slug || row.slug === slug) && (!mode || row.exact === (mode==='exact')) &&
+    terms.every(term => row.search.includes(term)))
+  offset = 0
+  render()
+}
+async function start() {
+  if (location.protocol === 'file:') {
+    byId('status').hidden = true
+    byId('guide').hidden = false
+    return
+  }
+  const response = await fetch('regions.tsv')
+  if (!response.ok) throw Error('Cannot open regions.tsv')
+  rows = (await response.text()).trimEnd().split(/\r?\n/).slice(1).map(parse)
+  if (!rows.length) throw Error('No measurements found in regions.tsv')
+  for (const slug of [...new Set(rows.map(row=>row.slug))].sort()) screenFilter.add(new Option(slug,slug))
+  byId('prev').onclick = () => { offset -= pageSize; render() }
+  byId('next').onclick = () => { offset += pageSize; render() }
+  byId('query').oninput = screenFilter.onchange = byId('comparison').onchange = filter
+  byId('viewer').hidden = false
+  byId('status').hidden = true
+  filter()
+}
+start().catch(error=>{
+  byId('status').textContent = error.message
+  byId('guide').hidden = false
+})
+</script>
+</html>
