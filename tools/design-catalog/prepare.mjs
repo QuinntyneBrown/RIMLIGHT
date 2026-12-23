@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { referencePath, revision } from '../../frontend/tools/reference/fixture.mjs'
 
 const base = '.cache/design'
 const folder = base + '/port'
@@ -83,14 +85,16 @@ export default function View({animate=false,navigate}:Props) {
 const head = execFileSync('git', ['log', '-1', '--format=%H', '--', 'docs/design-catalog/stages'], {
   encoding: 'utf8',
 }).trim()
-const url = 'https://raw.githubusercontent.com/QuinntyneBrown/RIMLIGHT/' + head
+const raw = 'https://raw.githubusercontent.com/QuinntyneBrown/RIMLIGHT/'
+const ref = referencePath()
 const css =
-  read('legacy/index.html').split('<style>')[1].split('</style>')[0] +
-  read('legacy/assets/index-D04asImT.css').replaceAll('url(./', 'url(' + url + '/legacy/assets/')
+  read(join(ref, 'index.html')).split('<style>')[1].split('</style>')[0] +
+  read(join(ref, 'assets/index-D04asImT.css')).replaceAll('url(./', 'url(' + raw + revision + '/legacy/assets/')
 const textures = read(base + '/textures.json')
 const code = `import {patterns} from './patterns'
 export const styles=${JSON.stringify(css)}
-export const assets='${url}'
+export const assets='${raw + head}'
+export const reference='${raw + revision}/legacy/'
 export const textures: Record<string,string>=${textures}
 export const artwork: Record<string,string>={...patterns,...${JSON.stringify(artwork)}}
 `

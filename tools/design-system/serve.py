@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = [(ROOT / name).resolve() for name in (
     "docs/design-system", "docs/mocks", "docs/design-catalog",
-    "legacy/assets", "legacy/img", "legacy/licences.txt",
+    "frontend/public/img", "frontend/public/licences.txt", "frontend/public/icon.svg",
+    "frontend/src/assets/court.css", "frontend/src/assets/fonts",
 )]
 
 
@@ -14,6 +15,8 @@ class Guide(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=ROOT, **kwargs)
 
     def send_head(self):
+        if self.path == "/favicon.ico":
+            self.path = "/frontend/public/icon.svg"
         path = Path(self.translate_path(self.path)).resolve()
         if path == ROOT:
             self.send_response(302)

@@ -1,18 +1,19 @@
 # RIMLIGHT
 
-RIMLIGHT is a three-on-three street basketball game for the browser. The playable export lives in [legacy/](legacy/). The recovered client and its run instructions are in [frontend/](frontend/). Independent review is in progress.
+RIMLIGHT is a three-on-three street basketball game for the browser. The playable client, styles, fonts, courts, portraits and audio live in [frontend/](frontend/).
 
-## Run the original game
+## Play RIMLIGHT
 
-From the repository root, serve the export with Python 3.
+Use Node.js 22.15 or newer. From the repository root, install the dependencies once and start Vite.
 
 ```sh
-python3 -m http.server 0 --bind 127.0.0.1 --directory legacy
+npm ci --prefix frontend
+npm --prefix frontend run dev
 ```
 
-Open the local URL printed by Python in a browser with WebGL 2 enabled. Press Enter at the title and choose Pick-up for a local game. Online play requires a compatible room service, which the export does not include.
+Open the local address printed by Vite, usually [127.0.0.1:5173](http://127.0.0.1:5173/), in a browser with WebGL 2 enabled. Press Enter at the title and choose Pick-up for a local game. Online play requires a compatible room service.
 
-Port `0` lets Python choose an available port. To revisit a saved profile, replace `0` with the port from your first session and use the same browser and address.
+To revisit a saved profile, use the same browser, host and port. For static deployment, run `npm --prefix frontend run build` and serve only `frontend/dist/`. The game runs without Git history or an archived copy.
 
 ## Explore the project
 
@@ -22,6 +23,6 @@ Port `0` lets Python choose an available port. To revisit a saved profile, repla
 - [Requirements](docs/specs/L1.md) and [acceptance criteria](docs/specs/L2.md)
 - [Software design and diagrams](docs/detailed-designs/README.md)
 - [JavaScript recovery backlog](docs/issues/README.md#javascript-recovery) and [bundle inventory](docs/issues/reference/bundle-inventory.md)
-- [Bundled library and font notices](legacy/licences.txt)
+- [Bundled library and font notices](frontend/public/licences.txt)
 
-Follow the [frontend setup](frontend/README.md) before running `npm test` to check the export, its JavaScript hashes and the recovered game. Run `npm run issues` to browse the Markdown backlog at [http://127.0.0.1:4321/](http://127.0.0.1:4321/). The viewer uses Node.js 18 or newer and requires no dependency installation.
+Follow the [frontend setup](frontend/README.md) for the standalone browser checks and full historical comparison suite. Run `npm run issues` to browse the Markdown backlog at [127.0.0.1:4321](http://127.0.0.1:4321/). Run `python tools/design-system/serve.py` to open the [design system](http://127.0.0.1:49181/) and [mock gallery](http://127.0.0.1:49181/docs/mocks/index.html).

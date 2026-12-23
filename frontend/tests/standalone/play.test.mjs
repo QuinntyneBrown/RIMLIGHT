@@ -123,7 +123,18 @@ test('112, 123, 126 — only nested production files, both workers, offline Onli
     assert.equal(result.players,6)
     for(const key of Object.keys(pickup))assert.deepEqual(result[key],pickup[key],key)
     assert.ok(result.tick>=pickup.goals.at(-1)&&result.tick<pickup.goals.at(-1)+5)
-    await page.waitForFunction(()=>app.live?.reported,null,{timeout:45000})
+    // Results open after 4.6 seconds of game time. On a software renderer the
+    // frame pacer treats long draws as interruptions, so wall time is unreliable.
+    // Run at most five seconds through the real match, rendering and settlement.
+    const reported=await page.evaluate(()=>{
+      const step=5/60
+      for(let i=0;i<60&&!app.live.reported;i++){
+        app.time+=step
+        app.matchFrame(app.live,step)
+      }
+      return app.live.reported
+    })
+    assert.equal(reported,true,'Results should open within five seconds of game time')
     await waitForText(page,/Run it back/)
     const recorded=await page.evaluate(()=>app.profile.records)
     assert.equal(recorded.games,1)

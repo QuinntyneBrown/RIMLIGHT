@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import {launch,dev,serve,legacy} from './browser.mjs'
+import {launch,dev,serve} from './browser.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 import {frames,menuPage,route} from './menus.mjs'
 
 export async function compareMenus(t,exercise,options={}){
   const browser=await launch(t)
   const results=[]
-  for(const url of [await serve(t,legacy),await dev(t)]){
+  for(const url of [await serve(t,referencePath()),await dev(t)]){
     const {page,errors,blocked}=await menuPage(browser,url,options)
     try{
       page.setDefaultTimeout(6000)

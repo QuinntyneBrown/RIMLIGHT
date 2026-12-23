@@ -11,7 +11,7 @@ export function collect(){
   const tests=new Map()
   const names=readdirSync(new URL(folder,root),{recursive:true})
     .filter(name=>name.endsWith('.test.mjs')).map(name=>folder+name.replaceAll('\\','/'))
-  for(const file of [...names,'tools/legacy.test.mjs'].sort()){
+  for(const file of [...names,'tools/standalone.test.mjs'].sort()){
     tests.set(file,read(file).split('\n',1)[0])
   }
   return {l1:read('docs/specs/L1.md'),l2:read('docs/specs/L2.md'),tests}

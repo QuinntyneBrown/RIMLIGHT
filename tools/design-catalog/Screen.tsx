@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react'
-import { styles, textures, artwork, assets } from './artwork'
+import { styles, textures, artwork, assets, reference } from './artwork'
 
 type Motion = {
   index: number
@@ -35,8 +35,8 @@ export function Screen({ scene, animate = false, navigate }: View) {
     doc.open()
     doc.write(
       '<!doctype html><html lang="en"><head><base href="' +
-        assets +
-        '/legacy/"><style>' +
+        reference +
+        '"><style>' +
         styles +
         '*,*::before,*::after{caret-color:transparent!important;transition:none!important;scroll-behavior:auto!important}</style></head><body></body></html>',
     )

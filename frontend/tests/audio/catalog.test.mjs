@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 import {launch} from '../support/browser.mjs'
 import {compareBrowser} from '../support/subject-page.mjs'
 import {audioGames,musicFixture} from '../support/audio.mjs'
@@ -11,13 +13,14 @@ const both=await audioGames('findPieceStartFrame getPieceDurationSeconds')
 test('084 — all credits, source pages, file references and licensed pieces match',()=>{
   const catalog=compare(both,g=>g.musicCatalog)
   assert.equal(catalog.length,14)
+  const referenceDirectory=referencePath()
   const paths=new Set()
   for(const {id,title,by,credit,page,licence,pieces} of catalog){
     assert.ok(id&&title&&by&&licence&&page)
     if(credit!==undefined)assert.ok(credit.length>0)
     for(const {file,bytes} of pieces){
       const actual=readFileSync(new URL('../../public/'+file,import.meta.url))
-      const reference=readFileSync(new URL('../../../legacy/'+file,import.meta.url))
+      const reference=readFileSync(join(referenceDirectory,file))
       assert.equal(actual.length,bytes)
       assert.equal(Buffer.compare(actual,reference),0,file)
       paths.add(file)

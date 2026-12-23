@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { referencePath } from '../../frontend/tools/reference/fixture.mjs'
 import { mount } from './variants.mjs'
 
 const cases = [
@@ -25,7 +27,7 @@ export async function hover({ open, capture }) {
   })
   try {
     const textures = await read('textures')
-    const css = await readFile('legacy/assets/index-D04asImT.css', 'utf8')
+    const css = await readFile(join(referencePath(), 'assets/index-D04asImT.css'), 'utf8')
     const hoverRules = css
       .match(/[^{}]*:hover[^{}]*[{][^{}]+[}]/g)
       .join('\n')

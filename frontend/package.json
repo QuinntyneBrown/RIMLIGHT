@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test --test-concurrency=2 \"tests/**/*.test.mjs\"",
+    "test": "node tools/reference/test.mjs",
     "audit": "node tools/recovery/audit.mjs",
     "reference": "node tools/reference/inventory.mjs",
     "test:isolated": "node tools/recovery/standalone.mjs"

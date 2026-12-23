@@ -2,7 +2,21 @@
 
 [Design index](../../README.md) · [L2-001](../../../specs/L2.md#l2-001-start-the-game) · [L2-066](../../../specs/L2.md#l2-066-handle-browser-and-rendering-failures) · [L2-072](../../../specs/L2.md#l2-072-keep-requirements-and-acceptance-tests-traceable)
 
-A maintainer needs to trace a difference in a played match to a specific source file. The project keeps the supplied [export](../../../../legacy/) intact. The build starts at `frontend/index.html`. Only tests and engineering tools need access to reference JavaScript.
+A maintainer needs to trace a difference in a played match to a specific source file. The [original export](https://github.com/QuinntyneBrown/RIMLIGHT/tree/1b9587cec2d701caa699486eba0984850add7e51/legacy) remains in Git history. The build starts at `frontend/index.html`. Only comparisons and historical capture tools need access to reference JavaScript.
+
+## Standalone checkout
+
+[Issue 132](../../../issues/132-remove-legacy.md) separates playback from preservation. The existing context, container and sequence diagrams place the export outside the client boundary.
+
+| Requirement | Parent | Acceptance criterion |
+| --- | --- | --- |
+| L2-072.4 | L1-016 | Given the pinned historical export, when recovery checks run, then identify every original file, module boundary and worker, report changed or missing inputs by name and keep all reference code out of the production bundle. |
+| L2-072.5 | L1-016 | Given only the built frontend under a nested URL, when a player starts a local game, then every required asset and worker loads from that deployment and play can continue through results. |
+| L2-072.6 | L1-016 | Given a checkout without the original export, when a reviewer runs the game, HTML mocks or design system, then each uses local frontend resources without a legacy directory, a history lookup or an external asset service. |
+
+Vite serves the game from `frontend/src` and `frontend/public`. Both static guides reuse the frontend font definitions, local images and licence notices. The issue viewer and saved comparison tables read repository documents. None of these paths materializes reference code.
+
+Comparison tools read the pinned tree from local Git history into a temporary directory outside the checkout. The inventory checks the recorded file hashes before any reference module runs. Test processes share the verified directory for the duration of a suite. The owning process removes it on exit. A missing object or mismatched digest fails comparison with a diagnostic. The isolated build and its standalone browser checks use only the frontend files.
 
 ## System boundary
 

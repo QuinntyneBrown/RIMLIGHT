@@ -2,11 +2,11 @@
 
 ## Cast and catalog
 
-Alex plays locally as Player 1. Kai and June join room CD34. No Ceiling is Alex’s custom athlete. The built-in roster has 30 players, ten crews and ten home courts. The review date is Wednesday, 23 December 2026. The artwork, type and track credits come from the [legacy export](../../legacy/). The [legacy catalog](../design-catalog/screens.md) records the captured views.
+Alex plays locally as Player 1. Kai and June join room CD34. No Ceiling is Alex’s custom athlete. The built-in roster has 30 players, ten crews and ten home courts. The review date is Wednesday, 23 December 2026. The gallery uses the frontend’s [court images](../../frontend/public/img/courts/), [fonts](../../frontend/src/assets/court.css) and [license notices](../../frontend/public/licences.txt). The [reference catalog](../design-catalog/screens.md) records the captured views.
 
 ## Open the gallery
 
-Open [index.html](index.html) in a browser directly from disk. Keep it in the repository alongside the [court artwork](../design-catalog/stages/) and [player portraits](../../legacy/img/portraits/). No server or build is needed. Choose **Browse states** on a card or search by screen, state or requirement ID. The preview shows the first state at desktop size. Open a card to try it at the current browser width.
+Open [index.html](index.html) in a browser directly from disk. Keep it in the repository alongside the [court artwork](../design-catalog/stages/) and [player portraits](../../frontend/public/img/portraits/). No server or build is needed. Choose **Browse states** on a card or search by screen, state or requirement ID. The preview shows the first state at desktop size. Open a card to try it at the current browser width.
 
 | Interface | Screens | State files | Examples |
 | --- | ---: | ---: | --- |
@@ -32,7 +32,7 @@ Letter shortcuts pause when a text or selection field has focus. Append `?theme=
 
 - The game uses a navigation stack. Manifest paths identify review destinations. Local play stays accessible without an account. The optional host, account, invitations, legal copy, privacy choices and service errors are proposals pending a hosting decision. Their requirement IDs point to related game behavior. There is no billing flow in the game.
 - Portrait layouts, the light palette and compact spacing are review adaptations. The game’s rotation prompt has its own state. The original camera scenes use saved poses. The controls, overlays, forms and menus use HTML. The [reference screens](../design-catalog/screens.md) remain the source for visual comparisons.
-- Progress, network events, authentication, saves and timed announcements use examples. Forms route to local state files. Review a success or error using the state links. The mocks never join a room or change a profile. Only the review theme is saved. Use the [game](../../legacy/) for a playable match.
+- Progress, network events, authentication, saves and timed announcements use examples. Forms route to local state files. Review a success or error using the state links. The mocks never join a room or change a profile. Only the review theme is saved. See the [frontend instructions](../../frontend/README.md) to play a match.
 - The [specification](../specs/L2.md) drives the inventory. L2-072 covers document traceability and has no player-facing screen. The [manifest](manifest.json) records parent pages, references and reasons for inapplicable states.
 
 ## Rebuild and check

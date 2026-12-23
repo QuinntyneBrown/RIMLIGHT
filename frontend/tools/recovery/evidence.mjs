@@ -101,7 +101,7 @@ const hashFiles = paths => fingerprint(paths.map(path => [path, readFileSync(new
 export function inputHashes() {
   const build = ['frontend/package.json','frontend/package-lock.json','frontend/vite.config.js','frontend/index.html',
     ...entries('frontend/src/'), ...entries('frontend/public/')]
-  const suite = ['package.json','tools/legacy.test.mjs','docs/issues/reference/bundle-inventory.md',
+  const suite = ['package.json','tools/standalone.test.mjs','docs/issues/reference/bundle-inventory.md',
     ...entries('frontend/tests/'), ...entries('frontend/tools/')]
   return {build:hashFiles(build), suite:hashFiles(suite)}
 }

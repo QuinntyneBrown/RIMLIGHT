@@ -1,8 +1,9 @@
 // Offline audit for a clean checkout. No package install and no evaluation of game code.
 import {createHash} from 'node:crypto'
 import {existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
-import {posix} from 'node:path'
+import {join,posix} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {referencePath} from '../reference/fixture.mjs'
 import {checkCoverage,regions,targetOf} from './regions.mjs'
 import {declarations} from './inspect.mjs'
 import {exportLedger} from './exports.mjs'
@@ -111,12 +112,12 @@ function checkRuntime(){
 }
 
 function checkFiles(){
-  const legacy=new URL('../legacy/',frontend)
-  const names=new Set(readdirSync(legacy,{recursive:true,withFileTypes:true}).filter(e=>e.isFile())
-    .map(e=>new URL(e.name,pathToFileURL(e.parentPath+'/')).href))
+  const reference=referencePath()
+  const names=new Set(readdirSync(reference,{recursive:true,withFileTypes:true}).filter(e=>e.isFile())
+    .map(e=>join(e.parentPath,e.name)))
   for(const file of manifest.files){
-    const path=new URL(file.path,legacy)
-    if(!names.delete(path.href)||digest(readFileSync(path))!==file.sha256)throw Error('Reference drift in '+file.path)
+    const path=join(reference,file.path)
+    if(!names.delete(path)||digest(readFileSync(path))!==file.sha256)throw Error('Reference drift in '+file.path)
     if(file.role==='media'||file.role==='notices'){
       const copy=file.path.startsWith('assets/')?'src/assets/fonts/'+file.path.slice(7):'public/'+file.path
       if(digest(readFileSync(new URL(copy,frontend)))!==file.sha256)throw Error('Media drift in '+copy)

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import {dev,legacy,launch,openPage,production,serve} from '../support/browser.mjs'
+import {dev,launch,openPage,production,serve} from '../support/browser.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 
 const root = new URL('../../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('tools/reference/manifest.json', root)));
@@ -79,7 +80,7 @@ async function splash(browser,url,reference=false) {
 
 test('005, 009 — nested dev and production match the static splash, fonts, preload and media',async t=>{
   const browser=await launch(t)
-  const expected=await splash(browser,await serve(t,legacy),true)
+  const expected=await splash(browser,await serve(t,referencePath()),true)
   assert.equal(await splash(browser,await dev(t,'/play/basketball/')),expected)
   const {url}=await production(t)
   assert.equal(await splash(browser,url),expected)

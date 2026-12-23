@@ -116,7 +116,7 @@ function settings({id,state,slug},{href,go,esc}){
    <div class="actions"><a class="btn" href="${href('controls','reset')}">Default keys</a>${go('settings-controller','Try a controller','btn btn--primary')}</div>`
  }else{
    const terms=`<div class="flow"><h2 class="display">Licenses</h2><p>Tracks are cut and mixed for the game. <a href="https://creativecommons.org/licenses/by/4.0/"${state==='terms'?' data-state="hover"':''}>CC BY 4.0</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p>
-   <h3>Footwork</h3><p>Motion data from the Carnegie Mellon University Motion Capture Database, funded by NSF EIA-0196217.</p><h3>Lettering</h3><p>Archivo and Sedgwick Ave Display, under the SIL Open Font License 1.1.</p><h3>Engine room</h3><p>Three.js, Preact and ws. <a href="../../../../legacy/licences.txt">Read the license notices</a>.</p></div>`
+   <h3>Footwork</h3><p>Motion data from the Carnegie Mellon University Motion Capture Database, funded by NSF EIA-0196217.</p><h3>Lettering</h3><p>Archivo and Sedgwick Ave Display, under the SIL Open Font License 1.1.</p><h3>Engine room</h3><p>Three.js, Preact and ws. <a href="../../../../frontend/public/licences.txt">Read the license notices</a>.</p></div>`
    const records=`<div class="record-list">${tracks.map(({song,by,link},i)=>`<a href="${esc(link)}"${state==='track'&&!i?' data-state="hover"':''}><strong>${esc(song)}</strong><small>${esc(by)} ↗</small></a>`).join('')}</div>`
    body=['licenses','terms'].includes(state)?terms+go('credits','Back to records'):`<p>The people and the courts are fictional. The records are real.</p>${records}${terms}`
  }

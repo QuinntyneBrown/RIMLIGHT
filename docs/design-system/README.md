@@ -6,7 +6,7 @@ Extracted on 23 December 2026 from the [720 HTML states](../mocks/README.md). Th
 
 ## Use the library
 
-Open [index.html](index.html) in a browser from this checkout, or run `python tools/design-system/serve.py` and visit `http://127.0.0.1:49181/`. The reference works offline. Keep the folders together so that the relative links to the [art catalog](../design-catalog/README.md) and [licensed fonts](../../legacy/licences.txt) resolve.
+Open [index.html](index.html) in a browser from this checkout, or run `python tools/design-system/serve.py` and visit `http://127.0.0.1:49181/`. The reference works offline. Keep the folders together so that the relative links to the [art catalog](../design-catalog/README.md), [fonts](../../frontend/src/assets/court.css) and [license notices](../../frontend/public/licences.txt) resolve.
 
 Find a component using the sidebar search. On a phone choose **Browse the library** first. Press **T** away from an input to switch themes, or append `?theme=dark` or `?theme=light` to the URL. The two-theme comparisons stay fixed so that the same component is easy to compare. Wide matrices and token tables scroll horizontally inside the page.
 

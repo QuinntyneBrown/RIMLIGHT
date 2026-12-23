@@ -14,7 +14,7 @@ const stats={shoot:'Shooting',deep:'Long shots',handle:'Dribbling',dish:'Passing
 const guest={id:'custom',nick:'NO CEILING',name:'Bix Okonjo',pos:'WING',crew:'third-rail',body:{height:1.89},perk:'heavy_load',stats:{shoot:58,deep:53,handle:78,dish:62,dunk:82,speed:88,lock:62,swat:42,glass:54,power:61}}
 const crew = player=>crews.find(c=>c.id===player.crew).name
 const link = path=>`../../mocks/pages/${path}.html`
-const art = (folder,id)=>`<img class="${folder==='courts'?'local-court':'local-avatar'}" src="../../../legacy/img/${folder}/${id}.webp" alt="">`
+const art = (folder,id)=>`<img class="${folder==='courts'?'local-court':'local-avatar'}" src="../../../frontend/public/img/${folder}/${id}.webp" alt="">`
 const playerArt = a=>a===guest?'<span aria-hidden="true" class="local-avatar local-avatar--fallback">NC</span>':art('portraits',a.id)
 const force=s=>['hover','focus','active'].includes(s)?` data-state="${s}"`:''
 const navigate=(path,state)=>state==='disabled'?'role="link" aria-disabled="true"':`href="${link(path)}"${force(state)}`

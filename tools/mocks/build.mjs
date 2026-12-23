@@ -62,8 +62,8 @@ const stage=key=>{
   if(!stages[key])throw Error('No stage for '+key)
   return '../../../design-catalog/stages/'+stages[key]+'.webp'
 }
-const portrait=id=>'../../../../legacy/img/portraits/'+id+'.webp'
-const court=id=>'../../../../legacy/img/courts/'+id+'.webp'
+const portrait=id=>'../../../../frontend/public/img/portraits/'+id+'.webp'
+const court=id=>'../../../../frontend/public/img/courts/'+id+'.webp'
 const logo=read('tools/mocks/wordmark.svg').trim()
 const api={esc,href,go,stage,portrait,court,logo}
 const classes = value=>value?' '+esc(value):''

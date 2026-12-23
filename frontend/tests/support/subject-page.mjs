@@ -4,9 +4,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {normalizePath} from 'vite'
-import {dev,frontend,legacy,openPage,serve} from './browser.mjs'
+import {dev,frontend,openPage,serve} from './browser.mjs'
 import {declarations} from '../../tools/recovery/inspect.mjs'
-import {moduleId} from '../../tools/reference/inventory.mjs'
+import {moduleId} from '../../tools/reference/module-id.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 import {libraries} from '../../tools/recovery/libraries.mjs'
 
 const manifest=JSON.parse(readFileSync(resolve(frontend,'tools/reference/manifest.json')))
@@ -46,7 +47,7 @@ export async function subjects(t,names) {
       if(names)return {code:expose(text,names),map:null}
     },
   }])
-  return [{url:await serve(t,legacy),files:collect(names,true),reference:true},{url,files:source,reference:false}]
+  return [{url:await serve(t,referencePath()),files:collect(names,true),reference:true},{url,files:source,reference:false}]
 }
 
 export async function blank(browser,url,options={}) {
@@ -65,8 +66,9 @@ export async function loadSubjects(browser,{url,files,reference},options={}) {
   if(reference) {
     // Keep the entry's dynamic import helpers and exports for the court modules.
     const entry=scripts.get('index')
+    const directory=referencePath()
     for(const file of new Set([entry,...files.keys()])) {
-      const bytes=readFileSync(resolve(legacy,file))
+      const bytes=readFileSync(resolve(directory,file))
       const body=file===entry?bytes.subarray(0,index[6579].end).toString()+';\n'+bytes.subarray(index[6586].start).toString():bytes.toString()
       await page.route(url+file,route=>route.fulfill({contentType:'text/javascript',body:expose(body,files.get(file))}))
     }

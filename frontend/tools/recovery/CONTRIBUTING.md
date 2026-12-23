@@ -1,6 +1,6 @@
 # Contributing source names
 
-Each isolated job owns the source transformations for its assigned issue. The integrator applies them across imports, assembles the ES modules, tests behavior and owns shared files, commits and issue status. No dependency install is needed for this step. Do not edit `legacy/` or generated tables.
+Each isolated job owns the source transformations for its assigned issue. The integrator applies them across imports, assembles the ES modules, tests behavior and owns shared files, commits and issue status. Source inspection requires the [historical reference](../../README.md#historical-comparisons). Do not edit the generated tables.
 
 From the repository root, read the issue's source evidence. Run `node frontend/tools/recovery/inspect.mjs 038` with the assigned number to list the relevant module, slot, binding, kind, bytes and source preview. Run `node frontend/tools/recovery/inspect.mjs index uI` with a module ID and binding or slot to read a single declaration. Large arrays and shaders need only a short excerpt. The [inventory](../../../docs/issues/reference/bundle-inventory.md) explains shared ranges. `frontend/tools/reference/manifest.json` resolves imported aliases. A binding belongs to its defining module.
 

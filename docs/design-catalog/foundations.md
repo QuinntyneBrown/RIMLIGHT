@@ -13,19 +13,19 @@
 | Hand lettering | Sedgwick Ave Display, weight 400. The fallback is Archivo Variable, then cursive. | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
 | Error panel | System UI at 18px and weight 500 with a bold 28px orange heading. | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=vJ6AVZNT2QLP7dkUi2JVye) |
 
-The body stack starts with Archivo Variable, followed by Archivo, Arial Narrow, system UI and sans-serif. The game loads character subsets on demand. WOFF files are fallbacks. See the [font declarations](../../legacy/assets/base-BoHeUaGz.css) and [license notices](../../legacy/licences.txt).
+The body stack starts with Archivo Variable, followed by Archivo, Arial Narrow, system UI and sans-serif. The game loads character subsets on demand. WOFF files are fallbacks. See the [font declarations](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/base-BoHeUaGz.css) and [license notices](../../frontend/public/licences.txt).
 
 | Family and axes | Character set | Source | Magic Patterns |
 | --- | --- | --- | --- |
-| Archivo Variable · 100–900 · 62%–125% | Latin extended | [WOFF2](../../legacy/assets/archivo-latin-ext-standard-normal-7khWdh9v.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Archivo Variable · 100–900 · 62%–125% | Latin | [WOFF2](../../legacy/assets/archivo-latin-standard-normal-DY7AcnAa.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Archivo Variable · 100–900 · 62%–125% | Vietnamese | [WOFF2](../../legacy/assets/archivo-vietnamese-standard-normal-rJmnGBSt.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Latin | [WOFF](../../legacy/assets/sedgwick-ave-display-latin-400-normal-Bbgl8Gfo.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Latin | [WOFF2](../../legacy/assets/sedgwick-ave-display-latin-400-normal-HnZVIkp6.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Latin extended | [WOFF](../../legacy/assets/sedgwick-ave-display-latin-ext-400-normal-C_KShfMp.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Latin extended | [WOFF2](../../legacy/assets/sedgwick-ave-display-latin-ext-400-normal-CrbmBiYz.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Vietnamese | [WOFF2](../../legacy/assets/sedgwick-ave-display-vietnamese-400-normal--v2bBaDW.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
-| Sedgwick Ave Display · 400 | Vietnamese | [WOFF](../../legacy/assets/sedgwick-ave-display-vietnamese-400-normal-uUDSe8C8.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Archivo Variable · 100–900 · 62%–125% | Latin extended | [WOFF2](../../frontend/src/assets/fonts/archivo-latin-ext-standard-normal-7khWdh9v.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Archivo Variable · 100–900 · 62%–125% | Latin | [WOFF2](../../frontend/src/assets/fonts/archivo-latin-standard-normal-DY7AcnAa.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Archivo Variable · 100–900 · 62%–125% | Vietnamese | [WOFF2](../../frontend/src/assets/fonts/archivo-vietnamese-standard-normal-rJmnGBSt.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Latin | [WOFF](../../frontend/src/assets/fonts/sedgwick-ave-display-latin-400-normal-Bbgl8Gfo.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Latin | [WOFF2](../../frontend/src/assets/fonts/sedgwick-ave-display-latin-400-normal-HnZVIkp6.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Latin extended | [WOFF](../../frontend/src/assets/fonts/sedgwick-ave-display-latin-ext-400-normal-C_KShfMp.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Latin extended | [WOFF2](../../frontend/src/assets/fonts/sedgwick-ave-display-latin-ext-400-normal-CrbmBiYz.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Vietnamese | [WOFF2](../../frontend/src/assets/fonts/sedgwick-ave-display-vietnamese-400-normal--v2bBaDW.woff2) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
+| Sedgwick Ave Display · 400 | Vietnamese | [WOFF](../../frontend/src/assets/fonts/sedgwick-ave-display-vietnamese-400-normal-uUDSe8C8.woff) | [Open](https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=qEvF3c189no3oHFvibLYfS) |
 
 ## Assets and color
 

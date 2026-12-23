@@ -1,6 +1,7 @@
 // Build the reference from the browser samples. Run from the repository root.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { launch, legacy, openPage, serve } from '../../frontend/tests/support/browser.mjs'
+import { launch, openPage, serve } from '../../frontend/tests/support/browser.mjs'
+import { referencePath } from '../../frontend/tools/reference/fixture.mjs'
 import { pair } from '../../frontend/tests/support/modules.mjs'
 import { pathToFileURL } from 'node:url'
 
@@ -236,7 +237,7 @@ async function inspect() {
   )
   try {
     const [game] = await pair('iconPaths')
-    const home = await serve(context, legacy, '/')
+    const home = await serve(context, referencePath(), '/')
     const browser = await launch(context)
     const { page } = await openPage(browser, home, { viewport: { width: 1280, height: 900 } })
     await page.route('**/assets/index-*.js', (route) => route.abort())
@@ -892,7 +893,7 @@ export async function components(ids) {
           description,
         ]),
       ),
-      'Selectors come from the [inline styles](../../../legacy/index.html) and the [compiled stylesheet](../../../legacy/assets/index-D04asImT.css). Chromium normalizes selector syntax. Each top-level comma-separated selector is listed separately. Repeated selectors in the same source and condition share a count. Font faces, keyframes and property registrations are outside the selector list.',
+      'Selectors come from the [inline styles](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/index.html) and the [compiled stylesheet](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-D04asImT.css). Chromium normalizes selector syntax. Each top-level comma-separated selector is listed separately. Repeated selectors in the same source and condition share a count. Font faces, keyframes and property registrations are outside the selector list.',
       'Matches use the saved DOM and viewport with the legacy styles in Chromium. The generator associates a node with an inventory row by tag, classes, identifier, caption and bounding box within three CSS pixels. Media and feature conditions are evaluated in the replay. A matching selector does not establish that its declarations won the cascade or that a pseudo-element painted pixels.',
       unmatched.length
         ? 'Inventory rows without a matching replay box within tolerance remain in the measurement pool. The ' +

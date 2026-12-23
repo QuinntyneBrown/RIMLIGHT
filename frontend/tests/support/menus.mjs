@@ -45,7 +45,8 @@ export async function menuPage(browser,url,{initial,invite='',reject=false}={}) 
 }
 export async function ready(page) {
   await waitForText(page,/Hit the breaker/)
-  await page.waitForFunction(()=>window.app&&!document.querySelector('.boot:not(.gone)'))
+  // Software WebGL can spend the first 30 seconds compiling court shaders.
+  await page.waitForFunction(()=>window.app&&!document.querySelector('.boot:not(.gone)'),null,{timeout:90000})
 }
 export async function frames(page,n=3) {
   await page.evaluate(async n=>{

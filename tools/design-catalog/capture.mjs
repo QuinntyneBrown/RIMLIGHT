@@ -2,12 +2,13 @@
 import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
-import { launch, legacy, openPage, serve } from '../../frontend/tests/support/browser.mjs'
+import { launch, openPage, serve } from '../../frontend/tests/support/browser.mjs'
+import { referencePath } from '../../frontend/tools/reference/fixture.mjs'
 
 const out = '.cache/design'
 const cleanup = []
 const context = { after: (fn) => cleanup.unshift(fn) }
-const url = await serve(context, legacy, '/')
+const url = await serve(context, referencePath(), '/')
 const browser = await launch(context)
 const stages = new Map()
 const files = []

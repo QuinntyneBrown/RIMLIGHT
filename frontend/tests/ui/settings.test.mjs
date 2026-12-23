@@ -3,7 +3,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createCustomAthlete} from '../../src/catalog/validation.js'
 import {roster} from '../../src/catalog/roster.js'
-import {dev,launch,legacy,press,serve,waitForText} from '../support/browser.mjs'
+import {dev,launch,press,serve,waitForText} from '../support/browser.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 import {menuPage,control,route,frames,select,ready} from '../support/menus.mjs'
 
 const profile=page=>page.evaluate(()=>app.profile)
@@ -83,7 +84,7 @@ async function settings(browser,url) {
 }
 test('013, 019 — persistent tabs, binding warnings, scoreboard limits and cancellable settings-only reset',async t=>{
   const browser=await launch(t)
-  const expected=await settings(browser,await serve(t,legacy))
+  const expected=await settings(browser,await serve(t,referencePath()))
   assert.deepEqual(await settings(browser,await dev(t)),expected)
 })
 test('019 — the pause settings drawer omits full-screen credits and profile editing',async t=>{

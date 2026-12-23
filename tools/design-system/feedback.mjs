@@ -15,7 +15,7 @@ const route = (page,text,state='',cls='') =>
   `<a class="${cls}"${state==='disabled'?' role="link" aria-disabled="true"':` href="../../mocks/${page}.html"${pressed(state)}`}>${text}</a>`
 const linkKeys = [['Tab / Shift+Tab','Move between available links.'],['Enter','Follow the focused link.']]
 const buttonKeys = [['Tab / Shift+Tab','Move among available actions.'],['Enter / Space','Activate the focused button.']]
-const portrait = (name,alt='')=>`<img src="../../../legacy/img/portraits/${name}.webp" alt="${alt}">`
+const portrait = (name,alt='')=>`<img src="../../../frontend/public/img/portraits/${name}.webp" alt="${alt}">`
 const pictogram = (type) => {
   const paths = {
     person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0',

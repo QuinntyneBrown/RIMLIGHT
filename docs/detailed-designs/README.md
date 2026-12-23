@@ -26,7 +26,7 @@ Each guide pairs implementation details with inline diagrams. **Local check** id
 
 ## Runtime architecture
 
-[`legacy/index.html`](../../legacy/index.html) loads the [entry module](../../legacy/assets/index-7IR6YfCS.js) and [stylesheet](../../legacy/assets/index-D04asImT.css). The page places Preact menus and a DOM scoreboard above a Three.js canvas. The [license inventory](../../legacy/licences.txt) identifies the bundled libraries. The static export also contains 30 [portraits](../../legacy/img/portraits/), ten [court previews](../../legacy/img/courts/) and 69 [music files](../../legacy/music/).
+[`frontend/index.html`](../../frontend/index.html) loads the [entry module](../../frontend/src/main.js). The page places Preact menus and a DOM scoreboard above a Three.js canvas. The [license inventory](../../frontend/public/licences.txt) identifies the bundled libraries. The client includes 30 [portraits](../../frontend/public/img/portraits/), ten [court previews](../../frontend/public/img/courts/) and 69 [music files](../../frontend/public/music/). Source evidence and byte offsets refer to the [archived export](engineering/recover-source/README.md#standalone-checkout).
 
 The optional page carrier uses Claude’s room API to communicate with a hosting page. A separate transport connects to a compatible `/ws` service on the page host. The export includes the client for this service. Its server implementation and deployment are unknown.
 
@@ -68,16 +68,16 @@ The phase machine separates a made basket from the next inbound. A clock violati
 
 | Court module | Home crew | Changed house-rule fields |
 |---|---|---|
-| [The Deep End](../../legacy/assets/deepend-BVbgu_jW.js) | Lifeguards | `bounce = 1.15, deepAcc = 0.05` |
-| [The Underline](../../legacy/assets/underline-Dj5XfdmB.js) | Third Rail | `turboRegen = 1.3` |
-| [Nine Clouds](../../legacy/assets/nineclouds-CzIokbnp.js) | Roof Rats | `jump = 1.18` |
-| [Saltwater Pier](../../legacy/assets/pier-CfvmwNVu.js) | High Tide | `deepAcc = -0.07` |
-| [Morro Alto](../../legacy/assets/morro-CyHkA04Q.js) | Kite Club | `breakSpeed = 1.12` |
-| [Mirage Drive-In](../../legacy/assets/mirage-CxDFT4yr.js) | Dust Devils | `turboDrain = 1.15, voltGain = 1.2` |
-| [The Icebox](../../legacy/assets/icebox-DMC1ORkG.js) | Cold Storage | `traction = 0.65, ankle = 1.2` |
-| [Lantern Row](../../legacy/assets/lantern-DA2qNYqS.js) | Midnight Snack | `slipBall = 1.2` |
-| [Glasshouse](../../legacy/assets/glasshouse-CT26deXj.js) | Nightshade | `chain = 0.15` |
-| [The Crown](../../legacy/assets/crown-CUb80B-L.js) | Kilowatt | `startVolt = 0.5, lightsDur = 1.2` |
+| [The Deep End](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/deepend-BVbgu_jW.js) | Lifeguards | `bounce = 1.15, deepAcc = 0.05` |
+| [The Underline](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/underline-Dj5XfdmB.js) | Third Rail | `turboRegen = 1.3` |
+| [Nine Clouds](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/nineclouds-CzIokbnp.js) | Roof Rats | `jump = 1.18` |
+| [Saltwater Pier](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/pier-CfvmwNVu.js) | High Tide | `deepAcc = -0.07` |
+| [Morro Alto](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/morro-CyHkA04Q.js) | Kite Club | `breakSpeed = 1.12` |
+| [Mirage Drive-In](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/mirage-CxDFT4yr.js) | Dust Devils | `turboDrain = 1.15, voltGain = 1.2` |
+| [The Icebox](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/icebox-DMC1ORkG.js) | Cold Storage | `traction = 0.65, ankle = 1.2` |
+| [Lantern Row](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/lantern-DA2qNYqS.js) | Midnight Snack | `slipBall = 1.2` |
+| [Glasshouse](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/glasshouse-CT26deXj.js) | Nightshade | `chain = 0.15` |
+| [The Crown](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/crown-CUb80B-L.js) | Kilowatt | `startVolt = 0.5, lightsDur = 1.2` |
 
 ## Evidence and limits
 

@@ -6,7 +6,7 @@ RIMLIGHT runs a three-on-three basketball game in a browser tab. The *breaker* i
 
 ## Description
 
-[The page](../../../../legacy/index.html) places the `#ui` overlay above the `#game` canvas. A separate `#stop` panel remains available when graphics fail. The module tests WebGL 2 on a temporary canvas before constructing `LYt`. Missing graphics support, an exception during construction and a rejected `boot()` each produce a distinct message through `sM`.
+[The page](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/index.html) places the `#ui` overlay above the `#game` canvas. A separate `#stop` panel remains available when graphics fail. The module tests WebGL 2 on a temporary canvas before constructing `LYt`. Missing graphics support, an exception during construction and a rejected `boot()` each produce a distinct message through `sM`.
 
 `LYt.boot` starts the animation loop before awaiting `AYt.prepare`. The stage builds a preview athlete, warms the renderer and loads The Underline. `uYt` replaces the splash with Preact roots for menus and overlays plus a separate match display. The first loading overlay consumes menu input. After preparation the client preloads roster images and starts background animation decoding.
 
@@ -14,9 +14,9 @@ RIMLIGHT runs a three-on-three basketball game in a browser tab. The *breaker* i
 
 `UGt.go` pushes a route. `back` pops above the root, `replace` changes the top and `to` truncates to an existing name. A missing destination in `to` restores title and menu. `hYt` selects the screen. `dYt` switches music for setup screens. `uYt` hides the menu while a match exists and restores it on exit.
 
-The [stylesheet](../../../../legacy/assets/index-D04asImT.css) displays the `.m-turn` overlay in portrait orientation at widths up to 720 px. Pointer events enable touch styling. A keyboard press or active gamepad clears it.
+The [stylesheet](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-D04asImT.css) displays the `.m-turn` overlay in portrait orientation at widths up to 720 px. Pointer events enable touch styling. A keyboard press or active gamepad clears it.
 
-**Source evidence** · [`LYt`](../../../../legacy/assets/index-7IR6YfCS.js#L9155) · [`AYt`](../../../../legacy/assets/index-7IR6YfCS.js#L9155) · [`uYt`](../../../../legacy/assets/index-7IR6YfCS.js#L9074) · [`LXt`](../../../../legacy/assets/index-7IR6YfCS.js#L9074) · [`UGt`](../../../../legacy/assets/index-7IR6YfCS.js#L6834) · [`hYt`](../../../../legacy/assets/index-7IR6YfCS.js#L9074)
+**Source evidence** · [`LYt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L9155) · [`AYt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L9155) · [`uYt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L9074) · [`LXt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L9074) · [`UGt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L6834) · [`hYt`](https://github.com/QuinntyneBrown/RIMLIGHT/blob/1b9587cec2d701caa699486eba0984850add7e51/legacy/assets/index-7IR6YfCS.js#L9074)
 
 **Local check.** Enter on the title opened Pick-up, Afterhours, Online, Open Gym, Locker and Settings. Escape from Locker returned to the same menu. At 390 × 844 px the interface showed the rotation prompt.
 

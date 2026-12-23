@@ -1,7 +1,8 @@
 // Traces to: L2-001, L2-002, L2-003, L2-066, L2-072
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {launch,openPage,compareStep,waitForText,serve,dev,legacy} from '../support/browser.mjs'
+import {launch,openPage,compareStep,waitForText,serve,dev} from '../support/browser.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 
 test('the comparison includes the failing step and both values',()=>{
   assert.throws(()=>compareStep('breaker','ready','loading'),/breaker expected "ready" received "loading"/)
@@ -71,13 +72,13 @@ async function start(browser,url,reference) {
 
 test('a disabled WebGL 2 context shows the same guidance without starting a match',async t=>{
   const browser=await launch(t)
-  const reference=await noWebGL(browser,await serve(t,legacy))
+  const reference=await noWebGL(browser,await serve(t,referencePath()))
   compareStep('no WebGL',reference,await noWebGL(browser,await dev(t)))
 })
 
 test('two fresh export launches and the development frontend agree at the menu',{timeout:240000},async t=>{
   const browser=await launch(t)
-  const url=await serve(t,legacy)
+  const url=await serve(t,referencePath())
   const first=await start(browser,url,true)
   compareStep('fresh profile',first,await start(browser,url,true))
   compareStep('enter menu',first,await start(browser,await dev(t),false))

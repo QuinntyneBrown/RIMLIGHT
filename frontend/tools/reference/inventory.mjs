@@ -1,14 +1,14 @@
 // Read-only discovery. Parse code and decode string literals without booting any game script.
 import {moduleId} from './module-id.mjs'
+import {referencePath} from './fixture.mjs'
 export {moduleId}
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { parse } from '@babel/parser';
 import { getBindingIdentifiers, traverseFast } from '@babel/types';
 
-export const referenceDirectory = fileURLToPath(new URL('../../../legacy/', import.meta.url));
 const manifestURL = new URL('manifest.json', import.meta.url);
 const tableURL = new URL('declarations.tsv', import.meta.url);
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -79,7 +79,7 @@ function moduleDetails(path, code, table) {
   return { imports, lazy, links, exports: aliases, workers };
 }
 
-export function discover(root = referenceDirectory, table = []) {
+export function discover(root = referencePath(), table = []) {
   const maps = [];
   const files = filesIn(root).map(path => {
     const content = readFileSync(join(root, path));
@@ -115,7 +115,7 @@ export function compare(before, after) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const table = ['module\tslot\tbindings\tkind\tstart\tend'];
-  const discovered = discover(referenceDirectory, table);
+  const discovered = discover(referencePath(), table);
   const declarations = table.join('\n') + '\n';
   if (process.argv.includes('--record')) {
     writeFileSync(manifestURL, JSON.stringify(discovered, null, 2) + '\n');

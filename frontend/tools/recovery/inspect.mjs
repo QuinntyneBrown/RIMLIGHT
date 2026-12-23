@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { referencePath } from '../reference/fixture.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const manifest = JSON.parse(read('../reference/manifest.json'));
@@ -17,7 +18,7 @@ export function source(declaration) {
   const {module, start, end} = declaration;
   if (!cache.has(module)) {
     const {path} = manifest.files.find(f => f.path.startsWith('assets/' + module + '-') && f.path.endsWith('.js'));
-    cache.set(module, readFileSync(new URL('../../../legacy/' + path, import.meta.url)));
+    cache.set(module, readFileSync(join(referencePath(), path)));
   }
   return cache.get(module).subarray(start, end).toString();
 }
@@ -26,7 +27,7 @@ export function forIssue(number) {
   const rows = [];
   let module = 'index';
   for (const line of inventory.split(/\r?\n/)) {
-    if (line.startsWith('`legacy/assets/base-')) module = 'base';
+    if (line.startsWith('## Court base')) module = 'base';
     if (!line.includes('[' + String(number).padStart(3, '0') + '](')) continue;
     const range = line.match(/^\| (\d+)–(\d+) \|/);
     const chunk = line.match(/^\| `(\w+)-.{8}\.js` \|/)?.[1];

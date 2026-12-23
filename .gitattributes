@@ -1,5 +1,4 @@
-# The bundle inventory uses exact file hashes and UTF-8 byte offsets.
-legacy/** -text
+# The reference inventory uses exact file hashes and UTF-8 byte offsets.
 frontend/tools/reference/declarations.tsv text eol=lf
 frontend/tools/reference/manifest.json text eol=lf
 frontend/docs/*.tsv text eol=lf

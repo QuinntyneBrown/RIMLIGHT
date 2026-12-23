@@ -17,7 +17,7 @@ function card(v,s){
   const [art,name,host,phase,n,code,to]=rooms[v]
   if(s==='loading')return '<div class="mp-room" role="status"><div class="net-room"><span class="skeleton net-room__art"></span><span>Finding open courts…</span></div></div>'
   const pips=Array.from({length:6},(_,i)=>`<i${i<n?' class="net-filled"':''}></i>`).join('')
-  const image=s==='missing art'?'<span aria-hidden="true">◯</span>':`<img alt="" src="../../../legacy/img/courts/${art}.webp">`
+  const image=s==='missing art'?'<span aria-hidden="true">◯</span>':`<img alt="" src="../../../frontend/public/img/courts/${art}.webp">`
   const content=`<span class="net-room__art">${image}</span>
     <span class="net-room__copy"><strong class="display">${name}</strong><small><bdi>${s==='long name'?'RooftopRocket7':host}</bdi> · ${s==='disabled'?'Offline':phase}</small></span>
     <span class="net-occupancy"><span class="net-pips" aria-hidden="true">${pips}</span><small>${n} of 6<span class="sr-only"> seats taken</span></small></span>
@@ -55,7 +55,7 @@ function seat(v,s){
     route('dialogs/lobby-remove/default','Remove Kai',s,'btn btn--sm btn--link')
   const body=s==='loading'?'<span class="net-face skeleton" aria-hidden="true"></span><span role="status">Loading seat…</span>':
     open?`<span class="net-open" aria-hidden="true">+</span><div class="net-seat__body"><strong>Open seat</strong>${button}</div>`:
-    `<img class="net-face" src="../../../legacy/img/portraits/${art}.webp" alt="">
+    `<img class="net-face" src="../../../frontend/public/img/portraits/${art}.webp" alt="">
     <div class="net-seat__body"><small>${title}</small><strong class="display">${art}</strong>
     ${button||`<small>${cpu?'Computer':'24 ms'}</small>`}</div>`
   return `<ol class="mp-seat net-list${v==='Guest'?' mp-seat--blue':''}" aria-label="${v==='Guest'?'Blue':'Orange'} team">

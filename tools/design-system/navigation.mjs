@@ -295,7 +295,7 @@ export const components = [
     render(v,s) {
       const selected = s==='selected'||v==='Selected'
       const content = '<strong class="card__title">The Underline</strong><span>Third Rail · Live Rail</span>'
-      const media = v==='Flush media'?'<img src="../../../legacy/img/courts/underline.webp" alt="">':''
+      const media = v==='Flush media'?'<img src="../../../frontend/public/img/courts/underline.webp" alt="">':''
       if(v==='Selected')return `<button type="button" class="card card--interactive kit-card card--selected" aria-pressed="true" data-kit-court${force(s)}${locked(s)}>${content}<b>✓ Selected</b></button>`
       const status = selected?'<b>✓ Selected</b>':''
       const frame = 'card kit-card'+(selected?' card--selected':'')+(media?' card--flush':'')

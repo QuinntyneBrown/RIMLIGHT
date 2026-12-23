@@ -42,6 +42,12 @@ async function runMatch(second){
   progress.length=0
   let buildSeed=320
   Math.random=()=>((buildSeed=Math.imul(1664525,buildSeed)+1013904223>>>0)/2**32)
+  // The first scene rehearses up to five simulated seconds with a wall-clock
+  // deadline. Give both builds the full rehearsal before starting the RAF clock
+  // so shader compilation speed cannot change the opening pose or camera.
+  const realtime=performance.now.bind(performance)
+  let now=second?20000:4000
+  performance.now=()=>now
   if(!await app.open('pickup',null,[],()=>g.createLocalSession(cfg,[]),cfg))throw Error('Cannot open Underline '+app.slip.textContent)
   const {view,session}=app.live
   const render=world.render.bind(world)
@@ -76,9 +82,7 @@ async function runMatch(second){
   Math.random=()=>((random=Math.imul(1664525,random)+1013904223>>>0)/4294967296)
   // Before an audio gesture the crowd takes its beat from performance.now(). Drive
   // that clock from the same timeline as RAF so loading speed cannot move the spectators.
-  const realtime=performance.now.bind(performance)
-  let now=app.asked=app.last=second?20000:4000
-  performance.now=()=>now
+  app.asked=app.last=now
   for(let i=0;i<680;i++){
     if(pending.length!==1)throw Error('Expected one active application loop')
     now+=1000/60

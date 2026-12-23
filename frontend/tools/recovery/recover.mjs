@@ -7,7 +7,8 @@ import {generate} from '@babel/generator'
 import traverse from '@babel/traverse'
 import * as t from '@babel/types'
 import {format} from 'prettier'
-import {referenceDirectory, moduleId} from '../reference/inventory.mjs'
+import {moduleId} from '../reference/module-id.mjs'
+import {referencePath} from '../reference/fixture.mjs'
 import {declarations} from './inspect.mjs'
 import {athleteHeaders} from './athlete-modules.mjs'
 import {regions, targetOf, resolveBinding,checkCoverage} from './regions.mjs'
@@ -27,6 +28,7 @@ const labels=read('labels.json')
 const options=read('../../.prettierrc.json')
 const checking=process.argv[2]==='--check'
 const out=checking?here('../../src/'):process.argv[2]&&resolve(process.argv[2])
+const referenceDirectory=out && referencePath()
 if(!out || out.startsWith(resolve(referenceDirectory)))throw Error('Specify a separate destination directory')
 checkCoverage(regions)
 const manual = new Set(['main.js','online/timer.js','online/interval-worker.js','courts/load.js',

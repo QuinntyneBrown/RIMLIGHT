@@ -39,10 +39,11 @@ Relative Markdown links under `docs/` open inside the viewer. For example, see t
 ## Repository setup
 
 - [127 — Move the original game to legacy](127-move-legacy-export.md) · 0.25 days
+- [132 — Remove the legacy export from the working tree](132-remove-legacy.md) · 2 days
 
 ## JavaScript recovery
 
-Reconstruct the supplied RIMLIGHT frontend as readable JavaScript ES modules in `frontend/`. Preserve gameplay, screens, controls, saved profiles and the online client’s existing behavior. Keep the original export runnable for comparison.
+Reconstruct the supplied RIMLIGHT frontend as readable JavaScript ES modules in `frontend/`. Preserve gameplay, screens, controls, saved profiles and the online client’s existing behavior. The original paths in recovery issues refer to the [archived export](https://github.com/QuinntyneBrown/RIMLIGHT/tree/1b9587cec2d701caa699486eba0984850add7e51/legacy). [Issue 132](132-remove-legacy.md) supersedes the older instructions to keep it in the checkout.
 
 Start with [004 — Record the export and recovery boundaries](004-freeze-export.md). The [bundle inventory](reference/bundle-inventory.md) maps all 23 compiled files and both embedded workers to the issues below. The [software design](../detailed-designs/README.md) explains how the subsystems interact.
 
@@ -75,7 +76,7 @@ The 13 epics group 111 slices, estimated at **248.5 person-days** in total. This
 
 ### Recovery conventions
 
-1. **Preserve the reference.** Leave the original export in `legacy/` intact, including its HTML, scripts, media and license notices. Use isolated profiles and loopback origins for comparison. Keep reference instrumentation out of the shipping build.
+1. **Preserve the reference.** [Historical comparisons](../../frontend/README.md#historical-comparisons) verify the pinned files before running them. Use isolated profiles and loopback origins for comparison. Keep reference instrumentation out of the shipping build.
 2. **Write regular JavaScript.** Use readable `.js` ES modules under `frontend/`, explicit imports and exports, descriptive identifiers and small functions. Document units, non-obvious branches, side effects and any uncertain names. Keep the existing Preact and Three.js behavior. The listed paths are proposals that may evolve as dependencies become clearer.
 3. **Account for every source.** Trace each recovered unit to a file, binding and responsibility in the [inventory](reference/bundle-inventory.md). Replace bundler glue with normal build features and third-party code with verified compatible dependencies and notices. Keep large authored tables, packed animation assets and shaders separate from executable logic. Preserve reproducible conversion steps.
 4. **Protect compatibility.** Keep public fields, serialized keys, wire formats, court and athlete IDs, event order and seeded numerical behavior stable. Where an upstream or downstream system is still missing, use recorded fixtures or injected adapters in tests. Connect the real modules at the corresponding milestone. The production build must work without importing, fetching, evaluating or embedding the original compiled JavaScript.

@@ -9,7 +9,6 @@ import { chromium } from 'playwright'
 import { createServer, build } from 'vite'
 
 export const frontend = fileURLToPath(new URL('../../', import.meta.url))
-export const legacy = resolve(frontend, '../legacy')
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json':'application/json',
   '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml',
@@ -64,6 +63,8 @@ export async function launch(t) {
 
 export async function openPage(browser,url,options={}) {
   const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block',...options})
+  // Reloading the whole Vite module graph has a separate budget from a UI action.
+  page.setDefaultNavigationTimeout(45000)
   const errors=[],requests=[], blocked=[]
   page.on('pageerror',error=>errors.push(error.stack || error.message))
   page.on('request',request=>requests.push(request.url()))

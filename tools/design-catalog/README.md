@@ -19,6 +19,8 @@ python -m http.server 49180 --bind 127.0.0.1 --directory docs/design-catalog
 
 ## Capture the legacy game
 
+For historical reproduction only, the capture and comparison tools use the [verified reference fixture](../../frontend/README.md#historical-comparisons) outside the working tree. The published tables, viewer and screenshots work without it. Artwork preparation pins the export and stage images to separate Git revisions so later stage updates keep the historical styles and media available.
+
 Use a clean worktree for a new run. The browser scripts replace generated evidence. Animation times, random data, GPU output and font rasterization can change across runs. The current review used Windows Chromium 161.0.8219.4, device scale 1, software WebGL and the Playwright version pinned by the frontend.
 
 ```powershell

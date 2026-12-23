@@ -4,7 +4,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { compare, discover, referenceDirectory } from '../../tools/reference/inventory.mjs';
+import { compare, discover } from '../../tools/reference/inventory.mjs';
+import { referencePath } from '../../tools/reference/fixture.mjs';
 
 const expected = () => JSON.parse(readFileSync(new URL('../../tools/reference/manifest.json', import.meta.url)));
 
@@ -33,7 +34,7 @@ test('the original export has reproducible files, imports, aliases and decoded w
 test('a missing venue and a changed worker report their specific locations without touching the source', t => {
   const directory = mkdtempSync(join(tmpdir(), 'rimlight-drift-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  cpSync(referenceDirectory, directory, { recursive: true });
+  cpSync(referencePath(), directory, { recursive: true });
   const original = expected();
   const missing = original.files.find(f => f.path.startsWith('assets/crown-')).path;
   rmSync(join(directory, missing));

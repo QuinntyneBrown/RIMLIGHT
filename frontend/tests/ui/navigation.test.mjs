@@ -1,7 +1,8 @@
 // Traces to: L2-001, L2-002, L2-003, L2-057, L2-058, L2-066
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {dev,launch,legacy,press,serve,waitForText} from '../support/browser.mjs'
+import {dev,launch,press,serve,waitForText} from '../support/browser.mjs'
+import {referencePath} from '../../tools/reference/fixture.mjs'
 import {menuPage,control,route,frames} from '../support/menus.mjs'
 
 const current=page=>page.evaluate(()=>[app.ui.ctx.nav.stack.map(r=>r.name),document.activeElement?.dataset.f])
@@ -58,7 +59,7 @@ async function navigation(browser,url) {
 
 test('016–018 — menu stack, saved campaign, pagehide, pointer, keys, touch and portrait cutoff',async t=>{
   const browser=await launch(t)
-  const expected=await navigation(browser,await serve(t,legacy))
+  const expected=await navigation(browser,await serve(t,referencePath()))
   assert.deepEqual(await navigation(browser,await dev(t)),expected)
 })
 
@@ -88,7 +89,7 @@ test('017 — replacing the UI releases the old layers, input subscriptions and 
 test('018 — one held controller confirmation consumes an invite and application failures match',async t=>{
   const browser=await launch(t)
   const results=[]
-  for(const url of [await serve(t,legacy),await dev(t)]) {
+  for(const url of [await serve(t,referencePath()),await dev(t)]) {
     const {page,errors,blocked}=await menuPage(browser,url,{initial:{name:'Mel'},invite:'cD-fG'})
     try {
       await page.evaluate(()=>pads.push({index:0,id:'Standard pad',mapping:'standard',connected:true,

@@ -6,7 +6,8 @@ import { registerHooks } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { declarations } from '../../tools/recovery/inspect.mjs'
-import { referenceDirectory, moduleId } from '../../tools/reference/inventory.mjs'
+import { moduleId } from '../../tools/reference/module-id.mjs'
+import { referencePath } from '../../tools/reference/fixture.mjs'
 
 const frontend = new URL('../../',import.meta.url)
 const root = new URL('src/',frontend)
@@ -19,20 +20,28 @@ export const bindings=readLines.map(line=>{
 })
 const byName=new Map(), refs=new Map(), local=new Map()
 const refUrls=new Map()
-for (const file of files.filter(f=>f.path.endsWith('.js'))) {
-  refUrls.set(moduleId(file.path),pathToFileURL(join(referenceDirectory,file.path)).href)
-}
 for (const binding of bindings) {
-  const {module,name,original,file}=binding
-  const url=refUrls.get(module)
-  if(!refs.has(url))refs.set(url,[])
-  refs.get(url).push(original+' as '+name)
+  const {module,name,file}=binding
   const localUrl=new URL(file,root).href
   if (!local.has(localUrl))local.set(localUrl,[])
   local.get(localUrl).push(name)
-  byName.set(module+':'+name,{...binding,url,localUrl})
+  byName.set(module+':'+name,{...binding,localUrl})
 }
 const index = declarations.filter(d=>d.module==='index')
+
+// Importing a helper such as snapshot() does not need the historical files.
+function prepareReference() {
+  if (refUrls.size) return
+  const directory=referencePath()
+  for (const file of files.filter(f=>f.path.endsWith('.js'))) {
+    refUrls.set(moduleId(file.path),pathToFileURL(join(directory,file.path)).href)
+  }
+  for (const {module,name,original} of bindings) {
+    const url=refUrls.get(module)
+    if(!refs.has(url))refs.set(url,[])
+    refs.get(url).push(original+' as '+name)
+  }
+}
 
 registerHooks({
   load(url,context,next) {
@@ -54,8 +63,8 @@ registerHooks({
     // decoder populate the normal cache before any lazy clip is sampled. Browser cases
     // separately exercise the real load, including concurrent rejection and retry.
     const motion=byName.get('index:decodedMotion')
-    if (url===motion.url || url===motion.localUrl) {
-      source+='\nexport function __setMotion(library){'+(url===motion.url?motion.original:motion.name)+'=library}\n'
+    if (url===refUrls.get(motion.module) || url===motion.localUrl) {
+      source+='\nexport function __setMotion(library){'+(url===motion.localUrl?motion.name:motion.original)+'=library}\n'
     }
     // The same access to private functions is provided in each test realm.
     const descriptors=names ?? aliases.map(alias=>alias.split(' as ').reverse().join(':'))
@@ -65,11 +74,12 @@ registerHooks({
 
 // Select by readable name. Prefix a non-entry identifier with the original module ID (e.g. base:...).
 export async function pair(...names) {
+  prepareReference()
   const source={}, reference={}
   for(const key of names.flatMap(s=>s.trim().split(/\s+/))){
     const row = byName.get(key.includes(':')?key:'index:'+key)
     assert.ok(row,'Unmapped test subject '+key)
-    const [before,after] = await Promise.all([import(row.url),import(row.localUrl)])
+    const [before,after] = await Promise.all([import(refUrls.get(row.module)),import(row.localUrl)])
     for (const module of [before,after])assert.ok(Object.hasOwn(module.__testOnly,row.name),key)
     source[row.name]=after.__testOnly[row.name]
     reference[row.name]=before.__testOnly[row.name]
@@ -84,7 +94,7 @@ export async function withMotion(...names) {
   const {SETS}=await import('../../src/motion/data/actions.js')
   for(const [i,api] of both.entries()){
     if(api.getMotion())continue
-    const realm=await import(i===0?binding.url:binding.localUrl)
+    const realm=await import(i===0?refUrls.get(binding.module):binding.localUrl)
     const decoder=api.unpackMotion(movement,SETS)
     let step
     do {step=decoder.next()}while(!step.done)
