@@ -16,6 +16,7 @@ Port `0` lets Python choose an available port. To revisit a saved profile, repla
 
 ## Explore the project
 
+- [Legacy design catalog](docs/design-catalog/README.md) with Magic Patterns links, screenshots and visual comparisons
 - [Requirements](docs/specs/L1.md) and [acceptance criteria](docs/specs/L2.md)
 - [Software design and diagrams](docs/detailed-designs/README.md)
 - [JavaScript recovery backlog](docs/issues/README.md#javascript-recovery) and [bundle inventory](docs/issues/reference/bundle-inventory.md)
