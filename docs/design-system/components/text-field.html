@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Text field · RIMLIGHT design system</title>
+<meta name="description" content="Capture a single value with the right keyboard, label and limits.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Inputs</p>
+ <h1>Text field</h1><p class="ds-lead">Capture a single value with the right keyboard, label and limits.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Use one line for a nickname, code or search. A room code can start with a letter, so keep it as text. Reserve numeric fields for quantities that support stepping.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-1" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-1" aria-describedby="ex-text-field-1-help">
+
+    <small class="field__help" id="ex-text-field-1-help">Use the name the room will see.</small>
+
+  </div></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Label</b><small>Name the expected value above the control.</small></div></li>
+<li><div><b>Control</b><small>Match input type and autocomplete to the task.</small></div></li>
+<li><div><b>Addon</b><small>Show a fixed unit or a password reveal button.</small></div></li>
+<li><div><b>Guidance</b><small>Connect the limit and recovery text.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-74" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-74" aria-describedby="ex-text-field-74-help">
+
+    <small class="field__help" id="ex-text-field-74-help">Use the name the room will see.</small>
+
+  </div></div>
+<div class="ds-example__caption">Text · Enter a display name.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-74&quot; class=&quot;field__label&quot;&gt;Display name&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;Alex&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-text-field-74&quot; aria-describedby=&quot;ex-text-field-74-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-74-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-75" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-75" aria-describedby="ex-text-field-75-help">
+
+    <small class="field__help" id="ex-text-field-75-help">Use the address on your account.</small>
+
+  </div></div>
+<div class="ds-example__caption">Email · Allow email autofill on account pages.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-75&quot; class=&quot;field__label&quot;&gt;Email address&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;email&quot; value=&quot;alex@example.org&quot; autocomplete=&quot;email&quot; id=&quot;ex-text-field-75&quot; aria-describedby=&quot;ex-text-field-75-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-75-help&quot;&gt;Use the address on your account.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-76" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-76" aria-describedby="ex-text-field-76-help"><button type="button" class="btn btn--sm" aria-controls="ex-text-field-76" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-76-help">Use at least eight characters.</small>
+
+  </div></div>
+<div class="ds-example__caption">Password · Reveal a sample password with an explicit toggle.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-76&quot; class=&quot;field__label&quot;&gt;Password&lt;/label&gt;
+    &lt;div class=&quot;input-group&quot;&gt;
+&lt;input class=&quot;input&quot; type=&quot;password&quot; value=&quot;courtside&quot; autocomplete=&quot;current-password&quot; minlength=&quot;8&quot; id=&quot;ex-text-field-76&quot; aria-describedby=&quot;ex-text-field-76-help&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;btn btn--sm&quot; aria-controls=&quot;ex-text-field-76&quot; aria-pressed=&quot;false&quot; data-kit-password&gt;Show&lt;span class=&quot;sr-only&quot;&gt; password&lt;/span&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-76-help&quot;&gt;Use at least eight characters.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-77" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-77" aria-describedby="ex-text-field-77-help">
+
+    <small class="field__help" id="ex-text-field-77-help">Pick a number from 0 to 99.</small>
+
+  </div></div>
+<div class="ds-example__caption">Number · Step through valid jersey numbers.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-77&quot; class=&quot;field__label&quot;&gt;Jersey number&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;number&quot; value=&quot;24&quot; min=&quot;0&quot; max=&quot;99&quot; id=&quot;ex-text-field-77&quot; aria-describedby=&quot;ex-text-field-77-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-77-help&quot;&gt;Pick a number from 0 to 99.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-78" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-78" aria-describedby="ex-text-field-78-help">
+
+    <small class="field__help" id="ex-text-field-78-help">Search by name.</small>
+
+  </div></div>
+<div class="ds-example__caption">Search · Provide a native search control.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-78&quot; class=&quot;field__label&quot;&gt;Player, crew or court&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;search&quot; value=&quot;Pier&quot; autocomplete=&quot;off&quot; id=&quot;ex-text-field-78&quot; aria-describedby=&quot;ex-text-field-78-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-78-help&quot;&gt;Search by name.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-79" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-79" aria-describedby="ex-text-field-79-help"></div>
+
+    <small class="field__help" id="ex-text-field-79-help">Enter four symbols.</small>
+
+  </div></div>
+<div class="ds-example__caption">Prefix · Show a fixed room marker.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-79&quot; class=&quot;field__label&quot;&gt;Room code&lt;/label&gt;
+    &lt;div class=&quot;input-group&quot;&gt;
+&lt;span class=&quot;addon&quot; aria-hidden=&quot;true&quot;&gt;#&lt;/span&gt;
+&lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;CD34&quot; maxlength=&quot;4&quot; pattern=&quot;[CDFGHJKLMNPQRTVWXZ3479]{4}&quot; id=&quot;ex-text-field-79&quot; aria-describedby=&quot;ex-text-field-79-help&quot;&gt;
+&lt;/div&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-79-help&quot;&gt;Enter four symbols.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-80" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-80" aria-describedby="ex-text-field-80-help"><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-80-help">Choose 162 to 218 cm.</small>
+
+  </div></div>
+<div class="ds-example__caption">Suffix · Put centimetres next to the height.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-80&quot; class=&quot;field__label&quot;&gt;Height in centimetres&lt;/label&gt;
+    &lt;div class=&quot;input-group&quot;&gt;
+&lt;input class=&quot;input&quot; type=&quot;number&quot; value=&quot;189&quot; min=&quot;162&quot; max=&quot;218&quot; id=&quot;ex-text-field-80&quot; aria-describedby=&quot;ex-text-field-80-help&quot;&gt;
+&lt;span class=&quot;addon&quot; aria-hidden=&quot;true&quot;&gt;cm&lt;/span&gt;
+&lt;/div&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-80-help&quot;&gt;Choose 162 to 218 cm.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-81" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-81" aria-describedby="ex-text-field-81-help"></div>
+
+    <small class="field__help" id="ex-text-field-81-help">Search by street or court name.</small>
+
+  </div></div>
+<div class="ds-example__caption">With icon · Identify court search quickly.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-81&quot; class=&quot;field__label&quot;&gt;Find a court&lt;/label&gt;
+    &lt;div class=&quot;search&quot;&gt;
+&lt;svg class=&quot;icon&quot; aria-hidden=&quot;true&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;&gt;
+&lt;path d=&quot;M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6&quot;/&gt;
+&lt;/svg&gt;
+&lt;input class=&quot;input&quot; type=&quot;search&quot; value=&quot;Crown&quot; autocomplete=&quot;off&quot; id=&quot;ex-text-field-81&quot; aria-describedby=&quot;ex-text-field-81-help&quot;&gt;
+&lt;/div&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-81-help&quot;&gt;Search by street or court name.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-82" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-82" aria-describedby="ex-text-field-82-help">
+
+    <small class="field__help" id="ex-text-field-82-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-82" data-kit-count>4 characters left</output>
+  </div></div>
+<div class="ds-example__caption">Counter · Expose the 14-character allowance.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-82&quot; class=&quot;field__label&quot;&gt;Display name&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;No Ceiling&quot; maxlength=&quot;14&quot; autocomplete=&quot;nickname&quot; id=&quot;ex-text-field-82&quot; aria-describedby=&quot;ex-text-field-82-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-82-help&quot;&gt;Up to 14 characters.&lt;/small&gt;
+    &lt;output class=&quot;field__counter&quot; for=&quot;ex-text-field-82&quot; data-kit-count&gt;4 characters left&lt;/output&gt;
+  &lt;/div&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Small works in compact forms. Medium fits a single label. Large adds breathing room to first-run entry.</p><div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-83" class="field__label">Display name</label>
+    <input class="input input--sm" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-83" aria-describedby="ex-text-field-83-help">
+
+    <small class="field__help" id="ex-text-field-83-help">Use the name the room will see.</small>
+
+  </div></div>
+<div class="ds-example__caption">Sm</div></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-84" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-84" aria-describedby="ex-text-field-84-help">
+
+    <small class="field__help" id="ex-text-field-84-help">Use the name the room will see.</small>
+
+  </div></div>
+<div class="ds-example__caption">Md</div></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-text-field-85" class="field__label">Display name</label>
+    <input class="input input--lg" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-85" aria-describedby="ex-text-field-85-help">
+
+    <small class="field__help" id="ex-text-field-85-help">Use the name the room will see.</small>
+
+  </div></div>
+<div class="ds-example__caption">Lg</div></div>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Text field state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Invalid</th>
+<th scope="col">Read only</th>
+<th scope="col">Required</th></tr></thead>
+ <tbody><tr><th scope="row">Text</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-2" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-2" aria-describedby="ex-text-field-2-help">
+
+    <small class="field__help" id="ex-text-field-2-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-3" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-3" aria-describedby="ex-text-field-3-help" data-state="hover">
+
+    <small class="field__help" id="ex-text-field-3-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-4" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-4" aria-describedby="ex-text-field-4-help" data-state="focus">
+
+    <small class="field__help" id="ex-text-field-4-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-5" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-5" aria-describedby="ex-text-field-5-help" data-state="active">
+
+    <small class="field__help" id="ex-text-field-5-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-6" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-6" aria-describedby="ex-text-field-6-help" disabled>
+
+    <small class="field__help" id="ex-text-field-6-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-7" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-text-field-7" aria-describedby="ex-text-field-7-help ex-text-field-7-error" aria-invalid="true" required>
+    <p id="ex-text-field-7-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-text-field-7-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-8" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-8" aria-describedby="ex-text-field-8-help" readonly>
+
+    <small class="field__help" id="ex-text-field-8-help">Use the name the room will see.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-9" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-9" aria-describedby="ex-text-field-9-help" required>
+
+    <small class="field__help" id="ex-text-field-9-help">Use the name the room will see.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Email</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-10" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-10" aria-describedby="ex-text-field-10-help">
+
+    <small class="field__help" id="ex-text-field-10-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-11" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-11" aria-describedby="ex-text-field-11-help" data-state="hover">
+
+    <small class="field__help" id="ex-text-field-11-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-12" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-12" aria-describedby="ex-text-field-12-help" data-state="focus">
+
+    <small class="field__help" id="ex-text-field-12-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-13" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-13" aria-describedby="ex-text-field-13-help" data-state="active">
+
+    <small class="field__help" id="ex-text-field-13-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-14" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-14" aria-describedby="ex-text-field-14-help" disabled>
+
+    <small class="field__help" id="ex-text-field-14-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-15" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-text-field-15" aria-describedby="ex-text-field-15-help ex-text-field-15-error" aria-invalid="true" required>
+    <p id="ex-text-field-15-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-text-field-15-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-16" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-16" aria-describedby="ex-text-field-16-help" readonly>
+
+    <small class="field__help" id="ex-text-field-16-help">Use the address on your account.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-17" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-text-field-17" aria-describedby="ex-text-field-17-help" required>
+
+    <small class="field__help" id="ex-text-field-17-help">Use the address on your account.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Password</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-18" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-18" aria-describedby="ex-text-field-18-help"><button type="button" class="btn btn--sm" aria-controls="ex-text-field-18" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-18-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-19" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-19" aria-describedby="ex-text-field-19-help" data-state="hover"><button type="button" class="btn btn--sm" aria-controls="ex-text-field-19" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-19-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-20" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-20" aria-describedby="ex-text-field-20-help" data-state="focus"><button type="button" class="btn btn--sm" aria-controls="ex-text-field-20" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-20-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-21" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-21" aria-describedby="ex-text-field-21-help" data-state="active"><button type="button" class="btn btn--sm" aria-controls="ex-text-field-21" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-21-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-22" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-22" aria-describedby="ex-text-field-22-help" disabled><button type="button" class="btn btn--sm" aria-controls="ex-text-field-22" aria-pressed="false" data-kit-password disabled>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-22-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-23" class="field__label">Password (required)</label>
+    <div class="input-group"><input class="input" type="password" value="abc" autocomplete="current-password" minlength="8" id="ex-text-field-23" aria-describedby="ex-text-field-23-help ex-text-field-23-error" aria-invalid="true" required><button type="button" class="btn btn--sm" aria-controls="ex-text-field-23" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+    <p id="ex-text-field-23-error" class="field__error">Enter at least eight characters.</p>
+    <small class="field__help" id="ex-text-field-23-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-24" class="field__label">Password</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-24" aria-describedby="ex-text-field-24-help" readonly><button type="button" class="btn btn--sm" aria-controls="ex-text-field-24" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-24-help">Use at least eight characters.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-25" class="field__label">Password (required)</label>
+    <div class="input-group"><input class="input" type="password" value="courtside" autocomplete="current-password" minlength="8" id="ex-text-field-25" aria-describedby="ex-text-field-25-help" required><button type="button" class="btn btn--sm" aria-controls="ex-text-field-25" aria-pressed="false" data-kit-password>Show<span class="sr-only"> password</span></button></div>
+
+    <small class="field__help" id="ex-text-field-25-help">Use at least eight characters.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Number</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-26" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-26" aria-describedby="ex-text-field-26-help">
+
+    <small class="field__help" id="ex-text-field-26-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-27" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-27" aria-describedby="ex-text-field-27-help" data-state="hover">
+
+    <small class="field__help" id="ex-text-field-27-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-28" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-28" aria-describedby="ex-text-field-28-help" data-state="focus">
+
+    <small class="field__help" id="ex-text-field-28-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-29" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-29" aria-describedby="ex-text-field-29-help" data-state="active">
+
+    <small class="field__help" id="ex-text-field-29-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-30" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-30" aria-describedby="ex-text-field-30-help" disabled>
+
+    <small class="field__help" id="ex-text-field-30-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-31" class="field__label">Jersey number (required)</label>
+    <input class="input" type="number" value="284" min="0" max="99" id="ex-text-field-31" aria-describedby="ex-text-field-31-help ex-text-field-31-error" aria-invalid="true" required>
+    <p id="ex-text-field-31-error" class="field__error">Use one or two digits.</p>
+    <small class="field__help" id="ex-text-field-31-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-32" class="field__label">Jersey number</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-32" aria-describedby="ex-text-field-32-help" readonly>
+
+    <small class="field__help" id="ex-text-field-32-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-33" class="field__label">Jersey number (required)</label>
+    <input class="input" type="number" value="24" min="0" max="99" id="ex-text-field-33" aria-describedby="ex-text-field-33-help" required>
+
+    <small class="field__help" id="ex-text-field-33-help">Pick a number from 0 to 99.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Search</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-34" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-34" aria-describedby="ex-text-field-34-help">
+
+    <small class="field__help" id="ex-text-field-34-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-35" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-35" aria-describedby="ex-text-field-35-help" data-state="hover">
+
+    <small class="field__help" id="ex-text-field-35-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-36" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-36" aria-describedby="ex-text-field-36-help" data-state="focus">
+
+    <small class="field__help" id="ex-text-field-36-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-37" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-37" aria-describedby="ex-text-field-37-help" data-state="active">
+
+    <small class="field__help" id="ex-text-field-37-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-38" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-38" aria-describedby="ex-text-field-38-help" disabled>
+
+    <small class="field__help" id="ex-text-field-38-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-39" class="field__label">Player, crew or court (required)</label>
+    <input class="input" type="search" value="" autocomplete="off" id="ex-text-field-39" aria-describedby="ex-text-field-39-help ex-text-field-39-error" aria-invalid="true" required>
+    <p id="ex-text-field-39-error" class="field__error">Enter a search term.</p>
+    <small class="field__help" id="ex-text-field-39-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-40" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-40" aria-describedby="ex-text-field-40-help" readonly>
+
+    <small class="field__help" id="ex-text-field-40-help">Search by name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-41" class="field__label">Player, crew or court (required)</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-text-field-41" aria-describedby="ex-text-field-41-help" required>
+
+    <small class="field__help" id="ex-text-field-41-help">Search by name.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Prefix</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-42" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-42" aria-describedby="ex-text-field-42-help"></div>
+
+    <small class="field__help" id="ex-text-field-42-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-43" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-43" aria-describedby="ex-text-field-43-help" data-state="hover"></div>
+
+    <small class="field__help" id="ex-text-field-43-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-44" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-44" aria-describedby="ex-text-field-44-help" data-state="focus"></div>
+
+    <small class="field__help" id="ex-text-field-44-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-45" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-45" aria-describedby="ex-text-field-45-help" data-state="active"></div>
+
+    <small class="field__help" id="ex-text-field-45-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-46" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-46" aria-describedby="ex-text-field-46-help" disabled></div>
+
+    <small class="field__help" id="ex-text-field-46-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-47" class="field__label">Room code (required)</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-47" aria-describedby="ex-text-field-47-help ex-text-field-47-error" aria-invalid="true" required></div>
+    <p id="ex-text-field-47-error" class="field__error">The code needs four symbols.</p>
+    <small class="field__help" id="ex-text-field-47-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-48" class="field__label">Room code</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-48" aria-describedby="ex-text-field-48-help" readonly></div>
+
+    <small class="field__help" id="ex-text-field-48-help">Enter four symbols.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-49" class="field__label">Room code (required)</label>
+    <div class="input-group"><span class="addon" aria-hidden="true">#</span><input class="input" type="text" value="CD34" maxlength="4" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" id="ex-text-field-49" aria-describedby="ex-text-field-49-help" required></div>
+
+    <small class="field__help" id="ex-text-field-49-help">Enter four symbols.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Suffix</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-50" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-50" aria-describedby="ex-text-field-50-help"><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-50-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-51" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-51" aria-describedby="ex-text-field-51-help" data-state="hover"><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-51-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-52" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-52" aria-describedby="ex-text-field-52-help" data-state="focus"><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-52-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-53" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-53" aria-describedby="ex-text-field-53-help" data-state="active"><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-53-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-54" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-54" aria-describedby="ex-text-field-54-help" disabled><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-54-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-55" class="field__label">Height in centimetres (required)</label>
+    <div class="input-group"><input class="input" type="number" value="150" min="162" max="218" id="ex-text-field-55" aria-describedby="ex-text-field-55-help ex-text-field-55-error" aria-invalid="true" required><span class="addon" aria-hidden="true">cm</span></div>
+    <p id="ex-text-field-55-error" class="field__error">Enter a height from 162 to 218 cm.</p>
+    <small class="field__help" id="ex-text-field-55-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-56" class="field__label">Height in centimetres</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-56" aria-describedby="ex-text-field-56-help" readonly><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-56-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-57" class="field__label">Height in centimetres (required)</label>
+    <div class="input-group"><input class="input" type="number" value="189" min="162" max="218" id="ex-text-field-57" aria-describedby="ex-text-field-57-help" required><span class="addon" aria-hidden="true">cm</span></div>
+
+    <small class="field__help" id="ex-text-field-57-help">Choose 162 to 218 cm.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">With icon</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-58" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-58" aria-describedby="ex-text-field-58-help"></div>
+
+    <small class="field__help" id="ex-text-field-58-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-59" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-59" aria-describedby="ex-text-field-59-help" data-state="hover"></div>
+
+    <small class="field__help" id="ex-text-field-59-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-60" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-60" aria-describedby="ex-text-field-60-help" data-state="focus"></div>
+
+    <small class="field__help" id="ex-text-field-60-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-61" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-61" aria-describedby="ex-text-field-61-help" data-state="active"></div>
+
+    <small class="field__help" id="ex-text-field-61-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-62" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-62" aria-describedby="ex-text-field-62-help" disabled></div>
+
+    <small class="field__help" id="ex-text-field-62-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-63" class="field__label">Find a court (required)</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="" autocomplete="off" id="ex-text-field-63" aria-describedby="ex-text-field-63-help ex-text-field-63-error" aria-invalid="true" required></div>
+    <p id="ex-text-field-63-error" class="field__error">Type a court name.</p>
+    <small class="field__help" id="ex-text-field-63-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-64" class="field__label">Find a court</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-64" aria-describedby="ex-text-field-64-help" readonly></div>
+
+    <small class="field__help" id="ex-text-field-64-help">Search by street or court name.</small>
+
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-65" class="field__label">Find a court (required)</label>
+    <div class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg><input class="input" type="search" value="Crown" autocomplete="off" id="ex-text-field-65" aria-describedby="ex-text-field-65-help" required></div>
+
+    <small class="field__help" id="ex-text-field-65-help">Search by street or court name.</small>
+
+  </div></div></td></tr>
+<tr><th scope="row">Counter</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-66" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-66" aria-describedby="ex-text-field-66-help">
+
+    <small class="field__help" id="ex-text-field-66-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-66" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-67" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-67" aria-describedby="ex-text-field-67-help" data-state="hover">
+
+    <small class="field__help" id="ex-text-field-67-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-67" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-68" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-68" aria-describedby="ex-text-field-68-help" data-state="focus">
+
+    <small class="field__help" id="ex-text-field-68-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-68" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-69" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-69" aria-describedby="ex-text-field-69-help" data-state="active">
+
+    <small class="field__help" id="ex-text-field-69-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-69" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-70" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-70" aria-describedby="ex-text-field-70-help" disabled>
+
+    <small class="field__help" id="ex-text-field-70-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-70" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-71" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" maxlength="14" autocomplete="nickname" id="ex-text-field-71" aria-describedby="ex-text-field-71-help ex-text-field-71-error" aria-invalid="true" required>
+    <p id="ex-text-field-71-error" class="field__error">Enter a name before joining.</p>
+    <small class="field__help" id="ex-text-field-71-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-71" data-kit-count>14 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-72" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-72" aria-describedby="ex-text-field-72-help" readonly>
+
+    <small class="field__help" id="ex-text-field-72-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-72" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-73" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-text-field-73" aria-describedby="ex-text-field-73-help" required>
+
+    <small class="field__help" id="ex-text-field-73-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-text-field-73" data-kit-count>4 characters left</output>
+  </div></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-86" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-86" aria-describedby="ex-text-field-86-help">
+
+    <small class="field__help" id="ex-text-field-86-help">Use the name the room will see.</small>
+
+  </div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-text-field-87" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-text-field-87" aria-describedby="ex-text-field-87-help">
+
+    <small class="field__help" id="ex-text-field-87-help">Use the name the room will see.</small>
+
+  </div></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>On phones keep add-ons within the field width. Pair related short fields on tablets. Cap the desktop width so a short code remains easy to scan.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Keep the surface inside the border and retain a strong edge. Use a separate danger message below invalid input.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>Native textbox, searchbox or spinbutton according to the input type.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Tab / Shift + Tab</th>
+<td>Move to or away from the field.</td></tr>
+<tr><th scope="row">Left / Right</th>
+<td>Move the insertion point.</td></tr>
+<tr><th scope="row">Home / End</th>
+<td>Move to the start or end of the line.</td></tr>
+<tr><th scope="row">Up / Down</th>
+<td>Step a numeric value.</td></tr>
+<tr><th scope="row">Space</th>
+<td>Toggle password visibility when Show has focus.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>Show a visible ring on the control. The reveal button follows the password field and preserves its value.</p><h3>Labelling</h3><p>Use a visible label and explicit units. Password managers and paste remain available.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders (1.4.11)</strong><small>--color-border-strong / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text under input</strong><small>--color-danger-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+ <h3>Motion</h3><p>The border changes on focus. The value and label remain still.</p><h3>Touch</h3><p>Allow a 44-pixel input on phones. Give the password control its own tap target.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>State the limit before typing. When 284 is rejected, say “Use one or two digits.”</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Keep CD34 as text.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Require a numeric keyboard for a room code.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Put “Height in centimetres” in the label.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Make a suffix the only indication of units.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-strong</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td></tr>
+<tr><th scope="row"><code>--color-focus-ring</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--space-1</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr>
+<tr><th scope="row"><code>--control-height-sm</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--control-height-sm"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--control-height-sm"></span></span></td></tr>
+<tr><th scope="row"><code>--control-height-lg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--control-height-lg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--control-height-lg"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-text-field-1&quot; class=&quot;field__label&quot;&gt;Display name&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;Alex&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-text-field-1&quot; aria-describedby=&quot;ex-text-field-1-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-text-field-1-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.input</code></th>
+<td>Single-line control.</td></tr>
+<tr><th scope="row"><code>.input-group</code></th>
+<td>Join a prefix, suffix or separate action.</td></tr>
+<tr><th scope="row"><code>aria-describedby</code></th>
+<td>Point at help and current errors.</td></tr>
+<tr><th scope="row"><code>readonly</code></th>
+<td>Keep the value selectable.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/pages/sign-in/default.html">pages/sign-in/default</a></li>
+<li><a href="../../mocks/pages/search/default.html">pages/search/default</a></li>
+<li><a href="../../mocks/dialogs/player-entry/invalid-number.html">dialogs/player-entry/invalid-number</a></li>
+<li><a href="../../mocks/dialogs/online-name/default.html">dialogs/online-name/default</a></li></ul><p>The account mock disables autofill. The kit restores purpose-specific autocomplete values, adds a reveal button and shows fixed add-ons alongside the original input styles.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

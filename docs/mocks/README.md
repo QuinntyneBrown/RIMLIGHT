@@ -44,11 +44,11 @@ node tools/mocks/build.mjs
 python .agents/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks --write
 node tools/mocks/gallery.mjs
 python .agents/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks
-python .agents/skills/extracting-design-systems/scripts/check_contrast.py docs/mocks/assets/tokens.css --pairs docs/mocks/assets/contrast-pairs.json
+python .agents/skills/extracting-design-systems/scripts/check_contrast.py docs/design-system/tokens/tokens.css
 python tools/mocks/navigation.py
 ```
 
-Change individual screen definitions in [tools/mocks](../../tools/mocks/). The builder checks each legacy view once, checks requirement IDs and writes the manifest and state files. Shared styles and scripts in [assets](assets/) above the `Generated screen modules` marker are preserved. The module-specific sections below it are rebuilt. Running the coverage checker with `--write` restores its basic gallery. Run `gallery.mjs` afterward to add search, grouped filters and live previews.
+Change individual screen definitions in [tools/mocks](../../tools/mocks/). The builder checks each legacy view once, checks requirement IDs and writes the manifest and state files. All screens link the [design tokens](../design-system/tokens/tokens.css) and [shared components](../design-system/assets/components.css). The builder preserves the shared behavior above the `Generated screen modules` marker in [mock.js](assets/mock.js). Running the coverage checker with `--write` restores its basic gallery. Run `gallery.mjs` afterward to add search, grouped filters and live previews.
 
 ## Review the screenshots
 

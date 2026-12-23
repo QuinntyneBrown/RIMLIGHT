@@ -16,6 +16,7 @@ Port `0` lets Python choose an available port. To revisit a saved profile, repla
 
 ## Explore the project
 
+- [Design system](docs/design-system/index.html) with [component catalog and tokens](docs/design-system/README.md)
 - [HTML mock gallery](docs/mocks/index.html) and [state coverage](docs/mocks/README.md) for all 71 screens
 - [Legacy design catalog](docs/design-catalog/README.md) with Magic Patterns links, screenshots and visual comparisons
 - [Requirements](docs/specs/L1.md) and [acceptance criteria](docs/specs/L2.md)

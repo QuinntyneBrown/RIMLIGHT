@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Form field · RIMLIGHT design system</title>
+<meta name="description" content="Keep a control, its label and its recovery instructions together.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Inputs</p>
+ <h1>Form field</h1><p class="ds-lead">Keep a control, its label and its recovery instructions together.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Use one field wrapper per value. It owns the vertical rhythm and how instructions stay associated as validation changes.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-1" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-1" aria-describedby="ex-form-field-1-help">
+
+    <small class="field__help" id="ex-form-field-1-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-1" data-kit-count>4 characters left</output>
+  </div></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Label</b><small>Say who or what changes.</small></div></li>
+<li><div><b>Control</b><small>Allow one name or message.</small></div></li>
+<li><div><b>Error</b><small>Place the fix immediately after the control.</small></div></li>
+<li><div><b>Help</b><small>Keep the original constraint available.</small></div></li>
+<li><div><b>Counter</b><small>Update the remaining allowance.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-form-field-18" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-18" aria-describedby="ex-form-field-18-help">
+
+    <small class="field__help" id="ex-form-field-18-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-18" data-kit-count>4 characters left</output>
+  </div></div>
+<div class="ds-example__caption">Counter · Wrap a short display name.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-field-18&quot; class=&quot;field__label&quot;&gt;Display name&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;No Ceiling&quot; maxlength=&quot;14&quot; autocomplete=&quot;nickname&quot; id=&quot;ex-form-field-18&quot; aria-describedby=&quot;ex-form-field-18-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-field-18-help&quot;&gt;Up to 14 characters.&lt;/small&gt;
+    &lt;output class=&quot;field__counter&quot; for=&quot;ex-form-field-18&quot; data-kit-count&gt;4 characters left&lt;/output&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="field kit-field">
+    <label for="ex-form-field-19" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-19" aria-describedby="ex-form-field-19-help">One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-19-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-19" data-kit-count>119 characters left</output>
+  </div></div>
+<div class="ds-example__caption">Message counter · Wrap room chat with the same supporting text order.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-field-19&quot; class=&quot;field__label&quot;&gt;Room message&lt;/label&gt;
+    &lt;textarea class=&quot;textarea&quot; rows=&quot;2&quot; maxlength=&quot;140&quot; id=&quot;ex-form-field-19&quot; aria-describedby=&quot;ex-form-field-19-help&quot;&gt;One more on the pier?&lt;/textarea&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-field-19-help&quot;&gt;Visible to everyone in CD34.&lt;/small&gt;
+    &lt;output class=&quot;field__counter&quot; for=&quot;ex-form-field-19&quot; data-kit-count&gt;119 characters left&lt;/output&gt;
+  &lt;/div&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Separate adjacent parts by one space step. Leave a larger gap between complete fields.</p>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Form field state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Invalid</th>
+<th scope="col">Read only</th>
+<th scope="col">Required</th></tr></thead>
+ <tbody><tr><th scope="row">Counter</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-2" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-2" aria-describedby="ex-form-field-2-help">
+
+    <small class="field__help" id="ex-form-field-2-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-2" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-3" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-3" aria-describedby="ex-form-field-3-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-field-3-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-3" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-4" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-4" aria-describedby="ex-form-field-4-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-field-4-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-4" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-5" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-5" aria-describedby="ex-form-field-5-help" data-state="active">
+
+    <small class="field__help" id="ex-form-field-5-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-5" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-6" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-6" aria-describedby="ex-form-field-6-help" disabled>
+
+    <small class="field__help" id="ex-form-field-6-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-6" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-7" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" maxlength="14" autocomplete="nickname" id="ex-form-field-7" aria-describedby="ex-form-field-7-help ex-form-field-7-error" aria-invalid="true" required>
+    <p id="ex-form-field-7-error" class="field__error">Enter a name before joining.</p>
+    <small class="field__help" id="ex-form-field-7-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-7" data-kit-count>14 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-8" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-8" aria-describedby="ex-form-field-8-help" readonly>
+
+    <small class="field__help" id="ex-form-field-8-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-8" data-kit-count>4 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-9" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-9" aria-describedby="ex-form-field-9-help" required>
+
+    <small class="field__help" id="ex-form-field-9-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-9" data-kit-count>4 characters left</output>
+  </div></div></td></tr>
+<tr><th scope="row">Message counter</th><td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-10" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-10" aria-describedby="ex-form-field-10-help">One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-10-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-10" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-11" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-11" aria-describedby="ex-form-field-11-help" data-state="hover">One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-11-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-11" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-12" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-12" aria-describedby="ex-form-field-12-help" data-state="focus">One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-12-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-12" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-13" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-13" aria-describedby="ex-form-field-13-help" data-state="active">One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-13-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-13" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-14" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-14" aria-describedby="ex-form-field-14-help" disabled>One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-14-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-14" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-15" class="field__label">Room message (required)</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-15" aria-describedby="ex-form-field-15-help ex-form-field-15-error" aria-invalid="true" required></textarea>
+    <p id="ex-form-field-15-error" class="field__error">Type a message before sending.</p>
+    <small class="field__help" id="ex-form-field-15-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-15" data-kit-count>140 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-16" class="field__label">Room message</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-16" aria-describedby="ex-form-field-16-help" readonly>One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-16-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-16" data-kit-count>119 characters left</output>
+  </div></div></td>
+<td><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-17" class="field__label">Room message (required)</label>
+    <textarea class="textarea" rows="2" maxlength="140" id="ex-form-field-17" aria-describedby="ex-form-field-17-help" required>One more on the pier?</textarea>
+
+    <small class="field__help" id="ex-form-field-17-help">Visible to everyone in CD34.</small>
+    <output class="field__counter" for="ex-form-field-17" data-kit-count>119 characters left</output>
+  </div></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-20" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-20" aria-describedby="ex-form-field-20-help">
+
+    <small class="field__help" id="ex-form-field-20-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-20" data-kit-count>4 characters left</output>
+  </div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="field kit-field">
+    <label for="ex-form-field-21" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-field-21" aria-describedby="ex-form-field-21-help">
+
+    <small class="field__help" id="ex-form-field-21-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-field-21" data-kit-count>4 characters left</output>
+  </div></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>Stack support text below the input at every width. Allow long corrections to wrap before the next field starts.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Use the muted role for hints and danger text with a warning marker for errors. Keep both readable on the surface.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>A structural wrapper containing the real label, form control, helper and output. The inner input supplies the role.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Tab / Shift + Tab</th>
+<td>Move to or away from the field.</td></tr>
+<tr><th scope="row">Left / Right</th>
+<td>Move the insertion point.</td></tr>
+<tr><th scope="row">Home / End</th>
+<td>Move to the start or end of the line.</td></tr>
+<tr><th scope="row">Enter</th>
+<td>Insert a line break in a multiline message.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>Only the editable part takes focus. The count and help remain outside the Tab order.</p><h3>Labelling</h3><p>Match for and id. Describe the input with the help text and append its error ID on failure.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders (1.4.11)</strong><small>--color-border-strong / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text under input</strong><small>--color-danger-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+ <h3>Motion</h3><p>Place the error in normal flow. Refresh the count in place with no entrance effect.</p><h3>Touch</h3><p>Tapping the visible label moves focus to the input. Keep the count clear of the text entry area.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>State the limit before typing. Tell players which missing value prevents them from joining.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Show “Up to 14 characters” below the name.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Hide the restriction inside the placeholder.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Give the correction a unique ID.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Describe every input with one unrelated global error.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-strong</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td></tr>
+<tr><th scope="row"><code>--color-focus-ring</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--space-1</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr>
+<tr><th scope="row"><code>--text-label</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-label"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-label"></span></span></td></tr>
+<tr><th scope="row"><code>--text-caption</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-caption"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-caption"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-field-1&quot; class=&quot;field__label&quot;&gt;Display name&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;No Ceiling&quot; maxlength=&quot;14&quot; autocomplete=&quot;nickname&quot; id=&quot;ex-form-field-1&quot; aria-describedby=&quot;ex-form-field-1-help&quot;&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-field-1-help&quot;&gt;Up to 14 characters.&lt;/small&gt;
+    &lt;output class=&quot;field__counter&quot; for=&quot;ex-form-field-1&quot; data-kit-count&gt;4 characters left&lt;/output&gt;
+  &lt;/div&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.field</code></th>
+<td>Stack related parts.</td></tr>
+<tr><th scope="row"><code>.field__help / .field__error</code></th>
+<td>Separate stable advice from a current problem.</td></tr>
+<tr><th scope="row"><code>.field__counter</code></th>
+<td>Align the remaining allowance.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/dialogs/online-name/invalid.html">dialogs/online-name/invalid</a></li>
+<li><a href="../../mocks/dialogs/lobby-message/edge.html">dialogs/lobby-message/edge</a></li>
+<li><a href="../../mocks/dialogs/player-entry/bio.html">dialogs/player-entry/bio</a></li></ul><p>Name and message limits retain the mock values. Both expose their remaining characters through an output element.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

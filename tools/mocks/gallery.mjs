@@ -32,8 +32,8 @@ writeFileSync(root+'index.html',`<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RIMLIGHT · Screen gallery</title>
-  <link rel="stylesheet" href="assets/tokens.css">
-  <link rel="stylesheet" href="assets/ui.css">
+  <link rel="stylesheet" href="../design-system/tokens/tokens.css">
+  <link rel="stylesheet" href="../design-system/assets/components.css">
   <link rel="stylesheet" href="assets/mock.css">
   <script defer src="assets/mock.js"></script>
   <script defer src="assets/gallery.js"></script>
@@ -65,7 +65,7 @@ writeFileSync(root+'index.html',`<!doctype html>
       <div class="showcase-grid">
         ${ordered.map(card).join('\n        ')}
       </div>
-      <footer><a href="#screens">Back to filters ↑</a> <span>RIMLIGHT · Interface review</span></footer>
+      <footer><a href="#screens">Back to filters ↑</a> <a href="../design-system/index.html">Design system ↗</a></footer>
     </div>
   </main>
 </body>

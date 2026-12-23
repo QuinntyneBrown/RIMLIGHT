@@ -266,12 +266,6 @@
       "note": "field error text on page"
     },
     {
-      "fg": "--color-danger-solid",
-      "bg": "--color-bg-surface",
-      "min": 3,
-      "note": "invalid input border"
-    },
-    {
       "fg": "--color-success-fg",
       "bg": "--color-bg-surface",
       "min": 4.5,
@@ -390,6 +384,60 @@
       "bg": "--color-bg-surface-raised",
       "min": 4.5,
       "note": "Game lettering"
+    },
+    {
+      "fg": "--chalk",
+      "bg": "--ink",
+      "min": 4.5,
+      "note": "Wordmark on the mast"
+    },
+    {
+      "fg": "--ink",
+      "bg": "--hot",
+      "min": 4.5,
+      "note": "Game call to action"
+    },
+    {
+      "fg": "--ink",
+      "bg": "--cold",
+      "min": 4.5,
+      "note": "Away score"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "Message action"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "Filter action"
+    },
+    {
+      "fg": "--color-info-fg",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "Toast eyebrow · info"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "Toast eyebrow · success"
+    },
+    {
+      "fg": "--color-warning-fg",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "Toast eyebrow · warning"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "Toast eyebrow · danger"
     }
   ]
 }

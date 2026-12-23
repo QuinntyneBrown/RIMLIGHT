@@ -148,8 +148,8 @@ function documentFor(view){
 <meta name="mock:state" content="${state}">
 <meta name="mock:requirements" content="${requirements.join(' ')}">
 <meta name="description" content="${esc(view.subtitle||note)}">
-<link rel="stylesheet" href="../../assets/tokens.css">
-<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
 </head>
 <body data-view="${id}" data-variant="${state}">
@@ -175,8 +175,6 @@ function compile(name,section){
   const authored=read(base+path).split(marker)[0].trimEnd()
   write(path,authored+'\n\n'+marker+'\n'+section)
 }
-compile('tokens.css',':root {\n'+modules.map(m=>m.tokens||'').join('\n')+'\n}')
-compile('ui.css',modules.map(m=>m.css||'').join('\n'))
 compile('mock.js',modules.filter(m=>m.script).map(m=>'\n;(() => {\n'+m.script+'\n})();').join('\n'))
 const filter=new Set(process.argv.slice(2))
 for(const s of screens){

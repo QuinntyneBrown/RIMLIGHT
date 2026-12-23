@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Color · RIMLIGHT design system</title>
+<meta name="description" content="Orange identifies the action. Blue distinguishes the other side of the court.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Foundations</p>
+ <h1>Color</h1><p class="ds-lead">Orange identifies the action. Blue distinguishes the other side of the court.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#palette">Palette</a></li>
+<li><a href="#surfaces">Surface and text roles</a></li>
+<li><a href="#status">Status colors</a></li>
+<li><a href="#brand">Brand changes</a></li>
+<li><a href="#usage">Usage</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#tokens">Tokens</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>The title screen uses chalk on ink. On paper, controls use a darker orange to keep their labels readable. Only team graphics use a fixed home or away color.</p>
+</section>
+<section class="ds-section" id="palette"><h2><a href="#palette">Palette</a></h2>
+<div class="ds-swatches"><div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--ink)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--ink</b><span class="ds-swatch__value" data-value="--ink"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--chalk)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--chalk</b><span class="ds-swatch__value" data-value="--chalk"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--hot)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--hot</b><span class="ds-swatch__value" data-value="--hot"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--cold)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--cold</b><span class="ds-swatch__value" data-value="--cold"></span></div></div></div><h3>Orange</h3><div class="ds-ramp"><span style="--swatch:var(--palette-orange-50)" title="--palette-orange-50" aria-label="--palette-orange-50"></span>
+<span style="--swatch:var(--palette-orange-100)" title="--palette-orange-100" aria-label="--palette-orange-100"></span>
+<span style="--swatch:var(--palette-orange-200)" title="--palette-orange-200" aria-label="--palette-orange-200"></span>
+<span style="--swatch:var(--palette-orange-300)" title="--palette-orange-300" aria-label="--palette-orange-300"></span>
+<span style="--swatch:var(--palette-orange-400)" title="--palette-orange-400" aria-label="--palette-orange-400"></span>
+<span style="--swatch:var(--palette-orange-500)" title="--palette-orange-500" aria-label="--palette-orange-500"></span>
+<span style="--swatch:var(--palette-orange-600)" title="--palette-orange-600" aria-label="--palette-orange-600"></span>
+<span style="--swatch:var(--palette-orange-700)" title="--palette-orange-700" aria-label="--palette-orange-700"></span>
+<span style="--swatch:var(--palette-orange-800)" title="--palette-orange-800" aria-label="--palette-orange-800"></span>
+<span style="--swatch:var(--palette-orange-900)" title="--palette-orange-900" aria-label="--palette-orange-900"></span>
+<span style="--swatch:var(--palette-orange-950)" title="--palette-orange-950" aria-label="--palette-orange-950"></span></div>
+<h3>Gray</h3><div class="ds-ramp"><span style="--swatch:var(--palette-gray-25)" title="--palette-gray-25" aria-label="--palette-gray-25"></span>
+<span style="--swatch:var(--palette-gray-50)" title="--palette-gray-50" aria-label="--palette-gray-50"></span>
+<span style="--swatch:var(--palette-gray-100)" title="--palette-gray-100" aria-label="--palette-gray-100"></span>
+<span style="--swatch:var(--palette-gray-200)" title="--palette-gray-200" aria-label="--palette-gray-200"></span>
+<span style="--swatch:var(--palette-gray-300)" title="--palette-gray-300" aria-label="--palette-gray-300"></span>
+<span style="--swatch:var(--palette-gray-400)" title="--palette-gray-400" aria-label="--palette-gray-400"></span>
+<span style="--swatch:var(--palette-gray-500)" title="--palette-gray-500" aria-label="--palette-gray-500"></span>
+<span style="--swatch:var(--palette-gray-600)" title="--palette-gray-600" aria-label="--palette-gray-600"></span>
+<span style="--swatch:var(--palette-gray-700)" title="--palette-gray-700" aria-label="--palette-gray-700"></span>
+<span style="--swatch:var(--palette-gray-800)" title="--palette-gray-800" aria-label="--palette-gray-800"></span>
+<span style="--swatch:var(--palette-gray-900)" title="--palette-gray-900" aria-label="--palette-gray-900"></span>
+<span style="--swatch:var(--palette-gray-950)" title="--palette-gray-950" aria-label="--palette-gray-950"></span></div>
+<h3>Green</h3><div class="ds-ramp"><span style="--swatch:var(--palette-green-50)" title="--palette-green-50" aria-label="--palette-green-50"></span>
+<span style="--swatch:var(--palette-green-100)" title="--palette-green-100" aria-label="--palette-green-100"></span>
+<span style="--swatch:var(--palette-green-300)" title="--palette-green-300" aria-label="--palette-green-300"></span>
+<span style="--swatch:var(--palette-green-500)" title="--palette-green-500" aria-label="--palette-green-500"></span>
+<span style="--swatch:var(--palette-green-700)" title="--palette-green-700" aria-label="--palette-green-700"></span>
+<span style="--swatch:var(--palette-green-900)" title="--palette-green-900" aria-label="--palette-green-900"></span>
+<span style="--swatch:var(--palette-green-950)" title="--palette-green-950" aria-label="--palette-green-950"></span></div>
+<h3>Amber</h3><div class="ds-ramp"><span style="--swatch:var(--palette-amber-50)" title="--palette-amber-50" aria-label="--palette-amber-50"></span>
+<span style="--swatch:var(--palette-amber-100)" title="--palette-amber-100" aria-label="--palette-amber-100"></span>
+<span style="--swatch:var(--palette-amber-300)" title="--palette-amber-300" aria-label="--palette-amber-300"></span>
+<span style="--swatch:var(--palette-amber-500)" title="--palette-amber-500" aria-label="--palette-amber-500"></span>
+<span style="--swatch:var(--palette-amber-700)" title="--palette-amber-700" aria-label="--palette-amber-700"></span>
+<span style="--swatch:var(--palette-amber-900)" title="--palette-amber-900" aria-label="--palette-amber-900"></span>
+<span style="--swatch:var(--palette-amber-950)" title="--palette-amber-950" aria-label="--palette-amber-950"></span></div>
+<h3>Red</h3><div class="ds-ramp"><span style="--swatch:var(--palette-red-50)" title="--palette-red-50" aria-label="--palette-red-50"></span>
+<span style="--swatch:var(--palette-red-100)" title="--palette-red-100" aria-label="--palette-red-100"></span>
+<span style="--swatch:var(--palette-red-300)" title="--palette-red-300" aria-label="--palette-red-300"></span>
+<span style="--swatch:var(--palette-red-500)" title="--palette-red-500" aria-label="--palette-red-500"></span>
+<span style="--swatch:var(--palette-red-600)" title="--palette-red-600" aria-label="--palette-red-600"></span>
+<span style="--swatch:var(--palette-red-700)" title="--palette-red-700" aria-label="--palette-red-700"></span>
+<span style="--swatch:var(--palette-red-900)" title="--palette-red-900" aria-label="--palette-red-900"></span>
+<span style="--swatch:var(--palette-red-950)" title="--palette-red-950" aria-label="--palette-red-950"></span></div>
+</section>
+<section class="ds-section" id="surfaces"><h2><a href="#surfaces">Surface and text roles</a></h2>
+<div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="ds-swatches"><div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-canvas)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-canvas</b><span class="ds-swatch__value" data-value="--color-bg-canvas"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-surface)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-surface</b><span class="ds-swatch__value" data-value="--color-bg-surface"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-surface-raised)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-surface-raised</b><span class="ds-swatch__value" data-value="--color-bg-surface-raised"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-accent)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-accent</b><span class="ds-swatch__value" data-value="--color-accent"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-fg-default)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-fg-default</b><span class="ds-swatch__value" data-value="--color-fg-default"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-fg-muted)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-fg-muted</b><span class="ds-swatch__value" data-value="--color-fg-muted"></span></div></div></div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="ds-swatches"><div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-canvas)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-canvas</b><span class="ds-swatch__value" data-value="--color-bg-canvas"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-surface)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-surface</b><span class="ds-swatch__value" data-value="--color-bg-surface"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-bg-surface-raised)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-bg-surface-raised</b><span class="ds-swatch__value" data-value="--color-bg-surface-raised"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-accent)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-accent</b><span class="ds-swatch__value" data-value="--color-accent"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-fg-default)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-fg-default</b><span class="ds-swatch__value" data-value="--color-fg-default"></span></div></div>
+<div class="ds-swatch"><div class="ds-swatch__chip" style="--swatch:var(--color-fg-muted)"></div><div class="ds-swatch__body"><b class="ds-swatch__name">--color-fg-muted</b><span class="ds-swatch__value" data-value="--color-fg-muted"></span></div></div></div></div></div></div>
+</section>
+<section class="ds-section" id="status"><h2><a href="#status">Status colors</a></h2>
+<div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="flow"><div class="alert alert--info"><strong>Room open</strong></div>
+<div class="alert alert--success"><strong>Saved</strong></div>
+<div class="alert alert--warning"><strong>Controller disconnected</strong></div>
+<div class="alert alert--danger"><strong>Room closed</strong></div></div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="flow"><div class="alert alert--info"><strong>Room open</strong></div>
+<div class="alert alert--success"><strong>Saved</strong></div>
+<div class="alert alert--warning"><strong>Controller disconnected</strong></div>
+<div class="alert alert--danger"><strong>Room closed</strong></div></div></div></div></div>
+</section>
+<section class="ds-section" id="brand"><h2><a href="#brand">Brand changes</a></h2>
+<p>Keep the team colors independent. For another brand, add a named theme and assign its accent, hover, active, selected text and focus roles together. Verify each pairing before using the scheme on a screen.</p>
+</section>
+<section class="ds-section" id="usage"><h2><a href="#usage">Usage</a></h2>
+<p>Reserve solid emphasis for the next action. Pair a changed color with a verb, score, label or icon. Use the ramp for choosing a role and the semantic role in product CSS.</p>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<p>Body text requires 4.5∶1. Large type, meaningful edges and indicators require 3∶1. These ratios resolve the declared pairs in the browser. Check text over artwork on the actual scene.</p><div class="ds-ratio"><div><strong>body text on page</strong><small>--color-fg-default / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>body text in dialogs/menus</strong><small>--color-fg-default / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>body text in wells/table headers</strong><small>--color-fg-default / --color-bg-surface-sunken · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-sunken" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-sunken" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>text on hover rows/chips</strong><small>--color-fg-default / --color-bg-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>text on hovered chips</strong><small>--color-fg-default / --color-bg-subtle-hover · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-subtle-hover" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-subtle-hover" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text on page</strong><small>--color-fg-muted / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text on cards</strong><small>--color-fg-muted / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text in dialogs</strong><small>--color-fg-muted / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text in wells</strong><small>--color-fg-muted / --color-bg-surface-sunken · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-sunken" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-sunken" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text on chips</strong><small>--color-fg-muted / --color-bg-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>placeholders/metadata on page</strong><small>--color-fg-subtle / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>placeholders inside inputs</strong><small>--color-fg-subtle / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>metadata in dialogs</strong><small>--color-fg-subtle / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-subtle|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>tooltip text</strong><small>--color-fg-inverse / --color-bg-inverse · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-inverse|--color-bg-inverse" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-inverse|--color-bg-inverse" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>links on page</strong><small>--color-fg-link / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>links on cards</strong><small>--color-fg-link / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>hovered links</strong><small>--color-fg-link-hover / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-link-hover|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-link-hover|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>accent text (selected tab label)</strong><small>--color-fg-accent / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>accent text on selected row</strong><small>--color-fg-accent / --color-accent-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-accent-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-accent-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>body text on selected row</strong><small>--color-fg-default / --color-accent-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-accent-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-accent-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button label</strong><small>--color-fg-on-accent / --color-accent · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button label (hover)</strong><small>--color-fg-on-accent / --color-accent-hover · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent-hover" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent-hover" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button label (active)</strong><small>--color-fg-on-accent / --color-accent-active · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent-active" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent-active" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button edge vs card</strong><small>--color-accent / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-accent|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-accent|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button edge vs page</strong><small>--color-accent / --color-bg-canvas · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-accent|--color-bg-canvas" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-accent|--color-bg-canvas" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders (1.4.11)</strong><small>--color-border-strong / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders on page</strong><small>--color-border-strong / --color-bg-canvas · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-canvas" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-canvas" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs page</strong><small>--color-focus-ring / --color-bg-canvas · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-canvas" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-canvas" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>destructive button label</strong><small>--color-fg-on-danger / --color-danger-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>destructive button label (hover)</strong><small>--color-fg-on-danger / --color-danger-solid-hover · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid-hover" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid-hover" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>destructive button edge</strong><small>--color-danger-solid / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-solid|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-solid|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>info alert text</strong><small>--color-info-fg / --color-info-bg · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-info-bg" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-info-bg" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>info alert icon</strong><small>--color-info-icon / --color-info-bg · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-icon|--color-info-bg" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-icon|--color-info-bg" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>info alert border (decorative; bg colour carries meaning with icon + text)</strong><small>--color-info-border / --color-bg-surface · ≥ 1∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-border|--color-bg-surface" data-min="1"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-border|--color-bg-surface" data-min="1"></span></div></div>
+<div class="ds-ratio"><div><strong>success alert text</strong><small>--color-success-fg / --color-success-bg · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-success-bg" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-success-bg" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>success alert icon</strong><small>--color-success-icon / --color-success-bg · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-success-icon|--color-success-bg" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-success-icon|--color-success-bg" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>warning alert text</strong><small>--color-warning-fg / --color-warning-bg · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-warning-bg" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-warning-bg" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>warning alert icon</strong><small>--color-warning-icon / --color-warning-bg · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-warning-icon|--color-warning-bg" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-warning-icon|--color-warning-bg" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>danger alert / field error text</strong><small>--color-danger-fg / --color-danger-bg · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-danger-bg" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-danger-bg" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>danger alert icon</strong><small>--color-danger-icon / --color-danger-bg · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-icon|--color-danger-bg" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-icon|--color-danger-bg" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text under input</strong><small>--color-danger-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text on page</strong><small>--color-danger-fg / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>success text on cards</strong><small>--color-success-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>warning text on cards</strong><small>--color-warning-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>info text on cards</strong><small>--color-info-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>solid info badge vs card</strong><small>--color-info-solid / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-solid|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-solid|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>solid success badge vs card</strong><small>--color-success-solid / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-success-solid|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-success-solid|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>solid warning badge vs card</strong><small>--color-warning-solid / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-warning-solid|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-warning-solid|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>label on solid info badge</strong><small>--color-fg-inverse / --color-info-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-inverse|--color-info-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>label on solid success badge</strong><small>--color-fg-inverse / --color-success-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-inverse|--color-success-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>label on solid warning badge</strong><small>--color-fg-inverse / --color-warning-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-inverse|--color-warning-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>label on solid info badge</strong><small>--color-fg-on-accent / --color-info-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-info-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>dark label on solid success badge</strong><small>--color-fg-on-danger / --color-success-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-success-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>dark label on solid warning badge</strong><small>--color-fg-on-danger / --color-warning-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-warning-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game lettering</strong><small>--hot / --ink · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--hot|--ink" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--hot|--ink" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game lettering</strong><small>--cold / --ink · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--cold|--ink" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--cold|--ink" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game lettering</strong><small>--ink / --chalk · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--ink|--chalk" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--ink|--chalk" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game lettering</strong><small>--color-fg-accent / --color-bg-canvas · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-canvas" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-canvas" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game lettering</strong><small>--color-fg-accent / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Wordmark on the mast</strong><small>--chalk / --ink · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--chalk|--ink" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--chalk|--ink" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Game call to action</strong><small>--ink / --hot · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--ink|--hot" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--ink|--hot" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Away score</strong><small>--ink / --cold · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--ink|--cold" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--ink|--cold" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Message action</strong><small>--color-fg-link / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Filter action</strong><small>--color-fg-link / --color-bg-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-link|--color-bg-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Toast eyebrow · info</strong><small>--color-info-fg / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-info-fg|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Toast eyebrow · success</strong><small>--color-success-fg / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-success-fg|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Toast eyebrow · warning</strong><small>--color-warning-fg / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-warning-fg|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>Toast eyebrow · danger</strong><small>--color-danger-fg / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--ink</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--ink)"></i><span data-token="--ink"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--ink)"></i><span data-value="--ink"></span></span></td></tr>
+<tr><th scope="row"><code>--chalk</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--chalk)"></i><span data-token="--chalk"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--chalk)"></i><span data-value="--chalk"></span></span></td></tr>
+<tr><th scope="row"><code>--hot</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--hot)"></i><span data-token="--hot"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--hot)"></i><span data-value="--hot"></span></span></td></tr>
+<tr><th scope="row"><code>--cold</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--cold)"></i><span data-token="--cold"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--cold)"></i><span data-value="--cold"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-white</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-white)"></i><span data-token="--palette-white"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-white)"></i><span data-value="--palette-white"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-black</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-black)"></i><span data-token="--palette-black"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-black)"></i><span data-value="--palette-black"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-25</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-25)"></i><span data-token="--palette-gray-25"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-25)"></i><span data-value="--palette-gray-25"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-50</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-50)"></i><span data-token="--palette-gray-50"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-50)"></i><span data-value="--palette-gray-50"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-100</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-100)"></i><span data-token="--palette-gray-100"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-100)"></i><span data-value="--palette-gray-100"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-200</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-200)"></i><span data-token="--palette-gray-200"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-200)"></i><span data-value="--palette-gray-200"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-300</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-300)"></i><span data-token="--palette-gray-300"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-300)"></i><span data-value="--palette-gray-300"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-400</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-400)"></i><span data-token="--palette-gray-400"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-400)"></i><span data-value="--palette-gray-400"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-500</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-500)"></i><span data-token="--palette-gray-500"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-500)"></i><span data-value="--palette-gray-500"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-600</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-600)"></i><span data-token="--palette-gray-600"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-600)"></i><span data-value="--palette-gray-600"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-700</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-700)"></i><span data-token="--palette-gray-700"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-700)"></i><span data-value="--palette-gray-700"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-800</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-800)"></i><span data-token="--palette-gray-800"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-800)"></i><span data-value="--palette-gray-800"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-900</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-900)"></i><span data-token="--palette-gray-900"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-900)"></i><span data-value="--palette-gray-900"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-gray-950</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-gray-950)"></i><span data-token="--palette-gray-950"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-gray-950)"></i><span data-value="--palette-gray-950"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-50</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-50)"></i><span data-token="--palette-orange-50"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-50)"></i><span data-value="--palette-orange-50"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-100</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-100)"></i><span data-token="--palette-orange-100"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-100)"></i><span data-value="--palette-orange-100"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-200</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-200)"></i><span data-token="--palette-orange-200"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-200)"></i><span data-value="--palette-orange-200"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-300</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-300)"></i><span data-token="--palette-orange-300"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-300)"></i><span data-value="--palette-orange-300"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-400</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-400)"></i><span data-token="--palette-orange-400"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-400)"></i><span data-value="--palette-orange-400"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-500</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-500)"></i><span data-token="--palette-orange-500"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-500)"></i><span data-value="--palette-orange-500"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-600</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-600)"></i><span data-token="--palette-orange-600"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-600)"></i><span data-value="--palette-orange-600"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-700</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-700)"></i><span data-token="--palette-orange-700"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-700)"></i><span data-value="--palette-orange-700"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-800</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-800)"></i><span data-token="--palette-orange-800"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-800)"></i><span data-value="--palette-orange-800"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-900</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-900)"></i><span data-token="--palette-orange-900"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-900)"></i><span data-value="--palette-orange-900"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-orange-950</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-orange-950)"></i><span data-token="--palette-orange-950"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-orange-950)"></i><span data-value="--palette-orange-950"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-50</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-50)"></i><span data-token="--palette-green-50"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-50)"></i><span data-value="--palette-green-50"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-100</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-100)"></i><span data-token="--palette-green-100"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-100)"></i><span data-value="--palette-green-100"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-300</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-300)"></i><span data-token="--palette-green-300"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-300)"></i><span data-value="--palette-green-300"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-500</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-500)"></i><span data-token="--palette-green-500"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-500)"></i><span data-value="--palette-green-500"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-700</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-700)"></i><span data-token="--palette-green-700"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-700)"></i><span data-value="--palette-green-700"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-900</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-900)"></i><span data-token="--palette-green-900"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-900)"></i><span data-value="--palette-green-900"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-green-950</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-green-950)"></i><span data-token="--palette-green-950"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-green-950)"></i><span data-value="--palette-green-950"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-50</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-50)"></i><span data-token="--palette-amber-50"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-50)"></i><span data-value="--palette-amber-50"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-100</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-100)"></i><span data-token="--palette-amber-100"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-100)"></i><span data-value="--palette-amber-100"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-300</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-300)"></i><span data-token="--palette-amber-300"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-300)"></i><span data-value="--palette-amber-300"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-500</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-500)"></i><span data-token="--palette-amber-500"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-500)"></i><span data-value="--palette-amber-500"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-700</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-700)"></i><span data-token="--palette-amber-700"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-700)"></i><span data-value="--palette-amber-700"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-900</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-900)"></i><span data-token="--palette-amber-900"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-900)"></i><span data-value="--palette-amber-900"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-amber-950</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-amber-950)"></i><span data-token="--palette-amber-950"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-amber-950)"></i><span data-value="--palette-amber-950"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-50</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-50)"></i><span data-token="--palette-red-50"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-50)"></i><span data-value="--palette-red-50"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-100</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-100)"></i><span data-token="--palette-red-100"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-100)"></i><span data-value="--palette-red-100"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-300</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-300)"></i><span data-token="--palette-red-300"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-300)"></i><span data-value="--palette-red-300"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-500</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-500)"></i><span data-token="--palette-red-500"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-500)"></i><span data-value="--palette-red-500"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-600</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-600)"></i><span data-token="--palette-red-600"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-600)"></i><span data-value="--palette-red-600"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-700</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-700)"></i><span data-token="--palette-red-700"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-700)"></i><span data-value="--palette-red-700"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-900</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-900)"></i><span data-token="--palette-red-900"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-900)"></i><span data-value="--palette-red-900"></span></span></td></tr>
+<tr><th scope="row"><code>--palette-red-950</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--palette-red-950)"></i><span data-token="--palette-red-950"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--palette-red-950)"></i><span data-value="--palette-red-950"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-canvas</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-canvas)"></i><span data-token="--color-bg-canvas"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-canvas)"></i><span data-value="--color-bg-canvas"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-surface</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-value="--color-bg-surface"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-surface-raised</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-raised)"></i><span data-token="--color-bg-surface-raised"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-raised)"></i><span data-value="--color-bg-surface-raised"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-surface-sunken</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-token="--color-bg-surface-sunken"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-value="--color-bg-surface-sunken"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-subtle</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-subtle)"></i><span data-token="--color-bg-subtle"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-subtle)"></i><span data-value="--color-bg-subtle"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-subtle-hover</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-subtle-hover)"></i><span data-token="--color-bg-subtle-hover"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-subtle-hover)"></i><span data-value="--color-bg-subtle-hover"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-inverse</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-inverse)"></i><span data-token="--color-bg-inverse"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-inverse)"></i><span data-value="--color-bg-inverse"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-backdrop</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-backdrop)"></i><span data-token="--color-bg-backdrop"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-backdrop)"></i><span data-value="--color-bg-backdrop"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-value="--color-fg-default"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-muted</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-muted)"></i><span data-token="--color-fg-muted"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-muted)"></i><span data-value="--color-fg-muted"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-subtle</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-subtle)"></i><span data-token="--color-fg-subtle"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-subtle)"></i><span data-value="--color-fg-subtle"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-disabled</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-disabled)"></i><span data-token="--color-fg-disabled"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-disabled)"></i><span data-value="--color-fg-disabled"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-inverse</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-inverse)"></i><span data-token="--color-fg-inverse"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-inverse)"></i><span data-value="--color-fg-inverse"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-link</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-link)"></i><span data-token="--color-fg-link"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-link)"></i><span data-value="--color-fg-link"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-link-hover</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-link-hover)"></i><span data-token="--color-fg-link-hover"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-link-hover)"></i><span data-value="--color-fg-link-hover"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-default)"></i><span data-token="--color-border-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-default)"></i><span data-value="--color-border-default"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-strong</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-value="--color-border-strong"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-inverse</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-inverse)"></i><span data-token="--color-border-inverse"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-inverse)"></i><span data-value="--color-border-inverse"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent)"></i><span data-token="--color-accent"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent)"></i><span data-value="--color-accent"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent-hover</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent-hover)"></i><span data-token="--color-accent-hover"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent-hover)"></i><span data-value="--color-accent-hover"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent-active</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent-active)"></i><span data-token="--color-accent-active"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent-active)"></i><span data-value="--color-accent-active"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent-subtle</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle)"></i><span data-token="--color-accent-subtle"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle)"></i><span data-value="--color-accent-subtle"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent-subtle-hover</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle-hover)"></i><span data-token="--color-accent-subtle-hover"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle-hover)"></i><span data-value="--color-accent-subtle-hover"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-on-accent</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-on-accent)"></i><span data-token="--color-fg-on-accent"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-on-accent)"></i><span data-value="--color-fg-on-accent"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-accent</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-accent)"></i><span data-token="--color-fg-accent"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-accent)"></i><span data-value="--color-fg-accent"></span></span></td></tr>
+<tr><th scope="row"><code>--color-focus-ring</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-value="--color-focus-ring"></span></span></td></tr>
+<tr><th scope="row"><code>--color-focus-ring-offset</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-focus-ring-offset)"></i><span data-token="--color-focus-ring-offset"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-focus-ring-offset)"></i><span data-value="--color-focus-ring-offset"></span></span></td></tr>
+<tr><th scope="row"><code>--color-info-bg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-info-bg)"></i><span data-token="--color-info-bg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-info-bg)"></i><span data-value="--color-info-bg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-info-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-info-fg)"></i><span data-token="--color-info-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-info-fg)"></i><span data-value="--color-info-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-info-border</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-info-border)"></i><span data-token="--color-info-border"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-info-border)"></i><span data-value="--color-info-border"></span></span></td></tr>
+<tr><th scope="row"><code>--color-info-icon</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-info-icon)"></i><span data-token="--color-info-icon"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-info-icon)"></i><span data-value="--color-info-icon"></span></span></td></tr>
+<tr><th scope="row"><code>--color-info-solid</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-info-solid)"></i><span data-token="--color-info-solid"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-info-solid)"></i><span data-value="--color-info-solid"></span></span></td></tr>
+<tr><th scope="row"><code>--color-success-bg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-success-bg)"></i><span data-token="--color-success-bg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-success-bg)"></i><span data-value="--color-success-bg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-success-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-success-fg)"></i><span data-token="--color-success-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-success-fg)"></i><span data-value="--color-success-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-success-border</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-success-border)"></i><span data-token="--color-success-border"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-success-border)"></i><span data-value="--color-success-border"></span></span></td></tr>
+<tr><th scope="row"><code>--color-success-icon</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-success-icon)"></i><span data-token="--color-success-icon"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-success-icon)"></i><span data-value="--color-success-icon"></span></span></td></tr>
+<tr><th scope="row"><code>--color-success-solid</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-success-solid)"></i><span data-token="--color-success-solid"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-success-solid)"></i><span data-value="--color-success-solid"></span></span></td></tr>
+<tr><th scope="row"><code>--color-warning-bg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-warning-bg)"></i><span data-token="--color-warning-bg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-warning-bg)"></i><span data-value="--color-warning-bg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-warning-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-warning-fg)"></i><span data-token="--color-warning-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-warning-fg)"></i><span data-value="--color-warning-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-warning-border</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-warning-border)"></i><span data-token="--color-warning-border"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-warning-border)"></i><span data-value="--color-warning-border"></span></span></td></tr>
+<tr><th scope="row"><code>--color-warning-icon</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-warning-icon)"></i><span data-token="--color-warning-icon"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-warning-icon)"></i><span data-value="--color-warning-icon"></span></span></td></tr>
+<tr><th scope="row"><code>--color-warning-solid</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-warning-solid)"></i><span data-token="--color-warning-solid"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-warning-solid)"></i><span data-value="--color-warning-solid"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-bg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-bg)"></i><span data-token="--color-danger-bg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-bg)"></i><span data-value="--color-danger-bg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-value="--color-danger-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-border</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-border)"></i><span data-token="--color-danger-border"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-border)"></i><span data-value="--color-danger-border"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-icon</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-icon)"></i><span data-token="--color-danger-icon"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-icon)"></i><span data-value="--color-danger-icon"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-solid</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-solid)"></i><span data-token="--color-danger-solid"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-solid)"></i><span data-value="--color-danger-solid"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-solid-hover</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-solid-hover)"></i><span data-token="--color-danger-solid-hover"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-solid-hover)"></i><span data-value="--color-danger-solid-hover"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-on-danger</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-on-danger)"></i><span data-token="--color-fg-on-danger"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-on-danger)"></i><span data-value="--color-fg-on-danger"></span></span></td></tr>
+<tr><th scope="row"><code>--local-brown</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--local-brown)"></i><span data-token="--local-brown"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--local-brown)"></i><span data-value="--local-brown"></span></span></td></tr>
+<tr><th scope="row"><code>--local-dark-brown</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--local-dark-brown)"></i><span data-token="--local-dark-brown"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--local-dark-brown)"></i><span data-value="--local-dark-brown"></span></span></td></tr>
+<tr><th scope="row"><code>--local-gold</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--local-gold)"></i><span data-token="--local-gold"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--local-gold)"></i><span data-value="--local-gold"></span></span></td></tr>
+<tr><th scope="row"><code>--court-night</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--court-night"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--court-night"></span></span></td></tr>
+<tr><th scope="row"><code>--court-rail</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--court-rail"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--court-rail"></span></span></td></tr>
+<tr><th scope="row"><code>--court-sheet</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--court-sheet"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--court-sheet"></span></span></td></tr>
+<tr><th scope="row"><code>--court-paint</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--court-paint"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-value="--court-paint"></span></span></td></tr></tbody></table></div>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

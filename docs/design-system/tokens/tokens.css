@@ -21,8 +21,8 @@
 
 
 
-:root {
-  --ink: #0b0a12;
+:root, [data-theme="light"] {
+  --ink: var(--palette-gray-950);
   --chalk: #fff5e8;
   --hot: #ff8a1f;
   --cold: #4fc3ff;
@@ -44,31 +44,16 @@
   --measure-state-wide: 52vw;
   --measure-toast: 26rem;
   --measure-wide: 48rem;
-  --size-0-05em: 0.05em;
-  --size-0-15em: 0.15em;
-  --size-0-1em: 0.1em;
-  --size-0-1rem: 0.1rem;
-  --size-0-35em: 0.35em;
-  --size-0-375rem: 0.375rem;
-  --size-0-3em: 0.3em;
-  --size-0-4em: 0.4em;
-  --size-0-65rem: 0.65rem;
-  --size-0-9em: 0.9em;
-  --size-1-1em: 1.1em;
-  --size-1-25em: 1.25em;
-  --size-1-375rem: 1.375rem;
-  --size-1-5em: 1.5em;
-  --size-1-75rem: 1.75rem;
-  --size-13px: 13px;
-  --size-18px: 18px;
-  --size-1em: 1em;
-  --size-3-5rem: 3.5rem;
-  --size-35svh: 35svh;
-  --size-3px: 3px;
-  --size-4px: 4px;
-  --size-5px: 5px;
-  --size-85svh: 85svh;
-  --size-8px: 8px;
+  --underline-gap: 0.15em;
+  --skeleton-line: 0.9em;
+  --spinner-inline: 1.1em;
+  --icon-inline: 1.25em;
+  --skeleton-heading: 1.5em;
+  --step-diameter: 1.75rem;
+  --icon-text: 1em;
+  --portrait-diameter: 3.5rem;
+  --sheet-footer-limit: 35svh;
+  --stack-limit: 85svh;
   --sr-inset: -1px;
   --tracking-controls: .01em;
   --tracking-headline: -.03em;
@@ -119,17 +104,17 @@
   --palette-gray-900: #191724;
   --palette-gray-950: #0b0a12;
 
-  --palette-blue-50: #fff2df;
-  --palette-blue-100: #ffdec0;
-  --palette-blue-200: #ffc88a;
-  --palette-blue-300: #ff9a41;
-  --palette-blue-400: #f27011;
-  --palette-blue-500: #d55c02;
-  --palette-blue-600: #ae4400;
-  --palette-blue-700: #943400;
-  --palette-blue-800: #772800;
-  --palette-blue-900: #572009;
-  --palette-blue-950: #321506;
+  --palette-orange-50: #fff2df;
+  --palette-orange-100: #ffdec0;
+  --palette-orange-200: #ffc88a;
+  --palette-orange-300: #ff9a41;
+  --palette-orange-400: #f27011;
+  --palette-orange-500: #d55c02;
+  --palette-orange-600: #ae4400;
+  --palette-orange-700: #943400;
+  --palette-orange-800: #772800;
+  --palette-orange-900: #572009;
+  --palette-orange-950: #321506;
 
   --palette-green-50: #e9f8ee;
   --palette-green-100: #cdf0d9;
@@ -199,29 +184,29 @@
   --color-fg-subtle: var(--palette-gray-500);       /* placeholders, metadata (4.5:1 on surface) */
   --color-fg-disabled: var(--palette-gray-400);     /* disabled text; exempt from contrast */
   --color-fg-inverse: var(--palette-white);         /* text on inverse/accent backgrounds */
-  --color-fg-link: var(--palette-blue-700);
-  --color-fg-link-hover: var(--palette-blue-800);
+  --color-fg-link: var(--palette-orange-700);
+  --color-fg-link-hover: var(--palette-orange-800);
 
   --color-border-default: var(--palette-gray-200);  /* dividers, card edges (decorative) */
   --color-border-strong: var(--palette-gray-500);   /* form control edges (>= 3:1) */
   --color-border-inverse: var(--palette-gray-700);
 
-  --color-accent: var(--palette-blue-600);          /* primary actions, selected states */
-  --color-accent-hover: var(--palette-blue-700);
-  --color-accent-active: var(--palette-blue-800);
-  --color-accent-subtle: var(--palette-blue-50);    /* selected row, accent chip background */
-  --color-accent-subtle-hover: var(--palette-blue-100);
+  --color-accent: var(--palette-orange-600);          /* primary actions, selected states */
+  --color-accent-hover: var(--palette-orange-700);
+  --color-accent-active: var(--palette-orange-800);
+  --color-accent-subtle: var(--palette-orange-50);    /* selected row, accent chip background */
+  --color-accent-subtle-hover: var(--palette-orange-100);
   --color-fg-on-accent: var(--palette-white);
-  --color-fg-accent: var(--palette-blue-700);       /* accent-coloured text on surfaces */
+  --color-fg-accent: var(--palette-orange-700);       /* accent-coloured text on surfaces */
 
-  --color-focus-ring: var(--palette-blue-600);
+  --color-focus-ring: var(--palette-orange-600);
   --color-focus-ring-offset: var(--color-bg-surface);
 
-  --color-info-bg: var(--palette-blue-50);
-  --color-info-fg: var(--palette-blue-800);
-  --color-info-border: var(--palette-blue-300);
-  --color-info-icon: var(--palette-blue-600);
-  --color-info-solid: var(--palette-blue-600);
+  --color-info-bg: var(--palette-orange-50);
+  --color-info-fg: var(--palette-orange-800);
+  --color-info-border: var(--palette-orange-300);
+  --color-info-icon: var(--palette-orange-600);
+  --color-info-solid: var(--palette-orange-600);
 
   --color-success-bg: var(--palette-green-50);
   --color-success-fg: var(--palette-green-700);
@@ -291,7 +276,7 @@
   /* ---------- Semantic: shape ------------------------------------------ */
   --radius-xs: 0.125rem;  /* 2px  checkbox */
   --radius-sm: 0.25rem;   /* 4px  badges, inputs (compact) */
-  --radius-md: 0.25rem;    /* 4px  buttons, inputs, cards */
+  --radius-md: var(--radius-sm);    /* 4px  buttons, inputs, cards */
   --radius-lg: 0.75rem;   /* 12px dialogs, large cards */
   --radius-xl: 1rem;      /* 16px sheets */
   --radius-full: 9999px;  /* pills, avatars */
@@ -308,6 +293,7 @@
   --shadow-focus: 0 0 0 2px var(--color-focus-ring-offset), 0 0 0 4px var(--color-focus-ring);
 
   /* ---------- Semantic: motion ----------------------------------------- */
+  --duration-tooltip: 300ms;
   --duration-instant: 0ms;
   --duration-fast: 120ms;     /* hover, colour changes */
   --duration-base: 200ms;     /* reveal, menus, tooltips */
@@ -319,6 +305,9 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ---------- Semantic: z-order ---------------------------------------- */
+  --z-scene: -2;
+  --z-tint: -1;
+  --z-art-label: 2;
   --z-base: 0;
   --z-raised: 1;
   --z-sticky: 100;
@@ -374,28 +363,28 @@
   --color-fg-subtle: #b7b1c1;
   --color-fg-disabled: var(--palette-gray-600);
   --color-fg-inverse: var(--palette-gray-900);
-  --color-fg-link: var(--palette-blue-300);
-  --color-fg-link-hover: var(--palette-blue-200);
+  --color-fg-link: var(--palette-orange-300);
+  --color-fg-link-hover: var(--palette-orange-200);
 
   --color-border-default: #423b49;
   --color-border-strong: #a7a1ae;
   --color-border-inverse: var(--palette-gray-300);
 
-  --color-accent: var(--palette-blue-300);
-  --color-accent-hover: var(--palette-blue-200);
-  --color-accent-active: var(--palette-blue-100);
-  --color-accent-subtle: var(--palette-blue-950);
-  --color-accent-subtle-hover: var(--palette-blue-900);
-  --color-fg-on-accent: var(--palette-blue-950);
-  --color-fg-accent: var(--palette-blue-300);
+  --color-accent: var(--palette-orange-300);
+  --color-accent-hover: var(--palette-orange-200);
+  --color-accent-active: var(--palette-orange-100);
+  --color-accent-subtle: var(--palette-orange-950);
+  --color-accent-subtle-hover: var(--palette-orange-900);
+  --color-fg-on-accent: var(--palette-orange-950);
+  --color-fg-accent: var(--palette-orange-300);
 
-  --color-focus-ring: var(--palette-blue-300);
+  --color-focus-ring: var(--palette-orange-300);
 
-  --color-info-bg: var(--palette-blue-950);
-  --color-info-fg: var(--palette-blue-200);
-  --color-info-border: var(--palette-blue-800);
-  --color-info-icon: var(--palette-blue-300);
-  --color-info-solid: var(--palette-blue-300);
+  --color-info-bg: var(--palette-orange-950);
+  --color-info-fg: var(--palette-orange-200);
+  --color-info-border: var(--palette-orange-800);
+  --color-info-icon: var(--palette-orange-300);
+  --color-info-solid: var(--palette-orange-300);
 
   --color-success-bg: var(--palette-green-950);
   --color-success-fg: var(--palette-green-300);
@@ -437,39 +426,47 @@
     --color-bg-subtle-hover: var(--palette-gray-700);
     --color-bg-inverse: var(--palette-gray-100);
     --color-bg-backdrop: rgba(0, 0, 0, 0.65);
+
     --color-fg-default: #fff5e8;
     --color-fg-muted: #cdc6d2;
     --color-fg-subtle: #b7b1c1;
     --color-fg-disabled: var(--palette-gray-600);
     --color-fg-inverse: var(--palette-gray-900);
-    --color-fg-link: var(--palette-blue-300);
-    --color-fg-link-hover: var(--palette-blue-200);
+    --color-fg-link: var(--palette-orange-300);
+    --color-fg-link-hover: var(--palette-orange-200);
+
     --color-border-default: #423b49;
     --color-border-strong: #a7a1ae;
     --color-border-inverse: var(--palette-gray-300);
-    --color-accent: var(--palette-blue-300);
-    --color-accent-hover: var(--palette-blue-200);
-    --color-accent-active: var(--palette-blue-100);
-    --color-accent-subtle: var(--palette-blue-950);
-    --color-accent-subtle-hover: var(--palette-blue-900);
-    --color-fg-on-accent: var(--palette-blue-950);
-    --color-fg-accent: var(--palette-blue-300);
-    --color-focus-ring: var(--palette-blue-300);
-    --color-info-bg: var(--palette-blue-950);
-    --color-info-fg: var(--palette-blue-200);
-    --color-info-border: var(--palette-blue-800);
-    --color-info-icon: var(--palette-blue-300);
-    --color-info-solid: var(--palette-blue-300);
+
+    --color-accent: var(--palette-orange-300);
+    --color-accent-hover: var(--palette-orange-200);
+    --color-accent-active: var(--palette-orange-100);
+    --color-accent-subtle: var(--palette-orange-950);
+    --color-accent-subtle-hover: var(--palette-orange-900);
+    --color-fg-on-accent: var(--palette-orange-950);
+    --color-fg-accent: var(--palette-orange-300);
+
+    --color-focus-ring: var(--palette-orange-300);
+
+    --color-info-bg: var(--palette-orange-950);
+    --color-info-fg: var(--palette-orange-200);
+    --color-info-border: var(--palette-orange-800);
+    --color-info-icon: var(--palette-orange-300);
+    --color-info-solid: var(--palette-orange-300);
+
     --color-success-bg: var(--palette-green-950);
     --color-success-fg: var(--palette-green-300);
     --color-success-border: var(--palette-green-700);
     --color-success-icon: var(--palette-green-300);
     --color-success-solid: var(--palette-green-300);
+
     --color-warning-bg: var(--palette-amber-950);
     --color-warning-fg: var(--palette-amber-300);
     --color-warning-border: var(--palette-amber-700);
     --color-warning-icon: var(--palette-amber-300);
     --color-warning-solid: var(--palette-amber-300);
+
     --color-danger-bg: var(--palette-red-950);
     --color-danger-fg: var(--palette-red-300);
     --color-danger-border: var(--palette-red-700);
@@ -477,11 +474,13 @@
     --color-danger-solid: var(--palette-red-300);
     --color-danger-solid-hover: var(--palette-red-100);
     --color-fg-on-danger: var(--palette-red-950);
+
     --shadow-color: 0 0 0;
     --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.4);
     --shadow-2: 0 2px 6px rgb(var(--shadow-color) / 0.45), 0 1px 2px rgb(var(--shadow-color) / 0.3);
     --shadow-3: 0 8px 24px rgb(var(--shadow-color) / 0.5), 0 2px 6px rgb(var(--shadow-color) / 0.35);
     --shadow-4: 0 20px 48px rgb(var(--shadow-color) / 0.6), 0 4px 12px rgb(var(--shadow-color) / 0.4);
+
     color-scheme: dark;
   }
 }
@@ -489,6 +488,7 @@
 /* ---------- Preference overrides ------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --duration-tooltip: 0.01ms;
     --duration-fast: 0.01ms;
     --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
@@ -513,8 +513,8 @@
   }
 }
 
-/* Generated screen modules */
-:root {
+/* Game surfaces, art direction and display scales. */
+:root, [data-theme="light"], [data-theme="dark"] {
 
   --mix-span: 7rem;
   --break-width: 54rem;
@@ -539,16 +539,16 @@
 
   --net-postcard: clamp(8rem, 15vw, 12rem);
   --net-portrait: clamp(4.5rem, 8vw, 6.75rem);
-  --net-slat: .36rem;
+  --net-slat: var(--space-1);
   --net-pill: 4.5rem;
   --net-code-tracking: .45em;
   --net-team-size: clamp(1.4rem, 2.3vw, 2rem);
   --net-dark-fade: linear-gradient(0deg, var(--ink), color-mix(in srgb,var(--ink) 88%,transparent) 34%, transparent 85%);
 
 
-  --court-full: 100svh;
+  --court-full: var(--viewport-small);
   --court-min: 44rem;
-  --court-gutter: clamp(.875rem, 3vw, 3.5rem);
+  --court-gutter: clamp(1rem, 3vw, 3.5rem);
   --court-sign: clamp(3.1rem, 9.6vw, 8.5rem);
   --court-board: 44rem;
   --court-board-type: clamp(.875rem, 3vw, 1.625rem);
@@ -561,10 +561,10 @@
   --court-caption: clamp(1rem, 1.9vw, 1.45rem);
   --court-tag: clamp(.75rem, 1.1vw, 1rem);
   --court-timing: clamp(1.6rem, 3.4vw, 3rem);
-  --court-rule: .3rem;
+  --court-rule: var(--space-1);
   --court-text-edge: .025em;
-  --court-step: .4rem;
-  --court-dots: .32rem;
+  --court-step: var(--space-2);
+  --court-dots: var(--space-1);
   --court-shadow: 0 .05em .025em var(--ink);
   --court-raised: .025em .035em var(--ink), .055em .065em var(--hot);
   --court-night: color-mix(in srgb, var(--ink) 92%, transparent);

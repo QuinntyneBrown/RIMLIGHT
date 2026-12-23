@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>On-screen keyboard · RIMLIGHT design system</title>
+<meta name="description" content="Enter a room code, jersey number or message without a physical keyboard.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Inputs</p>
+ <h1>On-screen keyboard</h1><p class="ds-lead">Enter a room code, jersey number or message without a physical keyboard.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Use this pad alongside an editable field when a player may be using a controller. The ordinary keyboard and paste remain available.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-1">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-1" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-1-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-1-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-1" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Field</b><small>Expose the value and selection.</small></div></li>
+<li><div><b>Hint</b><small>Identify the required format.</small></div></li>
+<li><div><b>Keys</b><small>Offer valid characters in a named group.</small></div></li>
+<li><div><b>Edit row</b><small>Keep Delete available when the limit is reached.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-30">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-30" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-30-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-30-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-30" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div>
+<div class="ds-example__caption">Room code · Offer the room alphabet and four digits.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-board&quot; data-key-mode=&quot;code&quot;&gt;
+    &lt;div class=&quot;field&quot;&gt;
+&lt;label class=&quot;field__label&quot; for=&quot;ex-on-screen-keyboard-30&quot;&gt;Room code&lt;/label&gt;
+      &lt;input class=&quot;input&quot; id=&quot;ex-on-screen-keyboard-30&quot; type=&quot;text&quot; maxlength=&quot;4&quot; value=&quot;CD&quot; required aria-describedby=&quot;ex-on-screen-keyboard-30-hint&quot; pattern=&quot;[CDFGHJKLMNPQRTVWXZ3479]{4}&quot; autocapitalize=&quot;characters&quot;&gt;
+      &lt;small class=&quot;field__help&quot; id=&quot;ex-on-screen-keyboard-30-hint&quot;&gt;Enter four symbols.&lt;/small&gt;
+      &lt;output for=&quot;ex-on-screen-keyboard-30&quot; data-kit-count class=&quot;field__counter&quot;&gt;2 characters left&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;net-keyboard&quot; role=&quot;group&quot; aria-label=&quot;Room code keyboard&quot;&gt;
+      &lt;div class=&quot;kit-board__keys&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;C&quot;&gt;C&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;D&quot;&gt;D&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;F&quot;&gt;F&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;G&quot;&gt;G&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;H&quot;&gt;H&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;J&quot;&gt;J&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;K&quot;&gt;K&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;L&quot;&gt;L&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;M&quot;&gt;M&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;N&quot;&gt;N&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;P&quot;&gt;P&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Q&quot;&gt;Q&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;R&quot;&gt;R&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;T&quot;&gt;T&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;V&quot;&gt;V&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;W&quot;&gt;W&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;X&quot;&gt;X&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Z&quot;&gt;Z&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;3&quot;&gt;3&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;4&quot;&gt;4&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;7&quot;&gt;7&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;9&quot;&gt;9&lt;/button&gt;
+&lt;/div&gt;
+      &lt;div&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Delete&quot;&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-31">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-31" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-31-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-31-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-31" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div>
+<div class="ds-example__caption">Name · Use the 14-character nickname limit.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-board&quot; data-key-mode=&quot;text&quot;&gt;
+    &lt;div class=&quot;field&quot;&gt;
+&lt;label class=&quot;field__label&quot; for=&quot;ex-on-screen-keyboard-31&quot;&gt;Display name&lt;/label&gt;
+      &lt;input class=&quot;input&quot; id=&quot;ex-on-screen-keyboard-31&quot; type=&quot;text&quot; maxlength=&quot;14&quot; value=&quot;Kai&quot; required aria-describedby=&quot;ex-on-screen-keyboard-31-hint&quot;&gt;
+      &lt;small class=&quot;field__help&quot; id=&quot;ex-on-screen-keyboard-31-hint&quot;&gt;Enter a name.&lt;/small&gt;
+      &lt;output for=&quot;ex-on-screen-keyboard-31&quot; data-kit-count class=&quot;field__counter&quot;&gt;11 characters left&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;net-keyboard&quot; role=&quot;group&quot; aria-label=&quot;Display name keyboard&quot;&gt;
+      &lt;div class=&quot;kit-board__keys&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;1&quot;&gt;1&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;2&quot;&gt;2&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;3&quot;&gt;3&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;4&quot;&gt;4&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;5&quot;&gt;5&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;6&quot;&gt;6&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;7&quot;&gt;7&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;8&quot;&gt;8&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;9&quot;&gt;9&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;0&quot;&gt;0&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Q&quot;&gt;Q&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;W&quot;&gt;W&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;E&quot;&gt;E&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;R&quot;&gt;R&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;T&quot;&gt;T&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Y&quot;&gt;Y&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;U&quot;&gt;U&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;I&quot;&gt;I&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;O&quot;&gt;O&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;P&quot;&gt;P&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;A&quot;&gt;A&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;S&quot;&gt;S&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;D&quot;&gt;D&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;F&quot;&gt;F&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;G&quot;&gt;G&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;H&quot;&gt;H&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;J&quot;&gt;J&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;K&quot;&gt;K&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;L&quot;&gt;L&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Z&quot;&gt;Z&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;X&quot;&gt;X&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;C&quot;&gt;C&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;V&quot;&gt;V&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;B&quot;&gt;B&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;N&quot;&gt;N&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;M&quot;&gt;M&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;.&quot;&gt;.&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;-&quot;&gt;-&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;'&quot;&gt;'&lt;/button&gt;
+&lt;/div&gt;
+      &lt;div&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Space&quot;&gt;Space&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Delete&quot;&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-32">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-32" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-32-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-32-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-32" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div>
+<div class="ds-example__caption">Chat · Allow up to 140 message characters.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-board&quot; data-key-mode=&quot;text&quot;&gt;
+    &lt;div class=&quot;field&quot;&gt;
+&lt;label class=&quot;field__label&quot; for=&quot;ex-on-screen-keyboard-32&quot;&gt;Room message&lt;/label&gt;
+      &lt;input class=&quot;input&quot; id=&quot;ex-on-screen-keyboard-32&quot; type=&quot;text&quot; maxlength=&quot;140&quot; value=&quot;One more?&quot; required aria-describedby=&quot;ex-on-screen-keyboard-32-hint&quot;&gt;
+      &lt;small class=&quot;field__help&quot; id=&quot;ex-on-screen-keyboard-32-hint&quot;&gt;Enter a room message.&lt;/small&gt;
+      &lt;output for=&quot;ex-on-screen-keyboard-32&quot; data-kit-count class=&quot;field__counter&quot;&gt;131 characters left&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;net-keyboard&quot; role=&quot;group&quot; aria-label=&quot;Room message keyboard&quot;&gt;
+      &lt;div class=&quot;kit-board__keys&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;1&quot;&gt;1&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;2&quot;&gt;2&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;3&quot;&gt;3&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;4&quot;&gt;4&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;5&quot;&gt;5&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;6&quot;&gt;6&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;7&quot;&gt;7&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;8&quot;&gt;8&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;9&quot;&gt;9&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;0&quot;&gt;0&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Q&quot;&gt;Q&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;W&quot;&gt;W&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;E&quot;&gt;E&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;R&quot;&gt;R&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;T&quot;&gt;T&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Y&quot;&gt;Y&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;U&quot;&gt;U&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;I&quot;&gt;I&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;O&quot;&gt;O&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;P&quot;&gt;P&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;A&quot;&gt;A&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;S&quot;&gt;S&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;D&quot;&gt;D&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;F&quot;&gt;F&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;G&quot;&gt;G&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;H&quot;&gt;H&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;J&quot;&gt;J&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;K&quot;&gt;K&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;L&quot;&gt;L&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Z&quot;&gt;Z&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;X&quot;&gt;X&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;C&quot;&gt;C&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;V&quot;&gt;V&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;B&quot;&gt;B&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;N&quot;&gt;N&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;M&quot;&gt;M&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;.&quot;&gt;.&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;-&quot;&gt;-&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;'&quot;&gt;'&lt;/button&gt;
+&lt;/div&gt;
+      &lt;div&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Space&quot;&gt;Space&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Delete&quot;&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-33">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-33" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-33-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-33-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-33" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div>
+<div class="ds-example__caption">Number · Use ten digits for a jersey number.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-board&quot; data-key-mode=&quot;digits&quot;&gt;
+    &lt;div class=&quot;field&quot;&gt;
+&lt;label class=&quot;field__label&quot; for=&quot;ex-on-screen-keyboard-33&quot;&gt;Jersey number&lt;/label&gt;
+      &lt;input class=&quot;input&quot; id=&quot;ex-on-screen-keyboard-33&quot; type=&quot;text&quot; maxlength=&quot;2&quot; value=&quot;2&quot; required aria-describedby=&quot;ex-on-screen-keyboard-33-hint&quot; inputmode=&quot;numeric&quot; pattern=&quot;[0-9]{1,2}&quot;&gt;
+      &lt;small class=&quot;field__help&quot; id=&quot;ex-on-screen-keyboard-33-hint&quot;&gt;Use one or two digits.&lt;/small&gt;
+      &lt;output for=&quot;ex-on-screen-keyboard-33&quot; data-kit-count class=&quot;field__counter&quot;&gt;1 character left&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;net-keyboard&quot; role=&quot;group&quot; aria-label=&quot;Jersey number keyboard&quot;&gt;
+      &lt;div class=&quot;kit-board__keys&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;1&quot;&gt;1&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;2&quot;&gt;2&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;3&quot;&gt;3&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;4&quot;&gt;4&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;5&quot;&gt;5&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;6&quot;&gt;6&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;7&quot;&gt;7&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;8&quot;&gt;8&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;9&quot;&gt;9&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;0&quot;&gt;0&lt;/button&gt;
+&lt;/div&gt;
+      &lt;div&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Delete&quot;&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Keep the key height consistent and give Space and Delete the width of the edit row.</p>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="On-screen keyboard state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Invalid</th>
+<th scope="col">Full</th></tr></thead>
+ <tbody><tr><th scope="row">Room code</th><td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-2">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-2" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-2-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-2-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-2" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-3">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-3" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-3-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-3-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-3" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C" data-state="hover">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-4">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-4" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-4-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-4-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-4" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C" data-state="focus">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-5">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-5" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-5-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-5-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-5" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C" data-state="active">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-6">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-6" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-6-hint" disabled pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-6-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-6" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C" disabled>C</button><button type="button" class="net-key" data-kit-key="D" disabled>D</button><button type="button" class="net-key" data-kit-key="F" disabled>F</button><button type="button" class="net-key" data-kit-key="G" disabled>G</button><button type="button" class="net-key" data-kit-key="H" disabled>H</button><button type="button" class="net-key" data-kit-key="J" disabled>J</button><button type="button" class="net-key" data-kit-key="K" disabled>K</button><button type="button" class="net-key" data-kit-key="L" disabled>L</button><button type="button" class="net-key" data-kit-key="M" disabled>M</button><button type="button" class="net-key" data-kit-key="N" disabled>N</button><button type="button" class="net-key" data-kit-key="P" disabled>P</button><button type="button" class="net-key" data-kit-key="Q" disabled>Q</button><button type="button" class="net-key" data-kit-key="R" disabled>R</button><button type="button" class="net-key" data-kit-key="T" disabled>T</button><button type="button" class="net-key" data-kit-key="V" disabled>V</button><button type="button" class="net-key" data-kit-key="W" disabled>W</button><button type="button" class="net-key" data-kit-key="X" disabled>X</button><button type="button" class="net-key" data-kit-key="Z" disabled>Z</button><button type="button" class="net-key" data-kit-key="3" disabled>3</button><button type="button" class="net-key" data-kit-key="4" disabled>4</button><button type="button" class="net-key" data-kit-key="7" disabled>7</button><button type="button" class="net-key" data-kit-key="9" disabled>9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete" disabled>Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-7">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-7" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-7-hint" aria-invalid="true" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__error" id="ex-on-screen-keyboard-7-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-7" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-8">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-8" type="text" maxlength="4" value="CD34" required aria-describedby="ex-on-screen-keyboard-8-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-8-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-8" data-kit-count class="field__counter">0 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td></tr>
+<tr><th scope="row">Name</th><td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-9">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-9" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-9-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-9-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-9" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-10">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-10" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-10-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-10-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-10" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="hover">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-11">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-11" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-11-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-11-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-11" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="focus">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-12">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-12" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-12-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-12-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-12" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="active">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-13">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-13" type="text" maxlength="14" value="Kai" required aria-describedby="ex-on-screen-keyboard-13-hint" disabled>
+      <small class="field__help" id="ex-on-screen-keyboard-13-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-13" data-kit-count class="field__counter">11 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" disabled>1</button><button type="button" class="net-key" data-kit-key="2" disabled>2</button><button type="button" class="net-key" data-kit-key="3" disabled>3</button><button type="button" class="net-key" data-kit-key="4" disabled>4</button><button type="button" class="net-key" data-kit-key="5" disabled>5</button><button type="button" class="net-key" data-kit-key="6" disabled>6</button><button type="button" class="net-key" data-kit-key="7" disabled>7</button><button type="button" class="net-key" data-kit-key="8" disabled>8</button><button type="button" class="net-key" data-kit-key="9" disabled>9</button><button type="button" class="net-key" data-kit-key="0" disabled>0</button><button type="button" class="net-key" data-kit-key="Q" disabled>Q</button><button type="button" class="net-key" data-kit-key="W" disabled>W</button><button type="button" class="net-key" data-kit-key="E" disabled>E</button><button type="button" class="net-key" data-kit-key="R" disabled>R</button><button type="button" class="net-key" data-kit-key="T" disabled>T</button><button type="button" class="net-key" data-kit-key="Y" disabled>Y</button><button type="button" class="net-key" data-kit-key="U" disabled>U</button><button type="button" class="net-key" data-kit-key="I" disabled>I</button><button type="button" class="net-key" data-kit-key="O" disabled>O</button><button type="button" class="net-key" data-kit-key="P" disabled>P</button><button type="button" class="net-key" data-kit-key="A" disabled>A</button><button type="button" class="net-key" data-kit-key="S" disabled>S</button><button type="button" class="net-key" data-kit-key="D" disabled>D</button><button type="button" class="net-key" data-kit-key="F" disabled>F</button><button type="button" class="net-key" data-kit-key="G" disabled>G</button><button type="button" class="net-key" data-kit-key="H" disabled>H</button><button type="button" class="net-key" data-kit-key="J" disabled>J</button><button type="button" class="net-key" data-kit-key="K" disabled>K</button><button type="button" class="net-key" data-kit-key="L" disabled>L</button><button type="button" class="net-key" data-kit-key="Z" disabled>Z</button><button type="button" class="net-key" data-kit-key="X" disabled>X</button><button type="button" class="net-key" data-kit-key="C" disabled>C</button><button type="button" class="net-key" data-kit-key="V" disabled>V</button><button type="button" class="net-key" data-kit-key="B" disabled>B</button><button type="button" class="net-key" data-kit-key="N" disabled>N</button><button type="button" class="net-key" data-kit-key="M" disabled>M</button><button type="button" class="net-key" data-kit-key="." disabled>.</button><button type="button" class="net-key" data-kit-key="-" disabled>-</button><button type="button" class="net-key" data-kit-key="'" disabled>'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space" disabled>Space</button><button type="button" class="net-key" data-kit-key="Delete" disabled>Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-14">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-14" type="text" maxlength="14" value="" required aria-describedby="ex-on-screen-keyboard-14-hint" aria-invalid="true">
+      <small class="field__error" id="ex-on-screen-keyboard-14-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-14" data-kit-count class="field__counter">14 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-15">Display name</label>
+      <input class="input" id="ex-on-screen-keyboard-15" type="text" maxlength="14" value="Rookie on Fire" required aria-describedby="ex-on-screen-keyboard-15-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-15-hint">Enter a name.</small>
+      <output for="ex-on-screen-keyboard-15" data-kit-count class="field__counter">0 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Display name keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td></tr>
+<tr><th scope="row">Chat</th><td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-16">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-16" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-16-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-16-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-16" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-17">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-17" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-17-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-17-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-17" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="hover">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-18">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-18" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-18-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-18-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-18" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="focus">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-19">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-19" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-19-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-19-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-19" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="active">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-20">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-20" type="text" maxlength="140" value="One more?" required aria-describedby="ex-on-screen-keyboard-20-hint" disabled>
+      <small class="field__help" id="ex-on-screen-keyboard-20-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-20" data-kit-count class="field__counter">131 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" disabled>1</button><button type="button" class="net-key" data-kit-key="2" disabled>2</button><button type="button" class="net-key" data-kit-key="3" disabled>3</button><button type="button" class="net-key" data-kit-key="4" disabled>4</button><button type="button" class="net-key" data-kit-key="5" disabled>5</button><button type="button" class="net-key" data-kit-key="6" disabled>6</button><button type="button" class="net-key" data-kit-key="7" disabled>7</button><button type="button" class="net-key" data-kit-key="8" disabled>8</button><button type="button" class="net-key" data-kit-key="9" disabled>9</button><button type="button" class="net-key" data-kit-key="0" disabled>0</button><button type="button" class="net-key" data-kit-key="Q" disabled>Q</button><button type="button" class="net-key" data-kit-key="W" disabled>W</button><button type="button" class="net-key" data-kit-key="E" disabled>E</button><button type="button" class="net-key" data-kit-key="R" disabled>R</button><button type="button" class="net-key" data-kit-key="T" disabled>T</button><button type="button" class="net-key" data-kit-key="Y" disabled>Y</button><button type="button" class="net-key" data-kit-key="U" disabled>U</button><button type="button" class="net-key" data-kit-key="I" disabled>I</button><button type="button" class="net-key" data-kit-key="O" disabled>O</button><button type="button" class="net-key" data-kit-key="P" disabled>P</button><button type="button" class="net-key" data-kit-key="A" disabled>A</button><button type="button" class="net-key" data-kit-key="S" disabled>S</button><button type="button" class="net-key" data-kit-key="D" disabled>D</button><button type="button" class="net-key" data-kit-key="F" disabled>F</button><button type="button" class="net-key" data-kit-key="G" disabled>G</button><button type="button" class="net-key" data-kit-key="H" disabled>H</button><button type="button" class="net-key" data-kit-key="J" disabled>J</button><button type="button" class="net-key" data-kit-key="K" disabled>K</button><button type="button" class="net-key" data-kit-key="L" disabled>L</button><button type="button" class="net-key" data-kit-key="Z" disabled>Z</button><button type="button" class="net-key" data-kit-key="X" disabled>X</button><button type="button" class="net-key" data-kit-key="C" disabled>C</button><button type="button" class="net-key" data-kit-key="V" disabled>V</button><button type="button" class="net-key" data-kit-key="B" disabled>B</button><button type="button" class="net-key" data-kit-key="N" disabled>N</button><button type="button" class="net-key" data-kit-key="M" disabled>M</button><button type="button" class="net-key" data-kit-key="." disabled>.</button><button type="button" class="net-key" data-kit-key="-" disabled>-</button><button type="button" class="net-key" data-kit-key="'" disabled>'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space" disabled>Space</button><button type="button" class="net-key" data-kit-key="Delete" disabled>Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-21">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-21" type="text" maxlength="140" value="" required aria-describedby="ex-on-screen-keyboard-21-hint" aria-invalid="true">
+      <small class="field__error" id="ex-on-screen-keyboard-21-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-21" data-kit-count class="field__counter">140 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="text">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-22">Room message</label>
+      <input class="input" id="ex-on-screen-keyboard-22" type="text" maxlength="140" value="Meet on the pier. Meet on the pier. Meet on the pier. Meet on the pier. Meet on the pier. Meet on the pier. Meet on the pier. Meet on the pi" required aria-describedby="ex-on-screen-keyboard-22-hint">
+      <small class="field__help" id="ex-on-screen-keyboard-22-hint">Enter a room message.</small>
+      <output for="ex-on-screen-keyboard-22" data-kit-count class="field__counter">0 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room message keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="E">E</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="Y">Y</button><button type="button" class="net-key" data-kit-key="U">U</button><button type="button" class="net-key" data-kit-key="I">I</button><button type="button" class="net-key" data-kit-key="O">O</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="A">A</button><button type="button" class="net-key" data-kit-key="S">S</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="B">B</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key=".">.</button><button type="button" class="net-key" data-kit-key="-">-</button><button type="button" class="net-key" data-kit-key="'">'</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Space">Space</button><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td></tr>
+<tr><th scope="row">Number</th><td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-23">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-23" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-23-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-23-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-23" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-24">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-24" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-24-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-24-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-24" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="hover">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-25">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-25" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-25-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-25-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-25" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="focus">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-26">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-26" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-26-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-26-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-26" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" data-state="active">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-27">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-27" type="text" maxlength="2" value="2" required aria-describedby="ex-on-screen-keyboard-27-hint" disabled inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-27-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-27" data-kit-count class="field__counter">1 character left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1" disabled>1</button><button type="button" class="net-key" data-kit-key="2" disabled>2</button><button type="button" class="net-key" data-kit-key="3" disabled>3</button><button type="button" class="net-key" data-kit-key="4" disabled>4</button><button type="button" class="net-key" data-kit-key="5" disabled>5</button><button type="button" class="net-key" data-kit-key="6" disabled>6</button><button type="button" class="net-key" data-kit-key="7" disabled>7</button><button type="button" class="net-key" data-kit-key="8" disabled>8</button><button type="button" class="net-key" data-kit-key="9" disabled>9</button><button type="button" class="net-key" data-kit-key="0" disabled>0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete" disabled>Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-28">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-28" type="text" maxlength="2" value="284" required aria-describedby="ex-on-screen-keyboard-28-hint" aria-invalid="true" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__error" id="ex-on-screen-keyboard-28-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-28" data-kit-count class="field__counter">0 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-board" data-key-mode="digits">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-29">Jersey number</label>
+      <input class="input" id="ex-on-screen-keyboard-29" type="text" maxlength="2" value="24" required aria-describedby="ex-on-screen-keyboard-29-hint" inputmode="numeric" pattern="[0-9]{1,2}">
+      <small class="field__help" id="ex-on-screen-keyboard-29-hint">Use one or two digits.</small>
+      <output for="ex-on-screen-keyboard-29" data-kit-count class="field__counter">0 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Jersey number keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="1">1</button><button type="button" class="net-key" data-kit-key="2">2</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="5">5</button><button type="button" class="net-key" data-kit-key="6">6</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="8">8</button><button type="button" class="net-key" data-kit-key="9">9</button><button type="button" class="net-key" data-kit-key="0">0</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-34">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-34" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-34-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-34-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-34" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="kit-board" data-key-mode="code">
+    <div class="field"><label class="field__label" for="ex-on-screen-keyboard-35">Room code</label>
+      <input class="input" id="ex-on-screen-keyboard-35" type="text" maxlength="4" value="CD" required aria-describedby="ex-on-screen-keyboard-35-hint" pattern="[CDFGHJKLMNPQRTVWXZ3479]{4}" autocapitalize="characters">
+      <small class="field__help" id="ex-on-screen-keyboard-35-hint">Enter four symbols.</small>
+      <output for="ex-on-screen-keyboard-35" data-kit-count class="field__counter">2 characters left</output>
+    </div>
+    <div class="net-keyboard" role="group" aria-label="Room code keyboard">
+      <div class="kit-board__keys"><button type="button" class="net-key" data-kit-key="C">C</button><button type="button" class="net-key" data-kit-key="D">D</button><button type="button" class="net-key" data-kit-key="F">F</button><button type="button" class="net-key" data-kit-key="G">G</button><button type="button" class="net-key" data-kit-key="H">H</button><button type="button" class="net-key" data-kit-key="J">J</button><button type="button" class="net-key" data-kit-key="K">K</button><button type="button" class="net-key" data-kit-key="L">L</button><button type="button" class="net-key" data-kit-key="M">M</button><button type="button" class="net-key" data-kit-key="N">N</button><button type="button" class="net-key" data-kit-key="P">P</button><button type="button" class="net-key" data-kit-key="Q">Q</button><button type="button" class="net-key" data-kit-key="R">R</button><button type="button" class="net-key" data-kit-key="T">T</button><button type="button" class="net-key" data-kit-key="V">V</button><button type="button" class="net-key" data-kit-key="W">W</button><button type="button" class="net-key" data-kit-key="X">X</button><button type="button" class="net-key" data-kit-key="Z">Z</button><button type="button" class="net-key" data-kit-key="3">3</button><button type="button" class="net-key" data-kit-key="4">4</button><button type="button" class="net-key" data-kit-key="7">7</button><button type="button" class="net-key" data-kit-key="9">9</button></div>
+      <div><button type="button" class="net-key" data-kit-key="Delete">Delete</button></div>
+    </div>
+  </div></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>Wrap character keys inside the current panel. Keep the edit row last and let it span the full phone width.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Use a sunken surface and a reinforced bottom border. Hover and focus use the accent foreground pair.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>Native text input paired with a labeled group of buttons. Buttons insert at the caret without submitting.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Tab / Shift + Tab</th>
+<td>Move between the field and key buttons.</td></tr>
+<tr><th scope="row">Enter / Space</th>
+<td>Press a focused key.</td></tr>
+<tr><th scope="row">Backspace</th>
+<td>Remove the previous character in the field.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>A key press keeps focus on the active button for repeated entry. Clicking the input restores normal caret editing.</p><h3>Labelling</h3><p>Name the whole keyboard for the field it edits. Read Space and Delete as words.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders (1.4.11)</strong><small>--color-border-strong / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button label</strong><small>--color-fg-on-accent / --color-accent · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text under input</strong><small>--color-danger-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+ <h3>Motion</h3><p>Show a short surface change on press. Update the count immediately.</p><h3>Touch</h3><p>Each key has a full control height and at least the minimum target width. Use the wide final row for corrections.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Show the valid code alphabet and keep leading zeros in number entry.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Let Delete repair the invalid jersey number 284.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Block every key when a value is too long.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Keep the code pad limited to supported symbols.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Offer letters that cannot occur in a room key.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface-sunken</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-token="--color-bg-surface-sunken"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-token="--color-bg-surface-sunken"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-strong</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td></tr>
+<tr><th scope="row"><code>--target-comfortable</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--target-comfortable"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--target-comfortable"></span></span></td></tr>
+<tr><th scope="row"><code>--target-min</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--target-min"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--target-min"></span></span></td></tr>
+<tr><th scope="row"><code>--space-1</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;div class=&quot;kit-board&quot; data-key-mode=&quot;code&quot;&gt;
+    &lt;div class=&quot;field&quot;&gt;
+&lt;label class=&quot;field__label&quot; for=&quot;ex-on-screen-keyboard-1&quot;&gt;Room code&lt;/label&gt;
+      &lt;input class=&quot;input&quot; id=&quot;ex-on-screen-keyboard-1&quot; type=&quot;text&quot; maxlength=&quot;4&quot; value=&quot;CD&quot; required aria-describedby=&quot;ex-on-screen-keyboard-1-hint&quot; pattern=&quot;[CDFGHJKLMNPQRTVWXZ3479]{4}&quot; autocapitalize=&quot;characters&quot;&gt;
+      &lt;small class=&quot;field__help&quot; id=&quot;ex-on-screen-keyboard-1-hint&quot;&gt;Enter four symbols.&lt;/small&gt;
+      &lt;output for=&quot;ex-on-screen-keyboard-1&quot; data-kit-count class=&quot;field__counter&quot;&gt;2 characters left&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;net-keyboard&quot; role=&quot;group&quot; aria-label=&quot;Room code keyboard&quot;&gt;
+      &lt;div class=&quot;kit-board__keys&quot;&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;C&quot;&gt;C&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;D&quot;&gt;D&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;F&quot;&gt;F&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;G&quot;&gt;G&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;H&quot;&gt;H&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;J&quot;&gt;J&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;K&quot;&gt;K&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;L&quot;&gt;L&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;M&quot;&gt;M&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;N&quot;&gt;N&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;P&quot;&gt;P&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Q&quot;&gt;Q&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;R&quot;&gt;R&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;T&quot;&gt;T&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;V&quot;&gt;V&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;W&quot;&gt;W&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;X&quot;&gt;X&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Z&quot;&gt;Z&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;3&quot;&gt;3&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;4&quot;&gt;4&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;7&quot;&gt;7&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;9&quot;&gt;9&lt;/button&gt;
+&lt;/div&gt;
+      &lt;div&gt;
+&lt;button type=&quot;button&quot; class=&quot;net-key&quot; data-kit-key=&quot;Delete&quot;&gt;Delete&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.net-keyboard</code></th>
+<td>Group the character area with editing keys.</td></tr>
+<tr><th scope="row"><code>.net-key[data-kit-key]</code></th>
+<td>Use the visible name as the edit command.</td></tr>
+<tr><th scope="row"><code>maxlength</code></th>
+<td>Limit insertions while allowing replacement.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/dialogs/online-code/default.html">dialogs/online-code/default</a></li>
+<li><a href="../../mocks/dialogs/online-name/default.html">dialogs/online-name/default</a></li>
+<li><a href="../../mocks/dialogs/lobby-message/controller.html">dialogs/lobby-message/controller</a></li>
+<li><a href="../../mocks/dialogs/player-entry/invalid-number.html">dialogs/player-entry/invalid-number</a></li></ul><p>The room alphabet, limits and deletion behavior match the mocks. A wrapping character grid allows the same keys to fit smaller specimen cells.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>
