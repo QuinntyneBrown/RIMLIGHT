@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Audio mixer · RIMLIGHT design system</title>
+<meta name="description" content="A named audio channel and its current percentage.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Game shell</p>
+ <h1>Audio mixer</h1><p class="ds-lead">A named audio channel and its current percentage.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Use one row for each part of the mix. Put the master control above individual sounds.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-1" aria-label="Everything" data-state="default" ><output for="ex-audio-mixer-1">100%</output></label></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Channel</b><small>Describe the sound group.</small></div></li>
+<li><div><b>Track</b><small>Adjust in steps of five.</small></div></li>
+<li><div><b>Output</b><small>Keep the percentage beside the track.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-20" aria-label="Everything" data-state="default" ><output for="ex-audio-mixer-20">100%</output></label></div>
+<div class="ds-example__caption">Everything · Master volume.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;label class=&quot;mixer rim-channel&quot;&gt;
+&lt;span&gt;Everything&lt;/span&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;100&quot; id=&quot;ex-audio-mixer-20&quot; aria-label=&quot;Everything&quot; data-state=&quot;default&quot; &gt;
+&lt;output for=&quot;ex-audio-mixer-20&quot;&gt;100%&lt;/output&gt;
+&lt;/label&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-21" aria-label="Music" data-state="default" ><output for="ex-audio-mixer-21">60%</output></label></div>
+<div class="ds-example__caption">Music · Control the soundtrack.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;label class=&quot;mixer rim-channel&quot;&gt;
+&lt;span&gt;Music&lt;/span&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;60&quot; id=&quot;ex-audio-mixer-21&quot; aria-label=&quot;Music&quot; data-state=&quot;default&quot; &gt;
+&lt;output for=&quot;ex-audio-mixer-21&quot;&gt;60%&lt;/output&gt;
+&lt;/label&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-22" aria-label="Court sounds" data-state="default" ><output for="ex-audio-mixer-22">90%</output></label></div>
+<div class="ds-example__caption">Court sounds · Control play and crowd effects.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;label class=&quot;mixer rim-channel&quot;&gt;
+&lt;span&gt;Court sounds&lt;/span&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;90&quot; id=&quot;ex-audio-mixer-22&quot; aria-label=&quot;Court sounds&quot; data-state=&quot;default&quot; &gt;
+&lt;output for=&quot;ex-audio-mixer-22&quot;&gt;90%&lt;/output&gt;
+&lt;/label&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Each row uses the available width. Reserve a fixed area for 100%.</p>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Audio mixer state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Muted</th></tr></thead>
+ <tbody><tr><th scope="row">Everything</th><td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-2" aria-label="Everything" data-state="default" ><output for="ex-audio-mixer-2">100%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-3" aria-label="Everything" data-state="hover" ><output for="ex-audio-mixer-3">100%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-4" aria-label="Everything" data-state="focus" ><output for="ex-audio-mixer-4">100%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-5" aria-label="Everything" data-state="active" ><output for="ex-audio-mixer-5">100%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-6" aria-label="Everything" data-state="disabled" disabled><output for="ex-audio-mixer-6">100%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="0" id="ex-audio-mixer-7" aria-label="Everything" data-state="muted" ><output for="ex-audio-mixer-7">0%</output></label></div></td></tr>
+<tr><th scope="row">Music</th><td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-8" aria-label="Music" data-state="default" ><output for="ex-audio-mixer-8">60%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-9" aria-label="Music" data-state="hover" ><output for="ex-audio-mixer-9">60%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-10" aria-label="Music" data-state="focus" ><output for="ex-audio-mixer-10">60%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-11" aria-label="Music" data-state="active" ><output for="ex-audio-mixer-11">60%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" id="ex-audio-mixer-12" aria-label="Music" data-state="disabled" disabled><output for="ex-audio-mixer-12">60%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Music</span><input type="range" min="0" max="100" step="5" value="0" id="ex-audio-mixer-13" aria-label="Music" data-state="muted" ><output for="ex-audio-mixer-13">0%</output></label></div></td></tr>
+<tr><th scope="row">Court sounds</th><td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-14" aria-label="Court sounds" data-state="default" ><output for="ex-audio-mixer-14">90%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-15" aria-label="Court sounds" data-state="hover" ><output for="ex-audio-mixer-15">90%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-16" aria-label="Court sounds" data-state="focus" ><output for="ex-audio-mixer-16">90%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-17" aria-label="Court sounds" data-state="active" ><output for="ex-audio-mixer-17">90%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="90" id="ex-audio-mixer-18" aria-label="Court sounds" data-state="disabled" disabled><output for="ex-audio-mixer-18">90%</output></label></div></td>
+<td><div class="ds-demo"><label class="mixer rim-channel"><span>Court sounds</span><input type="range" min="0" max="100" step="5" value="0" id="ex-audio-mixer-19" aria-label="Court sounds" data-state="muted" ><output for="ex-audio-mixer-19">0%</output></label></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-23" aria-label="Everything" data-state="default" ><output for="ex-audio-mixer-23">100%</output></label></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><label class="mixer rim-channel"><span>Everything</span><input type="range" min="0" max="100" step="5" value="100" id="ex-audio-mixer-24" aria-label="Everything" data-state="default" ><output for="ex-audio-mixer-24">100%</output></label></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>Stack the label on small panels. Keep value and slider adjacent at all widths. Use a single column of channels on the settings page.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>The thumb follows the accent role and the output follows the surface text.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>Native slider with an associated output.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Arrow keys</th>
+<td>Change by five percentage points.</td></tr>
+<tr><th scope="row">Home / End</th>
+<td>Choose zero or full volume.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>Keep the track visible while the value changes.</p><h3>Labelling</h3><p>Name the channel. Show units in the associated output.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+ <h3>Motion</h3><p>Update the number immediately. Avoid animating the track behind input.</p><h3>Touch</h3><p>Support direct taps and dragging on the same track.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Use the actual channel name, then give examples of sounds only if the label is broad.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Show 0% when muted.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Represent mute only by desaturating the track.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Keep 100% on one line.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Make the value move with the thumb.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--mix-span</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--mix-span"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--mix-span"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent)"></i><span data-token="--color-accent"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent)"></i><span data-token="--color-accent"></span></span></td></tr>
+<tr><th scope="row"><code>--target-comfortable</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--target-comfortable"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--target-comfortable"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;label class=&quot;mixer rim-channel&quot;&gt;
+&lt;span&gt;Everything&lt;/span&gt;
+&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;100&quot; id=&quot;ex-audio-mixer-1&quot; aria-label=&quot;Everything&quot; data-state=&quot;default&quot; &gt;
+&lt;output for=&quot;ex-audio-mixer-1&quot;&gt;100%&lt;/output&gt;
+&lt;/label&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.mixer</code></th>
+<td>Channel row in Sound</td></tr>
+<tr><th scope="row"><code>output</code></th>
+<td>Current percentage</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/pages/settings/default.html">pages/settings/default</a></li>
+<li><a href="../../mocks/pages/settings/muted.html">pages/settings/muted</a></li></ul><p>The number remains visible at both ends of the scale. Specimen changes affect only their own output.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

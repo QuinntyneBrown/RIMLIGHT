@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Form layout · RIMLIGHT design system</title>
+<meta name="description" content="Arrange related fields around one clear submission.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Inputs</p>
+ <h1>Form layout</h1><p class="ds-lead">Arrange related fields around one clear submission.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>A labeled fieldset keeps account details together. Short searches fit inline, while longer edits benefit from a dedicated actions row.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-1-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-1-0" aria-describedby="ex-form-layout-1-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-1-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-1-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-1-1" aria-describedby="ex-form-layout-1-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-1-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Legend</b><small>Describe the task.</small></div></li>
+<li><div><b>Summary</b><small>List the affected fields as links.</small></div></li>
+<li><div><b>Fields</b><small>Follow reading order in the source.</small></div></li>
+<li><div><b>Actions</b><small>Keep submission after the last field.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-37-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-37-0" aria-describedby="ex-form-layout-37-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-37-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-37-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-37-1" aria-describedby="ex-form-layout-37-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-37-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div>
+<div class="ds-example__caption">Single column · Lead from name to account email.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;form class=&quot;kit-form&quot; action=&quot;../../mocks/pages/account/success.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot; hidden&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Account details&lt;/legend&gt;
+&lt;div class=&quot;kit-fields&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-37-0&quot; class=&quot;field__label&quot;&gt;Display name (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;Alex&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-form-layout-37-0&quot; aria-describedby=&quot;ex-form-layout-37-0-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-37-0-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-37-1&quot; class=&quot;field__label&quot;&gt;Email address (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;email&quot; value=&quot;alex@example.org&quot; autocomplete=&quot;email&quot; id=&quot;ex-form-layout-37-1&quot; aria-describedby=&quot;ex-form-layout-37-1-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-37-1-help&quot;&gt;Use the address on your account.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-38-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-38-0" aria-describedby="ex-form-layout-38-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-38-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-38-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-38-1" aria-describedby="ex-form-layout-38-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-38-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div>
+<div class="ds-example__caption">Two columns · Pair short values where space permits.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;form class=&quot;kit-form&quot; action=&quot;../../mocks/pages/account/success.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot; hidden&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Account details&lt;/legend&gt;
+&lt;div class=&quot;kit-fields kit-columns&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-38-0&quot; class=&quot;field__label&quot;&gt;Display name (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;Alex&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-form-layout-38-0&quot; aria-describedby=&quot;ex-form-layout-38-0-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-38-0-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-38-1&quot; class=&quot;field__label&quot;&gt;Email address (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;email&quot; value=&quot;alex@example.org&quot; autocomplete=&quot;email&quot; id=&quot;ex-form-layout-38-1&quot; aria-describedby=&quot;ex-form-layout-38-1-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-38-1-help&quot;&gt;Use the address on your account.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-39-0" class="field__label">Player, crew or court (required)</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-39-0" aria-describedby="ex-form-layout-39-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-39-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Search</button>
+      </div>
+  </form></div>
+<div class="ds-example__caption">Inline · Keep a search and its action adjacent.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;form class=&quot;kit-form kit-inline&quot; action=&quot;../../mocks/pages/search/default.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot; hidden&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Find a player&lt;/legend&gt;
+&lt;div class=&quot;kit-fields&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-39-0&quot; class=&quot;field__label&quot;&gt;Player, crew or court (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;search&quot; value=&quot;Pier&quot; autocomplete=&quot;off&quot; id=&quot;ex-form-layout-39-0&quot; aria-describedby=&quot;ex-form-layout-39-0-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-39-0-help&quot;&gt;Search by name.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Search&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-40-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-40-0" aria-describedby="ex-form-layout-40-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-40-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-40-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div>
+<div class="ds-example__caption">Actions bar · Allow a room edit to be canceled.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;form class=&quot;kit-form&quot; action=&quot;../../mocks/pages/lobby/default.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot; hidden&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Room identity&lt;/legend&gt;
+&lt;div class=&quot;kit-fields&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-40-0&quot; class=&quot;field__label&quot;&gt;Display name (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;No Ceiling&quot; maxlength=&quot;14&quot; autocomplete=&quot;nickname&quot; id=&quot;ex-form-layout-40-0&quot; aria-describedby=&quot;ex-form-layout-40-0-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-40-0-help&quot;&gt;Up to 14 characters.&lt;/small&gt;
+    &lt;output class=&quot;field__counter&quot; for=&quot;ex-form-layout-40-0&quot; data-kit-count&gt;4 characters left&lt;/output&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+      &lt;a class=&quot;btn btn--ghost&quot; href=&quot;../../mocks/pages/lobby/default.html&quot;&gt;Cancel&lt;/a&gt;
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-41-0">Enter at least one visible character.</a></li><li><a href="#ex-form-layout-41-1">Enter an address with a domain.</a></li></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-41-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-form-layout-41-0" aria-describedby="ex-form-layout-41-0-help ex-form-layout-41-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-41-0-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-form-layout-41-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-41-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-form-layout-41-1" aria-describedby="ex-form-layout-41-1-help ex-form-layout-41-1-error" aria-invalid="true" required>
+    <p id="ex-form-layout-41-1-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-form-layout-41-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div>
+<div class="ds-example__caption">Error summary · Jump directly to each rejected value.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;form class=&quot;kit-form&quot; action=&quot;../../mocks/pages/account/success.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot;&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;li&gt;
+&lt;a href=&quot;#ex-form-layout-41-0&quot;&gt;Enter at least one visible character.&lt;/a&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;a href=&quot;#ex-form-layout-41-1&quot;&gt;Enter an address with a domain.&lt;/a&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Account details&lt;/legend&gt;
+&lt;div class=&quot;kit-fields&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-41-0&quot; class=&quot;field__label&quot;&gt;Display name (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-form-layout-41-0&quot; aria-describedby=&quot;ex-form-layout-41-0-help ex-form-layout-41-0-error&quot; aria-invalid=&quot;true&quot; required&gt;
+    &lt;p id=&quot;ex-form-layout-41-0-error&quot; class=&quot;field__error&quot;&gt;Enter at least one visible character.&lt;/p&gt;
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-41-0-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-41-1&quot; class=&quot;field__label&quot;&gt;Email address (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;email&quot; value=&quot;alex@&quot; autocomplete=&quot;email&quot; id=&quot;ex-form-layout-41-1&quot; aria-describedby=&quot;ex-form-layout-41-1-help ex-form-layout-41-1-error&quot; aria-invalid=&quot;true&quot; required&gt;
+    &lt;p id=&quot;ex-form-layout-41-1-error&quot; class=&quot;field__error&quot;&gt;Enter an address with a domain.&lt;/p&gt;
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-41-1-help&quot;&gt;Use the address on your account.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Use regular controls throughout one form. Increase space between field groups before widening the inputs.</p>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Form layout state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Invalid</th>
+<th scope="col">Submitting</th></tr></thead>
+ <tbody><tr><th scope="row">Single column</th><td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-2-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-2-0" aria-describedby="ex-form-layout-2-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-2-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-2-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-2-1" aria-describedby="ex-form-layout-2-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-2-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-3-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-3-0" aria-describedby="ex-form-layout-3-0-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-3-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-3-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-3-1" aria-describedby="ex-form-layout-3-1-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-3-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="hover">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-4-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-4-0" aria-describedby="ex-form-layout-4-0-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-4-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-4-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-4-1" aria-describedby="ex-form-layout-4-1-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-4-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="focus">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-5-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-5-0" aria-describedby="ex-form-layout-5-0-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-5-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-5-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-5-1" aria-describedby="ex-form-layout-5-1-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-5-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="active">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-6-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-6-0" aria-describedby="ex-form-layout-6-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-6-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-6-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-6-1" aria-describedby="ex-form-layout-6-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-6-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" disabled>Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-7-0">Enter at least one visible character.</a></li><li><a href="#ex-form-layout-7-1">Enter an address with a domain.</a></li></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-7-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-form-layout-7-0" aria-describedby="ex-form-layout-7-0-help ex-form-layout-7-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-7-0-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-form-layout-7-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-7-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-form-layout-7-1" aria-describedby="ex-form-layout-7-1-help ex-form-layout-7-1-error" aria-invalid="true" required>
+    <p id="ex-form-layout-7-1-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-form-layout-7-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate aria-busy="true">
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-8-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-8-0" aria-describedby="ex-form-layout-8-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-8-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-8-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-8-1" aria-describedby="ex-form-layout-8-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-8-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" aria-busy="true" disabled>Save</button>
+      <span role="status">Working…</span></div>
+  </form></div></td></tr>
+<tr><th scope="row">Two columns</th><td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-9-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-9-0" aria-describedby="ex-form-layout-9-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-9-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-9-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-9-1" aria-describedby="ex-form-layout-9-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-9-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-10-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-10-0" aria-describedby="ex-form-layout-10-0-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-10-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-10-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-10-1" aria-describedby="ex-form-layout-10-1-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-10-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="hover">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-11-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-11-0" aria-describedby="ex-form-layout-11-0-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-11-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-11-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-11-1" aria-describedby="ex-form-layout-11-1-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-11-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="focus">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-12-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-12-0" aria-describedby="ex-form-layout-12-0-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-12-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-12-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-12-1" aria-describedby="ex-form-layout-12-1-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-12-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="active">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-13-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-13-0" aria-describedby="ex-form-layout-13-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-13-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-13-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-13-1" aria-describedby="ex-form-layout-13-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-13-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" disabled>Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-14-0">Enter at least one visible character.</a></li><li><a href="#ex-form-layout-14-1">Enter an address with a domain.</a></li></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-14-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-form-layout-14-0" aria-describedby="ex-form-layout-14-0-help ex-form-layout-14-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-14-0-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-form-layout-14-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-14-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-form-layout-14-1" aria-describedby="ex-form-layout-14-1-help ex-form-layout-14-1-error" aria-invalid="true" required>
+    <p id="ex-form-layout-14-1-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-form-layout-14-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate aria-busy="true">
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields kit-columns"><div class="field kit-field">
+    <label for="ex-form-layout-15-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-15-0" aria-describedby="ex-form-layout-15-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-15-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-15-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-15-1" aria-describedby="ex-form-layout-15-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-15-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" aria-busy="true" disabled>Save</button>
+      <span role="status">Working…</span></div>
+  </form></div></td></tr>
+<tr><th scope="row">Inline</th><td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-16-0" class="field__label">Player, crew or court (required)</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-16-0" aria-describedby="ex-form-layout-16-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-16-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-17-0" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-17-0" aria-describedby="ex-form-layout-17-0-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-17-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="hover">Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-18-0" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-18-0" aria-describedby="ex-form-layout-18-0-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-18-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="focus">Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-19-0" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-19-0" aria-describedby="ex-form-layout-19-0-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-19-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="active">Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-20-0" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-20-0" aria-describedby="ex-form-layout-20-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-20-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" disabled>Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-21-0">Enter a search term.</a></li></ul></div>
+    <fieldset><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-21-0" class="field__label">Player, crew or court (required)</label>
+    <input class="input" type="search" value="" autocomplete="off" id="ex-form-layout-21-0" aria-describedby="ex-form-layout-21-0-help ex-form-layout-21-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-21-0-error" class="field__error">Enter a search term.</p>
+    <small class="field__help" id="ex-form-layout-21-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Search</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form kit-inline" action="../../mocks/pages/search/default.html" novalidate aria-busy="true">
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Find a player</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-22-0" class="field__label">Player, crew or court</label>
+    <input class="input" type="search" value="Pier" autocomplete="off" id="ex-form-layout-22-0" aria-describedby="ex-form-layout-22-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-22-0-help">Search by name.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" aria-busy="true" disabled>Search</button>
+      <span role="status">Working…</span></div>
+  </form></div></td></tr>
+<tr><th scope="row">Actions bar</th><td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-23-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-23-0" aria-describedby="ex-form-layout-23-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-23-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-23-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-24-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-24-0" aria-describedby="ex-form-layout-24-0-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-24-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-24-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary" data-state="hover">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-25-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-25-0" aria-describedby="ex-form-layout-25-0-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-25-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-25-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary" data-state="focus">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-26-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-26-0" aria-describedby="ex-form-layout-26-0-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-26-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-26-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary" data-state="active">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-27-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-27-0" aria-describedby="ex-form-layout-27-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-27-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-27-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary" disabled>Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-28-0">Enter a name before joining.</a></li></ul></div>
+    <fieldset><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-28-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" maxlength="14" autocomplete="nickname" id="ex-form-layout-28-0" aria-describedby="ex-form-layout-28-0-help ex-form-layout-28-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-28-0-error" class="field__error">Enter a name before joining.</p>
+    <small class="field__help" id="ex-form-layout-28-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-28-0" data-kit-count>14 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/lobby/default.html" novalidate aria-busy="true">
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Room identity</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-29-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="No Ceiling" maxlength="14" autocomplete="nickname" id="ex-form-layout-29-0" aria-describedby="ex-form-layout-29-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-29-0-help">Up to 14 characters.</small>
+    <output class="field__counter" for="ex-form-layout-29-0" data-kit-count>4 characters left</output>
+  </div></div></fieldset>
+    <div class="form-actions">
+      <a class="btn btn--ghost" href="../../mocks/pages/lobby/default.html">Cancel</a>
+      <button type="submit" class="btn btn--primary" aria-busy="true" disabled>Save</button>
+      <span role="status">Working…</span></div>
+  </form></div></td></tr>
+<tr><th scope="row">Error summary</th><td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-30-0">Enter at least one visible character.</a></li><li><a href="#ex-form-layout-30-1">Enter an address with a domain.</a></li></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-30-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-form-layout-30-0" aria-describedby="ex-form-layout-30-0-help ex-form-layout-30-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-30-0-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-form-layout-30-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-30-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-form-layout-30-1" aria-describedby="ex-form-layout-30-1-help ex-form-layout-30-1-error" aria-invalid="true" required>
+    <p id="ex-form-layout-30-1-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-form-layout-30-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-31-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-31-0" aria-describedby="ex-form-layout-31-0-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-31-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-31-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-31-1" aria-describedby="ex-form-layout-31-1-help" data-state="hover">
+
+    <small class="field__help" id="ex-form-layout-31-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="hover">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-32-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-32-0" aria-describedby="ex-form-layout-32-0-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-32-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-32-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-32-1" aria-describedby="ex-form-layout-32-1-help" data-state="focus">
+
+    <small class="field__help" id="ex-form-layout-32-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="focus">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-33-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-33-0" aria-describedby="ex-form-layout-33-0-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-33-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-33-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-33-1" aria-describedby="ex-form-layout-33-1-help" data-state="active">
+
+    <small class="field__help" id="ex-form-layout-33-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" data-state="active">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-34-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-34-0" aria-describedby="ex-form-layout-34-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-34-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-34-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-34-1" aria-describedby="ex-form-layout-34-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-34-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" disabled>Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1"><strong>Review these fields</strong>
+      <ul><li><a href="#ex-form-layout-35-0">Enter at least one visible character.</a></li><li><a href="#ex-form-layout-35-1">Enter an address with a domain.</a></li></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-35-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="" autocomplete="nickname" maxlength="14" id="ex-form-layout-35-0" aria-describedby="ex-form-layout-35-0-help ex-form-layout-35-0-error" aria-invalid="true" required>
+    <p id="ex-form-layout-35-0-error" class="field__error">Enter at least one visible character.</p>
+    <small class="field__help" id="ex-form-layout-35-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-35-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@" autocomplete="email" id="ex-form-layout-35-1" aria-describedby="ex-form-layout-35-1-help ex-form-layout-35-1-error" aria-invalid="true" required>
+    <p id="ex-form-layout-35-1-error" class="field__error">Enter an address with a domain.</p>
+    <small class="field__help" id="ex-form-layout-35-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></td>
+<td><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate aria-busy="true">
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset disabled><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-36-0" class="field__label">Display name</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-36-0" aria-describedby="ex-form-layout-36-0-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-36-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-36-1" class="field__label">Email address</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-36-1" aria-describedby="ex-form-layout-36-1-help" disabled>
+
+    <small class="field__help" id="ex-form-layout-36-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary" aria-busy="true" disabled>Save</button>
+      <span role="status">Working…</span></div>
+  </form></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-42-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-42-0" aria-describedby="ex-form-layout-42-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-42-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-42-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-42-1" aria-describedby="ex-form-layout-42-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-42-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><form class="kit-form" action="../../mocks/pages/account/success.html" novalidate>
+    <div class="form-summary" tabindex="-1" hidden><strong>Review these fields</strong>
+      <ul></ul></div>
+    <fieldset><legend class="field__label">Account details</legend><div class="kit-fields"><div class="field kit-field">
+    <label for="ex-form-layout-43-0" class="field__label">Display name (required)</label>
+    <input class="input" type="text" value="Alex" autocomplete="nickname" maxlength="14" id="ex-form-layout-43-0" aria-describedby="ex-form-layout-43-0-help" required>
+
+    <small class="field__help" id="ex-form-layout-43-0-help">Use the name the room will see.</small>
+
+  </div><div class="field kit-field">
+    <label for="ex-form-layout-43-1" class="field__label">Email address (required)</label>
+    <input class="input" type="email" value="alex@example.org" autocomplete="email" id="ex-form-layout-43-1" aria-describedby="ex-form-layout-43-1-help" required>
+
+    <small class="field__help" id="ex-form-layout-43-1-help">Use the address on your account.</small>
+
+  </div></div></fieldset>
+    <div class="form-actions">
+
+      <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+  </form></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>Stack fields on small phones. Place a second column only when both labels and values fit. Let the actions wrap at the end.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Give the summary a danger edge and use normal underlined links to each affected field. Give Save the primary fill.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>Native form and fieldset with legend. Custom validation uses novalidate, an initially hidden summary and linked field messages.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Tab / Shift + Tab</th>
+<td>Follow the form order.</td></tr>
+<tr><th scope="row">Enter</th>
+<td>Submit a single-line field or follow a summary link.</td></tr>
+<tr><th scope="row">Space</th>
+<td>Activate the focused action.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>A failed submission focuses the summary. Each linked correction moves directly to its field. Preserve values while correcting them.</p><h3>Labelling</h3><p>Keep the legend specific to the task. Every summary link names a single correction.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>input borders (1.4.11)</strong><small>--color-border-strong / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-border-strong|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>primary button label</strong><small>--color-fg-on-accent / --color-accent · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-accent|--color-accent" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>field error text under input</strong><small>--color-danger-fg / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-bg-surface" data-min="4.5"></span></div></div>
+ <h3>Motion</h3><p>Add errors before the affected group in normal flow. A pending action also shows text when motion is reduced.</p><h3>Touch</h3><p>Keep Cancel and Save separated and reachable below the fields when they stack.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Use the same correction in the summary and beside the input. Use a verb that matches the result.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Link the email problem to Email address.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Put a generic failure at the bottom of the page.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Expose Working while Save is busy.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Allow repeat submissions while saving.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface)"></i><span data-token="--color-bg-surface"></span></span></td></tr>
+<tr><th scope="row"><code>--color-fg-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-fg-default)"></i><span data-token="--color-fg-default"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-strong</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-strong)"></i><span data-token="--color-border-strong"></span></span></td></tr>
+<tr><th scope="row"><code>--color-focus-ring</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-focus-ring)"></i><span data-token="--color-focus-ring"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-fg</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-fg)"></i><span data-token="--color-danger-fg"></span></span></td></tr>
+<tr><th scope="row"><code>--space-1</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr>
+<tr><th scope="row"><code>--space-3</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-3"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-3"></span></span></td></tr>
+<tr><th scope="row"><code>--space-4</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-4"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-4"></span></span></td></tr>
+<tr><th scope="row"><code>--measure-panel</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--measure-panel"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--measure-panel"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;form class=&quot;kit-form&quot; action=&quot;../../mocks/pages/account/success.html&quot; novalidate&gt;
+    &lt;div class=&quot;form-summary&quot; tabindex=&quot;-1&quot; hidden&gt;
+&lt;strong&gt;Review these fields&lt;/strong&gt;
+      &lt;ul&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+    &lt;fieldset&gt;
+&lt;legend class=&quot;field__label&quot;&gt;Account details&lt;/legend&gt;
+&lt;div class=&quot;kit-fields&quot;&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-1-0&quot; class=&quot;field__label&quot;&gt;Display name (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;text&quot; value=&quot;Alex&quot; autocomplete=&quot;nickname&quot; maxlength=&quot;14&quot; id=&quot;ex-form-layout-1-0&quot; aria-describedby=&quot;ex-form-layout-1-0-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-1-0-help&quot;&gt;Use the name the room will see.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;div class=&quot;field kit-field&quot;&gt;
+    &lt;label for=&quot;ex-form-layout-1-1&quot; class=&quot;field__label&quot;&gt;Email address (required)&lt;/label&gt;
+    &lt;input class=&quot;input&quot; type=&quot;email&quot; value=&quot;alex@example.org&quot; autocomplete=&quot;email&quot; id=&quot;ex-form-layout-1-1&quot; aria-describedby=&quot;ex-form-layout-1-1-help&quot; required&gt;
+
+    &lt;small class=&quot;field__help&quot; id=&quot;ex-form-layout-1-1-help&quot;&gt;Use the address on your account.&lt;/small&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/fieldset&gt;
+    &lt;div class=&quot;form-actions&quot;&gt;
+
+      &lt;button type=&quot;submit&quot; class=&quot;btn btn--primary&quot;&gt;Save&lt;/button&gt;
+      &lt;/div&gt;
+  &lt;/form&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.kit-form</code></th>
+<td>Group the task with its submit action.</td></tr>
+<tr><th scope="row"><code>novalidate</code></th>
+<td>Route validation through the linked summary.</td></tr>
+<tr><th scope="row"><code>.form-summary</code></th>
+<td>Show and focus the corrections.</td></tr>
+<tr><th scope="row"><code>.form-actions</code></th>
+<td>Align the final actions.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/pages/account/default.html">pages/account/default</a></li>
+<li><a href="../../mocks/pages/sign-up/invalid.html">pages/sign-up/invalid</a></li>
+<li><a href="../../mocks/pages/account/submitting.html">pages/account/submitting</a></li></ul><p>Examples open local result mocks on valid submission. Field values stay out of the URL. The two-column layout collapses to match the single-column mobile form.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

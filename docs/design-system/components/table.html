@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Table · RIMLIGHT design system</title>
+<meta name="description" content="Compare players across the same set of measurements.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Data display</p>
+ <h1>Table</h1><p class="ds-lead">Compare players across the same set of measurements.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>The box score pairs each player with a row of numbers. Use a list when each result has a different description and there is no column to compare.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-1-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-1-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Caption</b><small>Team and scoring period</small></div></li>
+<li><div><b>Column headers</b><small>Stat names and sort direction</small></div></li>
+<li><div><b>Player</b><small>A row header names the athlete</small></div></li>
+<li><div><b>Value</b><small>End-aligned tabular digits</small></div></li>
+<li><div><b>Actions</b><small>Selection, detail or card link</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-92-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-92-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Default · Compare live totals.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-92-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-92-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-93-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-93-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Dense · Fit more scores into a pause panel.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet rl-sheet--sm&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-93-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-93-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-94-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-94-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort>Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Sortable · Order players by points using the heading.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-94-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-94-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot; aria-sort=&quot;descending&quot;&gt;
+&lt;button type=&quot;button&quot; data-rl-sort&gt;Points&lt;/button&gt;
+&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-95-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-95-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><td><input type="checkbox" aria-label="Select Cannonball"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div>
+<div class="ds-example__caption">Selectable · Select rows and clear the group in one step.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-95-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-95-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th scope=&quot;col&quot;&gt;
+&lt;input type=&quot;checkbox&quot; aria-label=&quot;Select all players&quot;&gt;
+&lt;/th&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;td&gt;
+&lt;input type=&quot;checkbox&quot; aria-label=&quot;Select Cannonball&quot;&gt;
+&lt;/td&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;td&gt;
+&lt;input type=&quot;checkbox&quot; aria-label=&quot;Select Lanes&quot;&gt;
+&lt;/td&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;td&gt;
+&lt;input type=&quot;checkbox&quot; aria-label=&quot;Select Whistle&quot;&gt;
+&lt;/td&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+    &lt;div class=&quot;rl-bulk&quot;&gt;
+&lt;output&gt;0 selected&lt;/output&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn--sm&quot; data-rl-clear disabled&gt;Clear selection&lt;/button&gt;
+&lt;/div&gt;
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-96-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-96-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Row actions · Open the matching player card.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-96-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-96-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;th scope=&quot;col&quot;&gt;Card&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;td&gt;
+&lt;a class=&quot;rl-text-link&quot; href=&quot;../../mocks/pages/athlete/cannonball.html&quot;&gt;View&lt;span class=&quot;sr-only&quot;&gt; Cannonball&lt;/span&gt;
+&lt;/a&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;td&gt;
+&lt;a class=&quot;rl-text-link&quot; href=&quot;../../mocks/pages/athlete/lanes.html&quot;&gt;View&lt;span class=&quot;sr-only&quot;&gt; Lanes&lt;/span&gt;
+&lt;/a&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;td&gt;
+&lt;a class=&quot;rl-text-link&quot; href=&quot;../../mocks/pages/athlete/whistle.html&quot;&gt;View&lt;span class=&quot;sr-only&quot;&gt; Whistle&lt;/span&gt;
+&lt;/a&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-97-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-97-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Sticky header · Keep the labels visible while scrolling.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet rl-sheet--sticky&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-97-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-97-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-98-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-98-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-98-row-0">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-98-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-98-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-98-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-98-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-98-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Expandable rows · Reveal shooting accuracy on request.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-98-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-98-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;th scope=&quot;col&quot;&gt;Details&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;td&gt;
+&lt;button type=&quot;button&quot; class=&quot;rl-text-link&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;ex-table-98-row-0&quot;&gt;Shots&lt;span class=&quot;sr-only&quot;&gt; for Cannonball&lt;/span&gt;
+&lt;/button&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr id=&quot;ex-table-98-row-0&quot; hidden&gt;
+&lt;td colspan=&quot;3&quot;&gt;Cannonball made 5 of 6 shots.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;td&gt;
+&lt;button type=&quot;button&quot; class=&quot;rl-text-link&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;ex-table-98-row-1&quot;&gt;Shots&lt;span class=&quot;sr-only&quot;&gt; for Lanes&lt;/span&gt;
+&lt;/button&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr id=&quot;ex-table-98-row-1&quot; hidden&gt;
+&lt;td colspan=&quot;3&quot;&gt;Lanes made 2 of 3 shots.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;td&gt;
+&lt;button type=&quot;button&quot; class=&quot;rl-text-link&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;ex-table-98-row-2&quot;&gt;Shots&lt;span class=&quot;sr-only&quot;&gt; for Whistle&lt;/span&gt;
+&lt;/button&gt;
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr id=&quot;ex-table-98-row-2&quot; hidden&gt;
+&lt;td colspan=&quot;3&quot;&gt;Whistle made 1 of 3 shots.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-99-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-99-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Scroll · Keep the original column order in a scroll region.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-99-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-99-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-100-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-100-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Cards · Stack short records on phones.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;rl-sheet rl-sheet--cards&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-100-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-100-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;th scope=&quot;col&quot;&gt;Shots&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;td&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Shots &lt;/span&gt;5 of 6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;td&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Shots &lt;/span&gt;2 of 3&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;td&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Shots &lt;/span&gt;1 of 3&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Small rows use compact padding for the pause panel. Medium rows leave room for the player name and actions.</p><div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-101-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-101-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Sm</div></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-102-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-102-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div>
+<div class="ds-example__caption">Md</div></div>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Table state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Selected</th>
+<th scope="col">Expanded</th>
+<th scope="col">Loading</th>
+<th scope="col">Empty</th>
+<th scope="col">Error</th></tr></thead>
+ <tbody><tr><th scope="row">Default</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-2-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-2-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-3-score" tabindex="0" data-state="hover">
+    <table class="table" aria-busy="false"><caption id="ex-table-3-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-4-score" tabindex="0" data-state="focus">
+    <table class="table" aria-busy="false"><caption id="ex-table-4-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-5-score" tabindex="0" data-state="active">
+    <table class="table" aria-busy="false"><caption id="ex-table-5-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-6-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-6-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-7-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-7-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-8-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-8-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-9-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-9-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-10-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-10-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-11-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-11-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Dense</th><td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-12-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-12-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-13-score" tabindex="0" data-state="hover">
+    <table class="table" aria-busy="false"><caption id="ex-table-13-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-14-score" tabindex="0" data-state="focus">
+    <table class="table" aria-busy="false"><caption id="ex-table-14-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-15-score" tabindex="0" data-state="active">
+    <table class="table" aria-busy="false"><caption id="ex-table-15-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-16-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-16-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-17-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-17-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-18-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-18-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-19-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-19-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-20-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-20-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sm">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-21-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-21-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Sortable</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-22-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-22-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort>Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-23-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-23-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort data-state="hover">Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-24-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-24-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort data-state="focus">Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-25-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-25-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort data-state="active">Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-26-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-26-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort disabled>Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-27-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-27-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort>Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-28-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-28-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort>Points</button></th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-29-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-29-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort disabled>Points</button></th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-30-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-30-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort disabled>Points</button></th>
+    </tr></thead>
+    <tbody><tr><td colspan="2">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-31-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-31-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num" aria-sort="descending"><button type="button" data-rl-sort disabled>Points</button></th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Selectable</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-32-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-32-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><td><input type="checkbox" aria-label="Select Cannonball"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-33-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-33-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" data-state="hover"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><td><input type="checkbox" aria-label="Select Cannonball" data-state="hover"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-34-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-34-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" data-state="focus"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><td><input type="checkbox" aria-label="Select Cannonball" data-state="focus"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-35-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-35-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" data-state="active"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><td><input type="checkbox" aria-label="Select Cannonball" data-state="active"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-36-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-36-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" disabled></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><td><input type="checkbox" aria-label="Select Cannonball" disabled></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-37-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-37-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><td><input type="checkbox" aria-label="Select Cannonball" checked></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>1 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-38-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-38-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players"></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><td><input type="checkbox" aria-label="Select Cannonball"></td><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><td><input type="checkbox" aria-label="Select Lanes"></td><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><td><input type="checkbox" aria-label="Select Whistle"></td><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+    <div class="rl-bulk"><output>0 selected</output>
+      <button type="button" class="btn btn--sm" data-rl-clear disabled>Clear selection</button></div>
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-39-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-39-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" disabled></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="3"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-40-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-40-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" disabled></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="3">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-41-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-41-score">Lifeguards · Live totals</caption><thead><tr><th scope="col"><input type="checkbox" aria-label="Select all players" disabled></th>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="3"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Row actions</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-42-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-42-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-43-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-43-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html" data-state="hover">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-44-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-44-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html" data-state="focus">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-45-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-45-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html" data-state="active">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-46-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-46-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" role="link" aria-disabled="true">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-47-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-47-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-48-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-48-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/cannonball.html">View<span class="sr-only"> Cannonball</span></a></td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/lanes.html">View<span class="sr-only"> Lanes</span></a></td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><a class="rl-text-link" href="../../mocks/pages/athlete/whistle.html">View<span class="sr-only"> Whistle</span></a></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-49-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-49-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr><td colspan="3"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-50-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-50-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr><td colspan="3">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-51-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-51-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Card</th></tr></thead>
+    <tbody><tr><td colspan="3"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Sticky header</th><td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-52-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-52-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-53-score" tabindex="0" data-state="hover">
+    <table class="table" aria-busy="false"><caption id="ex-table-53-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-54-score" tabindex="0" data-state="focus">
+    <table class="table" aria-busy="false"><caption id="ex-table-54-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-55-score" tabindex="0" data-state="active">
+    <table class="table" aria-busy="false"><caption id="ex-table-55-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-56-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-56-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-57-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-57-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-58-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-58-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-59-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-59-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-60-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-60-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--sticky">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-61-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-61-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Expandable rows</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-62-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-62-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-62-row-0">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-62-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-62-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-62-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-62-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-62-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-63-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-63-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-63-row-0" data-state="hover">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-63-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-63-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-63-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-63-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-63-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-64-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-64-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-64-row-0" data-state="focus">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-64-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-64-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-64-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-64-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-64-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-65-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-65-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-65-row-0" data-state="active">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-65-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-65-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-65-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-65-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-65-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-66-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-66-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-66-row-0" disabled>Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-66-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-66-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-66-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-66-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-66-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-67-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-67-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-67-row-0">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-67-row-0" hidden><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-67-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-67-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-67-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-67-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-68-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-68-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><button type="button" class="rl-text-link" aria-expanded="true" aria-controls="ex-table-68-row-0">Shots<span class="sr-only"> for Cannonball</span></button></td></tr><tr id="ex-table-68-row-0"><td colspan="3">Cannonball made 5 of 6 shots.</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-68-row-1">Shots<span class="sr-only"> for Lanes</span></button></td></tr><tr id="ex-table-68-row-1" hidden><td colspan="3">Lanes made 2 of 3 shots.</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><button type="button" class="rl-text-link" aria-expanded="false" aria-controls="ex-table-68-row-2">Shots<span class="sr-only"> for Whistle</span></button></td></tr><tr id="ex-table-68-row-2" hidden><td colspan="3">Whistle made 1 of 3 shots.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-69-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-69-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr><td colspan="3"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-70-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-70-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr><td colspan="3">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-71-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-71-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Details</th></tr></thead>
+    <tbody><tr><td colspan="3"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Scroll</th><td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-72-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-72-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-73-score" tabindex="0" data-state="hover">
+    <table class="table" aria-busy="false"><caption id="ex-table-73-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-74-score" tabindex="0" data-state="focus">
+    <table class="table" aria-busy="false"><caption id="ex-table-74-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-75-score" tabindex="0" data-state="active">
+    <table class="table" aria-busy="false"><caption id="ex-table-75-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-76-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-76-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-77-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-77-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-78-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-78-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-79-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-79-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-80-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-80-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-81-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-81-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr><td colspan="2"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr>
+<tr><th scope="row">Cards</th><td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-82-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-82-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-83-score" tabindex="0" data-state="hover">
+    <table class="table" aria-busy="false"><caption id="ex-table-83-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6" data-state="hover"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-84-score" tabindex="0" data-state="focus">
+    <table class="table" aria-busy="false"><caption id="ex-table-84-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6" data-state="focus"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-85-score" tabindex="0" data-state="active">
+    <table class="table" aria-busy="false"><caption id="ex-table-85-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6" data-state="active"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-86-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-86-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-87-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-87-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6" data-rl-selected="true"><th scope="row">Cannonball<span class="sr-only"> selected</span></th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-88-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-88-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td><td><span class="rl-caption" aria-hidden="true">Shots </span>5 of 6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td><td><span class="rl-caption" aria-hidden="true">Shots </span>2 of 3</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td><td><span class="rl-caption" aria-hidden="true">Shots </span>1 of 3</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-89-score" tabindex="0">
+    <table class="table" aria-busy="true"><caption id="ex-table-89-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr><td colspan="3"><span class="sr-only">Loading box score</span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span><span class="skeleton skeleton--text" aria-hidden="true"></span></td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-90-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-90-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr><td colspan="3">No players have taken the court.</td></tr></tbody></table></div>
+
+    </div></div></td>
+<td><div class="ds-demo"><div class="rl-sheet rl-sheet--cards">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-91-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-91-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    <th scope="col">Shots</th></tr></thead>
+    <tbody><tr><td colspan="3"><span role="alert">Couldn’t load totals.</span> <a class="rl-text-link" href="../../mocks/dialogs/box-score/mid-game.html">Retry</a></td></tr></tbody></table></div>
+
+    </div></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-103-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-103-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="rl-sheet">
+    <div class="table-wrap" role="region" aria-labelledby="ex-table-104-score" tabindex="0">
+    <table class="table" aria-busy="false"><caption id="ex-table-104-score">Lifeguards · Live totals</caption><thead><tr>
+    <th scope="col">Player</th><th scope="col" class="num">Points</th>
+    </tr></thead>
+    <tbody><tr data-points="6"><th scope="row">Cannonball</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>6</td></tr><tr data-points="2"><th scope="row">Lanes</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>2</td></tr><tr data-points="1"><th scope="row">Whistle</th>
+      <td class="num"><span class="rl-caption" aria-hidden="true">Points </span>1</td></tr></tbody></table></div>
+
+    </div></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>On phones, scroll within the labelled region. The Cards variant stacks its three fields below 768 px. At tablet and desktop widths the same records use aligned columns.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>The sunken header separates column labels from the surface below. A leading stroke marks a selected row in either theme.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>Use a native table with a caption and scoped row and column headers. The sorting button lives inside the header that owns aria-sort.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/table/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Tab / Shift+Tab</th>
+<td>Visit the scroll region and each available control.</td></tr>
+<tr><th scope="row">Arrow keys</th>
+<td>Scroll when the region has focus.</td></tr>
+<tr><th scope="row">Space</th>
+<td>Toggle the focused checkbox.</td></tr>
+<tr><th scope="row">Enter</th>
+<td>Sort, reveal shots or follow a player link.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>Keep focus on the sort button as records move. The shared focus ring also outlines the scroll region. Clear selection returns focus to the select-all checkbox.</p><h3>Labelling</h3><p>Include the player in each checkbox and action name. State which team and period the totals cover. Only selectable rows expose checkboxes.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text on cards/inputs</strong><small>--color-fg-default / --color-bg-surface · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>secondary text in wells</strong><small>--color-fg-muted / --color-bg-surface-sunken · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-sunken" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface-sunken" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>body text on selected row</strong><small>--color-fg-default / --color-accent-subtle · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-accent-subtle" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-accent-subtle" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+ <h3>Motion</h3><p>Sort and expand immediately. Skeleton rows settle to a static fill with reduced motion.</p><h3>Touch</h3><p>Each checkbox has a 24 px target. Row actions stay visible for touch. Keep horizontal swipes inside the score table.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Write full stat names where possible. Show makes and attempts together, and keep missing totals distinct from a score of zero.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Caption the table “Lifeguards · Live totals”.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Leave the team and period out.</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Keep a Retry link when the request fails.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Replace a failed score request with three zeros.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface-sunken</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-token="--color-bg-surface-sunken"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-sunken)"></i><span data-token="--color-bg-surface-sunken"></span></span></td></tr>
+<tr><th scope="row"><code>--color-accent-subtle</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle)"></i><span data-token="--color-accent-subtle"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-accent-subtle)"></i><span data-token="--color-accent-subtle"></span></span></td></tr>
+<tr><th scope="row"><code>--color-border-default</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-border-default)"></i><span data-token="--color-border-default"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-border-default)"></i><span data-token="--color-border-default"></span></span></td></tr>
+<tr><th scope="row"><code>--space-3</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-3"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-3"></span></span></td></tr>
+<tr><th scope="row"><code>--target-min</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--target-min"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--target-min"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;div class=&quot;rl-sheet&quot;&gt;
+    &lt;div class=&quot;table-wrap&quot; role=&quot;region&quot; aria-labelledby=&quot;ex-table-1-score&quot; tabindex=&quot;0&quot;&gt;
+    &lt;table class=&quot;table&quot; aria-busy=&quot;false&quot;&gt;
+&lt;caption id=&quot;ex-table-1-score&quot;&gt;Lifeguards · Live totals&lt;/caption&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+    &lt;th scope=&quot;col&quot;&gt;Player&lt;/th&gt;
+&lt;th scope=&quot;col&quot; class=&quot;num&quot;&gt;Points&lt;/th&gt;
+    &lt;/tr&gt;
+&lt;/thead&gt;
+    &lt;tbody&gt;
+&lt;tr data-points=&quot;6&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Cannonball&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;6&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;2&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Lanes&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;2&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr data-points=&quot;1&quot;&gt;
+&lt;th scope=&quot;row&quot;&gt;Whistle&lt;/th&gt;
+      &lt;td class=&quot;num&quot;&gt;
+&lt;span class=&quot;rl-caption&quot; aria-hidden=&quot;true&quot;&gt;Points &lt;/span&gt;1&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+
+    &lt;/div&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.rl-sheet .table-wrap</code></th>
+<td>Contains scroll and the focus ring.</td></tr>
+<tr><th scope="row"><code>.rl-sheet--cards</code></th>
+<td>Presents short records as labelled rows on phones.</td></tr>
+<tr><th scope="row"><code>aria-sort</code></th>
+<td>Exposes ascending or descending order.</td></tr>
+<tr><th scope="row"><code>data-rl-selected</code></th>
+<td>Draws the selection stroke alongside checked rows.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/dialogs/box-score/mid-game.html">dialogs/box-score/mid-game</a></li>
+<li><a href="../../mocks/pages/results/numbers.html">pages/results/numbers</a></li>
+<li><a href="../../mocks/pages/matchup/default.html">pages/matchup/default</a></li></ul><p>Preserves scoped headers and the scroll region. Sorting, bulk selection, row links, expansion and phone cards extend the read-only box score.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

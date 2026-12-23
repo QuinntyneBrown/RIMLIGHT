@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Dialog · RIMLIGHT design system</title>
+<meta name="description" content="Ask for one decision before the player returns to the court.">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="../index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="../foundations/color.html">Color</a></li>
+<li><a href="../foundations/typography.html">Typography</a></li>
+<li><a href="../foundations/spacing.html">Spacing</a></li>
+<li><a href="../foundations/layout.html">Layout</a></li>
+<li><a href="../foundations/elevation.html">Elevation</a></li>
+<li><a href="../foundations/shape.html">Shape</a></li>
+<li><a href="../foundations/motion.html">Motion</a></li>
+<li><a href="../foundations/iconography.html">Iconography</a></li>
+<li><a href="../foundations/theming.html">Theming</a></li>
+<li><a href="../foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="../foundations/accessibility.html">Accessibility</a></li>
+<li><a href="../foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="../components/button.html">Button</a></li>
+<li><a href="../components/button-group.html">Button group</a></li>
+<li><a href="../components/link.html">Link</a></li>
+<li><a href="../components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="../components/text-field.html">Text field</a></li>
+<li><a href="../components/textarea.html">Textarea</a></li>
+<li><a href="../components/select.html">Select</a></li>
+<li><a href="../components/checkbox.html">Checkbox</a></li>
+<li><a href="../components/radio-group.html">Radio group</a></li>
+<li><a href="../components/switch.html">Switch</a></li>
+<li><a href="../components/slider.html">Slider</a></li>
+<li><a href="../components/form-field.html">Form field</a></li>
+<li><a href="../components/form-layout.html">Form layout</a></li>
+<li><a href="../components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="../components/top-bar.html">Top bar</a></li>
+<li><a href="../components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="../components/tabs.html">Tabs</a></li>
+<li><a href="../components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="../components/pagination.html">Pagination</a></li>
+<li><a href="../components/stepper.html">Progress steps</a></li>
+<li><a href="../components/footer.html">Footer</a></li>
+<li><a href="../components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="../components/card.html">Card</a></li>
+<li><a href="../components/accordion.html">Accordion</a></li>
+<li><a href="../components/dialog.html">Dialog</a></li>
+<li><a href="../components/drawer.html">Drawer and sheet</a></li>
+<li><a href="../components/popover.html">Popover</a></li>
+<li><a href="../components/tooltip.html">Tooltip</a></li>
+<li><a href="../components/divider.html">Divider</a></li>
+<li><a href="../components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="../components/table.html">Table</a></li>
+<li><a href="../components/list.html">List</a></li>
+<li><a href="../components/description-list.html">Description list</a></li>
+<li><a href="../components/avatar.html">Avatar</a></li>
+<li><a href="../components/badge.html">Badge</a></li>
+<li><a href="../components/chip.html">Chip</a></li>
+<li><a href="../components/stat.html">Stat</a></li>
+<li><a href="../components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="../components/toast.html">Toast</a></li>
+<li><a href="../components/alert.html">Alert</a></li>
+<li><a href="../components/inline-message.html">Inline message</a></li>
+<li><a href="../components/progress-bar.html">Progress bar</a></li>
+<li><a href="../components/spinner.html">Spinner</a></li>
+<li><a href="../components/skeleton.html">Skeleton</a></li>
+<li><a href="../components/empty-state.html">Empty state</a></li>
+<li><a href="../components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="../components/wordmark.html">Wordmark</a></li>
+<li><a href="../components/mode-menu.html">Mode menu</a></li>
+<li><a href="../components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="../components/player-card.html">Player card</a></li>
+<li><a href="../components/draft-tile.html">Draft tile</a></li>
+<li><a href="../components/court-picker.html">Court picker</a></li>
+<li><a href="../components/city-map.html">City map</a></li>
+<li><a href="../components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="../components/room-card.html">Room card</a></li>
+<li><a href="../components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="../components/room-code.html">Room code</a></li>
+<li><a href="../components/chat.html">Chat</a></li>
+<li><a href="../components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="../components/scoreboard.html">Scoreboard</a></li>
+<li><a href="../components/shot-meter.html">Shot meter</a></li>
+<li><a href="../components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="../components/match-callout.html">Match callout</a></li>
+<li><a href="../components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="../patterns/forms.html">Forms</a></li>
+<li><a href="../patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="../patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="../patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="../patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="../patterns/tables.html">Data tables and lists</a></li>
+<li><a href="../patterns/notifications.html">Notifications</a></li>
+<li><a href="../patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-header">
+ <p class="ds-kicker">Component · Containers and overlays</p>
+ <h1>Dialog</h1><p class="ds-lead">Ask for one decision before the player returns to the court.</p>
+ <ul class="ds-toc"><li><a href="#overview">Overview</a></li>
+<li><a href="#anatomy">Anatomy</a></li>
+<li><a href="#variants">Variants</a></li>
+<li><a href="#sizes">Sizes</a></li>
+<li><a href="#states">States</a></li>
+<li><a href="#responsive">Responsive behavior</a></li>
+<li><a href="#theming">Theming</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#content">Content</a></li>
+<li><a href="#do-dont">Do and don’t</a></li>
+<li><a href="#tokens">Tokens</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#sources">Sources</a></li></ul></header><section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
+<p>Reserve a modal for interruptions such as leaving a match or changing a name. Each inline preview can open as a native modal for a keyboard check.</p>
+</section>
+<section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-1-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-1-modal" aria-labelledby="ex-dialog-1-title" aria-describedby="ex-dialog-1-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-1-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-1-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-1-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></figure>
+ <ol class="ds-anatomy__list"><li><div><b>Heading</b><small>Names the task.</small></div></li>
+<li><div><b>Description</b><small>Explains what will change.</small></div></li>
+<li><div><b>Body</b><small>Holds short input or a scrollable explanation.</small></div></li>
+<li><div><b>Actions</b><small>Place the safe choice before the commitment.</small></div></li></ol></div>
+</section>
+<section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-47-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-47-modal" aria-labelledby="ex-dialog-47-title" aria-describedby="ex-dialog-47-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-47-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-47-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-47-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Default · Resume a held game.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-47-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md&quot; id=&quot;ex-dialog-47-modal&quot; aria-labelledby=&quot;ex-dialog-47-title&quot; aria-describedby=&quot;ex-dialog-47-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-47-title&quot; class=&quot;display&quot;&gt;Hold that thought&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-47-desc&quot;&gt;Lifeguards 9 · Third Rail 8&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+
+
+
+        &lt;p&gt;The clock stays frozen until you resume.&lt;/p&gt;
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-47-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; data-kit-commit&gt;Play on&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-48-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-48-modal" aria-labelledby="ex-dialog-48-title" aria-describedby="ex-dialog-48-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-48-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-48-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-48-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Destructive · Confirm the loss of a match.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-48-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md&quot; id=&quot;ex-dialog-48-modal&quot; aria-labelledby=&quot;ex-dialog-48-title&quot; aria-describedby=&quot;ex-dialog-48-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-48-title&quot; class=&quot;display&quot;&gt;
+&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; class=&quot;icon&quot;&gt;
+&lt;path d=&quot;M12 3 2 21h20ZM12 9v5M12 16v2&quot;/&gt;
+&lt;/svg&gt;Walk off?&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-48-desc&quot;&gt;Leave this game and lose the current 9–8 score.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+
+
+
+        &lt;p&gt;There will be no final result.&lt;/p&gt;
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-48-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--danger&quot; type=&quot;button&quot; data-kit-commit&gt;Walk off&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-49-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-49-modal" aria-labelledby="ex-dialog-49-title" aria-describedby="ex-dialog-49-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-49-title" class="display">Player name</strong>
+        <p id="ex-dialog-49-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-49-name">Display name (required)</label><input id="ex-dialog-49-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-49-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Form · Check and save a player name.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-49-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md&quot; id=&quot;ex-dialog-49-modal&quot; aria-labelledby=&quot;ex-dialog-49-title&quot; aria-describedby=&quot;ex-dialog-49-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-49-title&quot; class=&quot;display&quot;&gt;Player name&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-49-desc&quot;&gt;Use up to 14 characters on your name tag.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+
+
+        &lt;label for=&quot;ex-dialog-49-name&quot;&gt;Display name (required)&lt;/label&gt;
+&lt;input id=&quot;ex-dialog-49-name&quot; class=&quot;input&quot; value=&quot;Alex&quot; required maxlength=&quot;14&quot; autocomplete=&quot;nickname&quot;&gt;
+
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-49-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; data-kit-commit&gt;Save name&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-50-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-50-modal" aria-labelledby="ex-dialog-50-title" aria-describedby="ex-dialog-50-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-50-title" class="display">Move guide</strong>
+        <p id="ex-dialog-50-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-50-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Scrollable · Review all move categories.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-50-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md&quot; id=&quot;ex-dialog-50-modal&quot; aria-labelledby=&quot;ex-dialog-50-title&quot; aria-describedby=&quot;ex-dialog-50-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-50-title&quot; class=&quot;display&quot;&gt;Move guide&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-50-desc&quot;&gt;Open Gym · Nine chapters&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+        &lt;ol&gt;
+&lt;li&gt;Getting around&lt;/li&gt;
+&lt;li&gt;Shooting&lt;/li&gt;
+&lt;li&gt;At the rim&lt;/li&gt;
+&lt;li&gt;Passing&lt;/li&gt;
+&lt;li&gt;Tricks&lt;/li&gt;
+&lt;li&gt;Without the ball&lt;/li&gt;
+&lt;li&gt;Defense&lt;/li&gt;
+&lt;li&gt;Specials&lt;/li&gt;
+&lt;li&gt;Around the game&lt;/li&gt;
+&lt;/ol&gt;
+
+
+
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-50-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; data-kit-commit&gt;Done&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre></details></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-51-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-51-modal" aria-labelledby="ex-dialog-51-title" aria-describedby="ex-dialog-51-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-51-title" class="display">Move guide</strong>
+        <p id="ex-dialog-51-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-51-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Full screen · Use the available height for match controls.</div><details class="ds-example__code"><summary>View HTML</summary><pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-51-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md kit-modal--full&quot; id=&quot;ex-dialog-51-modal&quot; aria-labelledby=&quot;ex-dialog-51-title&quot; aria-describedby=&quot;ex-dialog-51-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-51-title&quot; class=&quot;display&quot;&gt;Move guide&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-51-desc&quot;&gt;Open Gym · Nine chapters&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+        &lt;ol&gt;
+&lt;li&gt;Getting around&lt;/li&gt;
+&lt;li&gt;Shooting&lt;/li&gt;
+&lt;li&gt;At the rim&lt;/li&gt;
+&lt;li&gt;Passing&lt;/li&gt;
+&lt;li&gt;Tricks&lt;/li&gt;
+&lt;li&gt;Without the ball&lt;/li&gt;
+&lt;li&gt;Defense&lt;/li&gt;
+&lt;li&gt;Specials&lt;/li&gt;
+&lt;li&gt;Around the game&lt;/li&gt;
+&lt;/ol&gt;
+
+
+
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-51-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; data-kit-commit&gt;Done&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre></details></div>
+</section>
+<section class="ds-section" id="sizes"><h2><a href="#sizes">Sizes</a></h2>
+<p>Small suits a confirmation, medium fits one short form and large leaves space for reference content.</p><div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-52-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--sm" id="ex-dialog-52-modal" aria-labelledby="ex-dialog-52-title" aria-describedby="ex-dialog-52-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-52-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-52-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-52-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Sm</div></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-53-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-53-modal" aria-labelledby="ex-dialog-53-title" aria-describedby="ex-dialog-53-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-53-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-53-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-53-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Md</div></div>
+<div class="ds-example"><div class="ds-example__canvas"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-54-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--lg" id="ex-dialog-54-modal" aria-labelledby="ex-dialog-54-title" aria-describedby="ex-dialog-54-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-54-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-54-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-54-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div>
+<div class="ds-example__caption">Lg</div></div>
+</section>
+<section class="ds-section" id="states"><h2><a href="#states">States</a></h2>
+<div class="ds-matrix" tabindex="0" role="region" aria-label="Dialog state comparison"><table>
+ <thead><tr><th scope="col">Variant</th><th scope="col">Default</th>
+<th scope="col">Hover</th>
+<th scope="col">Focus visible</th>
+<th scope="col">Active</th>
+<th scope="col">Disabled</th>
+<th scope="col">Open</th>
+<th scope="col">Busy</th>
+<th scope="col">Invalid</th>
+<th scope="col">Failed</th></tr></thead>
+ <tbody><tr><th scope="row">Default</th><td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-2-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-2-modal" aria-labelledby="ex-dialog-2-title" aria-describedby="ex-dialog-2-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-2-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-2-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-2-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-3-modal" data-kit-open data-state="hover">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-3-modal" aria-labelledby="ex-dialog-3-title" aria-describedby="ex-dialog-3-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-3-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-3-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-3-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-4-modal" data-kit-open data-state="focus">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-4-modal" aria-labelledby="ex-dialog-4-title" aria-describedby="ex-dialog-4-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-4-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-4-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-4-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-5-modal" data-kit-open data-state="active">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-5-modal" aria-labelledby="ex-dialog-5-title" aria-describedby="ex-dialog-5-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-5-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-5-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-5-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-6-modal" data-kit-open disabled>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-6-modal" aria-labelledby="ex-dialog-6-title" aria-describedby="ex-dialog-6-desc">
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-6-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-6-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-6-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-7-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-7-modal" aria-labelledby="ex-dialog-7-title" aria-describedby="ex-dialog-7-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-7-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-7-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-7-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-8-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-8-modal" aria-labelledby="ex-dialog-8-title" aria-describedby="ex-dialog-8-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-8-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-8-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-8-error" hidden></p>
+        <p role="status">Waiting for the room…</p>
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit aria-busy="true" disabled>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-9-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-9-modal" aria-labelledby="ex-dialog-9-title" aria-describedby="ex-dialog-9-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-9-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-9-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-9-error">Reconnect your controller to continue.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit disabled>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-10-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-10-modal" aria-labelledby="ex-dialog-10-title" aria-describedby="ex-dialog-10-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-10-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-10-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-10-error">Your changes didn’t save. Check your connection and try again.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Try again</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td></tr>
+<tr><th scope="row">Destructive</th><td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-11-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-11-modal" aria-labelledby="ex-dialog-11-title" aria-describedby="ex-dialog-11-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-11-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-11-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-11-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-12-modal" data-kit-open data-state="hover">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-12-modal" aria-labelledby="ex-dialog-12-title" aria-describedby="ex-dialog-12-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-12-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-12-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-12-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-13-modal" data-kit-open data-state="focus">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-13-modal" aria-labelledby="ex-dialog-13-title" aria-describedby="ex-dialog-13-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-13-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-13-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-13-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-14-modal" data-kit-open data-state="active">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-14-modal" aria-labelledby="ex-dialog-14-title" aria-describedby="ex-dialog-14-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-14-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-14-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-14-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-15-modal" data-kit-open disabled>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-15-modal" aria-labelledby="ex-dialog-15-title" aria-describedby="ex-dialog-15-desc">
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-15-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-15-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-15-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-16-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-16-modal" aria-labelledby="ex-dialog-16-title" aria-describedby="ex-dialog-16-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-16-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-16-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-16-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-17-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-17-modal" aria-labelledby="ex-dialog-17-title" aria-describedby="ex-dialog-17-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-17-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-17-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-17-error" hidden></p>
+        <p role="status">Waiting for the room…</p>
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit aria-busy="true" disabled>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-18-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-18-modal" aria-labelledby="ex-dialog-18-title" aria-describedby="ex-dialog-18-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-18-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-18-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-18-error">Reconnect your controller to continue.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit disabled>Walk off</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-19-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-19-modal" aria-labelledby="ex-dialog-19-title" aria-describedby="ex-dialog-19-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-19-title" class="display"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 3 2 21h20ZM12 9v5M12 16v2"/></svg>Walk off?</strong>
+        <p id="ex-dialog-19-desc">Leave this game and lose the current 9–8 score.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>There will be no final result.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-19-error">Your changes didn’t save. Check your connection and try again.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--danger" type="button" data-kit-commit>Try again</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td></tr>
+<tr><th scope="row">Form</th><td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-20-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-20-modal" aria-labelledby="ex-dialog-20-title" aria-describedby="ex-dialog-20-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-20-title" class="display">Player name</strong>
+        <p id="ex-dialog-20-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-20-name">Display name (required)</label><input id="ex-dialog-20-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-20-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-21-modal" data-kit-open data-state="hover">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-21-modal" aria-labelledby="ex-dialog-21-title" aria-describedby="ex-dialog-21-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-21-title" class="display">Player name</strong>
+        <p id="ex-dialog-21-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-21-name">Display name (required)</label><input id="ex-dialog-21-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-21-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-22-modal" data-kit-open data-state="focus">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-22-modal" aria-labelledby="ex-dialog-22-title" aria-describedby="ex-dialog-22-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-22-title" class="display">Player name</strong>
+        <p id="ex-dialog-22-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-22-name">Display name (required)</label><input id="ex-dialog-22-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-22-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-23-modal" data-kit-open data-state="active">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-23-modal" aria-labelledby="ex-dialog-23-title" aria-describedby="ex-dialog-23-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-23-title" class="display">Player name</strong>
+        <p id="ex-dialog-23-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-23-name">Display name (required)</label><input id="ex-dialog-23-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-23-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-24-modal" data-kit-open disabled>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-24-modal" aria-labelledby="ex-dialog-24-title" aria-describedby="ex-dialog-24-desc">
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-24-title" class="display">Player name</strong>
+        <p id="ex-dialog-24-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-24-name">Display name (required)</label><input id="ex-dialog-24-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-24-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-25-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-25-modal" aria-labelledby="ex-dialog-25-title" aria-describedby="ex-dialog-25-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-25-title" class="display">Player name</strong>
+        <p id="ex-dialog-25-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-25-name">Display name (required)</label><input id="ex-dialog-25-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-25-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-26-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-26-modal" aria-labelledby="ex-dialog-26-title" aria-describedby="ex-dialog-26-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-26-title" class="display">Player name</strong>
+        <p id="ex-dialog-26-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-26-name">Display name (required)</label><input id="ex-dialog-26-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname" readonly>
+
+        <p class="kit-error" role="alert" id="ex-dialog-26-error" hidden></p>
+        <p role="status">Waiting for the room…</p>
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit aria-busy="true" disabled>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-27-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-27-modal" aria-labelledby="ex-dialog-27-title" aria-describedby="ex-dialog-27-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-27-title" class="display">Player name</strong>
+        <p id="ex-dialog-27-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-27-name">Display name (required)</label><input id="ex-dialog-27-name" class="input" value="" required maxlength="14" autocomplete="nickname" aria-invalid="true" aria-describedby="ex-dialog-27-error">
+
+        <p class="kit-error" role="alert" id="ex-dialog-27-error">Enter a player name.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Save name</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-28-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-28-modal" aria-labelledby="ex-dialog-28-title" aria-describedby="ex-dialog-28-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-28-title" class="display">Player name</strong>
+        <p id="ex-dialog-28-desc">Use up to 14 characters on your name tag.</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+        <label for="ex-dialog-28-name">Display name (required)</label><input id="ex-dialog-28-name" class="input" value="Alex" required maxlength="14" autocomplete="nickname">
+
+        <p class="kit-error" role="alert" id="ex-dialog-28-error">Your changes didn’t save. Check your connection and try again.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Try again</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td></tr>
+<tr><th scope="row">Scrollable</th><td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-29-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-29-modal" aria-labelledby="ex-dialog-29-title" aria-describedby="ex-dialog-29-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-29-title" class="display">Move guide</strong>
+        <p id="ex-dialog-29-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-29-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-30-modal" data-kit-open data-state="hover">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-30-modal" aria-labelledby="ex-dialog-30-title" aria-describedby="ex-dialog-30-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-30-title" class="display">Move guide</strong>
+        <p id="ex-dialog-30-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-30-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-31-modal" data-kit-open data-state="focus">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-31-modal" aria-labelledby="ex-dialog-31-title" aria-describedby="ex-dialog-31-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-31-title" class="display">Move guide</strong>
+        <p id="ex-dialog-31-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-31-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-32-modal" data-kit-open data-state="active">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-32-modal" aria-labelledby="ex-dialog-32-title" aria-describedby="ex-dialog-32-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-32-title" class="display">Move guide</strong>
+        <p id="ex-dialog-32-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-32-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-33-modal" data-kit-open disabled>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-33-modal" aria-labelledby="ex-dialog-33-title" aria-describedby="ex-dialog-33-desc">
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-33-title" class="display">Move guide</strong>
+        <p id="ex-dialog-33-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-33-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-34-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-34-modal" aria-labelledby="ex-dialog-34-title" aria-describedby="ex-dialog-34-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-34-title" class="display">Move guide</strong>
+        <p id="ex-dialog-34-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-34-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-35-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-35-modal" aria-labelledby="ex-dialog-35-title" aria-describedby="ex-dialog-35-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-35-title" class="display">Move guide</strong>
+        <p id="ex-dialog-35-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-35-error" hidden></p>
+        <p role="status">Waiting for the room…</p>
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit aria-busy="true" disabled>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-36-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-36-modal" aria-labelledby="ex-dialog-36-title" aria-describedby="ex-dialog-36-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-36-title" class="display">Move guide</strong>
+        <p id="ex-dialog-36-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-36-error">Reconnect your controller to continue.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit disabled>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-37-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-37-modal" aria-labelledby="ex-dialog-37-title" aria-describedby="ex-dialog-37-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-37-title" class="display">Move guide</strong>
+        <p id="ex-dialog-37-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-37-error">Your changes didn’t save. Check your connection and try again.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Try again</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td></tr>
+<tr><th scope="row">Full screen</th><td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-38-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-38-modal" aria-labelledby="ex-dialog-38-title" aria-describedby="ex-dialog-38-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-38-title" class="display">Move guide</strong>
+        <p id="ex-dialog-38-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-38-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-39-modal" data-kit-open data-state="hover">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-39-modal" aria-labelledby="ex-dialog-39-title" aria-describedby="ex-dialog-39-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-39-title" class="display">Move guide</strong>
+        <p id="ex-dialog-39-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-39-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-40-modal" data-kit-open data-state="focus">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-40-modal" aria-labelledby="ex-dialog-40-title" aria-describedby="ex-dialog-40-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-40-title" class="display">Move guide</strong>
+        <p id="ex-dialog-40-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-40-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-41-modal" data-kit-open data-state="active">Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-41-modal" aria-labelledby="ex-dialog-41-title" aria-describedby="ex-dialog-41-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-41-title" class="display">Move guide</strong>
+        <p id="ex-dialog-41-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-41-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-42-modal" data-kit-open disabled>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-42-modal" aria-labelledby="ex-dialog-42-title" aria-describedby="ex-dialog-42-desc">
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-42-title" class="display">Move guide</strong>
+        <p id="ex-dialog-42-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-42-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-43-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-43-modal" aria-labelledby="ex-dialog-43-title" aria-describedby="ex-dialog-43-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-43-title" class="display">Move guide</strong>
+        <p id="ex-dialog-43-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-43-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-44-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-44-modal" aria-labelledby="ex-dialog-44-title" aria-describedby="ex-dialog-44-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-44-title" class="display">Move guide</strong>
+        <p id="ex-dialog-44-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-44-error" hidden></p>
+        <p role="status">Waiting for the room…</p>
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit aria-busy="true" disabled>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-45-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-45-modal" aria-labelledby="ex-dialog-45-title" aria-describedby="ex-dialog-45-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-45-title" class="display">Move guide</strong>
+        <p id="ex-dialog-45-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-45-error">Reconnect your controller to continue.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit disabled>Done</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td>
+<td><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-46-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md kit-modal--full" id="ex-dialog-46-modal" aria-labelledby="ex-dialog-46-title" aria-describedby="ex-dialog-46-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-46-title" class="display">Move guide</strong>
+        <p id="ex-dialog-46-desc">Open Gym · Nine chapters</p>
+      </div>
+      <div class="kit-modal__body">
+        <ol><li>Getting around</li><li>Shooting</li><li>At the rim</li><li>Passing</li><li>Tricks</li><li>Without the ball</li><li>Defense</li><li>Specials</li><li>Around the game</li></ol>
+
+
+
+        <p class="kit-error" role="alert" id="ex-dialog-46-error">Your changes didn’t save. Check your connection and try again.</p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Try again</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></td></tr></tbody></table></div><div class="ds-themes"><div data-theme="light"><b class="ds-mode">Light</b><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-55-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-55-modal" aria-labelledby="ex-dialog-55-title" aria-describedby="ex-dialog-55-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-55-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-55-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-55-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></div>
+<div data-theme="dark"><b class="ds-mode">Dark</b><div class="ds-demo"><div class="kit-overlay">
+    <button type="button" class="btn" aria-haspopup="dialog" aria-controls="ex-dialog-56-modal" data-kit-open>Open dialog</button>
+    <dialog class="kit-modal kit-modal--md" id="ex-dialog-56-modal" aria-labelledby="ex-dialog-56-title" aria-describedby="ex-dialog-56-desc" open>
+      <div class="kit-modal__head">
+        <strong id="ex-dialog-56-title" class="display">Hold that thought</strong>
+        <p id="ex-dialog-56-desc">Lifeguards 9 · Third Rail 8</p>
+      </div>
+      <div class="kit-modal__body">
+
+
+
+        <p>The clock stays frozen until you resume.</p>
+        <p class="kit-error" role="alert" id="ex-dialog-56-error" hidden></p>
+
+      </div>
+      <div class="kit-modal__actions">
+        <button class="btn" type="button" data-kit-cancel>Cancel</button>
+        <button class="btn btn--primary" type="button" data-kit-commit>Play on</button>
+      </div>
+    </dialog>
+    <span role="status"></span>
+  </div></div></div></div>
+</section>
+<section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behavior</a></h2>
+<p>A live modal sits at the bottom on phones and centers from 40rem. Scroll the body independently so dismissal stays available.</p>
+</section>
+<section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
+<p>Use a raised surface above a dim backdrop. Reserve the danger role and warning icon for irreversible choices.</p><a href="../foundations/theming.html">Theme inheritance and overrides</a>
+</section>
+<section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
+<h3>Role and pattern</h3><p>APG Modal Dialog. Open a labelled native dialog with showModal so the browser makes the rest of the document inert.</p><a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI-ARIA Authoring Practices</a>
+ <h3>Keyboard</h3><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Key</th>
+<th scope="col">Action</th></tr></thead>
+<tbody><tr><th scope="row">Enter / Space</th>
+<td>Open the panel or activate a focused button.</td></tr>
+<tr><th scope="row">Tab / Shift+Tab</th>
+<td>Cycle through the modal controls in either direction.</td></tr>
+<tr><th scope="row">Escape</th>
+<td>Dismiss the panel and return to its opener.</td></tr></tbody></table></div>
+ <h3>Focus</h3><p>Start on the name field or Cancel. A destructive button never receives initial focus. Escape and Cancel return to the opener.</p><h3>Labelling</h3><p>Connect the dialog to a short title and description. Associate a name error with the field and keep the entered value.</p>
+ <h3>Contrast</h3><div class="ds-ratio"><div><strong>body text in dialogs/menus</strong><small>--color-fg-default / --color-bg-surface-raised · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-raised" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface-raised" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>focus ring vs card (2.4.11)</strong><small>--color-focus-ring / --color-bg-surface · ≥ 3∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-focus-ring|--color-bg-surface" data-min="3"></span></div></div>
+<div class="ds-ratio"><div><strong>destructive button label</strong><small>--color-fg-on-danger / --color-danger-solid · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-fg-on-danger|--color-danger-solid" data-min="4.5"></span></div></div>
+<div class="ds-ratio"><div><strong>danger alert / field error text</strong><small>--color-danger-fg / --color-danger-bg · ≥ 4.5∶1</small></div>
+    <div class="ds-pair" data-theme="light"><span>Light</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-danger-bg" data-min="4.5"></span></div>
+<div class="ds-pair" data-theme="dark"><span>Dark</span><span class="ds-pair__ratio" data-contrast="--color-danger-fg|--color-danger-bg" data-min="4.5"></span></div></div>
+ <h3>Motion</h3><p>The preview remains still. Open the modal immediately and respect reduced motion for the backdrop.</p><h3>Touch</h3><p>Keep Cancel available during a pending request. Separate it from the destructive action and allow the row to wrap.</p>
+</section>
+<section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
+<p>Name the consequence in the description and in the commit button. Keep an error next to the field that needs work.</p>
+</section>
+<section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don’t</a></h2>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Explain that walking off loses the current score.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Ask only Are you sure?</figcaption></figure></div>
+<div class="ds-dodont"><figure class="ds-do"><figcaption><b>Do</b> Keep Alex visible after a network failure.</figcaption></figure>
+<figure class="ds-dont"><figcaption><b>Avoid</b> Clear the name and close the form on a failed save.</figcaption></figure></div>
+</section>
+<section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
+<div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Token</th>
+<th scope="col">Light</th>
+<th scope="col">Dark</th></tr></thead>
+<tbody><tr><th scope="row"><code>--color-bg-surface-raised</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-raised)"></i><span data-token="--color-bg-surface-raised"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-surface-raised)"></i><span data-token="--color-bg-surface-raised"></span></span></td></tr>
+<tr><th scope="row"><code>--color-bg-backdrop</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-bg-backdrop)"></i><span data-token="--color-bg-backdrop"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-bg-backdrop)"></i><span data-token="--color-bg-backdrop"></span></span></td></tr>
+<tr><th scope="row"><code>--shadow-4</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--shadow-4"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--shadow-4"></span></span></td></tr>
+<tr><th scope="row"><code>--color-danger-solid</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><i aria-hidden="true" style="--swatch:var(--color-danger-solid)"></i><span data-token="--color-danger-solid"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><i aria-hidden="true" style="--swatch:var(--color-danger-solid)"></i><span data-token="--color-danger-solid"></span></span></td></tr>
+<tr><th scope="row"><code>--measure-panel</code></th>
+<td><span class="ds-swatch-cell" data-theme="light"><span data-token="--measure-panel"></span></span></td>
+<td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--measure-panel"></span></span></td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
+<pre tabindex="0"><code>&lt;div class=&quot;kit-overlay&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;ex-dialog-1-modal&quot; data-kit-open&gt;Open dialog&lt;/button&gt;
+    &lt;dialog class=&quot;kit-modal kit-modal--md&quot; id=&quot;ex-dialog-1-modal&quot; aria-labelledby=&quot;ex-dialog-1-title&quot; aria-describedby=&quot;ex-dialog-1-desc&quot; open&gt;
+      &lt;div class=&quot;kit-modal__head&quot;&gt;
+        &lt;strong id=&quot;ex-dialog-1-title&quot; class=&quot;display&quot;&gt;Hold that thought&lt;/strong&gt;
+        &lt;p id=&quot;ex-dialog-1-desc&quot;&gt;Lifeguards 9 · Third Rail 8&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__body&quot;&gt;
+
+
+
+        &lt;p&gt;The clock stays frozen until you resume.&lt;/p&gt;
+        &lt;p class=&quot;kit-error&quot; role=&quot;alert&quot; id=&quot;ex-dialog-1-error&quot; hidden&gt;
+&lt;/p&gt;
+
+      &lt;/div&gt;
+      &lt;div class=&quot;kit-modal__actions&quot;&gt;
+        &lt;button class=&quot;btn&quot; type=&quot;button&quot; data-kit-cancel&gt;Cancel&lt;/button&gt;
+        &lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot; data-kit-commit&gt;Play on&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+    &lt;span role=&quot;status&quot;&gt;
+&lt;/span&gt;
+  &lt;/div&gt;</code></pre><div class="ds-table-wrap" tabindex="0"><table class="ds-table">
+<thead><tr><th scope="col">Class or attribute</th>
+<th scope="col">Behavior</th></tr></thead>
+<tbody><tr><th scope="row"><code>.kit-modal</code></th>
+<td>Use with a native dialog and its opener.</td></tr>
+<tr><th scope="row"><code>showModal()</code></th>
+<td>Enter the modal top layer.</td></tr>
+<tr><th scope="row"><code>aria-busy</code></th>
+<td>Prevent a duplicate action while preserving dismissal.</td></tr></tbody></table></div>
+</section>
+<section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
+<ul class="ds-source"><li><a href="../../mocks/dialogs/pause/confirm.html">dialogs/pause/confirm</a></li>
+<li><a href="../../mocks/dialogs/player-name/invalid.html">dialogs/player-name/invalid</a></li>
+<li><a href="../../mocks/dialogs/pause/scroll.html">dialogs/pause/scroll</a></li></ul><p>Mock files show the overlay above an inert page. The embedded previews stay in flow until Open dialog enters the modal top layer. A blocked choice describes the missing requirement when no input exists.</p>
+</section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../../mocks/index.html">Mock gallery</a> · <a href="../tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="../assets/ds.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pause · busy — RIMLIGHT</title>
+<meta name="mock:kind" content="dialog">
+<meta name="mock:screen" content="pause">
+<meta name="mock:state" content="busy">
+<meta name="mock:requirements" content="L2-022 L2-035 L2-036 L2-037 L2-048 L2-051 L2-053 L2-054 L2-055 L2-056 L2-064 L2-067">
+<meta name="description" content="Room CD34 · Lifeguards 9 · Third Rail 8">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body data-view="pause" data-variant="busy">
+<a class="skip-link" href="#dlg-title">Skip to dialog</a>
+<div class="underlay" inert aria-hidden="true"><main class="immersive" id="main" tabindex="-1"><h1 class="sr-only">Lifeguards vs Third Rail · The Underline</h1><div class="play-floor">
+      <img src="../../../design-catalog/stages/8c5c801f49f9d820.webp" alt="The Underline basketball court under the elevated tracks" class="play-stage">
+      <section aria-label="Scoreboard" class="play-board">
+    <div class="play-board__side">
+    <div class="play-board__team display"><span>Lifeguards</span> <strong>9</strong></div>
+    <meter min="0" max="100" value="60" aria-label="Lifeguards energy"></meter>
+    <span class="play-board__power">
+      Lights Out <kbd>X</kbd></span>
+  </div>
+    <div class="play-board__time">
+      <span>To 21</span>
+      <strong aria-label="7 seconds on the shot clock">7</strong>
+    </div>
+    <div class="play-board__side">
+    <div class="play-board__team display"><span>Third Rail</span> <strong>8</strong></div>
+    <meter min="0" max="100" value="25" aria-label="Third Rail energy"></meter>
+
+  </div>
+  </section>
+
+      <div class="play-tags">
+    <span class="play-tag play-tag--mine"><b>P1</b> Cannonball
+      <meter aria-label="Stamina" min="0" max="100" value="75"></meter>
+    </span>
+
+    <span class="play-tag play-tag--away">Kai</span>
+
+
+
+  </div>
+
+      <nav aria-label="Match actions" class="play-commands">
+        <a class="btn btn--primary" href="../../pages/match/default.html"><kbd>F</kbd> Pass to Whistle</a>
+        <div class="actions">
+          <a class="btn btn--secondary" href="../../dialogs/box-score/default.html">Tab · Box score</a>
+          <a class="btn btn--secondary" href="../../dialogs/pause/online.html">Esc · Pause</a>
+        </div>
+      </nav>
+    </div></main></div><div class="backdrop"></div>
+<div class="dialog dialog--wide play-pause" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+  <div class="dialog__panel">
+    <div class="dialog__header">
+      <div><h2 class="dialog__title display" id="dlg-title">Calling the crew back</h2><p class="muted" id="dlg-desc">Room CD34 · Lifeguards 9 · Third Rail 8</p></div>
+      <a href="../../pages/match/remote-player.html" data-close class="close btn btn--icon" aria-label="Close dialog" autofocus>×</a>
+    </div>
+    <div class="dialog__body"><p role="status">Waiting for the host to close out this game. The clock keeps running until then.</p></div>
+    <div class="dialog__footer"><a class="btn btn--secondary" href="../../dialogs/pause/online.html">Back to pause</a><button type="button" class="btn" disabled aria-busy="true">Returning…</button></div>
+  </div>
+</div>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">All</a>
+  <span class="mock-bar__screen">Pause</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="box-score.html">box score</a></li><li><a href="moves.html">moves</a></li><li><a href="settings.html">settings</a></li><li><a href="sound.html">sound</a></li><li><a href="restart.html">restart</a></li><li><a href="confirm.html">confirm</a></li><li><a href="disconnect.html">disconnect</a></li><li><a href="blur.html">blur</a></li><li><a href="lesson.html">lesson</a></li><li><a href="spectator.html">spectator</a></li><li><a href="online.html">online</a></li><li><a href="recall.html">recall</a></li><li><a href="leave-room.html">leave room</a></li><li><a href="busy.html" aria-current="page">busy</a></li><li><a href="failed.html">failed</a></li><li><a href="skip-class.html">skip class</a></li><li><a href="practice.html">practice</a></li><li><a href="guest.html">guest</a></li><li><a href="scroll.html">scroll</a></li><li><a href="picture.html">picture</a></li><li><a href="game.html">game</a></li><li><a href="controls.html">controls</a></li></ul>
+  <details><summary aria-label="View notes and source">Notes</summary><div class="mock-note">
+    <p>Closing the menu does not send a second request.</p>
+  </div></details>
+  <button type="button" data-theme-toggle aria-pressed="false">Theme</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock bar">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

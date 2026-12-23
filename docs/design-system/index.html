@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('theme') || localStorage.getItem('ds-theme')
+  if (requested === 'light' || requested === 'dark') document.documentElement.dataset.theme = requested
+} catch {}
+</script>
+<title>Library · RIMLIGHT design system</title>
+<meta name="description" content="Explore the visual language behind the RIMLIGHT game and its interface.">
+<link rel="stylesheet" href="tokens/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/ds.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<div class="ds-shell">
+<nav class="ds-nav" aria-label="Design system">
+ <div class="ds-nav__brand"><a href="index.html" aria-label="RIMLIGHT design system"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a><button class="ds-theme-toggle" type="button" aria-pressed="false">Theme</button></div>
+ <button type="button" class="ds-browse" aria-expanded="false" aria-controls="directory">Browse the library <span aria-hidden="true">☰</span></button>
+ <div id="directory">
+ <label class="ds-find"><span class="sr-only">Search documentation</span><input type="search" placeholder="Find a page" autocomplete="off"></label>
+ <p class="ds-none" role="status" hidden>No matching pages</p>
+ <details open><summary>Foundations <small>12</small></summary>
+ <div>
+ <ul><li><a href="foundations/color.html">Color</a></li>
+<li><a href="foundations/typography.html">Typography</a></li>
+<li><a href="foundations/spacing.html">Spacing</a></li>
+<li><a href="foundations/layout.html">Layout</a></li>
+<li><a href="foundations/elevation.html">Elevation</a></li>
+<li><a href="foundations/shape.html">Shape</a></li>
+<li><a href="foundations/motion.html">Motion</a></li>
+<li><a href="foundations/iconography.html">Iconography</a></li>
+<li><a href="foundations/theming.html">Theming</a></li>
+<li><a href="foundations/responsive.html">Responsive behavior</a></li>
+<li><a href="foundations/accessibility.html">Accessibility</a></li>
+<li><a href="foundations/content.html">Content</a></li></ul></div></details>
+<details open><summary>Components <small>64</small></summary>
+ <div><p>Actions</p>
+ <ul><li><a href="components/button.html">Button</a></li>
+<li><a href="components/button-group.html">Button group</a></li>
+<li><a href="components/link.html">Link</a></li>
+<li><a href="components/menu.html">Menu</a></li></ul></div>
+<div><p>Inputs</p>
+ <ul><li><a href="components/text-field.html">Text field</a></li>
+<li><a href="components/textarea.html">Textarea</a></li>
+<li><a href="components/select.html">Select</a></li>
+<li><a href="components/checkbox.html">Checkbox</a></li>
+<li><a href="components/radio-group.html">Radio group</a></li>
+<li><a href="components/switch.html">Switch</a></li>
+<li><a href="components/slider.html">Slider</a></li>
+<li><a href="components/form-field.html">Form field</a></li>
+<li><a href="components/form-layout.html">Form layout</a></li>
+<li><a href="components/on-screen-keyboard.html">On-screen keyboard</a></li></ul></div>
+<div><p>Navigation</p>
+ <ul><li><a href="components/top-bar.html">Top bar</a></li>
+<li><a href="components/sidebar.html">Sidebar navigation</a></li>
+<li><a href="components/tabs.html">Tabs</a></li>
+<li><a href="components/breadcrumb.html">Breadcrumb</a></li>
+<li><a href="components/pagination.html">Pagination</a></li>
+<li><a href="components/stepper.html">Progress steps</a></li>
+<li><a href="components/footer.html">Footer</a></li>
+<li><a href="components/skip-link.html">Skip link</a></li></ul></div>
+<div><p>Containers and overlays</p>
+ <ul><li><a href="components/card.html">Card</a></li>
+<li><a href="components/accordion.html">Accordion</a></li>
+<li><a href="components/dialog.html">Dialog</a></li>
+<li><a href="components/drawer.html">Drawer and sheet</a></li>
+<li><a href="components/popover.html">Popover</a></li>
+<li><a href="components/tooltip.html">Tooltip</a></li>
+<li><a href="components/divider.html">Divider</a></li>
+<li><a href="components/container.html">Container, grid and stack</a></li></ul></div>
+<div><p>Data display</p>
+ <ul><li><a href="components/table.html">Table</a></li>
+<li><a href="components/list.html">List</a></li>
+<li><a href="components/description-list.html">Description list</a></li>
+<li><a href="components/avatar.html">Avatar</a></li>
+<li><a href="components/badge.html">Badge</a></li>
+<li><a href="components/chip.html">Chip</a></li>
+<li><a href="components/stat.html">Stat</a></li>
+<li><a href="components/timeline.html">Timeline</a></li></ul></div>
+<div><p>Feedback</p>
+ <ul><li><a href="components/toast.html">Toast</a></li>
+<li><a href="components/alert.html">Alert</a></li>
+<li><a href="components/inline-message.html">Inline message</a></li>
+<li><a href="components/progress-bar.html">Progress bar</a></li>
+<li><a href="components/spinner.html">Spinner</a></li>
+<li><a href="components/skeleton.html">Skeleton</a></li>
+<li><a href="components/empty-state.html">Empty state</a></li>
+<li><a href="components/error-page.html">Error page</a></li></ul></div>
+<div><p>Game shell</p>
+ <ul><li><a href="components/wordmark.html">Wordmark</a></li>
+<li><a href="components/mode-menu.html">Mode menu</a></li>
+<li><a href="components/audio-mixer.html">Audio mixer</a></li></ul></div>
+<div><p>Roster and courts</p>
+ <ul><li><a href="components/player-card.html">Player card</a></li>
+<li><a href="components/draft-tile.html">Draft tile</a></li>
+<li><a href="components/court-picker.html">Court picker</a></li>
+<li><a href="components/city-map.html">City map</a></li>
+<li><a href="components/rating-meter.html">Rating meter</a></li></ul></div>
+<div><p>Online play</p>
+ <ul><li><a href="components/room-card.html">Room card</a></li>
+<li><a href="components/lobby-seat.html">Lobby seat</a></li>
+<li><a href="components/room-code.html">Room code</a></li>
+<li><a href="components/chat.html">Chat</a></li>
+<li><a href="components/connection-status.html">Connection status</a></li></ul></div>
+<div><p>On the court</p>
+ <ul><li><a href="components/scoreboard.html">Scoreboard</a></li>
+<li><a href="components/shot-meter.html">Shot meter</a></li>
+<li><a href="components/coaching-prompt.html">Coaching prompt</a></li>
+<li><a href="components/match-callout.html">Match callout</a></li>
+<li><a href="components/results-panel.html">Results panel</a></li></ul></div></details>
+<details open><summary>Patterns <small>8</small></summary>
+ <div>
+ <ul><li><a href="patterns/forms.html">Forms</a></li>
+<li><a href="patterns/feedback.html">Feedback and loading</a></li>
+<li><a href="patterns/empty-states.html">Empty and error states</a></li>
+<li><a href="patterns/navigation.html">Navigation and page structure</a></li>
+<li><a href="patterns/dialogs.html">Dialogs and overlays</a></li>
+<li><a href="patterns/tables.html">Data tables and lists</a></li>
+<li><a href="patterns/notifications.html">Notifications</a></li>
+<li><a href="patterns/content.html">Content and tone</a></li></ul></div></details>
+ </div></nav>
+<main class="ds-main" id="main" tabindex="-1">
+<header class="ds-hero"><div><p>RIMLIGHT &nbsp; / &nbsp; Interface library</p><h1>Design system</h1>
+ <p>320 tokens · 64 components · 8 patterns</p>
+ <a href="foundations/color.html">Explore color <span aria-hidden="true">↗</span></a> <a href="../mocks/index.html">Open mocks</a></div></header>
+ <div class="ds-paths">
+ <a href="foundations/typography.html"><i aria-hidden="true">Aa</i>Typography</a>
+<a href="components/button.html"><i aria-hidden="true">↗</i>Button</a>
+<a href="components/scoreboard.html"><i aria-hidden="true">21</i>Scoreboard</a>
+<a href="patterns/forms.html"><i aria-hidden="true">✓</i>Forms</a>
+ </div>
+ <p class="ds-how">Start with a foundation to choose a token. Open a component to try its states and copy the HTML. Patterns show how controls work together across a task.</p><section class="ds-section" id="foundations"><h2><a href="#foundations">Foundations</a></h2>
+<div class="ds-cards"><a class="ds-card" href="foundations/color.html"><b>Color <span aria-hidden="true">↗</span></b><small>Orange identifies the action. Blue distinguishes the other side of the court.</small></a>
+<a class="ds-card" href="foundations/typography.html"><b>Typography <span aria-hidden="true">↗</span></b><small>Archivo carries the game. Hand lettering marks a moment on the court.</small></a>
+<a class="ds-card" href="foundations/spacing.html"><b>Spacing <span aria-hidden="true">↗</span></b><small>Four pixels set the rhythm from a field label to a full game screen.</small></a>
+<a class="ds-card" href="foundations/layout.html"><b>Layout <span aria-hidden="true">↗</span></b><small>A four, eight or twelve-column grid gives game information a predictable place.</small></a>
+<a class="ds-card" href="foundations/elevation.html"><b>Elevation <span aria-hidden="true">↗</span></b><small>Surface tone and four shadow levels separate the court, cards and overlays.</small></a>
+<a class="ds-card" href="foundations/shape.html"><b>Shape <span aria-hidden="true">↗</span></b><small>Square cuts and small corners keep controls distinct from portraits and score pills.</small></a>
+<a class="ds-card" href="foundations/motion.html"><b>Motion <span aria-hidden="true">↗</span></b><small>A change in position or timing should explain what happened to the last action.</small></a>
+<a class="ds-card" href="foundations/iconography.html"><b>Iconography <span aria-hidden="true">↗</span></b><small>Use the same input glyph whenever the same controller action is available.</small></a>
+<a class="ds-card" href="foundations/theming.html"><b>Theming <span aria-hidden="true">↗</span></b><small>A semantic name keeps its meaning as the surface and text change together.</small></a>
+<a class="ds-card" href="foundations/responsive.html"><b>Responsive behavior <span aria-hidden="true">↗</span></b><small>Reflow choices before hiding information.</small></a>
+<a class="ds-card" href="foundations/accessibility.html"><b>Accessibility <span aria-hidden="true">↗</span></b><small>Check the complete path from entering a screen to returning after a decision.</small></a>
+<a class="ds-card" href="foundations/content.html"><b>Content <span aria-hidden="true">↗</span></b><small>Use short action verbs and let the court names carry the character.</small></a></div>
+</section>
+<section class="ds-section" id="components"><h2><a href="#components">Components</a></h2>
+<h3>Actions</h3><div class="ds-cards"><a class="ds-card" href="components/button.html"><b>Button <span aria-hidden="true">↗</span></b><small>Give one action the lead, from opening a room to choosing a court.</small></a>
+<a class="ds-card" href="components/button-group.html"><b>Button group <span aria-hidden="true">↗</span></b><small>Keep related team choices and independent display tools together.</small></a>
+<a class="ds-card" href="components/link.html"><b>Link <span aria-hidden="true">↗</span></b><small>Name the place a player can visit.</small></a>
+<a class="ds-card" href="components/menu.html"><b>Menu <span aria-hidden="true">↗</span></b><small>Expose secondary room actions from one labelled trigger.</small></a></div>
+<h3>Inputs</h3><div class="ds-cards"><a class="ds-card" href="components/text-field.html"><b>Text field <span aria-hidden="true">↗</span></b><small>Capture a single value with the right keyboard, label and limits.</small></a>
+<a class="ds-card" href="components/textarea.html"><b>Textarea <span aria-hidden="true">↗</span></b><small>Give room messages and athlete biographies enough space to read back.</small></a>
+<a class="ds-card" href="components/select.html"><b>Select <span aria-hidden="true">↗</span></b><small>Choose one known value from a short list of legal game settings.</small></a>
+<a class="ds-card" href="components/checkbox.html"><b>Checkbox <span aria-hidden="true">↗</span></b><small>Pick any combination of players for a squad invitation.</small></a>
+<a class="ds-card" href="components/radio-group.html"><b>Radio group <span aria-hidden="true">↗</span></b><small>Choose a single room policy or one jersey trim color.</small></a>
+<a class="ds-card" href="components/switch.html"><b>Switch <span aria-hidden="true">↗</span></b><small>Apply a reversible two-state display preference immediately.</small></a>
+<a class="ds-card" href="components/slider.html"><b>Slider <span aria-hidden="true">↗</span></b><small>Tune a bounded value with a thumb, arrows or direct track input.</small></a>
+<a class="ds-card" href="components/form-field.html"><b>Form field <span aria-hidden="true">↗</span></b><small>Keep a control, its label and its recovery instructions together.</small></a>
+<a class="ds-card" href="components/form-layout.html"><b>Form layout <span aria-hidden="true">↗</span></b><small>Arrange related fields around one clear submission.</small></a>
+<a class="ds-card" href="components/on-screen-keyboard.html"><b>On-screen keyboard <span aria-hidden="true">↗</span></b><small>Enter a room code, jersey number or message without a physical keyboard.</small></a></div>
+<h3>Navigation</h3><div class="ds-cards"><a class="ds-card" href="components/top-bar.html"><b>Top bar <span aria-hidden="true">↗</span></b><small>Keep the route back to the game menu within reach while players browse.</small></a>
+<a class="ds-card" href="components/sidebar.html"><b>Sidebar navigation <span aria-hidden="true">↗</span></b><small>Keep related activities visible when a setup flow spans multiple pages.</small></a>
+<a class="ds-card" href="components/tabs.html"><b>Tabs <span aria-hidden="true">↗</span></b><small>Switch between views that share a heading, filter and selection.</small></a>
+<a class="ds-card" href="components/breadcrumb.html"><b>Breadcrumb <span aria-hidden="true">↗</span></b><small>Locate a player card within its parent collection.</small></a>
+<a class="ds-card" href="components/pagination.html"><b>Pagination <span aria-hidden="true">↗</span></b><small>Split a long collection into predictable pages while keeping the total visible.</small></a>
+<a class="ds-card" href="components/stepper.html"><b>Progress steps <span aria-hidden="true">↗</span></b><small>Show whose turn comes next and what remains before tip-off.</small></a>
+<a class="ds-card" href="components/footer.html"><b>Footer <span aria-hidden="true">↗</span></b><small>Put secondary routes and input hints after the player’s main choice.</small></a>
+<a class="ds-card" href="components/skip-link.html"><b>Skip link <span aria-hidden="true">↗</span></b><small>Let keyboard users go straight to the first meaningful section.</small></a></div>
+<h3>Containers and overlays</h3><div class="ds-cards"><a class="ds-card" href="components/card.html"><b>Card <span aria-hidden="true">↗</span></b><small>Group a court name, home crew and house rule into one scannable choice.</small></a>
+<a class="ds-card" href="components/accordion.html"><b>Accordion <span aria-hidden="true">↗</span></b><small>Reveal move instructions without losing the category or nearby controls.</small></a>
+<a class="ds-card" href="components/dialog.html"><b>Dialog <span aria-hidden="true">↗</span></b><small>Ask for one decision before the player returns to the court.</small></a>
+<a class="ds-card" href="components/drawer.html"><b>Drawer and sheet <span aria-hidden="true">↗</span></b><small>Keep the room visible while checking a short list of player actions.</small></a>
+<a class="ds-card" href="components/popover.html"><b>Popover <span aria-hidden="true">↗</span></b><small>Reveal a short explanation or local preference beside its trigger.</small></a>
+<a class="ds-card" href="components/tooltip.html"><b>Tooltip <span aria-hidden="true">↗</span></b><small>Explain a short command without adding a second button inside the hint.</small></a>
+<a class="ds-card" href="components/divider.html"><b>Divider <span aria-hidden="true">↗</span></b><small>Separate a change in topic without introducing another card.</small></a>
+<a class="ds-card" href="components/container.html"><b>Container, grid and stack <span aria-hidden="true">↗</span></b><small>Keep margins and spacing consistent from a single player card to a full roster.</small></a></div>
+<h3>Data display</h3><div class="ds-cards"><a class="ds-card" href="components/table.html"><b>Table <span aria-hidden="true">↗</span></b><small>Compare players across the same set of measurements.</small></a>
+<a class="ds-card" href="components/list.html"><b>List <span aria-hidden="true">↗</span></b><small>Make players or updates easy to scan in a single column.</small></a>
+<a class="ds-card" href="components/description-list.html"><b>Description list <span aria-hidden="true">↗</span></b><small>Pair each property with its value on a player card.</small></a>
+<a class="ds-card" href="components/avatar.html"><b>Avatar <span aria-hidden="true">↗</span></b><small>Identify a player by portrait, initials or a fallback icon.</small></a>
+<a class="ds-card" href="components/badge.html"><b>Badge <span aria-hidden="true">↗</span></b><small>Expose a room state or count at a glance.</small></a>
+<a class="ds-card" href="components/chip.html"><b>Chip <span aria-hidden="true">↗</span></b><small>Toggle a roster filter or remove a compact selection.</small></a>
+<a class="ds-card" href="components/stat.html"><b>Stat <span aria-hidden="true">↗</span></b><small>Put one career total and its recent change in context.</small></a>
+<a class="ds-card" href="components/timeline.html"><b>Timeline <span aria-hidden="true">↗</span></b><small>Read invitations and saved milestones in time order.</small></a></div>
+<h3>Feedback</h3><div class="ds-cards"><a class="ds-card" href="components/toast.html"><b>Toast <span aria-hidden="true">↗</span></b><small>Acknowledge a short event without interrupting play.</small></a>
+<a class="ds-card" href="components/alert.html"><b>Alert <span aria-hidden="true">↗</span></b><small>Keep a persistent explanation beside the affected task.</small></a>
+<a class="ds-card" href="components/inline-message.html"><b>Inline message <span aria-hidden="true">↗</span></b><small>Explain a field constraint or confirm a correction in place.</small></a>
+<a class="ds-card" href="components/progress-bar.html"><b>Progress bar <span aria-hidden="true">↗</span></b><small>Show how much of a task is complete.</small></a>
+<a class="ds-card" href="components/spinner.html"><b>Spinner <span aria-hidden="true">↗</span></b><small>Identify a short wait whose length is unknown.</small></a>
+<a class="ds-card" href="components/skeleton.html"><b>Skeleton <span aria-hidden="true">↗</span></b><small>Reserve space for the roster or card while its data loads.</small></a>
+<a class="ds-card" href="components/empty-state.html"><b>Empty state <span aria-hidden="true">↗</span></b><small>Explain why an area has no content and offer the next useful action.</small></a>
+<a class="ds-card" href="components/error-page.html"><b>Error page <span aria-hidden="true">↗</span></b><small>Keep a route back into the game when a whole destination fails.</small></a></div>
+<h3>Game shell</h3><div class="ds-cards"><a class="ds-card" href="components/wordmark.html"><b>Wordmark <span aria-hidden="true">↗</span></b><small>The original RIMLIGHT lettering anchors the title and the masthead.</small></a>
+<a class="ds-card" href="components/mode-menu.html"><b>Mode menu <span aria-hidden="true">↗</span></b><small>A list of game modes with a short explanation for the current choice.</small></a>
+<a class="ds-card" href="components/audio-mixer.html"><b>Audio mixer <span aria-hidden="true">↗</span></b><small>A named audio channel and its current percentage.</small></a></div>
+<h3>Roster and courts</h3><div class="ds-cards"><a class="ds-card" href="components/player-card.html"><b>Player card <span aria-hidden="true">↗</span></b><small>Give a draft pick a face, a playing style and a reason to choose them.</small></a>
+<a class="ds-card" href="components/draft-tile.html"><b>Draft tile <span aria-hidden="true">↗</span></b><small>Choose one athlete for a turn or several starters for Afterhours.</small></a>
+<a class="ds-card" href="components/court-picker.html"><b>Court picker <span aria-hidden="true">↗</span></b><small>Compare venues and house rules before tip-off.</small></a>
+<a class="ds-card" href="components/city-map.html"><b>City map <span aria-hidden="true">↗</span></b><small>Show which Afterhours courts are lit, open or still locked.</small></a>
+<a class="ds-card" href="components/rating-meter.html"><b>Rating meter <span aria-hidden="true">↗</span></b><small>Read an athlete’s ability on a shared scale from zero to 100.</small></a></div>
+<h3>Online play</h3><div class="ds-cards"><a class="ds-card" href="components/room-card.html"><b>Room card <span aria-hidden="true">↗</span></b><small>Show who is playing, where they are and whether there is room to join.</small></a>
+<a class="ds-card" href="components/lobby-seat.html"><b>Lobby seat <span aria-hidden="true">↗</span></b><small>Pair a player with an athlete and the action allowed for that seat.</small></a>
+<a class="ds-card" href="components/room-code.html"><b>Room code <span aria-hidden="true">↗</span></b><small>Pass a four-character invitation from a host to a guest.</small></a>
+<a class="ds-card" href="components/chat.html"><b>Chat <span aria-hidden="true">↗</span></b><small>Follow a lobby conversation and send a short reply to the room.</small></a>
+<a class="ds-card" href="components/connection-status.html"><b>Connection status <span aria-hidden="true">↗</span></b><small>Explain what a lost connection means for a player’s seat.</small></a></div>
+<h3>On the court</h3><div class="ds-cards"><a class="ds-card" href="components/scoreboard.html"><b>Scoreboard <span aria-hidden="true">↗</span></b><small>Read both crew totals, remaining possession time and team energy at a glance.</small></a>
+<a class="ds-card" href="components/shot-meter.html"><b>Shot meter <span aria-hidden="true">↗</span></b><small>Connect the release window to a readable timing verdict.</small></a>
+<a class="ds-card" href="components/coaching-prompt.html"><b>Coaching prompt <span aria-hidden="true">↗</span></b><small>Teach one skill at a time while the court stays visible.</small></a>
+<a class="ds-card" href="components/match-callout.html"><b>Match callout <span aria-hidden="true">↗</span></b><small>Name the play that just changed possession, energy or the score.</small></a>
+<a class="ds-card" href="components/results-panel.html"><b>Results panel <span aria-hidden="true">↗</span></b><small>Turn the final score into a front page and offer the next game.</small></a></div>
+</section>
+<section class="ds-section" id="patterns"><h2><a href="#patterns">Patterns</a></h2>
+<div class="ds-cards"><a class="ds-card" href="patterns/forms.html"><b>Forms <span aria-hidden="true">↗</span></b><small>Collect one decision at a time and keep the player’s draft intact.</small></a>
+<a class="ds-card" href="patterns/feedback.html"><b>Feedback and loading <span aria-hidden="true">↗</span></b><small>Show progress where the player started the action.</small></a>
+<a class="ds-card" href="patterns/empty-states.html"><b>Empty and error states <span aria-hidden="true">↗</span></b><small>Explain why a space is empty and offer a way forward.</small></a>
+<a class="ds-card" href="patterns/navigation.html"><b>Navigation and page structure <span aria-hidden="true">↗</span></b><small>Make it clear which mode is active and how to get back.</small></a>
+<a class="ds-card" href="patterns/dialogs.html"><b>Dialogs and overlays <span aria-hidden="true">↗</span></b><small>Isolate a decision while preserving context behind it.</small></a>
+<a class="ds-card" href="patterns/tables.html"><b>Data tables and lists <span aria-hidden="true">↗</span></b><small>Use rows for comparison and lists for choosing one item.</small></a>
+<a class="ds-card" href="patterns/notifications.html"><b>Notifications <span aria-hidden="true">↗</span></b><small>Match the interruption to the urgency of the event.</small></a>
+<a class="ds-card" href="patterns/content.html"><b>Content and tone <span aria-hidden="true">↗</span></b><small>Tell the player what happened and what to do next.</small></a></div>
+</section><section id="usage" class="ds-section"><h2>How to use the kit</h2>
+<p>Load <a href="tokens/tokens.css">tokens.css</a> before <a href="assets/components.css">components.css</a>. Copy a component’s HTML and keep its labels and state attributes. Bind the actions to your own data. The documentation scripts operate the examples.</p>
+<pre tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;tokens/tokens.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/components.css&quot;&gt;
+&lt;button class=&quot;btn btn--primary&quot; type=&quot;button&quot;&gt;Join room&lt;/button&gt;</code></pre>
+<p>Read <a href="tokens/tokens.json">tokens.json</a> for design-tool values and theme overrides. See <a href="foundations/theming.html">Theming</a> for how to resolve the aliases.</p></section>
+<section id="provenance" class="ds-section"><h2>Provenance</h2><p>Extracted on 23 December 2026 from <a href="../mocks/index.html">720 local HTML states</a>. The source gallery distinguishes captured game views from optional player services. The game art and fonts use files bundled in this repository.</p></section>
+<footer class="ds-footer"><span>RIMLIGHT · <a href="../mocks/index.html">Mock gallery</a> · <a href="tokens/tokens.json">Token export</a></span><a href="#top">Back to top ↑</a></footer>
+</main>
+</div>
+<script src="assets/ds.js"></script>
+</body>
+</html>
