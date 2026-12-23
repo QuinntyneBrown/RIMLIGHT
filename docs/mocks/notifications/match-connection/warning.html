@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room updates during play · warning — RIMLIGHT</title>
+<meta name="mock:kind" content="notification">
+<meta name="mock:screen" content="match-connection">
+<meta name="mock:state" content="warning">
+<meta name="mock:requirements" content="L2-045 L2-048 L2-064 L2-067">
+<meta name="description" content="Hang on. The room is catching up.">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body data-view="match-connection" data-variant="warning">
+<a class="skip-link" href="#main">Skip to content</a>
+<main class="immersive" id="main" tabindex="-1"><h1 class="sr-only">Lifeguards vs Third Rail · The Underline</h1><div class="play-floor">
+      <img src="../../../design-catalog/stages/8c5c801f49f9d820.webp" alt="The Underline basketball court under the elevated tracks" class="play-stage">
+      <section aria-label="Scoreboard" class="play-board">
+    <div class="play-board__side">
+    <div class="play-board__team display"><span>Lifeguards</span> <strong>9</strong></div>
+    <meter min="0" max="100" value="60" aria-label="Lifeguards energy"></meter>
+    <span class="play-board__power">
+      Lights Out <kbd>X</kbd></span>
+  </div>
+    <div class="play-board__time">
+      <span>To 21</span>
+      <strong aria-label="7 seconds on the shot clock">7</strong>
+    </div>
+    <div class="play-board__side">
+    <div class="play-board__team display"><span>Third Rail</span> <strong>8</strong></div>
+    <meter min="0" max="100" value="25" aria-label="Third Rail energy"></meter>
+
+  </div>
+  </section>
+
+      <div class="play-tags">
+    <span class="play-tag play-tag--mine"><b>P1</b> Cannonball
+      <meter aria-label="Stamina" min="0" max="100" value="75"></meter>
+    </span>
+
+    <span class="play-tag play-tag--away">Kai</span>
+
+
+
+  </div>
+
+      <nav aria-label="Match actions" class="play-commands">
+        <a class="btn btn--primary" href="../../pages/match/default.html"><kbd>F</kbd> Pass to Whistle</a>
+        <div class="actions">
+          <a class="btn btn--secondary" href="../../dialogs/box-score/default.html">Tab · Box score</a>
+          <a class="btn btn--secondary" href="../../dialogs/pause/online.html">Esc · Pause</a>
+        </div>
+      </nav>
+    </div></main><div class="toast-region" aria-live="polite" role="status" aria-label="Updates">
+   <div class="toast toast--warning">
+    <div class="toast__body"><span class="eyebrow">Heads up</span><h2 class="toast__title">Bad line</h2>
+    <p class="toast__text">Hang on. The room is catching up.</p></div>
+    <button type="button" class="close" aria-label="Dismiss Bad line">×</button></div>
+</div>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">All</a>
+  <span class="mock-bar__screen">Room updates during play</span>
+  <ul class="mock-bar__states"><li><a href="info.html">info</a></li><li><a href="success.html">success</a></li><li><a href="warning.html" aria-current="page">warning</a></li><li><a href="danger.html">danger</a></li><li><a href="with-action.html">with action</a></li><li><a href="persistent.html">persistent</a></li><li><a href="waiting.html">waiting</a></li><li><a href="empty.html">empty</a></li><li><a href="during-special.html">during special</a></li><li><a href="stacked.html">stacked</a></li></ul>
+  <details><summary aria-label="View notes and source">Notes</summary><div class="mock-note">
+    <p>The game keeps running during a reconnect. Dismissing a notice does not drop your seat.</p><a href="../../../design-catalog/screens/live-bad-line.webp">Reference capture</a> · <a href="https://www.magicpatterns.com/os/2hf2Nyr32g98TnUWyKCPRZ?file=f9sWVndxQANacaLazKGoBD">Magic Patterns</a>
+  </div></details>
+  <button type="button" data-theme-toggle aria-pressed="false">Theme</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock bar">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

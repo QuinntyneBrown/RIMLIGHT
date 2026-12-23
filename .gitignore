@@ -11,3 +11,4 @@ test-results/
 frontend/dist/
 
 /.cache/
+/docs/mocks/.cache/

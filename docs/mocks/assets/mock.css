@@ -1,0 +1,99 @@
+/* mock.css — chrome around a mock (never part of the product UI).
+   The mock bar shows what you are looking at, links sibling states, toggles
+   the theme and can be hidden with ?chrome=0. Everything uses tokens.css. */
+.mock-bar {
+  position: fixed; left: 50%; bottom: var(--space-3); translate: -50% 0; z-index: calc(var(--z-tooltip) + 10);
+  display: flex; align-items: center; gap: var(--space-2); max-width: calc(var(--viewport-width) - var(--space-6));
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  background: var(--color-bg-inverse); color: var(--color-fg-inverse);
+  border-radius: var(--radius-full); box-shadow: var(--shadow-3); font: var(--text-caption);
+  opacity: 0.92; transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.mock-bar:hover, .mock-bar:focus-within { opacity: 1; }
+.mock-bar__screen { font-weight: var(--font-weight-semibold); white-space: nowrap; }
+.mock-bar__states { display: flex; gap: var(--space-0-5); list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.mock-bar__states a, .mock-bar__states span {
+  display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2);
+  border-radius: var(--radius-full); color: inherit; text-decoration: none; white-space: nowrap; opacity: 0.8;
+}
+.mock-bar__states a:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+.mock-bar__states [aria-current="page"] { opacity: 1; background: var(--color-accent); color: var(--color-fg-on-accent); }
+.mock-bar button, .mock-bar__home {
+  display: inline-grid; place-items: center; min-width: var(--target-min); min-height: var(--target-min); padding: 0 var(--space-2);
+  border: 0; border-radius: var(--radius-full); background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font: inherit; cursor: pointer; text-decoration: none;
+}
+.mock-bar button:hover, .mock-bar__home:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
+.mock-bar :focus-visible { outline-color: var(--color-fg-inverse); }
+[data-chrome="off"] .mock-bar { display: none; }
+
+/* Annotations: design intent visible only while the chrome is on. */
+.mock-note {
+  position: absolute; z-index: var(--z-tooltip); max-width: var(--measure-column); padding: var(--space-2) var(--space-3);
+  background: var(--color-warning-bg); color: var(--color-warning-fg); border: var(--line) dashed var(--color-warning-border);
+  border-radius: var(--radius-md); font: var(--text-caption); box-shadow: var(--shadow-2);
+}
+.mock-note::before { content: "Note"; display: block; font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); }
+[data-chrome="off"] .mock-note { display: none; }
+@media (max-width: 39.99rem) { .mock-bar__states { max-width: var(--measure-state-list); } }
+
+/* Keep the review controls outside the game and above the fold. */
+.mock-bar {width:max-content;max-width:calc(100% - var(--space-4));border-radius:var(--radius-sm);opacity:1;background:var(--ink);color:var(--chalk);border:var(--line) solid var(--color-border-strong);padding:var(--space-2);gap:var(--space-1)}
+.mock-bar__states {min-width:0;max-width:var(--measure-state-wide)}
+.mock-bar__states a {text-transform:capitalize;opacity:1;min-height:var(--control-height-sm);border-radius:var(--radius-xs)}
+.mock-bar__screen {padding-inline:var(--space-2)}
+.mock-bar summary,.mock-bar button,.mock-bar__home {white-space:nowrap;flex-shrink:0;border-radius:var(--radius-xs);min-height:var(--control-height-sm);padding-inline:var(--space-2)}
+.mock-bar summary {list-style:none;display:grid;align-items:center;cursor:pointer}
+.mock-bar .mock-note {bottom:calc(100% + var(--space-3));right:0;width:min(var(--measure-panel),var(--measure-note));max-width:none;background:var(--color-bg-surface);color:var(--color-fg-default);border:var(--line) solid var(--color-border-strong);padding:var(--space-4);font:var(--text-body-sm)}
+.mock-note::before {display:none}
+.mock-note a {display:inline-block;margin-top:var(--space-2)}
+.mock-bar :focus-visible {outline:var(--stroke) solid var(--cold);outline-offset:0}
+:root:not([data-chrome=off]) body:not(:has(.dialog)) {padding-bottom:var(--bar-offset)}
+:root:not([data-chrome=off]) .dialog,:root:not([data-chrome=off]) .toast-region {bottom:var(--bar-offset)}
+:root:not([data-chrome=off]) {scroll-padding-bottom:var(--bar-offset)}
+:root body .toast-region[data-move] {max-height:calc(var(--notice-room) - var(--space-2));pointer-events:auto}
+:root body .toast-region[data-move=top] {bottom:auto;top:var(--space-2)}
+:root body .toast-region[data-move=bottom] {top:auto}
+@media (max-width:48rem) {
+ .mock-bar__screen {display:none}
+ .mock-bar {width:calc(100% - var(--space-3));max-width:none;bottom:var(--space-2)}
+ .mock-bar__states {flex:1;max-width:none}
+ .mock-bar summary,.mock-bar button,.mock-bar__home,.mock-bar__states a {min-height:var(--target-comfortable);padding-inline:var(--space-1)}
+ .mock-bar__states a {padding-inline:var(--space-2)}
+}
+
+/* Screen gallery */
+.showcase .mast {border-bottom:var(--space-1) solid var(--hot)}
+.showcase-hero {background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--ink) 78%,transparent) 35%,transparent 92%),url("../../design-catalog/stages/0f1b725408770dbe.webp") center 28% / cover var(--ink);color:var(--chalk)}
+.showcase-hero>div,.showcase-body {max-width:var(--measure-page);margin-inline:auto;padding:var(--space-6) var(--layout-margin)}
+.showcase-hero>div {padding-block:var(--space-12)}
+.showcase-hero .eyebrow {color:var(--cold)}
+.showcase-hero h1 {color:inherit;font-weight:950;font-size:var(--measure-title);font-stretch:70%;line-height:1;text-transform:uppercase;margin-block:var(--space-2) var(--space-6);font-style:italic}
+.showcase-hero .btn {background:var(--hot);border-color:var(--hot);color:var(--ink)}
+.showcase-hero .btn:hover {background:var(--chalk)}
+.showcase-hero .btn:focus-visible,.showcase .mast .btn:focus-visible {outline-color:var(--cold)}
+.showcase-tools,.showcase footer {display:flex;gap:var(--space-4);flex-wrap:wrap;justify-content:space-between;align-items:center}
+.showcase-tools {margin-bottom:var(--space-5)}
+.showcase-tools [role="group"] {display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.showcase-tools button {display:flex;gap:var(--space-2);align-items:center;background:none;border:none;min-height:var(--target-comfortable);padding:var(--space-2) var(--space-3);font:inherit;font-size:var(--font-size-sm);font-weight:800;color:inherit;border-radius:var(--radius-sm);cursor:pointer}
+.showcase-tools button span {font-size:var(--font-size-xs);font-variant-numeric:tabular-nums}
+.showcase-tools button:hover {background:var(--color-accent-subtle)}
+.showcase-tools [aria-pressed=true],.showcase-tools [aria-pressed=true]:hover {background:var(--color-fg-default);color:var(--color-bg-canvas)}
+.showcase-search {position:relative;flex:1;min-width:min(100%,var(--measure-preview));max-width:var(--measure-panel)}
+.showcase-search svg {position:absolute;left:var(--space-3);top:50%;transform:translateY(-50%)}
+.showcase .showcase-search input {width:100%;background:var(--color-bg-surface);color:inherit;border:var(--line) solid var(--color-border-strong);font:inherit;min-height:var(--target-comfortable);border-radius:var(--radius-sm);padding-inline:var(--space-10) var(--space-3)}
+.showcase-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--gallery-column)),1fr));gap:var(--space-5);align-items:start}
+.preview-card {min-width:0;border-radius:var(--radius-sm);background:var(--color-bg-surface);box-shadow:var(--shadow-1);border:var(--line) solid var(--color-border-default);scroll-margin-top:var(--space-5)}
+.preview-card:is(:hover,:target,:focus-within){border-color:var(--color-fg-accent);box-shadow:var(--shadow-2)}
+.preview-link {display:block;text-decoration:none;color:inherit}
+.preview-link:is(:focus-visible,:hover){color:var(--color-fg-accent)}
+.preview-box {display:block;aspect-ratio:8/5;background:var(--ink);pointer-events:none;overflow:hidden;position:relative;border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+.preview-box iframe {position:absolute;inset:0;transform-origin:0 0;border:none;display:block;width:var(--preview-width);height:var(--preview-height);max-width:none}
+.preview-card .eyebrow {display:block;margin:var(--space-4) var(--space-4) var(--space-1)}
+.preview-card h2 {font-size:var(--font-size-2xl);font-stretch:75%;line-height:1.1;font-weight:900;display:flex;justify-content:space-between;gap:var(--space-2);margin:0 var(--space-4) var(--space-3);text-transform:uppercase;color:inherit}
+.preview-card details {border-top:var(--line) solid var(--color-border-default)}
+.preview-card summary {cursor:pointer;font-size:var(--font-size-sm);font-weight:700;padding:var(--space-3) var(--space-4)}
+.preview-card summary:hover,.preview-states a:hover {background:var(--color-accent-subtle)}
+.preview-states {display:flex;flex-wrap:wrap;gap:var(--space-1);padding:0 var(--space-3) var(--space-3)}
+.preview-states a {min-height:var(--target-min);padding:var(--space-2);font-size:var(--font-size-sm);background:var(--color-bg-subtle);border-radius:var(--radius-sm)}
+.showcase footer {margin-block:var(--space-10);font-size:var(--font-size-sm);font-weight:700}
+.showcase [hidden] {display:none}

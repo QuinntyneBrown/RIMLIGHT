@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RIMLIGHT · Screen gallery</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/ui.css">
+  <link rel="stylesheet" href="assets/mock.css">
+  <script defer src="assets/mock.js"></script>
+  <script defer src="assets/gallery.js"></script>
+</head>
+<body class="showcase">
+  <a href="#screens" class="skip-link">Skip to screens</a>
+  <header class="mast">
+    <a class="mark" href="pages/title/default.html" aria-label="Open RIMLIGHT"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 623 132" role="img" aria-label="RIMLIGHT" fill="currentColor"><path class="m-word-body" d="M28.0 0.0L90.0 0.0L105.5 18.0L101.6 46.0L86.7 59.0L96.0 100.0L64.0 100.0L56.0 64.0L50.0 64.0L45.0 100.0L14.0 100.0ZM55.8 23.0L53.0 43.0L67.0 43.0L71.5 39.0L73.2 27.0L69.8 23.0ZM141.0 0.0L174.0 0.0L191.1 42.0L220.0 0.0L253.0 0.0L239.0 100.0L209.0 100.0L216.3 48.0L193.5 82.0L177.5 82.0L164.3 48.0L157.0 100.0L127.0 100.0ZM262.0 0.0L293.0 0.0L282.6 74.0L317.6 74.0L315.7 88.0L302.0 100.0L248.0 100.0ZM379.0 0.0L425.0 0.0L440.5 18.0L438.1 35.0L407.1 35.0L407.9 29.0L403.6 24.0L393.6 24.0L387.9 29.0L382.1 71.0L386.4 76.0L396.4 76.0L402.1 71.0L403.2 63.0L394.2 63.0L397.0 43.0L437.0 43.0L431.5 82.0L411.0 100.0L365.0 100.0L349.5 82.0L358.5 18.0ZM452.0 0.0L483.0 0.0L478.0 36.0L500.0 36.0L505.0 0.0L536.0 0.0L522.0 100.0L491.0 100.0L496.3 62.0L474.3 62.0L469.0 100.0L438.0 100.0ZM545.0 0.0L623.0 0.0L619.4 26.0L595.9 26.0L585.5 100.0L554.5 100.0L564.9 26.0L541.4 26.0Z"></path><path class="m-word-tube hot" d="M122.2 -12.0L130.2 -12.0L133.0 -7.0L117.0 107.0L112.8 112.0L104.8 112.0L102.0 107.0L118.0 -7.0Z"></path><path class="m-word-tube cold" d="M342.2 -12.0L350.2 -12.0L353.0 -7.0L337.0 107.0L332.8 112.0L324.8 112.0L322.0 107.0L338.0 -7.0Z"></path></svg></a>
+    <button type="button" data-theme-toggle class="btn btn--secondary">Theme</button>
+  </header>
+  <main id="main">
+    <section class="showcase-hero">
+      <div>
+        <p class="eyebrow">71 screens &nbsp; / &nbsp; 720 states</p>
+        <h1>Screen gallery</h1>
+        <a class="btn btn--primary" href="pages/menu/default.html">Open main menu <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <div class="showcase-body" id="screens" tabindex="-1">
+      <div class="showcase-tools">
+        <div role="group" aria-label="Filter screens"><button type="button" data-filter="all" aria-pressed="true">All screens <span>71</span></button>
+          <button type="button" data-filter="page" aria-pressed="false">Pages <span>40</span></button>
+          <button type="button" data-filter="dialog" aria-pressed="false">Dialogs <span>25</span></button>
+          <button type="button" data-filter="notification" aria-pressed="false">Notifications <span>6</span></button>
+          <button type="button" data-filter="proposal" aria-pressed="false">Proposals <span>16</span></button></div>
+        <label class="showcase-search"><span class="sr-only">Find a screen, state or requirement</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+          <input type="search" placeholder="Find a screen or state" autocomplete="off">
+        </label>
+      </div>
+      <p class="sr-only" role="status" id="count"></p>
+      <div id="no-matches" hidden><h2>No screens found</h2><p>Try a shorter name or check another group.</p><button class="btn btn--primary" type="button">Clear filters</button></div>
+      <div class="showcase-grid">
+        <article class="preview-card" id="title" data-kind="page" data-req="L2-001 L2-058 L2-060 L2-065 L2-066 L2-069 L2-071">
+    <a class="preview-link" href="pages/title/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Hit the breaker <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 12 states</summary>
+      <div class="preview-states"><a href="pages/title/default.html">default</a>
+        <a href="pages/title/loading.html">loading</a>
+        <a href="pages/title/error.html">error</a>
+        <a href="pages/title/crew.html">crew</a>
+        <a href="pages/title/breaker.html">breaker</a>
+        <a href="pages/title/calm.html">calm</a>
+        <a href="pages/title/rotate.html">rotate</a>
+        <a href="pages/title/unsupported.html">unsupported</a>
+        <a href="pages/title/startup.html">startup</a>
+        <a href="pages/title/restoring.html">restoring</a>
+        <a href="pages/title/scripting.html">scripting</a>
+        <a href="pages/title/invited.html">invited</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="menu" data-kind="page" data-req="L2-002 L2-003 L2-057 L2-059 L2-061 L2-062">
+    <a class="preview-link" href="pages/menu/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Main menu <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 15 states</summary>
+      <div class="preview-states"><a href="pages/menu/default.html">default</a>
+        <a href="pages/menu/loading.html">loading</a>
+        <a href="pages/menu/error.html">error</a>
+        <a href="pages/menu/afterhours.html">afterhours</a>
+        <a href="pages/menu/online.html">online</a>
+        <a href="pages/menu/gym.html">gym</a>
+        <a href="pages/menu/locker.html">locker</a>
+        <a href="pages/menu/settings.html">settings</a>
+        <a href="pages/menu/forward.html">forward</a>
+        <a href="pages/menu/back.html">back</a>
+        <a href="pages/menu/compact.html">compact</a>
+        <a href="pages/menu/share.html">share</a>
+        <a href="pages/menu/first-run.html">first run</a>
+        <a href="pages/menu/returning.html">returning</a>
+        <a href="pages/menu/offline.html">offline</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="settings" data-kind="page" data-req="L2-054 L2-055 L2-056 L2-057 L2-059 L2-060 L2-061 L2-062 L2-067 L2-068">
+    <a class="preview-link" href="pages/settings/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Settings <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 19 states</summary>
+      <div class="preview-states"><a href="pages/settings/default.html">default</a>
+        <a href="pages/settings/loading.html">loading</a>
+        <a href="pages/settings/error.html">error</a>
+        <a href="pages/settings/muted.html">muted</a>
+        <a href="pages/settings/picture.html">picture</a>
+        <a href="pages/settings/access.html">access</a>
+        <a href="pages/settings/fps.html">fps</a>
+        <a href="pages/settings/game.html">game</a>
+        <a href="pages/settings/minimum.html">minimum</a>
+        <a href="pages/settings/maximum.html">maximum</a>
+        <a href="pages/settings/custom.html">custom</a>
+        <a href="pages/settings/clamped.html">clamped</a>
+        <a href="pages/settings/arrow.html">arrow</a>
+        <a href="pages/settings/tab.html">tab</a>
+        <a href="pages/settings/hint.html">hint</a>
+        <a href="pages/settings/invalid.html">invalid</a>
+        <a href="pages/settings/submitting.html">submitting</a>
+        <a href="pages/settings/success.html">success</a>
+        <a href="pages/settings/reset.html">reset</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="controls" data-kind="page" data-req="L2-056 L2-058 L2-061 L2-067">
+    <a class="preview-link" href="pages/controls/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Controls <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 9 states</summary>
+      <div class="preview-states"><a href="pages/controls/default.html">default</a>
+        <a href="pages/controls/loading.html">loading</a>
+        <a href="pages/controls/error.html">error</a>
+        <a href="pages/controls/pad.html">pad</a>
+        <a href="pages/controls/keyboard.html">keyboard</a>
+        <a href="pages/controls/compact.html">compact</a>
+        <a href="pages/controls/success.html">success</a>
+        <a href="pages/controls/reset.html">reset</a>
+        <a href="pages/controls/conflict.html">conflict</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="credits" data-kind="page" data-req="L2-054 L2-059">
+    <a class="preview-link" href="pages/credits/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Credits <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="pages/credits/default.html">default</a>
+        <a href="pages/credits/loading.html">loading</a>
+        <a href="pages/credits/error.html">error</a>
+        <a href="pages/credits/licenses.html">licenses</a>
+        <a href="pages/credits/compact.html">compact</a>
+        <a href="pages/credits/track.html">track</a>
+        <a href="pages/credits/terms.html">terms</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="player-name" data-kind="dialog" data-req="L2-055 L2-057 L2-062 L2-063">
+    <a class="preview-link" href="dialogs/player-name/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Player name <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="dialogs/player-name/default.html">default</a>
+        <a href="dialogs/player-name/busy.html">busy</a>
+        <a href="dialogs/player-name/invalid.html">invalid</a>
+        <a href="dialogs/player-name/failed.html">failed</a>
+        <a href="dialogs/player-name/compact.html">compact</a>
+        <a href="dialogs/player-name/edge.html">edge</a>
+        <a href="dialogs/player-name/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="reset-settings" data-kind="dialog" data-req="L2-057 L2-067">
+    <a class="preview-link" href="dialogs/reset-settings/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Reset settings <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/reset-settings/default.html">default</a>
+        <a href="dialogs/reset-settings/busy.html">busy</a>
+        <a href="dialogs/reset-settings/confirm.html">confirm</a>
+        <a href="dialogs/reset-settings/failed.html">failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="binding" data-kind="dialog" data-req="L2-056 L2-061">
+    <a class="preview-link" href="dialogs/binding/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Assign an input <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="dialogs/binding/default.html">default</a>
+        <a href="dialogs/binding/busy.html">busy</a>
+        <a href="dialogs/binding/invalid.html">invalid</a>
+        <a href="dialogs/binding/conflict.html">conflict</a>
+        <a href="dialogs/binding/timeout.html">timeout</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="controller" data-kind="dialog" data-req="L2-056 L2-058 L2-067">
+    <a class="preview-link" href="dialogs/controller/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Test a controller <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="dialogs/controller/default.html">default</a>
+        <a href="dialogs/controller/busy.html">busy</a>
+        <a href="dialogs/controller/invalid.html">invalid</a>
+        <a href="dialogs/controller/stick.html">stick</a>
+        <a href="dialogs/controller/reconnected.html">reconnected</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="device-notice" data-kind="notification" data-req="L2-011 L2-058 L2-061 L2-067">
+    <a class="preview-link" href="notifications/device-notice/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification</span>
+      <h2>Device and input <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="notifications/device-notice/info.html">info</a>
+        <a href="notifications/device-notice/success.html">success</a>
+        <a href="notifications/device-notice/warning.html">warning</a>
+        <a href="notifications/device-notice/danger.html">danger</a>
+        <a href="notifications/device-notice/with-action.html">with action</a>
+        <a href="notifications/device-notice/stacked.html">stacked</a>
+        <a href="notifications/device-notice/persistent.html">persistent</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="save-notice" data-kind="notification" data-req="L2-057 L2-062 L2-067">
+    <a class="preview-link" href="notifications/save-notice/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification</span>
+      <h2>Profile storage <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="notifications/save-notice/info.html">info</a>
+        <a href="notifications/save-notice/success.html">success</a>
+        <a href="notifications/save-notice/warning.html">warning</a>
+        <a href="notifications/save-notice/danger.html">danger</a>
+        <a href="notifications/save-notice/with-action.html">with action</a>
+        <a href="notifications/save-notice/stacked.html">stacked</a>
+        <a href="notifications/save-notice/persistent.html">persistent</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="jukebox" data-kind="notification" data-req="L2-003 L2-054">
+    <a class="preview-link" href="notifications/jukebox/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification</span>
+      <h2>Now playing <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="notifications/jukebox/info.html">info</a>
+        <a href="notifications/jukebox/success.html">success</a>
+        <a href="notifications/jukebox/warning.html">warning</a>
+        <a href="notifications/jukebox/danger.html">danger</a>
+        <a href="notifications/jukebox/with-action.html">with action</a>
+        <a href="notifications/jukebox/stacked.html">stacked</a>
+        <a href="notifications/jukebox/persistent.html">persistent</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="library" data-kind="page" data-req="L2-050 L2-051 L2-052 L2-054 L2-056 L2-060 L2-061">
+    <a class="preview-link" href="pages/library/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Visual reference <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 19 states</summary>
+      <div class="preview-states"><a href="pages/library/default.html">default</a>
+        <a href="pages/library/type.html">type</a>
+        <a href="pages/library/colors.html">colors</a>
+        <a href="pages/library/crews.html">crews</a>
+        <a href="pages/library/keyboard.html">keyboard</a>
+        <a href="pages/library/keys.html">keys</a>
+        <a href="pages/library/mouse.html">mouse</a>
+        <a href="pages/library/pads.html">pads</a>
+        <a href="pages/library/pads-alt.html">pads alt</a>
+        <a href="pages/library/sticks.html">sticks</a>
+        <a href="pages/library/portraits-1.html">portraits 1</a>
+        <a href="pages/library/courts-1.html">courts 1</a>
+        <a href="pages/library/portraits-2.html">portraits 2</a>
+        <a href="pages/library/courts-2.html">courts 2</a>
+        <a href="pages/library/effects-lights.html">effects lights</a>
+        <a href="pages/library/effects-menus.html">effects menus</a>
+        <a href="pages/library/effects-match.html">effects match</a>
+        <a href="pages/library/loading.html">loading</a>
+        <a href="pages/library/error.html">error</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="sides" data-kind="page" data-req="L2-011 L2-012 L2-058">
+    <a class="preview-link" href="pages/sides/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Pick your team <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 11 states</summary>
+      <div class="preview-states"><a href="pages/sides/default.html">default</a>
+        <a href="pages/sides/loading.html">loading</a>
+        <a href="pages/sides/error.html">error</a>
+        <a href="pages/sides/empty.html">empty</a>
+        <a href="pages/sides/bench.html">bench</a>
+        <a href="pages/sides/waiting.html">waiting</a>
+        <a href="pages/sides/compact.html">compact</a>
+        <a href="pages/sides/record.html">record</a>
+        <a href="pages/sides/full.html">full</a>
+        <a href="pages/sides/disconnected.html">disconnected</a>
+        <a href="pages/sides/ready.html">ready</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="draft" data-kind="page" data-req="L2-005 L2-011 L2-013 L2-014">
+    <a class="preview-link" href="pages/draft/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Pick-up draft <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 16 states</summary>
+      <div class="preview-states"><a href="pages/draft/default.html">default</a>
+        <a href="pages/draft/loading.html">loading</a>
+        <a href="pages/draft/error.html">error</a>
+        <a href="pages/draft/empty.html">empty</a>
+        <a href="pages/draft/two-players.html">two players</a>
+        <a href="pages/draft/compact.html">compact</a>
+        <a href="pages/draft/guards.html">guards</a>
+        <a href="pages/draft/wings.html">wings</a>
+        <a href="pages/draft/bigs.html">bigs</a>
+        <a href="pages/draft/no-results.html">no results</a>
+        <a href="pages/draft/selected.html">selected</a>
+        <a href="pages/draft/computer.html">computer</a>
+        <a href="pages/draft/partial.html">partial</a>
+        <a href="pages/draft/same-six.html">same six</a>
+        <a href="pages/draft/crew-pick.html">crew pick</a>
+        <a href="pages/draft/random-pick.html">random pick</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="matchup" data-kind="page" data-req="L2-014">
+    <a class="preview-link" href="pages/matchup/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Team comparison <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="pages/matchup/default.html">default</a>
+        <a href="pages/matchup/loading.html">loading</a>
+        <a href="pages/matchup/error.html">error</a>
+        <a href="pages/matchup/compact.html">compact</a>
+        <a href="pages/matchup/rematch.html">rematch</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="courts" data-kind="page" data-req="L2-015 L2-016 L2-017">
+    <a class="preview-link" href="pages/courts/deepend.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Pick a court <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 17 states</summary>
+      <div class="preview-states"><a href="pages/courts/deepend.html">deepend</a>
+        <a href="pages/courts/default.html">default</a>
+        <a href="pages/courts/nineclouds.html">nineclouds</a>
+        <a href="pages/courts/pier.html">pier</a>
+        <a href="pages/courts/morro.html">morro</a>
+        <a href="pages/courts/mirage.html">mirage</a>
+        <a href="pages/courts/icebox.html">icebox</a>
+        <a href="pages/courts/lantern.html">lantern</a>
+        <a href="pages/courts/glasshouse.html">glasshouse</a>
+        <a href="pages/courts/crown.html">crown</a>
+        <a href="pages/courts/random.html">random</a>
+        <a href="pages/courts/loading.html">loading</a>
+        <a href="pages/courts/error.html">error</a>
+        <a href="pages/courts/compact.html">compact</a>
+        <a href="pages/courts/focus.html">focus</a>
+        <a href="pages/courts/hover.html">hover</a>
+        <a href="pages/courts/custom.html">custom</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="street-rules" data-kind="dialog" data-req="L2-015 L2-016 L2-017">
+    <a class="preview-link" href="dialogs/street-rules/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Street rules <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/street-rules/default.html">default</a>
+        <a href="dialogs/street-rules/busy.html">busy</a>
+        <a href="dialogs/street-rules/custom.html">custom</a>
+        <a href="dialogs/street-rules/compact.html">compact</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="gym" data-kind="page" data-req="L2-035 L2-036 L2-037">
+    <a class="preview-link" href="pages/gym/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Open Gym <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="pages/gym/default.html">default</a>
+        <a href="pages/gym/loading.html">loading</a>
+        <a href="pages/gym/error.html">error</a>
+        <a href="pages/gym/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="practice" data-kind="page" data-req="L2-036">
+    <a class="preview-link" href="pages/practice/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Shoot Around <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="pages/practice/default.html">default</a>
+        <a href="pages/practice/loading.html">loading</a>
+        <a href="pages/practice/error.html">error</a>
+        <a href="pages/practice/compact.html">compact</a>
+        <a href="pages/practice/focus.html">focus</a>
+        <a href="pages/practice/selected.html">selected</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="practice-player" data-kind="dialog" data-req="L2-005 L2-036">
+    <a class="preview-link" href="dialogs/practice-player/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Choose a practice player <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/practice-player/default.html">default</a>
+        <a href="dialogs/practice-player/busy.html">busy</a>
+        <a href="dialogs/practice-player/selected.html">selected</a>
+        <a href="dialogs/practice-player/scroll.html">scroll</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="moves" data-kind="page" data-req="L2-024 L2-025 L2-026 L2-027 L2-028 L2-029 L2-030 L2-031 L2-032 L2-033 L2-034 L2-037">
+    <a class="preview-link" href="pages/moves/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>The moves <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 14 states</summary>
+      <div class="preview-states"><a href="pages/moves/default.html">default</a>
+        <a href="pages/moves/shooting.html">shooting</a>
+        <a href="pages/moves/rim.html">rim</a>
+        <a href="pages/moves/passing.html">passing</a>
+        <a href="pages/moves/tricks.html">tricks</a>
+        <a href="pages/moves/off-ball.html">off ball</a>
+        <a href="pages/moves/defense.html">defense</a>
+        <a href="pages/moves/specials.html">specials</a>
+        <a href="pages/moves/game.html">game</a>
+        <a href="pages/moves/loading.html">loading</a>
+        <a href="pages/moves/error.html">error</a>
+        <a href="pages/moves/compact.html">compact</a>
+        <a href="pages/moves/alternative.html">alternative</a>
+        <a href="pages/moves/hover.html">hover</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="locker" data-kind="page" data-req="L2-004 L2-005 L2-006 L2-010 L2-062">
+    <a class="preview-link" href="pages/locker/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Locker <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 15 states</summary>
+      <div class="preview-states"><a href="pages/locker/default.html">default</a>
+        <a href="pages/locker/loading.html">loading</a>
+        <a href="pages/locker/error.html">error</a>
+        <a href="pages/locker/empty.html">empty</a>
+        <a href="pages/locker/crews.html">crews</a>
+        <a href="pages/locker/numbers.html">numbers</a>
+        <a href="pages/locker/compact-people.html">compact people</a>
+        <a href="pages/locker/compact-crews.html">compact crews</a>
+        <a href="pages/locker/compact-numbers.html">compact numbers</a>
+        <a href="pages/locker/create.html">create</a>
+        <a href="pages/locker/fallback.html">fallback</a>
+        <a href="pages/locker/full.html">full</a>
+        <a href="pages/locker/success.html">success</a>
+        <a href="pages/locker/removed.html">removed</a>
+        <a href="pages/locker/partial.html">partial</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="athlete" data-kind="page" data-req="L2-004 L2-005 L2-010 L2-036">
+    <a class="preview-link" href="pages/athlete/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Player card <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 36 states</summary>
+      <div class="preview-states"><a href="pages/athlete/default.html">default</a>
+        <a href="pages/athlete/face.html">face</a>
+        <a href="pages/athlete/feet.html">feet</a>
+        <a href="pages/athlete/full.html">full</a>
+        <a href="pages/athlete/cannonball.html">cannonball</a>
+        <a href="pages/athlete/lanes.html">lanes</a>
+        <a href="pages/athlete/whistle.html">whistle</a>
+        <a href="pages/athlete/laststop.html">laststop</a>
+        <a href="pages/athlete/express.html">express</a>
+        <a href="pages/athlete/antenna.html">antenna</a>
+        <a href="pages/athlete/ledge.html">ledge</a>
+        <a href="pages/athlete/satellite.html">satellite</a>
+        <a href="pages/athlete/riptide.html">riptide</a>
+        <a href="pages/athlete/funnelcake.html">funnelcake</a>
+        <a href="pages/athlete/tilt.html">tilt</a>
+        <a href="pages/athlete/pipa.html">pipa</a>
+        <a href="pages/athlete/ladeira.html">ladeira</a>
+        <a href="pages/athlete/trovao.html">trovao</a>
+        <a href="pages/athlete/matinee.html">matinee</a>
+        <a href="pages/athlete/midnight.html">midnight</a>
+        <a href="pages/athlete/tumbleweed.html">tumbleweed</a>
+        <a href="pages/athlete/forklift.html">forklift</a>
+        <a href="pages/athlete/blackice.html">blackice</a>
+        <a href="pages/athlete/zero.html">zero</a>
+        <a href="pages/athlete/extraspicy.html">extraspicy</a>
+        <a href="pages/athlete/bigbatch.html">bigbatch</a>
+        <a href="pages/athlete/steam.html">steam</a>
+        <a href="pages/athlete/thorn.html">thorn</a>
+        <a href="pages/athlete/orchid.html">orchid</a>
+        <a href="pages/athlete/redwood.html">redwood</a>
+        <a href="pages/athlete/breaker.html">breaker</a>
+        <a href="pages/athlete/filament.html">filament</a>
+        <a href="pages/athlete/ohm.html">ohm</a>
+        <a href="pages/athlete/loading.html">loading</a>
+        <a href="pages/athlete/error.html">error</a>
+        <a href="pages/athlete/custom.html">custom</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="creator" data-kind="page" data-req="L2-007 L2-008 L2-009 L2-010 L2-062">
+    <a class="preview-link" href="pages/creator/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Create a player <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 30 states</summary>
+      <div class="preview-states"><a href="pages/creator/default.html">default</a>
+        <a href="pages/creator/skin.html">skin</a>
+        <a href="pages/creator/face.html">face</a>
+        <a href="pages/creator/hair.html">hair</a>
+        <a href="pages/creator/top.html">top</a>
+        <a href="pages/creator/bottom.html">bottom</a>
+        <a href="pages/creator/shoes.html">shoes</a>
+        <a href="pages/creator/extras.html">extras</a>
+        <a href="pages/creator/skills.html">skills</a>
+        <a href="pages/creator/moves.html">moves</a>
+        <a href="pages/creator/name.html">name</a>
+        <a href="pages/creator/loading.html">loading</a>
+        <a href="pages/creator/error.html">error</a>
+        <a href="pages/creator/compact.html">compact</a>
+        <a href="pages/creator/edit.html">edit</a>
+        <a href="pages/creator/face-more.html">face more</a>
+        <a href="pages/creator/hair-more.html">hair more</a>
+        <a href="pages/creator/top-more.html">top more</a>
+        <a href="pages/creator/shoes-more.html">shoes more</a>
+        <a href="pages/creator/hover-category.html">hover category</a>
+        <a href="pages/creator/hover-color.html">hover color</a>
+        <a href="pages/creator/hover-random.html">hover random</a>
+        <a href="pages/creator/twin.html">twin</a>
+        <a href="pages/creator/rolled.html">rolled</a>
+        <a href="pages/creator/changed.html">changed</a>
+        <a href="pages/creator/invalid.html">invalid</a>
+        <a href="pages/creator/submitting.html">submitting</a>
+        <a href="pages/creator/success.html">success</a>
+        <a href="pages/creator/over-budget.html">over budget</a>
+        <a href="pages/creator/locked.html">locked</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="accessory" data-kind="dialog" data-req="L2-007 L2-009">
+    <a class="preview-link" href="dialogs/accessory/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Accessory details <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 2 states</summary>
+      <div class="preview-states"><a href="dialogs/accessory/default.html">default</a>
+        <a href="dialogs/accessory/busy.html">busy</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="knack" data-kind="dialog" data-req="L2-008">
+    <a class="preview-link" href="dialogs/knack/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Choose a knack <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/knack/default.html">default</a>
+        <a href="dialogs/knack/busy.html">busy</a>
+        <a href="dialogs/knack/scroll.html">scroll</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="player-entry" data-kind="dialog" data-req="L2-007 L2-009 L2-062">
+    <a class="preview-link" href="dialogs/player-entry/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Player details <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 12 states</summary>
+      <div class="preview-states"><a href="dialogs/player-entry/default.html">default</a>
+        <a href="dialogs/player-entry/invalid.html">invalid</a>
+        <a href="dialogs/player-entry/busy.html">busy</a>
+        <a href="dialogs/player-entry/name.html">name</a>
+        <a href="dialogs/player-entry/from.html">from</a>
+        <a href="dialogs/player-entry/quote.html">quote</a>
+        <a href="dialogs/player-entry/bio.html">bio</a>
+        <a href="dialogs/player-entry/number.html">number</a>
+        <a href="dialogs/player-entry/text.html">text</a>
+        <a href="dialogs/player-entry/tape.html">tape</a>
+        <a href="dialogs/player-entry/invalid-number.html">invalid number</a>
+        <a href="dialogs/player-entry/edge.html">edge</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="discard-player" data-kind="dialog" data-req="L2-009">
+    <a class="preview-link" href="dialogs/discard-player/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Discard changes <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/discard-player/default.html">default</a>
+        <a href="dialogs/discard-player/confirm.html">confirm</a>
+        <a href="dialogs/discard-player/busy.html">busy</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="remove-player" data-kind="dialog" data-req="L2-010 L2-042">
+    <a class="preview-link" href="dialogs/remove-player/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Let go <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/remove-player/default.html">default</a>
+        <a href="dialogs/remove-player/busy.html">busy</a>
+        <a href="dialogs/remove-player/confirm.html">confirm</a>
+        <a href="dialogs/remove-player/failed.html">failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="squad" data-kind="page" data-req="L2-038 L2-042">
+    <a class="preview-link" href="pages/squad/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Choose your three <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 10 states</summary>
+      <div class="preview-states"><a href="pages/squad/default.html">default</a>
+        <a href="pages/squad/loading.html">loading</a>
+        <a href="pages/squad/error.html">error</a>
+        <a href="pages/squad/empty.html">empty</a>
+        <a href="pages/squad/selected.html">selected</a>
+        <a href="pages/squad/ready.html">ready</a>
+        <a href="pages/squad/compact.html">compact</a>
+        <a href="pages/squad/invalid.html">invalid</a>
+        <a href="pages/squad/submitting.html">submitting</a>
+        <a href="pages/squad/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="city" data-kind="page" data-req="L2-038 L2-039 L2-040 L2-041 L2-042">
+    <a class="preview-link" href="pages/city/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Afterhours city <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 19 states</summary>
+      <div class="preview-states"><a href="pages/city/default.html">default</a>
+        <a href="pages/city/loading.html">loading</a>
+        <a href="pages/city/error.html">error</a>
+        <a href="pages/city/empty.html">empty</a>
+        <a href="pages/city/locked.html">locked</a>
+        <a href="pages/city/lit.html">lit</a>
+        <a href="pages/city/crown.html">crown</a>
+        <a href="pages/city/complete.html">complete</a>
+        <a href="pages/city/record.html">record</a>
+        <a href="pages/city/second.html">second</a>
+        <a href="pages/city/third.html">third</a>
+        <a href="pages/city/underline.html">underline</a>
+        <a href="pages/city/nineclouds.html">nineclouds</a>
+        <a href="pages/city/pier.html">pier</a>
+        <a href="pages/city/morro.html">morro</a>
+        <a href="pages/city/mirage.html">mirage</a>
+        <a href="pages/city/icebox.html">icebox</a>
+        <a href="pages/city/lantern.html">lantern</a>
+        <a href="pages/city/glasshouse.html">glasshouse</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="reset-city" data-kind="dialog" data-req="L2-042">
+    <a class="preview-link" href="dialogs/reset-city/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Start over <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/reset-city/default.html">default</a>
+        <a href="dialogs/reset-city/busy.html">busy</a>
+        <a href="dialogs/reset-city/confirm.html">confirm</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="challenge" data-kind="page" data-req="L2-039 L2-040 L2-041">
+    <a class="preview-link" href="pages/challenge/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Block challenge <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 9 states</summary>
+      <div class="preview-states"><a href="pages/challenge/default.html">default</a>
+        <a href="pages/challenge/loading.html">loading</a>
+        <a href="pages/challenge/error.html">error</a>
+        <a href="pages/challenge/empty.html">empty</a>
+        <a href="pages/challenge/compact.html">compact</a>
+        <a href="pages/challenge/reserve.html">reserve</a>
+        <a href="pages/challenge/swap.html">swap</a>
+        <a href="pages/challenge/focus.html">focus</a>
+        <a href="pages/challenge/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="recruit" data-kind="page" data-req="L2-040 L2-041">
+    <a class="preview-link" href="pages/recruit/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Bring a player along <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 8 states</summary>
+      <div class="preview-states"><a href="pages/recruit/default.html">default</a>
+        <a href="pages/recruit/loading.html">loading</a>
+        <a href="pages/recruit/error.html">error</a>
+        <a href="pages/recruit/empty.html">empty</a>
+        <a href="pages/recruit/decline.html">decline</a>
+        <a href="pages/recruit/record.html">record</a>
+        <a href="pages/recruit/whistle.html">whistle</a>
+        <a href="pages/recruit/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="ending" data-kind="page" data-req="L2-041 L2-042">
+    <a class="preview-link" href="pages/ending/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>The lights stay on <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="pages/ending/default.html">default</a>
+        <a href="pages/ending/loading.html">loading</a>
+        <a href="pages/ending/error.html">error</a>
+        <a href="pages/ending/night.html">night</a>
+        <a href="pages/ending/totals.html">totals</a>
+        <a href="pages/ending/compact.html">compact</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="online" data-kind="page" data-req="L2-043 L2-044 L2-045 L2-063 L2-065">
+    <a class="preview-link" href="pages/online/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Open courts <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 17 states</summary>
+      <div class="preview-states"><a href="pages/online/default.html">default</a>
+        <a href="pages/online/loading.html">loading</a>
+        <a href="pages/online/empty.html">empty</a>
+        <a href="pages/online/error.html">error</a>
+        <a href="pages/online/offline.html">offline</a>
+        <a href="pages/online/selected.html">selected</a>
+        <a href="pages/online/partial.html">partial</a>
+        <a href="pages/online/calling.html">calling</a>
+        <a href="pages/online/expired.html">expired</a>
+        <a href="pages/online/compact.html">compact</a>
+        <a href="pages/online/compact-offline.html">compact offline</a>
+        <a href="pages/online/share.html">share</a>
+        <a href="pages/online/capacity.html">capacity</a>
+        <a href="pages/online/forbidden.html">forbidden</a>
+        <a href="pages/online/long.html">long</a>
+        <a href="pages/online/edge.html">edge</a>
+        <a href="pages/online/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="online-name" data-kind="dialog" data-req="L2-044 L2-063 L2-065">
+    <a class="preview-link" href="dialogs/online-name/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Online name <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="dialogs/online-name/default.html">default</a>
+        <a href="dialogs/online-name/rename.html">rename</a>
+        <a href="dialogs/online-name/invalid.html">invalid</a>
+        <a href="dialogs/online-name/busy.html">busy</a>
+        <a href="dialogs/online-name/failed.html">failed</a>
+        <a href="dialogs/online-name/edge.html">edge</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="online-code" data-kind="dialog" data-req="L2-001 L2-044 L2-063 L2-065">
+    <a class="preview-link" href="dialogs/online-code/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Enter a room code <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="dialogs/online-code/default.html">default</a>
+        <a href="dialogs/online-code/invalid.html">invalid</a>
+        <a href="dialogs/online-code/compact.html">compact</a>
+        <a href="dialogs/online-code/busy.html">busy</a>
+        <a href="dialogs/online-code/failed.html">failed</a>
+        <a href="dialogs/online-code/normalized.html">normalized</a>
+        <a href="dialogs/online-code/invalid-symbol.html">invalid symbol</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="online-privacy" data-kind="dialog" data-req="L2-044 L2-046 L2-064">
+    <a class="preview-link" href="dialogs/online-privacy/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Open a room <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/online-privacy/default.html">default</a>
+        <a href="dialogs/online-privacy/busy.html">busy</a>
+        <a href="dialogs/online-privacy/failed.html">failed</a>
+        <a href="dialogs/online-privacy/public.html">public</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby" data-kind="page" data-req="L2-045 L2-046 L2-047 L2-048 L2-049 L2-064 L2-065">
+    <a class="preview-link" href="pages/lobby/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>Room lobby <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 25 states</summary>
+      <div class="preview-states"><a href="pages/lobby/default.html">default</a>
+        <a href="pages/lobby/loading.html">loading</a>
+        <a href="pages/lobby/empty.html">empty</a>
+        <a href="pages/lobby/error.html">error</a>
+        <a href="pages/lobby/retry.html">retry</a>
+        <a href="pages/lobby/reconnecting.html">reconnecting</a>
+        <a href="pages/lobby/compact.html">compact</a>
+        <a href="pages/lobby/private.html">private</a>
+        <a href="pages/lobby/crew.html">crew</a>
+        <a href="pages/lobby/controller.html">controller</a>
+        <a href="pages/lobby/guest.html">guest</a>
+        <a href="pages/lobby/ready.html">ready</a>
+        <a href="pages/lobby/spectator.html">spectator</a>
+        <a href="pages/lobby/countdown.html">countdown</a>
+        <a href="pages/lobby/playing.html">playing</a>
+        <a href="pages/lobby/override.html">override</a>
+        <a href="pages/lobby/countdown-stopped.html">countdown stopped</a>
+        <a href="pages/lobby/local-limit.html">local limit</a>
+        <a href="pages/lobby/full.html">full</a>
+        <a href="pages/lobby/host-changed.html">host changed</a>
+        <a href="pages/lobby/seat-released.html">seat released</a>
+        <a href="pages/lobby/forbidden.html">forbidden</a>
+        <a href="pages/lobby/edge.html">edge</a>
+        <a href="pages/lobby/success.html">success</a>
+        <a href="pages/lobby/series.html">series</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-courts" data-kind="dialog" data-req="L2-046 L2-064">
+    <a class="preview-link" href="dialogs/lobby-courts/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Choose a court <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-courts/default.html">default</a>
+        <a href="dialogs/lobby-courts/selected.html">selected</a>
+        <a href="dialogs/lobby-courts/busy.html">busy</a>
+        <a href="dialogs/lobby-courts/failed.html">failed</a>
+        <a href="dialogs/lobby-courts/scroll.html">scroll</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-rules" data-kind="dialog" data-req="L2-046 L2-063 L2-064">
+    <a class="preview-link" href="dialogs/lobby-rules/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Room rules <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-rules/default.html">default</a>
+        <a href="dialogs/lobby-rules/busy.html">busy</a>
+        <a href="dialogs/lobby-rules/failed.html">failed</a>
+        <a href="dialogs/lobby-rules/invalid.html">invalid</a>
+        <a href="dialogs/lobby-rules/edited.html">edited</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-pick" data-kind="dialog" data-req="L2-045 L2-046 L2-063 L2-064">
+    <a class="preview-link" href="dialogs/lobby-pick/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Pick an athlete <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-pick/default.html">default</a>
+        <a href="dialogs/lobby-pick/cpu.html">cpu</a>
+        <a href="dialogs/lobby-pick/guest.html">guest</a>
+        <a href="dialogs/lobby-pick/busy.html">busy</a>
+        <a href="dialogs/lobby-pick/invalid.html">invalid</a>
+        <a href="dialogs/lobby-pick/failed.html">failed</a>
+        <a href="dialogs/lobby-pick/scroll.html">scroll</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-remove" data-kind="dialog" data-req="L2-047 L2-064">
+    <a class="preview-link" href="dialogs/lobby-remove/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Remove a player <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-remove/default.html">default</a>
+        <a href="dialogs/lobby-remove/busy.html">busy</a>
+        <a href="dialogs/lobby-remove/failed.html">failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-chat" data-kind="dialog" data-req="L2-047 L2-063">
+    <a class="preview-link" href="dialogs/lobby-chat/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Quick chat <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-chat/default.html">default</a>
+        <a href="dialogs/lobby-chat/compact.html">compact</a>
+        <a href="dialogs/lobby-chat/busy.html">busy</a>
+        <a href="dialogs/lobby-chat/failed.html">failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-message" data-kind="dialog" data-req="L2-047 L2-063 L2-065">
+    <a class="preview-link" href="dialogs/lobby-message/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Write a message <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-message/default.html">default</a>
+        <a href="dialogs/lobby-message/controller.html">controller</a>
+        <a href="dialogs/lobby-message/busy.html">busy</a>
+        <a href="dialogs/lobby-message/invalid.html">invalid</a>
+        <a href="dialogs/lobby-message/failed.html">failed</a>
+        <a href="dialogs/lobby-message/edge.html">edge</a>
+        <a href="dialogs/lobby-message/rate-limited.html">rate limited</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-invite" data-kind="dialog" data-req="L2-044 L2-065">
+    <a class="preview-link" href="dialogs/lobby-invite/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Invite a friend <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/lobby-invite/default.html">default</a>
+        <a href="dialogs/lobby-invite/busy.html">busy</a>
+        <a href="dialogs/lobby-invite/failed.html">failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lobby-notice" data-kind="notification" data-req="L2-044 L2-045 L2-046 L2-047 L2-048 L2-064 L2-065">
+    <a class="preview-link" href="notifications/lobby-notice/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification</span>
+      <h2>Room updates <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 11 states</summary>
+      <div class="preview-states"><a href="notifications/lobby-notice/info.html">info</a>
+        <a href="notifications/lobby-notice/success.html">success</a>
+        <a href="notifications/lobby-notice/warning.html">warning</a>
+        <a href="notifications/lobby-notice/danger.html">danger</a>
+        <a href="notifications/lobby-notice/stacked.html">stacked</a>
+        <a href="notifications/lobby-notice/with-action.html">with action</a>
+        <a href="notifications/lobby-notice/seat-taken.html">seat taken</a>
+        <a href="notifications/lobby-notice/ready-withdrawn.html">ready withdrawn</a>
+        <a href="notifications/lobby-notice/message-sent.html">message sent</a>
+        <a href="notifications/lobby-notice/removed.html">removed</a>
+        <a href="notifications/lobby-notice/session-expired.html">session expired</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="match" data-kind="page" data-req="L2-015 L2-016 L2-018 L2-019 L2-020 L2-021 L2-024 L2-025 L2-026 L2-027 L2-028 L2-029 L2-030 L2-031 L2-032 L2-033 L2-034 L2-036 L2-048 L2-050 L2-051 L2-052 L2-058 L2-059 L2-060 L2-066">
+    <a class="preview-link" href="pages/match/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>On the court <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 56 states</summary>
+      <div class="preview-states"><a href="pages/match/default.html">default</a>
+        <a href="pages/match/loading.html">loading</a>
+        <a href="pages/match/error.html">error</a>
+        <a href="pages/match/compact-loading.html">compact loading</a>
+        <a href="pages/match/up-next.html">up next</a>
+        <a href="pages/match/intro.html">intro</a>
+        <a href="pages/match/intro-stacked.html">intro stacked</a>
+        <a href="pages/match/skip-requested.html">skip requested</a>
+        <a href="pages/match/tip.html">tip</a>
+        <a href="pages/match/shared.html">shared</a>
+        <a href="pages/match/calm-commentary.html">calm commentary</a>
+        <a href="pages/match/practice.html">practice</a>
+        <a href="pages/match/replay.html">replay</a>
+        <a href="pages/match/charged.html">charged</a>
+        <a href="pages/match/tricks.html">tricks</a>
+        <a href="pages/match/repeat.html">repeat</a>
+        <a href="pages/match/arrows.html">arrows</a>
+        <a href="pages/match/remote-player.html">remote player</a>
+        <a href="pages/match/inbound.html">inbound</a>
+        <a href="pages/match/untimed.html">untimed</a>
+        <a href="pages/match/shooting.html">shooting</a>
+        <a href="pages/match/pass.html">pass</a>
+        <a href="pages/match/defending.html">defending</a>
+        <a href="pages/match/loose-ball.html">loose ball</a>
+        <a href="pages/match/special-stopped.html">special stopped</a>
+        <a href="pages/match/special-off.html">special off</a>
+        <a href="pages/match/camera.html">camera</a>
+        <a href="pages/match/edge.html">edge</a>
+        <a href="pages/match/seven.html">seven</a>
+        <a href="pages/match/release.html">release</a>
+        <a href="pages/match/deep.html">deep</a>
+        <a href="pages/match/early.html">early</a>
+        <a href="pages/match/late.html">late</a>
+        <a href="pages/match/ankles.html">ankles</a>
+        <a href="pages/match/steal.html">steal</a>
+        <a href="pages/match/intercept.html">intercept</a>
+        <a href="pages/match/block.html">block</a>
+        <a href="pages/match/poster.html">poster</a>
+        <a href="pages/match/dunk.html">dunk</a>
+        <a href="pages/match/lob.html">lob</a>
+        <a href="pages/match/clock.html">clock</a>
+        <a href="pages/match/lights-out.html">lights out</a>
+        <a href="pages/match/lights-on.html">lights on</a>
+        <a href="pages/match/heat.html">heat</a>
+        <a href="pages/match/air.html">air</a>
+        <a href="pages/match/freeze.html">freeze</a>
+        <a href="pages/match/quake.html">quake</a>
+        <a href="pages/match/power-end.html">power end</a>
+        <a href="pages/match/game-point.html">game point</a>
+        <a href="pages/match/paint-spray.html">paint spray</a>
+        <a href="pages/match/paint-tape.html">paint tape</a>
+        <a href="pages/match/paint-marker.html">paint marker</a>
+        <a href="pages/match/paint-stencil.html">paint stencil</a>
+        <a href="pages/match/winner.html">winner</a>
+        <a href="pages/match/alternate-block.html">alternate block</a>
+        <a href="pages/match/score-flash.html">score flash</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="lesson" data-kind="page" data-req="L2-024 L2-025 L2-026 L2-027 L2-029 L2-030 L2-033 L2-035 L2-050 L2-051 L2-056">
+    <a class="preview-link" href="pages/lesson/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>The Lesson <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 30 states</summary>
+      <div class="preview-states"><a href="pages/lesson/default.html">default</a>
+        <a href="pages/lesson/run.html">run</a>
+        <a href="pages/lesson/shoot.html">shoot</a>
+        <a href="pages/lesson/pass.html">pass</a>
+        <a href="pages/lesson/trick.html">trick</a>
+        <a href="pages/lesson/dunk.html">dunk</a>
+        <a href="pages/lesson/lob.html">lob</a>
+        <a href="pages/lesson/special.html">special</a>
+        <a href="pages/lesson/defense.html">defense</a>
+        <a href="pages/lesson/steal.html">steal</a>
+        <a href="pages/lesson/block.html">block</a>
+        <a href="pages/lesson/your-ball.html">your ball</a>
+        <a href="pages/lesson/complete.html">complete</a>
+        <a href="pages/lesson/default-hint.html">default hint</a>
+        <a href="pages/lesson/run-hint.html">run hint</a>
+        <a href="pages/lesson/shoot-hint.html">shoot hint</a>
+        <a href="pages/lesson/pass-hint.html">pass hint</a>
+        <a href="pages/lesson/trick-hint.html">trick hint</a>
+        <a href="pages/lesson/dunk-hint.html">dunk hint</a>
+        <a href="pages/lesson/lob-hint.html">lob hint</a>
+        <a href="pages/lesson/special-hint.html">special hint</a>
+        <a href="pages/lesson/defense-hint.html">defense hint</a>
+        <a href="pages/lesson/steal-hint.html">steal hint</a>
+        <a href="pages/lesson/block-hint.html">block hint</a>
+        <a href="pages/lesson/loading.html">loading</a>
+        <a href="pages/lesson/error.html">error</a>
+        <a href="pages/lesson/gamepad-pass.html">gamepad pass</a>
+        <a href="pages/lesson/switch-sides.html">switch sides</a>
+        <a href="pages/lesson/auto-advance.html">auto advance</a>
+        <a href="pages/lesson/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="pause" data-kind="dialog" data-req="L2-022 L2-035 L2-036 L2-037 L2-048 L2-051 L2-053 L2-054 L2-055 L2-056 L2-064 L2-067">
+    <a class="preview-link" href="dialogs/pause/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Pause <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 23 states</summary>
+      <div class="preview-states"><a href="dialogs/pause/default.html">default</a>
+        <a href="dialogs/pause/box-score.html">box score</a>
+        <a href="dialogs/pause/moves.html">moves</a>
+        <a href="dialogs/pause/settings.html">settings</a>
+        <a href="dialogs/pause/sound.html">sound</a>
+        <a href="dialogs/pause/restart.html">restart</a>
+        <a href="dialogs/pause/confirm.html">confirm</a>
+        <a href="dialogs/pause/disconnect.html">disconnect</a>
+        <a href="dialogs/pause/blur.html">blur</a>
+        <a href="dialogs/pause/lesson.html">lesson</a>
+        <a href="dialogs/pause/spectator.html">spectator</a>
+        <a href="dialogs/pause/online.html">online</a>
+        <a href="dialogs/pause/recall.html">recall</a>
+        <a href="dialogs/pause/leave-room.html">leave room</a>
+        <a href="dialogs/pause/busy.html">busy</a>
+        <a href="dialogs/pause/failed.html">failed</a>
+        <a href="dialogs/pause/skip-class.html">skip class</a>
+        <a href="dialogs/pause/practice.html">practice</a>
+        <a href="dialogs/pause/guest.html">guest</a>
+        <a href="dialogs/pause/scroll.html">scroll</a>
+        <a href="dialogs/pause/picture.html">picture</a>
+        <a href="dialogs/pause/game.html">game</a>
+        <a href="dialogs/pause/controls.html">controls</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="box-score" data-kind="dialog" data-req="L2-022 L2-053 L2-059 L2-061">
+    <a class="preview-link" href="dialogs/box-score/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog</span>
+      <h2>Live box score <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="dialogs/box-score/default.html">default</a>
+        <a href="dialogs/box-score/mid-game.html">mid game</a>
+        <a href="dialogs/box-score/edge.html">edge</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="results" data-kind="page" data-req="L2-006 L2-019 L2-023 L2-041 L2-049 L2-052 L2-053 L2-059 L2-064">
+    <a class="preview-link" href="pages/results/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page</span>
+      <h2>The Outage <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 19 states</summary>
+      <div class="preview-states"><a href="pages/results/default.html">default</a>
+        <a href="pages/results/compact.html">compact</a>
+        <a href="pages/results/numbers.html">numbers</a>
+        <a href="pages/results/no-bill.html">no bill</a>
+        <a href="pages/results/block-win.html">block win</a>
+        <a href="pages/results/block-loss.html">block loss</a>
+        <a href="pages/results/series.html">series</a>
+        <a href="pages/results/rematch.html">rematch</a>
+        <a href="pages/results/rematch-timeout.html">rematch timeout</a>
+        <a href="pages/results/spectator.html">spectator</a>
+        <a href="pages/results/loading.html">loading</a>
+        <a href="pages/results/error.html">error</a>
+        <a href="pages/results/partial.html">partial</a>
+        <a href="pages/results/edge.html">edge</a>
+        <a href="pages/results/shutout.html">shutout</a>
+        <a href="pages/results/locked.html">locked</a>
+        <a href="pages/results/offline.html">offline</a>
+        <a href="pages/results/success.html">success</a>
+        <a href="pages/results/rematch-failed.html">rematch failed</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="match-connection" data-kind="notification" data-req="L2-045 L2-048 L2-064 L2-067">
+    <a class="preview-link" href="notifications/match-connection/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification</span>
+      <h2>Room updates during play <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 10 states</summary>
+      <div class="preview-states"><a href="notifications/match-connection/info.html">info</a>
+        <a href="notifications/match-connection/success.html">success</a>
+        <a href="notifications/match-connection/warning.html">warning</a>
+        <a href="notifications/match-connection/danger.html">danger</a>
+        <a href="notifications/match-connection/with-action.html">with action</a>
+        <a href="notifications/match-connection/persistent.html">persistent</a>
+        <a href="notifications/match-connection/waiting.html">waiting</a>
+        <a href="notifications/match-connection/empty.html">empty</a>
+        <a href="notifications/match-connection/during-special.html">during special</a>
+        <a href="notifications/match-connection/stacked.html">stacked</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="sign-in" data-kind="page" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="pages/sign-in/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Sign in <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 8 states</summary>
+      <div class="preview-states"><a href="pages/sign-in/default.html">default</a>
+        <a href="pages/sign-in/loading.html">loading</a>
+        <a href="pages/sign-in/error.html">error</a>
+        <a href="pages/sign-in/invalid.html">invalid</a>
+        <a href="pages/sign-in/submitting.html">submitting</a>
+        <a href="pages/sign-in/success.html">success</a>
+        <a href="pages/sign-in/expired.html">expired</a>
+        <a href="pages/sign-in/offline.html">offline</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="sign-up" data-kind="page" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="pages/sign-up/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Create an account <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="pages/sign-up/default.html">default</a>
+        <a href="pages/sign-up/loading.html">loading</a>
+        <a href="pages/sign-up/error.html">error</a>
+        <a href="pages/sign-up/invalid.html">invalid</a>
+        <a href="pages/sign-up/submitting.html">submitting</a>
+        <a href="pages/sign-up/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="forgot-password" data-kind="page" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="pages/forgot-password/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Find your account <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="pages/forgot-password/default.html">default</a>
+        <a href="pages/forgot-password/loading.html">loading</a>
+        <a href="pages/forgot-password/error.html">error</a>
+        <a href="pages/forgot-password/invalid.html">invalid</a>
+        <a href="pages/forgot-password/submitting.html">submitting</a>
+        <a href="pages/forgot-password/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="reset-password" data-kind="page" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="pages/reset-password/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Reset password <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="pages/reset-password/default.html">default</a>
+        <a href="pages/reset-password/loading.html">loading</a>
+        <a href="pages/reset-password/error.html">error</a>
+        <a href="pages/reset-password/invalid.html">invalid</a>
+        <a href="pages/reset-password/submitting.html">submitting</a>
+        <a href="pages/reset-password/success.html">success</a>
+        <a href="pages/reset-password/expired.html">expired</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="verify-email" data-kind="page" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="pages/verify-email/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Verify your email <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="pages/verify-email/default.html">default</a>
+        <a href="pages/verify-email/loading.html">loading</a>
+        <a href="pages/verify-email/error.html">error</a>
+        <a href="pages/verify-email/invalid.html">invalid</a>
+        <a href="pages/verify-email/submitting.html">submitting</a>
+        <a href="pages/verify-email/success.html">success</a>
+        <a href="pages/verify-email/expired.html">expired</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="invitation" data-kind="page" data-req="L2-001 L2-044 L2-063 L2-065" data-proposal>
+    <a class="preview-link" href="pages/invitation/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Court invitation <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="pages/invitation/default.html">default</a>
+        <a href="pages/invitation/loading.html">loading</a>
+        <a href="pages/invitation/error.html">error</a>
+        <a href="pages/invitation/success.html">success</a>
+        <a href="pages/invitation/expired.html">expired</a>
+        <a href="pages/invitation/forbidden.html">forbidden</a>
+        <a href="pages/invitation/full.html">full</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="sign-out" data-kind="dialog" data-req="L2-065" data-proposal>
+    <a class="preview-link" href="dialogs/sign-out/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">dialog · Proposal</span>
+      <h2>Sign out <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 4 states</summary>
+      <div class="preview-states"><a href="dialogs/sign-out/default.html">default</a>
+        <a href="dialogs/sign-out/busy.html">busy</a>
+        <a href="dialogs/sign-out/failed.html">failed</a>
+        <a href="dialogs/sign-out/confirm.html">confirm</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="account" data-kind="page" data-req="L2-006 L2-057 L2-062 L2-065" data-proposal>
+    <a class="preview-link" href="pages/account/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Player profile <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 11 states</summary>
+      <div class="preview-states"><a href="pages/account/default.html">default</a>
+        <a href="pages/account/loading.html">loading</a>
+        <a href="pages/account/error.html">error</a>
+        <a href="pages/account/invalid.html">invalid</a>
+        <a href="pages/account/submitting.html">submitting</a>
+        <a href="pages/account/success.html">success</a>
+        <a href="pages/account/empty.html">empty</a>
+        <a href="pages/account/edge.html">edge</a>
+        <a href="pages/account/read-only.html">read only</a>
+        <a href="pages/account/offline.html">offline</a>
+        <a href="pages/account/deleted.html">deleted</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="search" data-kind="page" data-req="L2-004 L2-015 L2-037" data-proposal>
+    <a class="preview-link" href="pages/search/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Find a player or court <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 9 states</summary>
+      <div class="preview-states"><a href="pages/search/default.html">default</a>
+        <a href="pages/search/loading.html">loading</a>
+        <a href="pages/search/error.html">error</a>
+        <a href="pages/search/empty.html">empty</a>
+        <a href="pages/search/no-results.html">no results</a>
+        <a href="pages/search/partial.html">partial</a>
+        <a href="pages/search/long.html">long</a>
+        <a href="pages/search/selected.html">selected</a>
+        <a href="pages/search/edge.html">edge</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="inbox" data-kind="page" data-req="L2-044 L2-047 L2-049 L2-057" data-proposal>
+    <a class="preview-link" href="pages/inbox/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Notification center <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 8 states</summary>
+      <div class="preview-states"><a href="pages/inbox/default.html">default</a>
+        <a href="pages/inbox/loading.html">loading</a>
+        <a href="pages/inbox/error.html">error</a>
+        <a href="pages/inbox/empty.html">empty</a>
+        <a href="pages/inbox/unread.html">unread</a>
+        <a href="pages/inbox/read.html">read</a>
+        <a href="pages/inbox/long.html">long</a>
+        <a href="pages/inbox/offline.html">offline</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="service" data-kind="page" data-req="L2-043 L2-065 L2-066 L2-068 L2-070 L2-071" data-proposal>
+    <a class="preview-link" href="pages/service/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Game service <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 10 states</summary>
+      <div class="preview-states"><a href="pages/service/default.html">default</a>
+        <a href="pages/service/loading.html">loading</a>
+        <a href="pages/service/error.html">error</a>
+        <a href="pages/service/not-found.html">not found</a>
+        <a href="pages/service/forbidden.html">forbidden</a>
+        <a href="pages/service/offline.html">offline</a>
+        <a href="pages/service/maintenance.html">maintenance</a>
+        <a href="pages/service/unsupported-browser.html">unsupported browser</a>
+        <a href="pages/service/session-expired.html">session expired</a>
+        <a href="pages/service/preview-ended.html">preview ended</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="welcome" data-kind="page" data-req="L2-002 L2-003 L2-010 L2-035 L2-038 L2-057" data-proposal>
+    <a class="preview-link" href="pages/welcome/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>First run <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="pages/welcome/default.html">default</a>
+        <a href="pages/welcome/loading.html">loading</a>
+        <a href="pages/welcome/error.html">error</a>
+        <a href="pages/welcome/empty.html">empty</a>
+        <a href="pages/welcome/success.html">success</a>
+        <a href="pages/welcome/limit.html">limit</a>
+        <a href="pages/welcome/archived.html">archived</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="help" data-kind="page" data-req="L2-037 L2-043 L2-054 L2-060 L2-061 L2-066" data-proposal>
+    <a class="preview-link" href="pages/help/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Help and about <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 6 states</summary>
+      <div class="preview-states"><a href="pages/help/default.html">default</a>
+        <a href="pages/help/loading.html">loading</a>
+        <a href="pages/help/error.html">error</a>
+        <a href="pages/help/controls.html">controls</a>
+        <a href="pages/help/online.html">online</a>
+        <a href="pages/help/accessibility.html">accessibility</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="privacy" data-kind="page" data-req="L2-057 L2-065 L2-071" data-proposal>
+    <a class="preview-link" href="pages/privacy/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Privacy <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 5 states</summary>
+      <div class="preview-states"><a href="pages/privacy/default.html">default</a>
+        <a href="pages/privacy/loading.html">loading</a>
+        <a href="pages/privacy/error.html">error</a>
+        <a href="pages/privacy/preferences.html">preferences</a>
+        <a href="pages/privacy/success.html">success</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="terms" data-kind="page" data-req="L2-047 L2-063 L2-064 L2-065" data-proposal>
+    <a class="preview-link" href="pages/terms/default.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">page · Proposal</span>
+      <h2>Terms of play <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 3 states</summary>
+      <div class="preview-states"><a href="pages/terms/default.html">default</a>
+        <a href="pages/terms/loading.html">loading</a>
+        <a href="pages/terms/error.html">error</a></div>
+    </details>
+  </article>
+        <article class="preview-card" id="privacy-notice" data-kind="notification" data-req="L2-057 L2-065" data-proposal>
+    <a class="preview-link" href="notifications/privacy-notice/info.html">
+      <span class="preview-box" aria-hidden="true" inert></span>
+      <span class="eyebrow">notification · Proposal</span>
+      <h2>Storage choices <span aria-hidden="true">↗</span></h2>
+    </a>
+    <details><summary>Browse 7 states</summary>
+      <div class="preview-states"><a href="notifications/privacy-notice/info.html">info</a>
+        <a href="notifications/privacy-notice/success.html">success</a>
+        <a href="notifications/privacy-notice/warning.html">warning</a>
+        <a href="notifications/privacy-notice/danger.html">danger</a>
+        <a href="notifications/privacy-notice/persistent.html">persistent</a>
+        <a href="notifications/privacy-notice/with-action.html">with action</a>
+        <a href="notifications/privacy-notice/stacked.html">stacked</a></div>
+    </details>
+  </article>
+      </div>
+      <footer><a href="#screens">Back to filters ↑</a> <span>RIMLIGHT · Interface review</span></footer>
+    </div>
+  </main>
+</body>
+</html>

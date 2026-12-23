@@ -1,0 +1,2347 @@
+{
+  "project": "RIMLIGHT",
+  "required_states": {
+    "page": [
+      "default",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "dialog": [
+      "default",
+      "busy",
+      "invalid"
+    ],
+    "notification": [
+      "info",
+      "success",
+      "warning",
+      "danger"
+    ]
+  },
+  "screens": [
+    {
+      "id": "title",
+      "kind": "page",
+      "title": "Hit the breaker",
+      "requirements": [
+        "L2-001",
+        "L2-058",
+        "L2-060",
+        "L2-065",
+        "L2-066",
+        "L2-069",
+        "L2-071"
+      ],
+      "route": "/",
+      "not_applicable": {
+        "empty": "The title uses a bundled mark and has no list."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "crew",
+        "breaker",
+        "calm",
+        "rotate",
+        "unsupported",
+        "startup",
+        "restoring",
+        "scripting",
+        "invited"
+      ],
+      "sources": {
+        "default": "title",
+        "loading": "start-splash",
+        "error": "start-failure",
+        "crew": "start-boot",
+        "breaker": "breaker",
+        "calm": "extra-calm",
+        "rotate": "turn",
+        "unsupported": "start-webgl",
+        "startup": "start-constructor",
+        "restoring": "start-context"
+      }
+    },
+    {
+      "id": "menu",
+      "kind": "page",
+      "title": "Main menu",
+      "requirements": [
+        "L2-002",
+        "L2-003",
+        "L2-057",
+        "L2-059",
+        "L2-061",
+        "L2-062"
+      ],
+      "route": "/menu",
+      "not_applicable": {
+        "empty": "All six activities are bundled and remain visible offline."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "afterhours",
+        "online",
+        "gym",
+        "locker",
+        "settings",
+        "forward",
+        "back",
+        "compact",
+        "share",
+        "first-run",
+        "returning",
+        "offline"
+      ],
+      "sources": {
+        "default": "menu",
+        "afterhours": "menu-afterhours",
+        "online": "menu-online",
+        "gym": "menu-gym",
+        "locker": "menu-locker",
+        "settings": "menu-settings",
+        "forward": "wipe",
+        "back": "wipe-back",
+        "compact": "compact-menu",
+        "share": "hover-menu-share"
+      }
+    },
+    {
+      "id": "settings",
+      "kind": "page",
+      "title": "Settings",
+      "requirements": [
+        "L2-054",
+        "L2-055",
+        "L2-056",
+        "L2-057",
+        "L2-059",
+        "L2-060",
+        "L2-061",
+        "L2-062",
+        "L2-067",
+        "L2-068"
+      ],
+      "route": "/settings",
+      "not_applicable": {
+        "empty": "Sound, picture and game settings have built-in defaults."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "muted",
+        "picture",
+        "access",
+        "fps",
+        "game",
+        "minimum",
+        "maximum",
+        "custom",
+        "clamped",
+        "arrow",
+        "tab",
+        "hint",
+        "invalid",
+        "submitting",
+        "success",
+        "reset"
+      ],
+      "sources": {
+        "default": "settings-sound",
+        "picture": "settings-picture",
+        "access": "settings-access",
+        "fps": "extra-rate",
+        "game": "settings-game",
+        "arrow": "hover-arrow",
+        "tab": "hover-tab",
+        "hint": "hover-hint"
+      }
+    },
+    {
+      "id": "controls",
+      "kind": "page",
+      "title": "Controls",
+      "requirements": [
+        "L2-056",
+        "L2-058",
+        "L2-061",
+        "L2-067"
+      ],
+      "route": "/controls",
+      "not_applicable": {
+        "empty": "A device always starts with default controls."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "pad",
+        "keyboard",
+        "compact",
+        "success",
+        "reset",
+        "conflict"
+      ],
+      "sources": {
+        "default": "settings-controls",
+        "pad": "settings-pad",
+        "keyboard": "settings-keyboard",
+        "compact": "compact-settings-controls",
+        "success": "binding-result"
+      }
+    },
+    {
+      "id": "credits",
+      "kind": "page",
+      "title": "Credits",
+      "requirements": [
+        "L2-054",
+        "L2-059"
+      ],
+      "route": "/credits",
+      "not_applicable": {
+        "empty": "All fourteen credits are packaged with the player."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "licenses",
+        "compact",
+        "track",
+        "terms"
+      ],
+      "sources": {
+        "default": "credits",
+        "licenses": "credits-end",
+        "compact": "compact-credits",
+        "track": "hover-track",
+        "terms": "hover-terms"
+      }
+    },
+    {
+      "id": "player-name",
+      "kind": "dialog",
+      "title": "Player name",
+      "requirements": [
+        "L2-055",
+        "L2-057",
+        "L2-062",
+        "L2-063"
+      ],
+      "opens_from": "settings",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "busy",
+        "invalid",
+        "failed",
+        "compact",
+        "edge",
+        "success"
+      ],
+      "sources": {
+        "default": "settings-name",
+        "compact": "compact-settings-name"
+      }
+    },
+    {
+      "id": "reset-settings",
+      "kind": "dialog",
+      "title": "Reset settings",
+      "requirements": [
+        "L2-057",
+        "L2-067"
+      ],
+      "opens_from": "settings",
+      "not_applicable": {
+        "invalid": "Resetting preferences requires a decision and accepts no text."
+      },
+      "states": [
+        "default",
+        "busy",
+        "confirm",
+        "failed"
+      ],
+      "sources": {
+        "default": "settings-reset"
+      }
+    },
+    {
+      "id": "binding",
+      "kind": "dialog",
+      "title": "Assign an input",
+      "requirements": [
+        "L2-056",
+        "L2-061"
+      ],
+      "opens_from": "controls",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "busy",
+        "invalid",
+        "conflict",
+        "timeout"
+      ],
+      "sources": {
+        "default": "binding-capture",
+        "invalid": "binding-warning"
+      }
+    },
+    {
+      "id": "controller",
+      "kind": "dialog",
+      "title": "Test a controller",
+      "requirements": [
+        "L2-056",
+        "L2-058",
+        "L2-067"
+      ],
+      "opens_from": "controls",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "busy",
+        "invalid",
+        "stick",
+        "reconnected"
+      ],
+      "sources": {
+        "default": "settings-controller",
+        "invalid": "settings-disconnected",
+        "stick": "settings-stick"
+      }
+    },
+    {
+      "id": "device-notice",
+      "kind": "notification",
+      "title": "Device and input",
+      "opens_from": "sides",
+      "requirements": [
+        "L2-011",
+        "L2-058",
+        "L2-061",
+        "L2-067"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "with-action",
+        "stacked",
+        "persistent"
+      ],
+      "sources": {
+        "warning": "extra-touch"
+      }
+    },
+    {
+      "id": "save-notice",
+      "kind": "notification",
+      "title": "Profile storage",
+      "opens_from": "settings",
+      "requirements": [
+        "L2-057",
+        "L2-062",
+        "L2-067"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "with-action",
+        "stacked",
+        "persistent"
+      ],
+      "sources": {
+        "danger": "extra-storage"
+      }
+    },
+    {
+      "id": "jukebox",
+      "kind": "notification",
+      "title": "Now playing",
+      "opens_from": "menu",
+      "requirements": [
+        "L2-003",
+        "L2-054"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "with-action",
+        "stacked",
+        "persistent"
+      ],
+      "sources": {
+        "info": "extra-song"
+      }
+    },
+    {
+      "id": "library",
+      "kind": "page",
+      "title": "Visual reference",
+      "requirements": [
+        "L2-050",
+        "L2-051",
+        "L2-052",
+        "L2-054",
+        "L2-056",
+        "L2-060",
+        "L2-061"
+      ],
+      "route": "/library",
+      "not_applicable": {
+        "empty": "The board contents are included with the game catalog."
+      },
+      "states": [
+        "default",
+        "type",
+        "colors",
+        "crews",
+        "keyboard",
+        "keys",
+        "mouse",
+        "pads",
+        "pads-alt",
+        "sticks",
+        "portraits-1",
+        "courts-1",
+        "portraits-2",
+        "courts-2",
+        "effects-lights",
+        "effects-menus",
+        "effects-match",
+        "loading",
+        "error"
+      ],
+      "sources": {
+        "default": "library-icons",
+        "type": "library-type",
+        "colors": "library-colors",
+        "crews": "library-crews",
+        "keyboard": "library-keyboard",
+        "keys": "library-keys",
+        "mouse": "library-mouse",
+        "pads": "library-pads",
+        "pads-alt": "library-pads-alt",
+        "sticks": "library-sticks",
+        "portraits-1": "library-portraits-1",
+        "courts-1": "library-courts-1",
+        "portraits-2": "library-portraits-2",
+        "courts-2": "library-courts-2",
+        "effects-lights": "effects-lights",
+        "effects-menus": "effects-menus",
+        "effects-match": "effects-match"
+      }
+    },
+    {
+      "id": "sign-in",
+      "kind": "page",
+      "route": "/host/sign-in",
+      "title": "Sign in",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success",
+        "expired",
+        "offline"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "sign-up",
+      "kind": "page",
+      "route": "/host/sign-up",
+      "title": "Create an account",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "forgot-password",
+      "kind": "page",
+      "route": "/host/forgot-password",
+      "title": "Find your account",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "reset-password",
+      "kind": "page",
+      "route": "/host/reset-password",
+      "title": "Reset password",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success",
+        "expired"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "verify-email",
+      "kind": "page",
+      "route": "/host/verify-email",
+      "title": "Verify your email",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success",
+        "expired"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "invitation",
+      "kind": "page",
+      "route": "/host/invitation",
+      "title": "Court invitation",
+      "requirements": [
+        "L2-001",
+        "L2-044",
+        "L2-063",
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "success",
+        "expired",
+        "forbidden",
+        "full"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "sign-out",
+      "kind": "dialog",
+      "title": "Sign out",
+      "opens_from": "account",
+      "requirements": [
+        "L2-065"
+      ],
+      "not_applicable": {
+        "invalid": "No input fields are required to sign out."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "busy",
+        "failed",
+        "confirm"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "account",
+      "kind": "page",
+      "route": "/host/account",
+      "title": "Player profile",
+      "requirements": [
+        "L2-006",
+        "L2-057",
+        "L2-062",
+        "L2-065"
+      ],
+      "not_applicable": {},
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "invalid",
+        "submitting",
+        "success",
+        "empty",
+        "edge",
+        "read-only",
+        "offline",
+        "deleted"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "search",
+      "kind": "page",
+      "route": "/host/search",
+      "title": "Find a player or court",
+      "requirements": [
+        "L2-004",
+        "L2-015",
+        "L2-037"
+      ],
+      "not_applicable": {},
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "no-results",
+        "partial",
+        "long",
+        "selected",
+        "edge"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "inbox",
+      "kind": "page",
+      "route": "/host/inbox",
+      "title": "Notification center",
+      "requirements": [
+        "L2-044",
+        "L2-047",
+        "L2-049",
+        "L2-057"
+      ],
+      "not_applicable": {},
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "unread",
+        "read",
+        "long",
+        "offline"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "service",
+      "kind": "page",
+      "route": "/host/service",
+      "title": "Game service",
+      "requirements": [
+        "L2-043",
+        "L2-065",
+        "L2-066",
+        "L2-068",
+        "L2-070",
+        "L2-071"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "not-found",
+        "forbidden",
+        "offline",
+        "maintenance",
+        "unsupported-browser",
+        "session-expired",
+        "preview-ended"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "welcome",
+      "kind": "page",
+      "route": "/host/welcome",
+      "title": "First run",
+      "requirements": [
+        "L2-002",
+        "L2-003",
+        "L2-010",
+        "L2-035",
+        "L2-038",
+        "L2-057"
+      ],
+      "not_applicable": {},
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "success",
+        "limit",
+        "archived"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "help",
+      "kind": "page",
+      "route": "/host/help",
+      "title": "Help and about",
+      "requirements": [
+        "L2-037",
+        "L2-043",
+        "L2-054",
+        "L2-060",
+        "L2-061",
+        "L2-066"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "controls",
+        "online",
+        "accessibility"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "privacy",
+      "kind": "page",
+      "route": "/host/privacy",
+      "title": "Privacy",
+      "requirements": [
+        "L2-057",
+        "L2-065",
+        "L2-071"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "preferences",
+        "success"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "terms",
+      "kind": "page",
+      "route": "/host/terms",
+      "title": "Terms of play",
+      "requirements": [
+        "L2-047",
+        "L2-063",
+        "L2-064",
+        "L2-065"
+      ],
+      "not_applicable": {
+        "empty": "This view has no collection. It always has a single next step."
+      },
+      "proposal": true,
+      "states": [
+        "default",
+        "loading",
+        "error"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "privacy-notice",
+      "kind": "notification",
+      "title": "Storage choices",
+      "opens_from": "welcome",
+      "requirements": [
+        "L2-057",
+        "L2-065"
+      ],
+      "proposal": true,
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "persistent",
+        "with-action",
+        "stacked"
+      ],
+      "sources": {}
+    },
+    {
+      "id": "sides",
+      "title": "Pick your team",
+      "requirements": [
+        "L2-011",
+        "L2-012",
+        "L2-058"
+      ],
+      "kind": "page",
+      "route": "/sides",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "bench",
+        "waiting",
+        "compact",
+        "record",
+        "full",
+        "disconnected",
+        "ready"
+      ],
+      "sources": {
+        "default": "local-sides",
+        "bench": "local-bench",
+        "waiting": "local-waiting",
+        "compact": "compact-local-sides",
+        "record": "variant-sides"
+      }
+    },
+    {
+      "id": "draft",
+      "title": "Pick-up draft",
+      "requirements": [
+        "L2-005",
+        "L2-011",
+        "L2-013",
+        "L2-014"
+      ],
+      "kind": "page",
+      "route": "/draft",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "two-players",
+        "compact",
+        "guards",
+        "wings",
+        "bigs",
+        "no-results",
+        "selected",
+        "computer",
+        "partial",
+        "same-six",
+        "crew-pick",
+        "random-pick"
+      ],
+      "sources": {
+        "default": "local-draft",
+        "two-players": "local-two-players",
+        "compact": "compact-local-two-players",
+        "guards": "local-filter",
+        "selected": "local-reveal",
+        "computer": "local-ghost",
+        "partial": "local-partial"
+      }
+    },
+    {
+      "id": "matchup",
+      "title": "Team comparison",
+      "requirements": [
+        "L2-014"
+      ],
+      "kind": "page",
+      "route": "/matchup",
+      "not_applicable": {
+        "empty": "The comparison opens once both teams have three players."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "compact",
+        "rematch"
+      ],
+      "sources": {
+        "default": "local-compare",
+        "compact": "compact-local-compare"
+      }
+    },
+    {
+      "id": "courts",
+      "title": "Pick a court",
+      "requirements": [
+        "L2-015",
+        "L2-016",
+        "L2-017"
+      ],
+      "kind": "page",
+      "route": "/courts",
+      "not_applicable": {
+        "empty": "The ten built-in courts and Anywhere are always offered together."
+      },
+      "states": [
+        "deepend",
+        "default",
+        "nineclouds",
+        "pier",
+        "morro",
+        "mirage",
+        "icebox",
+        "lantern",
+        "glasshouse",
+        "crown",
+        "random",
+        "loading",
+        "error",
+        "compact",
+        "focus",
+        "hover",
+        "custom"
+      ],
+      "sources": {
+        "deepend": "local-court-deepend",
+        "default": "local-court-underline",
+        "nineclouds": "local-court-nineclouds",
+        "pier": "local-court-pier",
+        "morro": "local-court-morro",
+        "mirage": "local-court-mirage",
+        "icebox": "local-court-icebox",
+        "lantern": "local-court-lantern",
+        "glasshouse": "local-court-glasshouse",
+        "crown": "local-court-crown",
+        "random": "local-court-random",
+        "compact": "compact-local-court-lantern",
+        "focus": "variant-rules",
+        "hover": "hover-court"
+      }
+    },
+    {
+      "id": "street-rules",
+      "title": "Street rules",
+      "requirements": [
+        "L2-015",
+        "L2-016",
+        "L2-017"
+      ],
+      "kind": "dialog",
+      "opens_from": "courts",
+      "not_applicable": {
+        "invalid": "Fixed choices restrict all seven settings to supported values."
+      },
+      "states": [
+        "default",
+        "busy",
+        "custom",
+        "compact"
+      ],
+      "sources": {
+        "default": "local-rules",
+        "custom": "local-rule-edits",
+        "compact": "compact-local-rules"
+      }
+    },
+    {
+      "id": "gym",
+      "title": "Open Gym",
+      "requirements": [
+        "L2-035",
+        "L2-036",
+        "L2-037"
+      ],
+      "kind": "page",
+      "route": "/gym",
+      "not_applicable": {
+        "empty": "The lesson, Shoot Around and move guide are built in."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "success"
+      ],
+      "sources": {
+        "default": "local-gym",
+        "success": "local-graduated"
+      }
+    },
+    {
+      "id": "practice",
+      "title": "Shoot Around",
+      "requirements": [
+        "L2-036"
+      ],
+      "kind": "page",
+      "route": "/practice",
+      "not_applicable": {
+        "empty": "Practice always starts with a valid player and court."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "compact",
+        "focus",
+        "selected"
+      ],
+      "sources": {
+        "default": "local-practice",
+        "loading": "extra-solo",
+        "compact": "compact-local-practice",
+        "focus": "variant-athlete"
+      }
+    },
+    {
+      "id": "practice-player",
+      "title": "Choose a practice player",
+      "requirements": [
+        "L2-005",
+        "L2-036"
+      ],
+      "kind": "dialog",
+      "opens_from": "practice",
+      "not_applicable": {
+        "invalid": "The player is selected from eligible roster entries."
+      },
+      "states": [
+        "default",
+        "busy",
+        "selected",
+        "scroll"
+      ],
+      "sources": {
+        "default": "local-who"
+      }
+    },
+    {
+      "id": "moves",
+      "title": "The moves",
+      "requirements": [
+        "L2-024",
+        "L2-025",
+        "L2-026",
+        "L2-027",
+        "L2-028",
+        "L2-029",
+        "L2-030",
+        "L2-031",
+        "L2-032",
+        "L2-033",
+        "L2-034",
+        "L2-037"
+      ],
+      "kind": "page",
+      "route": "/moves",
+      "not_applicable": {
+        "empty": "Each of the nine categories ships with move instructions."
+      },
+      "states": [
+        "default",
+        "shooting",
+        "rim",
+        "passing",
+        "tricks",
+        "off-ball",
+        "defense",
+        "specials",
+        "game",
+        "loading",
+        "error",
+        "compact",
+        "alternative",
+        "hover"
+      ],
+      "sources": {
+        "default": "local-guide-1",
+        "shooting": "local-guide-2",
+        "rim": "local-guide-3",
+        "passing": "local-guide-4",
+        "tricks": "local-guide-5",
+        "off-ball": "local-guide-6",
+        "defense": "local-guide-7",
+        "specials": "local-guide-8",
+        "game": "local-guide-9",
+        "compact": "compact-local-guide-2",
+        "alternative": "extra-alternative",
+        "hover": "hover-moves"
+      }
+    },
+    {
+      "id": "locker",
+      "title": "Locker",
+      "requirements": [
+        "L2-004",
+        "L2-005",
+        "L2-006",
+        "L2-010",
+        "L2-062"
+      ],
+      "kind": "page",
+      "route": "/locker",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "crews",
+        "numbers",
+        "compact-people",
+        "compact-crews",
+        "compact-numbers",
+        "create",
+        "fallback",
+        "full",
+        "success",
+        "removed",
+        "partial"
+      ],
+      "sources": {
+        "default": "local-people",
+        "empty": "local-numbers-empty",
+        "crews": "local-crews",
+        "numbers": "local-numbers",
+        "compact-people": "compact-local-people",
+        "compact-crews": "compact-local-crews",
+        "compact-numbers": "compact-local-numbers",
+        "create": "variant-create",
+        "fallback": "conditional-portrait"
+      }
+    },
+    {
+      "id": "athlete",
+      "title": "Player card",
+      "requirements": [
+        "L2-004",
+        "L2-005",
+        "L2-010",
+        "L2-036"
+      ],
+      "kind": "page",
+      "route": "/athlete",
+      "not_applicable": {
+        "empty": "An athlete is selected before the card opens."
+      },
+      "states": [
+        "default",
+        "face",
+        "feet",
+        "full",
+        "cannonball",
+        "lanes",
+        "whistle",
+        "laststop",
+        "express",
+        "antenna",
+        "ledge",
+        "satellite",
+        "riptide",
+        "funnelcake",
+        "tilt",
+        "pipa",
+        "ladeira",
+        "trovao",
+        "matinee",
+        "midnight",
+        "tumbleweed",
+        "forklift",
+        "blackice",
+        "zero",
+        "extraspicy",
+        "bigbatch",
+        "steam",
+        "thorn",
+        "orchid",
+        "redwood",
+        "breaker",
+        "filament",
+        "ohm",
+        "loading",
+        "error",
+        "custom"
+      ],
+      "sources": {
+        "default": "local-card-knees",
+        "face": "local-card-face",
+        "feet": "local-card-feet",
+        "full": "local-card-full",
+        "custom": "local-custom"
+      }
+    },
+    {
+      "id": "creator",
+      "title": "Create a player",
+      "requirements": [
+        "L2-007",
+        "L2-008",
+        "L2-009",
+        "L2-010",
+        "L2-062"
+      ],
+      "kind": "page",
+      "route": "/creator",
+      "not_applicable": {
+        "empty": "The editor starts with a generated design or an existing athlete."
+      },
+      "states": [
+        "default",
+        "skin",
+        "face",
+        "hair",
+        "top",
+        "bottom",
+        "shoes",
+        "extras",
+        "skills",
+        "moves",
+        "name",
+        "loading",
+        "error",
+        "compact",
+        "edit",
+        "face-more",
+        "hair-more",
+        "top-more",
+        "shoes-more",
+        "hover-category",
+        "hover-color",
+        "hover-random",
+        "twin",
+        "rolled",
+        "changed",
+        "invalid",
+        "submitting",
+        "success",
+        "over-budget",
+        "locked"
+      ],
+      "sources": {
+        "default": "local-creator-body",
+        "skin": "local-creator-skin",
+        "face": "local-creator-face",
+        "hair": "local-creator-hair",
+        "top": "local-creator-top",
+        "bottom": "local-creator-bottom",
+        "shoes": "local-creator-shoes",
+        "extras": "local-creator-extras",
+        "skills": "local-creator-skills",
+        "moves": "local-creator-moves",
+        "name": "local-creator-name",
+        "compact": "compact-local-creator-body",
+        "edit": "local-edit",
+        "face-more": "local-creator-face-2",
+        "hair-more": "local-creator-hair-2",
+        "top-more": "local-creator-top-2",
+        "shoes-more": "local-creator-shoes-2",
+        "hover-category": "hover-creator",
+        "hover-color": "hover-swatch",
+        "hover-random": "hover-random"
+      }
+    },
+    {
+      "id": "accessory",
+      "title": "Accessory details",
+      "requirements": [
+        "L2-007",
+        "L2-009"
+      ],
+      "kind": "dialog",
+      "opens_from": "creator",
+      "not_applicable": {
+        "invalid": "The editor offers fixed options. Tape lettering is validated in Player details."
+      },
+      "states": [
+        "default",
+        "busy"
+      ],
+      "sources": {
+        "default": "local-accessory"
+      }
+    },
+    {
+      "id": "knack",
+      "title": "Choose a knack",
+      "requirements": [
+        "L2-008"
+      ],
+      "kind": "dialog",
+      "opens_from": "creator",
+      "not_applicable": {
+        "invalid": "A single built-in ability is always selected."
+      },
+      "states": [
+        "default",
+        "busy",
+        "scroll"
+      ],
+      "sources": {
+        "default": "local-knack"
+      }
+    },
+    {
+      "id": "player-entry",
+      "title": "Player details",
+      "requirements": [
+        "L2-007",
+        "L2-009",
+        "L2-062"
+      ],
+      "kind": "dialog",
+      "opens_from": "creator",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "invalid",
+        "busy",
+        "name",
+        "from",
+        "quote",
+        "bio",
+        "number",
+        "text",
+        "tape",
+        "invalid-number",
+        "edge"
+      ],
+      "sources": {
+        "default": "local-entry-nick",
+        "invalid": "local-entry-invalid",
+        "name": "local-entry-name",
+        "from": "local-entry-from",
+        "quote": "local-entry-quote",
+        "bio": "local-entry-bio",
+        "number": "local-entry-number",
+        "text": "local-entry-text",
+        "tape": "local-entry-tape"
+      }
+    },
+    {
+      "id": "discard-player",
+      "title": "Discard changes",
+      "requirements": [
+        "L2-009"
+      ],
+      "kind": "dialog",
+      "opens_from": "creator",
+      "not_applicable": {
+        "invalid": "Discarding a draft has no form fields."
+      },
+      "states": [
+        "default",
+        "confirm",
+        "busy"
+      ],
+      "sources": {
+        "default": "local-discard-new",
+        "confirm": "local-discard-edit"
+      }
+    },
+    {
+      "id": "remove-player",
+      "title": "Let go",
+      "requirements": [
+        "L2-010",
+        "L2-042"
+      ],
+      "kind": "dialog",
+      "opens_from": "athlete",
+      "not_applicable": {
+        "invalid": "Deletion needs confirmation but no typed values."
+      },
+      "states": [
+        "default",
+        "busy",
+        "confirm",
+        "failed"
+      ],
+      "sources": {
+        "default": "local-remove"
+      }
+    },
+    {
+      "id": "squad",
+      "title": "Choose your three",
+      "requirements": [
+        "L2-038",
+        "L2-042"
+      ],
+      "kind": "page",
+      "route": "/squad",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "selected",
+        "ready",
+        "compact",
+        "invalid",
+        "submitting",
+        "success"
+      ],
+      "sources": {
+        "default": "local-squad",
+        "selected": "local-squad-one",
+        "ready": "local-squad-ready",
+        "compact": "compact-local-squad"
+      }
+    },
+    {
+      "id": "city",
+      "title": "Afterhours city",
+      "requirements": [
+        "L2-038",
+        "L2-039",
+        "L2-040",
+        "L2-041",
+        "L2-042"
+      ],
+      "kind": "page",
+      "route": "/city",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "locked",
+        "lit",
+        "crown",
+        "complete",
+        "record",
+        "second",
+        "third",
+        "underline",
+        "nineclouds",
+        "pier",
+        "morro",
+        "mirage",
+        "icebox",
+        "lantern",
+        "glasshouse"
+      ],
+      "sources": {
+        "default": "local-city",
+        "locked": "local-locked",
+        "lit": "local-lit",
+        "crown": "local-crown",
+        "complete": "local-complete",
+        "record": "variant-circuit"
+      }
+    },
+    {
+      "id": "reset-city",
+      "title": "Start over",
+      "requirements": [
+        "L2-042"
+      ],
+      "kind": "dialog",
+      "opens_from": "city",
+      "not_applicable": {
+        "invalid": "The reset prompt accepts a single decision."
+      },
+      "states": [
+        "default",
+        "busy",
+        "confirm"
+      ],
+      "sources": {
+        "default": "local-reset"
+      }
+    },
+    {
+      "id": "challenge",
+      "title": "Block challenge",
+      "requirements": [
+        "L2-039",
+        "L2-040",
+        "L2-041"
+      ],
+      "kind": "page",
+      "route": "/challenge",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "compact",
+        "reserve",
+        "swap",
+        "focus",
+        "success"
+      ],
+      "sources": {
+        "default": "local-challenge",
+        "compact": "compact-local-challenge",
+        "reserve": "local-reserve",
+        "swap": "local-swap",
+        "focus": "variant-bench"
+      }
+    },
+    {
+      "id": "recruit",
+      "title": "Bring a player along",
+      "requirements": [
+        "L2-040",
+        "L2-041"
+      ],
+      "kind": "page",
+      "route": "/recruit",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "empty",
+        "decline",
+        "record",
+        "whistle",
+        "success"
+      ],
+      "sources": {
+        "default": "local-recruit",
+        "decline": "local-nobody",
+        "record": "variant-recruit"
+      }
+    },
+    {
+      "id": "ending",
+      "title": "The lights stay on",
+      "requirements": [
+        "L2-041",
+        "L2-042"
+      ],
+      "kind": "page",
+      "route": "/ending",
+      "not_applicable": {
+        "empty": "The ending always has a completed run and its totals."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "night",
+        "totals",
+        "compact"
+      ],
+      "sources": {
+        "default": "local-ending-key",
+        "night": "local-ending-night",
+        "totals": "local-ending-totals",
+        "compact": "compact-local-ending-totals"
+      }
+    },
+    {
+      "id": "online",
+      "title": "Open courts",
+      "requirements": [
+        "L2-043",
+        "L2-044",
+        "L2-045",
+        "L2-063",
+        "L2-065"
+      ],
+      "not_applicable": {},
+      "kind": "page",
+      "route": "/online",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "offline",
+        "selected",
+        "partial",
+        "calling",
+        "expired",
+        "compact",
+        "compact-offline",
+        "share",
+        "capacity",
+        "forbidden",
+        "long",
+        "edge",
+        "success"
+      ],
+      "sources": {
+        "default": "online-directory",
+        "loading": "online-looking",
+        "empty": "online-empty",
+        "error": "online-reload",
+        "offline": "online-offline",
+        "selected": "online-preview",
+        "partial": "variant-fallback",
+        "calling": "online-calling",
+        "expired": "online-expired",
+        "compact": "compact-online-directory",
+        "compact-offline": "compact-online-offline",
+        "share": "hover-online-share"
+      }
+    },
+    {
+      "id": "online-name",
+      "title": "Online name",
+      "requirements": [
+        "L2-044",
+        "L2-063",
+        "L2-065"
+      ],
+      "kind": "dialog",
+      "opens_from": "online",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "rename",
+        "invalid",
+        "busy",
+        "failed",
+        "edge"
+      ],
+      "sources": {
+        "default": "online-name",
+        "rename": "online-rename"
+      }
+    },
+    {
+      "id": "online-code",
+      "title": "Enter a room code",
+      "requirements": [
+        "L2-001",
+        "L2-044",
+        "L2-063",
+        "L2-065"
+      ],
+      "kind": "dialog",
+      "opens_from": "online",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "invalid",
+        "compact",
+        "busy",
+        "failed",
+        "normalized",
+        "invalid-symbol"
+      ],
+      "sources": {
+        "default": "online-code",
+        "invalid": "online-invalid-code",
+        "compact": "compact-online-code"
+      }
+    },
+    {
+      "id": "online-privacy",
+      "title": "Open a room",
+      "requirements": [
+        "L2-044",
+        "L2-046",
+        "L2-064"
+      ],
+      "kind": "dialog",
+      "opens_from": "online",
+      "not_applicable": {
+        "invalid": "Both visibility choices are valid and one is always selected."
+      },
+      "states": [
+        "default",
+        "busy",
+        "failed",
+        "public"
+      ],
+      "sources": {
+        "default": "online-privacy"
+      }
+    },
+    {
+      "id": "lobby",
+      "title": "Room lobby",
+      "requirements": [
+        "L2-045",
+        "L2-046",
+        "L2-047",
+        "L2-048",
+        "L2-049",
+        "L2-064",
+        "L2-065"
+      ],
+      "not_applicable": {},
+      "kind": "page",
+      "route": "/lobby",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "retry",
+        "reconnecting",
+        "compact",
+        "private",
+        "crew",
+        "controller",
+        "guest",
+        "ready",
+        "spectator",
+        "countdown",
+        "playing",
+        "override",
+        "countdown-stopped",
+        "local-limit",
+        "full",
+        "host-changed",
+        "seat-released",
+        "forbidden",
+        "edge",
+        "success",
+        "series"
+      ],
+      "sources": {
+        "default": "online-host",
+        "error": "online-disconnected",
+        "retry": "online-retry",
+        "reconnecting": "online-reconnecting",
+        "compact": "compact-online-host",
+        "private": "online-private",
+        "crew": "online-crew",
+        "controller": "variant-public",
+        "guest": "online-guest",
+        "ready": "online-ready",
+        "spectator": "online-spectator",
+        "countdown": "online-countdown",
+        "playing": "online-playing",
+        "override": "online-override"
+      }
+    },
+    {
+      "id": "lobby-courts",
+      "title": "Choose a court",
+      "requirements": [
+        "L2-046",
+        "L2-064"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {
+        "invalid": "The room host can choose only a built-in court or Anywhere."
+      },
+      "states": [
+        "default",
+        "selected",
+        "busy",
+        "failed",
+        "scroll"
+      ],
+      "sources": {
+        "default": "online-courts"
+      }
+    },
+    {
+      "id": "lobby-rules",
+      "title": "Room rules",
+      "requirements": [
+        "L2-046",
+        "L2-063",
+        "L2-064"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "busy",
+        "failed",
+        "invalid",
+        "edited"
+      ],
+      "sources": {
+        "default": "online-rules"
+      }
+    },
+    {
+      "id": "lobby-pick",
+      "title": "Pick an athlete",
+      "requirements": [
+        "L2-045",
+        "L2-046",
+        "L2-063",
+        "L2-064"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "cpu",
+        "guest",
+        "busy",
+        "invalid",
+        "failed",
+        "scroll"
+      ],
+      "sources": {
+        "default": "online-pick",
+        "cpu": "online-pick-cpu",
+        "guest": "online-pick-guest"
+      }
+    },
+    {
+      "id": "lobby-remove",
+      "title": "Remove a player",
+      "requirements": [
+        "L2-047",
+        "L2-064"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {
+        "invalid": "Removal confirms a specific occupied seat. There are no editable fields."
+      },
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "sources": {
+        "default": "online-kick"
+      }
+    },
+    {
+      "id": "lobby-chat",
+      "title": "Quick chat",
+      "requirements": [
+        "L2-047",
+        "L2-063"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {
+        "invalid": "Preset replies contain valid text. Free-form messages have their own dialog."
+      },
+      "states": [
+        "default",
+        "compact",
+        "busy",
+        "failed"
+      ],
+      "sources": {
+        "default": "online-chat",
+        "compact": "compact-online-chat"
+      }
+    },
+    {
+      "id": "lobby-message",
+      "title": "Write a message",
+      "requirements": [
+        "L2-047",
+        "L2-063",
+        "L2-065"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {},
+      "states": [
+        "default",
+        "controller",
+        "busy",
+        "invalid",
+        "failed",
+        "edge",
+        "rate-limited"
+      ],
+      "sources": {
+        "default": "online-message",
+        "controller": "variant-typing"
+      }
+    },
+    {
+      "id": "lobby-invite",
+      "title": "Invite a friend",
+      "requirements": [
+        "L2-044",
+        "L2-065"
+      ],
+      "kind": "dialog",
+      "opens_from": "lobby",
+      "not_applicable": {
+        "invalid": "The invitation is read-only. A failed copy exposes the complete link."
+      },
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "sources": {
+        "default": "online-invite"
+      }
+    },
+    {
+      "id": "lobby-notice",
+      "kind": "notification",
+      "title": "Room updates",
+      "opens_from": "lobby",
+      "requirements": [
+        "L2-044",
+        "L2-045",
+        "L2-046",
+        "L2-047",
+        "L2-048",
+        "L2-064",
+        "L2-065"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "stacked",
+        "with-action",
+        "seat-taken",
+        "ready-withdrawn",
+        "message-sent",
+        "removed",
+        "session-expired"
+      ],
+      "sources": {
+        "success": "online-copied"
+      }
+    },
+    {
+      "id": "match",
+      "kind": "page",
+      "title": "On the court",
+      "route": "/match",
+      "requirements": [
+        "L2-015",
+        "L2-016",
+        "L2-018",
+        "L2-019",
+        "L2-020",
+        "L2-021",
+        "L2-024",
+        "L2-025",
+        "L2-026",
+        "L2-027",
+        "L2-028",
+        "L2-029",
+        "L2-030",
+        "L2-031",
+        "L2-032",
+        "L2-033",
+        "L2-034",
+        "L2-036",
+        "L2-048",
+        "L2-050",
+        "L2-051",
+        "L2-052",
+        "L2-058",
+        "L2-059",
+        "L2-060",
+        "L2-066"
+      ],
+      "not_applicable": {
+        "empty": "A match starts only when the crews and venue have been chosen. The room handles empty seats."
+      },
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "compact-loading",
+        "up-next",
+        "intro",
+        "intro-stacked",
+        "skip-requested",
+        "tip",
+        "shared",
+        "calm-commentary",
+        "practice",
+        "replay",
+        "charged",
+        "tricks",
+        "repeat",
+        "arrows",
+        "remote-player",
+        "inbound",
+        "untimed",
+        "shooting",
+        "pass",
+        "defending",
+        "loose-ball",
+        "special-stopped",
+        "special-off",
+        "camera",
+        "edge",
+        "seven",
+        "release",
+        "deep",
+        "early",
+        "late",
+        "ankles",
+        "steal",
+        "intercept",
+        "block",
+        "poster",
+        "dunk",
+        "lob",
+        "clock",
+        "lights-out",
+        "lights-on",
+        "heat",
+        "air",
+        "freeze",
+        "quake",
+        "power-end",
+        "game-point",
+        "paint-spray",
+        "paint-tape",
+        "paint-marker",
+        "paint-stencil",
+        "winner",
+        "alternate-block",
+        "score-flash"
+      ],
+      "sources": {
+        "default": "live-play",
+        "loading": "live-loading",
+        "compact-loading": "compact-live-loading",
+        "up-next": "extra-next",
+        "intro": "live-intro",
+        "intro-stacked": "variant-stacked",
+        "tip": "live-tip",
+        "shared": "conditional-team",
+        "calm-commentary": "variant-voice",
+        "practice": "live-practice",
+        "replay": "live-replay",
+        "charged": "live-charged",
+        "tricks": "live-tricks",
+        "repeat": "live-repeat",
+        "arrows": "live-arrows",
+        "remote-player": "live-remote-player",
+        "seven": "live-seven",
+        "release": "live-release",
+        "deep": "live-deep",
+        "early": "live-early",
+        "late": "live-late",
+        "ankles": "live-ankles",
+        "steal": "live-steal",
+        "intercept": "live-intercept",
+        "block": "live-block",
+        "poster": "live-poster",
+        "dunk": "live-dunk",
+        "lob": "live-lob",
+        "clock": "live-clock",
+        "lights-out": "live-lights-out",
+        "lights-on": "live-lights-on",
+        "heat": "live-heat",
+        "air": "live-air",
+        "freeze": "live-freeze",
+        "quake": "live-quake",
+        "power-end": "live-power-end",
+        "game-point": "live-game-point",
+        "paint-spray": "live-paint-spray",
+        "paint-tape": "live-paint-tape",
+        "paint-marker": "live-paint-marker",
+        "paint-stencil": "live-paint-stencil",
+        "winner": "live-winner",
+        "alternate-block": "conditional-block",
+        "score-flash": "conditional-score"
+      }
+    },
+    {
+      "id": "lesson",
+      "kind": "page",
+      "title": "The Lesson",
+      "route": "/open-gym/lesson",
+      "requirements": [
+        "L2-024",
+        "L2-025",
+        "L2-026",
+        "L2-027",
+        "L2-029",
+        "L2-030",
+        "L2-033",
+        "L2-035",
+        "L2-050",
+        "L2-051",
+        "L2-056"
+      ],
+      "not_applicable": {
+        "empty": "The eleven built-in objectives always begin with Walk around."
+      },
+      "states": [
+        "default",
+        "run",
+        "shoot",
+        "pass",
+        "trick",
+        "dunk",
+        "lob",
+        "special",
+        "defense",
+        "steal",
+        "block",
+        "your-ball",
+        "complete",
+        "default-hint",
+        "run-hint",
+        "shoot-hint",
+        "pass-hint",
+        "trick-hint",
+        "dunk-hint",
+        "lob-hint",
+        "special-hint",
+        "defense-hint",
+        "steal-hint",
+        "block-hint",
+        "loading",
+        "error",
+        "gamepad-pass",
+        "switch-sides",
+        "auto-advance",
+        "success"
+      ],
+      "sources": {
+        "default": "live-lesson",
+        "run": "live-lesson-chord",
+        "defense": "live-lesson-defense",
+        "your-ball": "live-lesson-ball",
+        "complete": "live-lesson-done"
+      }
+    },
+    {
+      "id": "pause",
+      "kind": "dialog",
+      "title": "Pause",
+      "opens_from": "match",
+      "requirements": [
+        "L2-022",
+        "L2-035",
+        "L2-036",
+        "L2-037",
+        "L2-048",
+        "L2-051",
+        "L2-053",
+        "L2-054",
+        "L2-055",
+        "L2-056",
+        "L2-064",
+        "L2-067"
+      ],
+      "not_applicable": {
+        "invalid": "The menu has no free-form fields. Quick settings use bounded sliders and fixed choices."
+      },
+      "states": [
+        "default",
+        "box-score",
+        "moves",
+        "settings",
+        "sound",
+        "restart",
+        "confirm",
+        "disconnect",
+        "blur",
+        "lesson",
+        "spectator",
+        "online",
+        "recall",
+        "leave-room",
+        "busy",
+        "failed",
+        "skip-class",
+        "practice",
+        "guest",
+        "scroll",
+        "picture",
+        "game",
+        "controls"
+      ],
+      "sources": {
+        "default": "live-pause",
+        "box-score": "live-pause-box",
+        "moves": "live-pause-moves",
+        "settings": "live-pause-settings",
+        "sound": "live-pause-all",
+        "restart": "live-restart",
+        "confirm": "live-quit",
+        "disconnect": "live-disconnect",
+        "blur": "live-blur",
+        "lesson": "live-lesson-pause",
+        "spectator": "live-spectator-pause",
+        "online": "live-online-pause",
+        "recall": "live-recall",
+        "leave-room": "live-online-quit"
+      }
+    },
+    {
+      "id": "box-score",
+      "kind": "dialog",
+      "title": "Live box score",
+      "opens_from": "match",
+      "requirements": [
+        "L2-022",
+        "L2-053",
+        "L2-059",
+        "L2-061"
+      ],
+      "not_applicable": {
+        "busy": "Live totals are already in memory. The overlay does not submit an action.",
+        "invalid": "The live box score is read-only."
+      },
+      "states": [
+        "default",
+        "mid-game",
+        "edge"
+      ],
+      "sources": {
+        "default": "live-stats"
+      }
+    },
+    {
+      "id": "results",
+      "kind": "page",
+      "title": "The Outage",
+      "route": "/match/results",
+      "requirements": [
+        "L2-006",
+        "L2-019",
+        "L2-023",
+        "L2-041",
+        "L2-049",
+        "L2-052",
+        "L2-053",
+        "L2-059",
+        "L2-064"
+      ],
+      "not_applicable": {
+        "empty": "A completed match always has a winner and final score. Abandoned matches return directly to the menu."
+      },
+      "states": [
+        "default",
+        "compact",
+        "numbers",
+        "no-bill",
+        "block-win",
+        "block-loss",
+        "series",
+        "rematch",
+        "rematch-timeout",
+        "spectator",
+        "loading",
+        "error",
+        "partial",
+        "edge",
+        "shutout",
+        "locked",
+        "offline",
+        "success",
+        "rematch-failed"
+      ],
+      "sources": {
+        "default": "live-results",
+        "compact": "compact-live-results",
+        "numbers": "live-numbers",
+        "no-bill": "live-no-bill",
+        "block-win": "live-block-win",
+        "block-loss": "live-block-loss",
+        "series": "live-series",
+        "rematch": "live-rematch",
+        "rematch-timeout": "live-rematch-timeout",
+        "spectator": "live-spectator-results"
+      }
+    },
+    {
+      "id": "match-connection",
+      "kind": "notification",
+      "title": "Room updates during play",
+      "opens_from": "match",
+      "requirements": [
+        "L2-045",
+        "L2-048",
+        "L2-064",
+        "L2-067"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "with-action",
+        "persistent",
+        "waiting",
+        "empty",
+        "during-special",
+        "stacked"
+      ],
+      "sources": {
+        "info": "live-pregame",
+        "warning": "live-bad-line",
+        "with-action": "live-cpu",
+        "persistent": "live-line",
+        "waiting": "live-waiting",
+        "empty": "live-empty-match",
+        "during-special": "conditional-line"
+      }
+    }
+  ]
+}
