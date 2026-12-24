@@ -1,0 +1,31 @@
+@startuml
+title Behaviour — First visit, offline start and update
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam roundcorner 12
+hide footbox
+autonumber
+participant "Game page" as page
+participant "Worker, version A" as a
+participant "Worker, version B" as b
+database "Cache Storage" as cache
+participant "Static host" as host
+page -> a : register after load
+a -> host : Request every app file
+host --> a : Files
+a -> cache : Fill app:A
+a -> page : claim
+== Without a connection ==
+page -> a : Open the game
+a -> cache : Read app:A
+cache --> page : The whole app
+== After a deployment ==
+page -> b : Browser finds a changed sw.js
+b -> host : Request every app file
+b -> cache : Fill app:B
+b -> b : Wait while a window uses A
+page -> a : Reload still gets A
+page -> page : Last window closes
+b -> cache : Delete app:A and retired tracks
+page -> b : Next visit gets B
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Install the game
+Component(plugin, "offlineWorker", "Vite build plugin", "Lists and hashes every built file")
+System_Ext(host, "Static host", "Serves frontend/dist")
+Container_Boundary(browser, "Player's browser") {
+  Component(install, "pwa/install.js", "Client module", "Registers the worker and keeps the install offer")
+  Component(menu, "MainMenuScreen", "Preact screen", "Install the game")
+  Component(worker, "sw.js", "Service worker", "Stores and serves files")
+  ComponentDb(cache, "Cache Storage", "Browser", "One app cache per version and one music cache")
+}
+Rel(plugin, host, "Writes sw.js")
+Rel(menu, install, "Shows the offer and prompts")
+Rel(install, worker, "Registers after load")
+Rel(worker, host, "Downloads the app")
+Rel(worker, cache, "Reads and writes")
+@enduml

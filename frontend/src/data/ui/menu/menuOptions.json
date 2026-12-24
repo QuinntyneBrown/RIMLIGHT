@@ -40,6 +40,14 @@
     }
   },
   {
+    "id": "controller",
+    "word": "Controller",
+    "line": "Press a button. Find out what it does.",
+    "to": {
+      "name": "controller"
+    }
+  },
+  {
     "id": "settings",
     "word": "Settings",
     "line": "Louder, dimmer, remapped.",

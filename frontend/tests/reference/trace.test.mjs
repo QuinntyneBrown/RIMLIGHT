@@ -7,7 +7,7 @@ import {collect,trace,coverage} from '../../tools/recovery/trace.mjs'
 test('125, 126 — every local requirement has a parent, criteria and a trace to an acceptance test',()=>{
   const inputs=collect()
   const rows=trace(inputs)
-  assert.equal(rows.length,72)
+  assert.equal(rows.length,74)
   assert.equal(new Set(rows.map(row=>row.parent)).size,16)
   assert.deepEqual(rows.filter(row=>!row.files.length).map(row=>row.id),
     ['L2-059','L2-061','L2-065','L2-069','L2-070','L2-071'])

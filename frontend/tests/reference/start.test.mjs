@@ -81,7 +81,9 @@ test('two fresh export launches and the development frontend agree at the menu',
   const url=await serve(t,referencePath())
   const first=await start(browser,url,true)
   compareStep('fresh profile',first,await start(browser,url,true))
-  compareStep('enter menu',first,await start(browser,await dev(t),false))
+  // Issue 133 added one choice after the export was archived.
+  const options=first.options.toSpliced(-1,0,'ControllerController')
+  compareStep('enter menu',{...first,options},await start(browser,await dev(t),false))
 })
 
 test('091, 125 — simultaneous cold fixtures can import the live application graph',async t=>{

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Learn the controller
+System_Ext(pad, "Gamepad API", "Reports buttons and axes once per frame")
+Container_Boundary(client, "RIMLIGHT browser client") {
+  Component(router, "InputRouter", "Input", "Devices, bindings, glyphs and rumble")
+  Component(screen, "ControllerScreen", "Preact screen", "Selected lesson, tried controls and Show me")
+  Component(diagram, "PadDiagram", "SVG and HTML", "Drawing, labels and leader lines")
+  Component(lessons, "lessonFor", "Function", "Turns bindings into explanations")
+  Component(nav, "Navigation", "Route stack", "Previous screen")
+}
+Rel(router, pad, "Polls")
+Rel(screen, router, "Reads padState, bindings and names")
+Rel(screen, lessons, "Asks for a control's job")
+Rel(screen, diagram, "Renders")
+Rel(screen, nav, "Goes back after a held Menu")
+@enduml

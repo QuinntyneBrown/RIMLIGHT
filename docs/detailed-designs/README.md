@@ -11,6 +11,8 @@ Each guide pairs implementation details with inline diagrams. **Local check** id
 | Engineering | [Recover and verify JavaScript](engineering/recover-source/README.md) | Reference inventory, module ownership, integration and independent playback |
 | Shell | [Enter the game](shell/enter-game/README.md) | Breaker, invitations, navigation, graphics checks and viewport changes |
 | Shell | [Save preferences and restore a profile](shell/save-preferences/README.md) | Settings, key migration, reset and failed saves |
+| Shell | [Learn the controller](shell/learn-controller/README.md) | Live pad diagram, lessons from bindings, practice count and leaving by hold |
+| Shell | [Install the game and play offline](shell/install-game/README.md) | Manifest, stored files, updates between visits and the install offer |
 | Locker | [Compare athletes, crews and career totals](locker/browse-roster/README.md) | People, Crews, Numbers and the profile lookup order |
 | Locker | [Create and manage a custom athlete](locker/create-athlete/README.md) | Editor history, validation, portraits, copies and campaign deletion |
 | Modes | [Set up a Pick-up game](modes/start-pick-up/README.md) | Local devices, draft order, rule options and adaptive difficulty |

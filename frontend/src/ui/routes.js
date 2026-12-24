@@ -29,6 +29,7 @@ import { createMenuFlow } from '../profile/options.js'
 import { normalizeRoomCode } from '../online/protocol/fields.js'
 import { LoadingStore } from './loading/progress.js'
 import { LoadingOverlay } from './loading/screen.js'
+import { ControllerScreen } from './controller/screen.js'
 import { pauseActions } from './match/pause/actions.js'
 import { createMatchHud } from './hud/overlay.js'
 import { LessonController } from '../modes/gym/lesson.js'
@@ -77,6 +78,8 @@ function renderMenuScreen(route) {
       return jsx(CreatorScreen, {
         id: route.id
       });
+    case "controller":
+      return jsx(ControllerScreen, {});
     case "settings":
       return jsx(SettingsScreen, {});
   }

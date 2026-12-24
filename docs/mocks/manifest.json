@@ -74,11 +74,12 @@
         "L2-057",
         "L2-059",
         "L2-061",
-        "L2-062"
+        "L2-062",
+        "L2-074"
       ],
       "route": "/menu",
       "not_applicable": {
-        "empty": "All six activities are bundled and remain visible offline."
+        "empty": "All seven activities are bundled and remain visible offline."
       },
       "states": [
         "default",
@@ -95,7 +96,9 @@
         "share",
         "first-run",
         "returning",
-        "offline"
+        "offline",
+        "controller",
+        "installable"
       ],
       "sources": {
         "default": "menu",
@@ -109,6 +112,30 @@
         "compact": "compact-menu",
         "share": "hover-menu-share"
       }
+    },
+    {
+      "id": "pad-guide",
+      "kind": "page",
+      "title": "Controller",
+      "requirements": [
+        "L2-056",
+        "L2-058",
+        "L2-061",
+        "L2-073"
+      ],
+      "route": "/pad-guide",
+      "not_applicable": {
+        "loading": "The screen and its drawing are part of the game bundle."
+      },
+      "states": [
+        "default",
+        "empty",
+        "error",
+        "pressed",
+        "demo",
+        "complete"
+      ],
+      "sources": {}
     },
     {
       "id": "settings",

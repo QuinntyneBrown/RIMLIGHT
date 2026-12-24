@@ -1,15 +1,17 @@
 // Home menu and live hints. See issues 018.
 
 import { MenuFocusLayer, useGameApp, useGameUiContext, useMenuStage, useRoomClient } from './navigation/focus.js'
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { SideSelection, chooseMatchup } from '../modes/pickup/seats.js'
 import { jsx } from 'preact/jsx-runtime'
 import { RimlightWordmark } from './shared/wordmark.js'
 import { ShareButton } from '../online/invites.js'
+import { MenuButton } from './shared/controls.js'
+import { canInstall, onInstallChange, promptInstall } from '../pwa/install.js'
 import { WordMenu } from './shared/words.js'
 import menuOptions from '../data/ui/menu/menuOptions.json' with {type:'json'}
 
-// Keep the six choices in table order, derive hints from controllers, profile and lobby state, pin the gym tip and delegate Pick-up to the device count check.
+// Keep the choices in table order, derive hints from controllers, profile and lobby state, pin the gym tip and delegate Pick-up to the device count check.
 function MainMenuScreen() {
   const uiContext = useGameUiContext();
   const {
@@ -18,17 +20,22 @@ function MainMenuScreen() {
   const app = useGameApp();
   const network = useRoomClient();
   const [focusedItemId, setFocusedItemId] = useState("pickup");
+  const [installable, setInstallable] = useState(canInstall);
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
   useMenuStage("title", {
     lit: true,
     padL: 760,
     soon: chooseMatchup(app)
   });
+  const connectedPads = app.input.devices().filter(item => item.connected && item.kind === "pad");
   const getMenuHint = value => {
     const circuit = app.profile.circuit;
     switch (value) {
+      case "controller":
+        return connectedPads[0]?.label ?? "";
       case "pickup":
         {
-          const length = app.input.devices().filter(item => item.connected && item.kind === "pad").length;
+          const { length } = connectedPads;
           if (length > 1) {
             return `${length} controllers on`;
           }
@@ -85,8 +92,14 @@ function MainMenuScreen() {
     }), jsx(ShareButton, {
       text: "Share the game",
       class: "menu-share"
+    }), installable && jsx(MenuButton, {
+      id: "install",
+      class: "m-btn menu-install",
+      onClick: promptInstall,
+      children: "Install the game"
     }), jsx(WordMenu, {
       class: "menu-list",
+      size: 126,
       at: focusedItemId,
       items: menuOptions.map(record => ({
         ...record,

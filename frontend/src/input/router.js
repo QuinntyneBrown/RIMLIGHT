@@ -1053,6 +1053,9 @@ class InputRouter {
   bindingName(code, device) {
     return this.drawGlyph(code, device ?? this.current).text;
   }
+  controlName(code, device) {
+    return this.drawGlyph(code, device ?? this.current).name;
+  }
   moveGlyph(device = this.current) {
     const directionCodes = ["up", "left", "down", "right"].map(item26 => this.bindings[device.kind][item26][0]);
     if (device.kind === "pad") {

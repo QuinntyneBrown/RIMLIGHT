@@ -7,7 +7,8 @@ import {menuPage,control,route,frames} from '../support/menus.mjs'
 
 const current=page=>page.evaluate(()=>[app.ui.ctx.nav.stack.map(r=>r.name),document.activeElement?.dataset.f])
 
-async function navigation(browser,url) {
+// Issue 133 adds Controller to the six choices in the supplied export.
+async function navigation(browser,url,extra=[]) {
   const {page,errors}=await menuPage(browser,url)
   try {
     const observed=[]
@@ -21,7 +22,7 @@ async function navigation(browser,url) {
     assert.deepEqual(await current(page),[['title'],undefined])
     await route(page,'menu')
     const choices=await page.locator('.menu [data-f]').evaluateAll(nodes=>nodes.map(n=>n.dataset.f))
-    assert.deepEqual(choices,['pickup','afterhours','online','gym','locker','settings'])
+    assert.deepEqual(choices,['pickup','afterhours','online','gym','locker',...extra,'settings'])
     await press(page,'ArrowDown')
     await waitForText(page,/1 of 10 lit/,4000)
     observed.push(await current(page))
@@ -60,7 +61,7 @@ async function navigation(browser,url) {
 test('016–018 — menu stack, saved campaign, pagehide, pointer, keys, touch and portrait cutoff',async t=>{
   const browser=await launch(t)
   const expected=await navigation(browser,await serve(t,referencePath()))
-  assert.deepEqual(await navigation(browser,await dev(t)),expected)
+  assert.deepEqual(await navigation(browser,await dev(t),['controller']),expected)
 })
 
 test('017 — replacing the UI releases the old layers, input subscriptions and window handlers',async t=>{

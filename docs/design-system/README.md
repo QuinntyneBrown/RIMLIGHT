@@ -27,7 +27,7 @@ Copy the markup from a component’s **Code** section. Preserve its accessible n
 | [tokens.css](tokens/tokens.css) | Edit the 320 named CSS variables here. Light is the base theme. Dark overrides surface, accent, text, status and shadow roles. |
 | [tokens.json](tokens/tokens.json) | DTCG export from the skill converter. Read `$value`, resolve aliases, then apply dark overrides under `$extensions`. CSS expressions such as fluid type use CSS syntax. |
 | [contrast-pairs.json](tokens/contrast-pairs.json) | Foreground, background, applicable themes, minimum ratio and purpose. See the [live contrast table](foundations/color.html#accessibility). |
-| [components.css](assets/components.css) | Shared controls and game layout CSS consumed by all 720 states. Component aliases scope roles to controls. |
+| [components.css](assets/components.css) | Shared controls and game layout CSS consumed by all 728 states. Component aliases scope roles to controls. |
 | [ds.css](assets/ds.css) | Layout and navigation for this library. |
 
 ## Drift found in the mocks
@@ -68,7 +68,7 @@ python tools/mocks/navigation.py
 
 | Review | Result |
 | --- | --- |
-| Mock inventory | 71 screens and 720 states, zero errors or warnings |
+| Mock inventory | 72 screens and 728 states, zero errors or warnings |
 | Structure and links | 85 HTML pages including the index, zero errors or warnings |
 | Token inventory | Each of 320 names has one foundation table entry and appears in the JSON export |
 | Contrast | 134 theme-specific checks passed, zero failures or unresolved values |

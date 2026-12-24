@@ -1,0 +1,30 @@
+@startuml
+title Behaviour — Press, learn and leave
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam roundcorner 12
+hide footbox
+autonumber
+actor "Player" as user
+participant "InputRouter" as input
+participant "ControllerScreen" as screen
+participant "PadDiagram" as diagram
+participant "Navigation" as nav
+user -> input : Press a control
+input -> screen : Menu event
+screen -> screen : Swallow it, so nothing navigates
+loop Every animation frame
+  screen -> input : padState(id)
+  input --> screen : 20 buttons and two sticks
+  screen -> diagram : Set pressure and stick travel
+end
+alt Held since the previous screen
+  screen -> screen : Ignore until released
+else Fresh press
+  screen -> screen : Select its lesson and count it once
+  screen -> input : rumble
+end
+opt Menu held for 0.8 s
+  screen -> nav : back()
+end
+@enduml

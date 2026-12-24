@@ -6,7 +6,7 @@ const tracks = JSON.parse(read('tools/mocks/tracks.json'))
 const boards = read('docs/design-catalog/regions.tsv').trim().split(/\r?\n/).slice(1)
   .map(row=>row.split('\t')).filter(([slug,,control])=>/^(effects|library)-/.test(slug)&&control)
 const boardStates = Object.fromEntries([...new Set(boards.map(row=>row[0]))].map(slug=>[slug==='library-icons'?'default':slug.replace(/^library-/,''),slug]))
-const page = (id,title,requirements,states,empty) => ({id,kind:'page',title,requirements,states,route:id==='title'?'/':'/'+id,not_applicable:empty?{empty}:{}})
+const page = (id,title,requirements,states,empty) => ({id,kind:'page',title,requirements,states,route:id==='title'?'/':'/'+id,not_applicable:empty?typeof empty==='string'?{empty}:empty:{}})
 const dialog = (id,title,opens_from,requirements,states,invalid) => ({id,kind:'dialog',title,requirements,states,opens_from,not_applicable:invalid?{invalid}:{}})
 const form = {invalid:null,submitting:null,success:null}
 const system = {loading:null,error:null}
@@ -16,10 +16,14 @@ export const screens = [
     default:'title',loading:'start-splash',error:'start-failure',crew:'start-boot',breaker:'breaker',calm:'extra-calm',
     rotate:'turn',unsupported:'start-webgl',startup:'start-constructor',restoring:'start-context',scripting:null,invited:null
   },'The title uses a bundled mark and has no list.'),
-  page('menu','Main menu',[2,3,57,59,61,62],{
+  page('menu','Main menu',[2,3,57,59,61,62,74],{
     default:'menu',...system,afterhours:'menu-afterhours',online:'menu-online',gym:'menu-gym',locker:'menu-locker',settings:'menu-settings',
-    forward:'wipe',back:'wipe-back',compact:'compact-menu',share:'hover-menu-share','first-run':null,returning:null,offline:null
-  },'All six activities are bundled and remain visible offline.'),
+    forward:'wipe',back:'wipe-back',compact:'compact-menu',share:'hover-menu-share','first-run':null,returning:null,offline:null,
+    controller:null,installable:null
+  },'All seven activities are bundled and remain visible offline.'),
+  page('pad-guide','Controller',[56,58,61,73],{
+    default:null,empty:null,error:null,pressed:null,demo:null,complete:null
+  },{loading:'The screen and its drawing are part of the game bundle.'}),
   page('settings','Settings',[54,55,56,57,59,60,61,62,67,68],{
     default:'settings-sound',...system,muted:null,picture:'settings-picture',access:'settings-access',fps:'extra-rate',
     game:'settings-game',minimum:null,maximum:null,custom:null,clamped:null,arrow:'hover-arrow',tab:'hover-tab',hint:'hover-hint',
@@ -49,7 +53,7 @@ const devices={
   pad:['X','A','B / RS flick','Y','RT','LT','R','RB','LB','—','LS ↑','LS ←','LS ↓','LS →','—','—','—','View','Menu']
 }
 const commands=['Shoot, block','Pass, switch','Trick, steal','Lob, shove','Turbo','Stance, shield','Pump fake','Special','Next special','Show off','Up','Left','Down','Right','Teammate one','Teammate two','Camera','Box score','Pause']
-const targets=['local-sides','local-squad','online-directory','local-gym','local-people','settings-sound']
+const targets=['local-sides','local-squad','online-directory','local-gym','local-people','pad-guide','settings-sound']
 const loading=rows=>`<div class="flow" role="status"><p>Loading…</p>${Array.from({length:rows},()=>'<div class="skeleton skeleton--rect waiting-row" aria-hidden="true"></div>').join('')}</div>`
 const warning=(title,text,action='')=>`<div class="panel flow message" role="alert"><strong>${title}</strong><p>${text}</p>${action}</div>`
 function start({state,slug},{logo,href,go,stage}){
@@ -70,11 +74,11 @@ function start({state,slug},{logo,href,go,stage}){
 }
 function menu({state,slug},{logo,href,go,stage}){
  const index=Math.max(0,choices.findIndex(c=>c.id===state))
- const extra={returning:'Same six saved · Three blocks lit','first-run':'First time? Start in Open Gym.',offline:'Offline · Local play is ready.'}[state]
+ const extra={returning:'Same six saved · Three blocks lit','first-run':'First time? Start in Open Gym.',offline:'Offline · Local play is ready.',installable:'This browser can install the game.'}[state]
  return {heading:'Main menu',immersive:true,className:'court-menu '+(state==='compact'?'dense':''),note:'Use ↑ and ↓ to move, Enter to select and Escape to return. The selected mode carries its description.',
  body:`<img class="menu-shot" src="${stage(slug||'menu')}" alt=""><div class="menu-panel">
- <header><a class="mark" data-back href="${href('title')}" aria-label="Back to title">${logo}</a>${state==='share'?go('online-invite','Share the game','share-link'):''}</header>
- ${state==='loading'?loading(6):state==='error'?warning('Couldn’t read your profile','Start with the default lineup. Your local file stays untouched.',go('menu','Open main menu','btn btn--primary')):`<nav aria-label="Primary" class="mode-list">
+ <header><a class="mark" data-back href="${href('title')}" aria-label="Back to title">${logo}</a>${state==='share'?go('online-invite','Share the game','share-link'):state==='installable'?go('menu','Install the game'):''}</header>
+ ${state==='loading'?loading(7):state==='error'?warning('Couldn’t read your profile','Start with the default lineup. Your local file stays untouched.',go('menu','Open main menu','btn btn--primary')):`<nav aria-label="Primary" class="mode-list">
  ${choices.map(({word,line},i)=>`<a class="mode" href="${href(targets[i])}"${i===index?' aria-current="page" data-start':''}><span class="display">${word}</span><small>${line}</small></a>`).join('\n')}</nav>`}
  ${extra?`<p class="tag">${extra}</p>`:''}
  <footer><a href="${href('title')}"><kbd>Esc</kbd> Lights off</a><a href="${href(targets[index])}"><kbd>Enter</kbd> Select</a></footer>
@@ -202,10 +206,36 @@ function library({state,slug},{href,esc}){
     body:`<nav class="setup-tabs" aria-label="Reference boards">${Object.entries(boardStates).map(([short,key])=>`<a href="${href(key)}"${short===state?' aria-current="page"':''}>${short==='default'?'Icons':short.replaceAll('-',' ')}</a>`).join('')}</nav>${contents}`,
     note:'Individual specimens are the original Magic Patterns crops. The presentation shell adapts to both themes.'}
 }
+const padParts=[
+  ['LT','Shield','Stance'],['LB','Next special'],['L','Move'],['D-pad ↑','Show off'],['D-pad ←','Teammate one'],['D-pad →','Teammate two'],['D-pad ↓','Camera'],['View','Box score'],
+  ['RT','Turbo'],['RB','Special'],['Y','Lob','Shove'],['B','Trick','Steal'],['X','Shoot','Block'],['A','Pass','Switch'],['R','Flick a trick'],['R click','Pump fake'],['Menu','Pause']
+]
+function padGuide({state},{href,go}){
+  const at={pressed:'X',demo:'RT'}[state]
+  const list=padParts.map(([key,job,off])=>`<a href="${href('pad-guide',key==='RT'?'demo':'pressed')}"${key===at?' aria-current="true"':''}><span>${job}${off?` <small>${off}</small>`:''}</span><kbd>${key}</kbd></a>`).join('')
+  const job=(term,text)=>`<h3>${term}</h3><p>${text}</p>`
+  const lesson={
+    default:'<h2 class="display">Press anything</h2><p>Nothing you press here can go wrong. It lights up and tells you what it does.</p>',
+    empty:'<h2 class="display">Hook it up</h2>'+job('Cable','Plug a USB-C cable into the top of the Xbox controller and the other end into this computer.')+job('Bluetooth','Hold the Xbox button to turn it on. Hold the small pair button on the top edge until the light blinks fast. Then pick Xbox Wireless Controller in your Bluetooth settings.')+job('Then','Press any button on it. The browser keeps quiet about it until you do.'),
+    error:'<h2 class="display">Hook it up</h2><p role="alert">The site around this page keeps controllers out. Open the game in its own tab, or install it. Keyboard and mouse play everything.</p>',
+    pressed:'<p><kbd>X</kbd> X</p><h2 class="display">Shoot <small>Block</small></h2>'+job('With the ball','Hold to rise, let go at the top. Just a tap is a pump fake.')+job('Without it','Go up with the shooter to block. Jump for the rebound.'),
+    demo:'<p><kbd>RT</kbd> Right trigger</p><h2 class="display">Turbo</h2>'+job('With the ball','Hold to run faster while the light at your feet lasts. Add Shoot on the way to the rim to dunk.')+job('Without it','Hold to catch up. Let go and it fills again.'),
+    complete:'<p><kbd>Menu</kbd> Menu</p><h2 class="display">Pause</h2>'+job('In a game','Everything stops. Online it goes on without you.')
+  }[state]
+  const count={pressed:1,complete:17}[state]||0
+  const connected=!['empty','error'].includes(state)
+  return {heading:'Controller',kicker:connected?'Xbox Wireless Controller':'No controller yet',className:'preferences',
+    body:`<div class="binding-list">${list}</div><section class="panel flow" aria-label="Selected control">${lesson}
+    <label>${count===17?'17 of 17. You know this pad.':count+' of 17 tried'+(connected?' · Next '+(count?'A':'left stick'):'')} <progress max="17" value="${count}"></progress></label>
+    <div class="actions">${state==='demo'?go('pad-guide','Stop','btn btn--primary'):`<a class="btn btn--primary" href="${href('pad-guide','demo')}">Show me</a>`}${go('local-gym','Open gym')}</div></section>
+    <div class="actions">${connected?'<p><kbd>Menu</kbd> Hold to leave</p>':`<a class="btn btn--ghost" href="${href('menu')}"><kbd>Esc</kbd> Menu</a>`}</div>`,
+    note:'The game draws the pad and points each label at its button. Press a control to light it. Holding Menu for 0.8 seconds returns to the previous screen. A connected pad cannot steer this screen because every button teaches.'}
+}
 export function render(view,api){
  if(view.proposal)return site.renderHost(view,api)
  if(view.id==='title')return start(view,api)
  if(view.id==='menu')return menu(view,api)
+ if(view.id==='pad-guide')return padGuide(view,api)
  if(view.id==='library')return library(view,api)
  if(view.kind==='dialog')return preferenceDialog(view,api)
  if(view.kind==='notification')return notice(view,api)

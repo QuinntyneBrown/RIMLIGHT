@@ -41,6 +41,11 @@ Relative Markdown links under `docs/` open inside the viewer. For example, see t
 - [127 — Move the original game to legacy](127-move-legacy-export.md) · 0.25 days
 - [132 — Remove the legacy export from the working tree](132-remove-legacy.md) · 2 days
 
+## Play and install
+
+- [133 — Learn the controller on its own screen](133-controller-screen.md) · 2 days
+- [134 — Install RIMLIGHT and play offline](134-installable-pwa.md) · 1.5 days
+
 ## JavaScript recovery
 
 Reconstruct the supplied RIMLIGHT frontend as readable JavaScript ES modules in `frontend/`. Preserve gameplay, screens, controls, saved profiles and the online client’s existing behavior. The original paths in recovery issues refer to the [archived export](https://github.com/QuinntyneBrown/RIMLIGHT/tree/1b9587cec2d701caa699486eba0984850add7e51/legacy). [Issue 132](132-remove-legacy.md) supersedes the older instructions to keep it in the checkout.

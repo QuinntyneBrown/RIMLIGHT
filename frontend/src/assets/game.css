@@ -7414,6 +7414,11 @@
   right: var(--mx);
   top: calc(44 * var(--u));
 }
+.menu-install {
+  position: absolute;
+  right: var(--mx);
+  top: calc(122 * var(--u));
+}
 .sides {
   background: linear-gradient(180deg, #08070db8, #08070d00 44% 72%, #08070dd1 92%);
 }
@@ -10282,7 +10287,7 @@
     width: calc(250 * var(--u));
   }
   .menu-list {
-    --s: calc((var(--h) - 190 * var(--u)) / 5.22);
+    --s: calc((var(--h) - 190 * var(--u)) / 6.09);
     top: calc(112 * var(--u));
   }
   .gym-title,
@@ -11033,4 +11038,311 @@
 }
 .app-rate[hidden] {
   display: none;
+}
+.pad-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #08070df5, #08070de0 60%, #08070df0);
+}
+.pad-screen {
+  --held: 0;
+}
+.pad-title {
+  position: absolute;
+  left: var(--mx);
+  top: calc(46 * var(--u));
+}
+.pad-name {
+  position: absolute;
+  left: calc(var(--mx) + 2 * var(--u));
+  top: calc(144 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-size: var(--fs);
+  font-weight: 650;
+  color: var(--chalk-2);
+}
+.pad-name:before {
+  content: '';
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  background: #4b4560;
+}
+.pad-name.on {
+  color: var(--chalk);
+}
+.pad-name.on:before {
+  background: var(--go);
+  box-shadow: 0 0 calc(14 * var(--u)) var(--go);
+}
+.pad-diagram {
+  position: absolute;
+  left: var(--mx);
+  top: calc(214 * var(--u));
+  width: calc(1000 * var(--u));
+  height: calc(640 * var(--u));
+}
+.pad-diagram > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.pad-diagram .shell {
+  fill: #1b1824;
+  stroke: #4b4560;
+  stroke-width: 3;
+}
+.pad-diagram .well {
+  fill: #0b0a12;
+  stroke: #3b364a;
+  stroke-width: 2.5;
+}
+.pad-diagram .part {
+  --v: 0;
+  fill: color-mix(in srgb, var(--hot) calc(var(--v) * 100%), #2f2a3d);
+  stroke: #5b5472;
+  stroke-width: 2;
+}
+.pad-diagram .cap {
+  fill: color-mix(in srgb, var(--hot) calc(var(--v) * 100%), #4b4560);
+}
+.pad-diagram .part.at {
+  stroke: var(--cold);
+  stroke-width: 4;
+}
+.pad-diagram .part.demo {
+  fill: var(--hot);
+}
+.pad-diagram .face text {
+  --v: 0;
+  --face: var(--chalk);
+  font: 900 22px var(--font);
+  fill: color-mix(in srgb, var(--ink) calc(var(--v) * 100%), var(--face));
+  pointer-events: none;
+}
+.pad-diagram .xbox-0 text {
+  --face: #a5e35c;
+}
+.pad-diagram .xbox-1 text {
+  --face: #ff7d80;
+}
+.pad-diagram .xbox-2 text {
+  --face: #6cbcff;
+}
+.pad-diagram .xbox-3 text {
+  --face: #ffd84a;
+}
+.pad-diagram .face .demo + text {
+  --face: var(--ink);
+}
+.pad-diagram .leader {
+  fill: none;
+  stroke: #6a6382;
+  stroke-width: 1.5;
+}
+.pad-diagram .leader.at {
+  stroke: var(--cold);
+  stroke-width: 3;
+}
+.pad-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  width: 21.8%;
+  height: calc(56 * var(--u));
+  margin-top: calc(-28 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: calc(6 * var(--u));
+  line-height: 1.05;
+}
+.pad-label.on-left {
+  left: 0;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.pad-label.on-right {
+  right: 0;
+}
+.pad-label.on-top {
+  justify-content: center;
+  transform: translateX(-50%);
+}
+.pad-label > span:last-child {
+  display: block;
+  padding: calc(3 * var(--u)) calc(6 * var(--u));
+  border-radius: calc(4 * var(--u));
+}
+.pad-label b {
+  display: block;
+  font-size: var(--fs);
+  font-weight: 750;
+}
+.pad-label small {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--chalk-2);
+}
+.pad-label .pad-glyph {
+  color: var(--chalk);
+}
+.pad-label.done .gl {
+  --k: var(--go);
+}
+.pad-label.at {
+  background: #4fc3ff26;
+}
+.pad-label[data-on] {
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--edge);
+}
+.pad-label.next {
+  outline: calc(2 * var(--u)) dashed var(--go);
+}
+.pad-label.demo > span:last-child,
+.pad-label.lit > span:last-child {
+  background: var(--hot);
+  color: var(--ink);
+}
+.pad-label.demo small,
+.pad-label.lit small {
+  color: var(--ink);
+}
+.pad-glyph {
+  flex: none;
+  display: inline-flex;
+}
+.pad-side {
+  position: absolute;
+  left: calc(var(--mx) + 1034 * var(--u));
+  right: var(--mx);
+  top: calc(214 * var(--u));
+  max-width: calc(560 * var(--u));
+  height: calc(700 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+}
+.pad-lesson {
+  flex: 1;
+  min-height: 0;
+}
+.pad-lesson .m-title {
+  font-size: calc(76 * var(--u));
+  margin-bottom: calc(26 * var(--u));
+}
+.pad-lesson .m-title small {
+  display: block;
+  margin-top: calc(6 * var(--u));
+  font-size: calc(40 * var(--u));
+  color: var(--chalk-2);
+  text-shadow: none;
+}
+.pad-which {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  margin-bottom: calc(20 * var(--u)) !important;
+  font-size: var(--fs-l);
+  font-weight: 650;
+}
+.pad-which .pad-glyph {
+  font-size: calc(36 * var(--u));
+}
+.pad-jobs {
+  margin: 0;
+  display: grid;
+  gap: calc(18 * var(--u));
+}
+.pad-jobs dt {
+  font-size: var(--fs-s);
+  font-weight: 700;
+  color: var(--edge);
+}
+.pad-jobs dd {
+  margin: calc(2 * var(--u)) 0 0;
+  font-size: var(--fs);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.pad-progress > i {
+  display: block;
+  height: calc(8 * var(--u));
+  background: linear-gradient(90deg, var(--go) calc(var(--done) * 100%), #2f2a3d 0);
+}
+.pad-progress p {
+  display: flex;
+  justify-content: space-between;
+  min-height: calc(36 * var(--u));
+  margin-top: calc(10 * var(--u));
+  font-size: var(--fs);
+  font-weight: 600;
+}
+.pad-progress p > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+.pad-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pad-go {
+  display: flex;
+  gap: calc(20 * var(--u));
+}
+.pad-screen:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 100%;
+  height: calc(10 * var(--u));
+  background: var(--hot);
+  transform: scaleX(var(--held));
+  transform-origin: left;
+}
+@media (max-height: 559px) {
+  .pad-title {
+    top: calc(20 * var(--u));
+    font-size: calc(64 * var(--u));
+  }
+  .pad-name {
+    left: calc(var(--mx) + 380 * var(--u));
+    top: calc(28 * var(--u));
+  }
+  .pad-diagram {
+    top: calc(92 * var(--u));
+  }
+  .pad-label small {
+    display: none;
+  }
+  .pad-side {
+    top: calc(40 * var(--u));
+    max-width: none;
+    height: calc(636 * var(--u));
+    gap: calc(14 * var(--u));
+  }
+  .pad-lesson {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .pad-lesson .m-title {
+    font-size: calc(60 * var(--u));
+    margin-bottom: calc(14 * var(--u));
+  }
+  .pad-lesson .m-title small {
+    display: none;
+  }
+  .pad-jobs {
+    gap: calc(8 * var(--u));
+  }
+  .pad-which {
+    margin-bottom: calc(10 * var(--u)) !important;
+  }
 }
