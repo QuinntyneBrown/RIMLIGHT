@@ -1,7 +1,7 @@
 // Historical comparisons only. The client, build and standalone tests never call this.
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -56,6 +56,7 @@ export function referencePath() {
       throw Error('Reference drift in ' + file.path)
     }
   }
-  verified = dir
-  return dir
+  // Node resolves symlinks in module URLs. The macOS temp folder is one, so resolve it here too.
+  verified = realpathSync(dir)
+  return verified
 }
