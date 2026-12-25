@@ -461,14 +461,19 @@ class GameApplication {
   record(liveMatch) {
     return recordResult(this, liveMatch);
   }
-  toggleFullscreen() {
-    const document2 = document;
-    if (document2.fullscreenElement) {
-      document2.exitFullscreen().catch(() => {});
-    } else {
-      document2.documentElement.requestFullscreen?.({
-        navigationUI: "hide"
-      }).catch(() => {});
+  // Resolve to whether the browser accepted the change. Requests can be refused without a recent click or key press.
+  async toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen({
+          navigationUI: "hide"
+        });
+      }
+      return true;
+    } catch {
+      return false;
     }
   }
 }

@@ -46,6 +46,10 @@ Relative Markdown links under `docs/` open inside the viewer. For example, see t
 
 - [133 — Show a new player how to connect an Xbox controller](133-controller-film.md) · 1 day
 
+## Display
+
+- [135 — Add a full screen button](135-fullscreen-button.md) · 1 day
+
 ## JavaScript recovery
 
 Reconstruct the supplied RIMLIGHT frontend as readable JavaScript ES modules in `frontend/`. Preserve gameplay, screens, controls, saved profiles and the online client’s existing behavior. The original paths in recovery issues refer to the [archived export](https://github.com/QuinntyneBrown/RIMLIGHT/tree/1b9587cec2d701caa699486eba0984850add7e51/legacy). [Issue 132](132-remove-legacy.md) supersedes the older instructions to keep it in the checkout.

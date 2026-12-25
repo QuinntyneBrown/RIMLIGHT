@@ -71,6 +71,7 @@
       "requirements": [
         "L2-002",
         "L2-003",
+        "L2-055",
         "L2-057",
         "L2-059",
         "L2-061",
@@ -95,7 +96,9 @@
         "share",
         "first-run",
         "returning",
-        "offline"
+        "offline",
+        "full-screen",
+        "full-screen-refused"
       ],
       "sources": {
         "default": "menu",
@@ -2214,7 +2217,9 @@
         "scroll",
         "picture",
         "game",
-        "controls"
+        "controls",
+        "full-screen",
+        "full-screen-refused"
       ],
       "sources": {
         "default": "live-pause",

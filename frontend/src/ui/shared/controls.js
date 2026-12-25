@@ -59,6 +59,7 @@ function MenuButton(props) {
     "data-snd": props.snd,
     "data-up": props.up,
     "data-down": props.down,
+    "data-left": props.left,
     "aria-disabled": props.off ? "true" : undefined,
     "aria-label": props.label,
     class: props.class ?? "m-btn",

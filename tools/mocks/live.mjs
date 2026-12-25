@@ -1,5 +1,6 @@
 // Match surfaces. The stage is the game canvas alone. Names, scores, prompts,
 // progress, stories and all controls remain HTML at every viewport size.
+import {fullscreenButton} from './shell.mjs'
 const lessons = [
   ['default', 'Walk around', 'Nobody here will stop you.', 'W A S D', 4, 'Any direction. The court is yours.'],
   ['run', 'Now run', 'The light at your feet is your breath.', 'W A S D + Shift', 3, 'Hold it down while you move. Let the light fill up again.'],
@@ -82,7 +83,7 @@ export const screens = [
       restart: 'live-restart', confirm: 'live-quit', disconnect: 'live-disconnect', blur: 'live-blur',
       lesson: 'live-lesson-pause', spectator: 'live-spectator-pause', online: 'live-online-pause',
       recall: 'live-recall', 'leave-room': 'live-online-quit',
-      ...gaps(['busy', 'failed', 'skip-class', 'practice', 'guest', 'scroll', 'picture', 'game', 'controls']),
+      ...gaps(['busy', 'failed', 'skip-class', 'practice', 'guest', 'scroll', 'picture', 'game', 'controls', 'full-screen', 'full-screen-refused']),
     },
     not_applicable: {invalid: 'The menu has no free-form fields. Quick settings use bounded sliders and fixed choices.'},
   },
@@ -428,7 +429,7 @@ function quickSettings(state, link) {
 }
 
 function pause({state}, api) {
-  const {go} = api
+  const {go, href} = api
   const link = links(api)
   const online = ['online','guest','spectator','recall','leave-room','busy','failed'].includes(state)
   const lesson = state === 'lesson' || state === 'skip-class'
@@ -480,6 +481,7 @@ function pause({state}, api) {
     `<div class="play-pause__split">${menu}<div>
       ${state === 'disconnect' ? '<p role="alert">Reconnect the controller or press a key to continue.</p>' :
         state === 'blur' ? '<p>Return to the court to play on.</p>' : ''}
+      ${fullscreenButton('pause',state,href)}
       <p class="tag">The Underline</p>
       <p class="eyebrow">${online ? 'Room CD34 · 9–8' : 'Gantry Street · 1:10 AM'}</p>
       <p>♪ ${online ? 'Territorial' : 'Fugitive'} · JMHBM</p>

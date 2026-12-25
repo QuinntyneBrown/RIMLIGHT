@@ -66,6 +66,10 @@ async function start(browser,url,reference) {
     assert.equal(menu.error,false)
     assert.match(menu.options.join(' '),/pick-up.*afterhours.*online.*open gym.*locker.*settings/i)
     if(!reference)assert.ok(!requests.some(path=>/legacy|index-7IR6YfCS/.test(path)))
+    // Issue 135 adds this button. Everything else must still match the export.
+    const added=menu.options.filter(text=>text==='Full screen')
+    assert.equal(added.length,reference?0:1)
+    menu.options=menu.options.filter(text=>text!=='Full screen')
     return menu
   } finally {await page.close()}
 }

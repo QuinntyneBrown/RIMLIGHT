@@ -61,7 +61,7 @@ const buttonDoc = {
   theme:'Keep the on-accent label with the orange fill. The danger pair changes together in dark mode.',
   role:'Native button with APG toggle and disclosure states when applicable.', keys,
   focus:'Focus stays on a toggle. A dialog takes focus on open and returns it to the trigger on close.',
-  label:'Give icon-only actions a name and a visible tooltip. Keep the Ready label stable as aria-pressed changes.',
+  label:'Give icon-only actions a name and a visible tooltip. Keep the Ready label stable as aria-pressed changes. When the label itself names the next action, as in “Full screen” and “Exit full screen”, change the icon with it and leave aria-pressed off.',
   motion:'Show a spinner inside the reserved button width. Reduced motion keeps the busy name and a stationary progress mark.',
   touch:'Reserve 44 pixels for phone actions and at least 24 pixels for compact controls.',
   content:'Use direct verbs such as “Open room” or “Remove Kai”. The second is specific enough to review before confirming.',

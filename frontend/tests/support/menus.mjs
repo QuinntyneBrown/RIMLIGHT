@@ -2,14 +2,14 @@
 // App, storage, device routing, event handlers, Preact providers, CSS and focus are real.
 import {openPage,waitForText,press} from './browser.mjs'
 
-export async function menuPage(browser,url,{initial,invite='',reject=false}={}) {
+export async function menuPage(browser,url,{initial,invite='',reject=false,fullscreen=false}={}) {
   const context=await openPage(browser,url,{viewport:{width:1120,height:720},hasTouch:true})
   const {page}=context
-  await page.addInitScript(({initial,reject})=>{
+  await page.addInitScript(({initial,reject,fullscreen})=>{
     if(initial && !localStorage.getItem('rimlight.profile.v1')){
       localStorage.setItem('rimlight.profile.v1',JSON.stringify(initial))
     }
-    Object.defineProperty(document,'fullscreenEnabled',{value:false})
+    if(!fullscreen)Object.defineProperty(document,'fullscreenEnabled',{value:false})
     window.pads=[]
     Object.defineProperty(navigator,'getGamepads',{value:()=>window.pads})
     Object.defineProperty(window,'app',{configurable:true,set(application){
@@ -37,7 +37,7 @@ export async function menuPage(browser,url,{initial,invite='',reject=false}={}) 
         requestAnimationFrame(application.frame)
       }
     }})
-  },{initial,reject})
+  },{initial,reject,fullscreen})
   await page.goto(url+'?inspect'+(invite?'#'+invite:''))
   if(reject)await waitForText(page,/Something shorted out/)
   else await ready(page)

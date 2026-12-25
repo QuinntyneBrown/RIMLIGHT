@@ -26,6 +26,14 @@ The initial reduced-flashing default follows `prefers-reduced-motion`. The [entr
 
 **Failure check.** In a separate browser context, malformed JSON restored the default name and empty records. Simulated quota errors produced two write attempts and a visit-only warning. The edited name remained available in memory.
 
+## Full screen
+
+`FullscreenButton` in `ui/shared/fullscreen.js` appears on the main menu and the pause screen. It shares `GameApplication.toggleFullscreen` with the Fullscreen row in Settings > Picture. The method resolves to `true` when the browser accepts the change and `false` when it refuses, for example a controller press with no recent click or key press.
+
+The button never stores a preference. It reads `document.fullscreenElement` on mount and after each `fullscreenchange`, so Esc, Settings and browser controls update its label. A refusal shows a status message until the next attempt or change. `document.fullscreenEnabled` decides whether the button exists.
+
+Right reaches the button from the menu words. Left and down return to the last word through `data-left` and `data-down`. Focusing it on the pause screen clears a pending confirmation and keeps the open page.
+
 ## Diagrams
 
 ### System context

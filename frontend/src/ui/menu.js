@@ -7,6 +7,7 @@ import { jsx } from 'preact/jsx-runtime'
 import { RimlightWordmark } from './shared/wordmark.js'
 import { ShareButton } from '../online/invites.js'
 import { WordMenu } from './shared/words.js'
+import { FullscreenButton, fullscreenFocusId } from './shared/fullscreen.js'
 import menuOptions from '../data/ui/menu/menuOptions.json' with {type:'json'}
 
 // Keep the six choices in table order, derive hints from controllers, profile and lobby state, pin the gym tip and delegate Pick-up to the device count check.
@@ -69,7 +70,11 @@ function MainMenuScreen() {
     class: "menu",
     initial: "pickup",
     onBack: () => navigation.back(),
-    onFocus: setFocusedItemId,
+    onFocus: id => {
+      if (id !== fullscreenFocusId) {
+        setFocusedItemId(id);
+      }
+    },
     acts: [{
       a: "back",
       label: "Lights off",
@@ -85,6 +90,10 @@ function MainMenuScreen() {
     }), jsx(ShareButton, {
       text: "Share the game",
       class: "menu-share"
+    }), jsx(FullscreenButton, {
+      app,
+      back: focusedItemId,
+      class: "menu-full"
     }), jsx(WordMenu, {
       class: "menu-list",
       at: focusedItemId,

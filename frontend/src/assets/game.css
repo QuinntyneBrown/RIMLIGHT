@@ -7414,6 +7414,37 @@
   right: var(--mx);
   top: calc(44 * var(--u));
 }
+.full {
+  position: absolute;
+  right: var(--mx);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.full-note {
+  margin-top: calc(10 * var(--u));
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--chalk);
+  text-shadow:
+    0 0 calc(8 * var(--u)) #08070d,
+    0 0 calc(3 * var(--u)) #08070d;
+}
+.menu-full {
+  top: calc(38 * var(--u));
+}
+.menu-share:not([hidden]) ~ .menu-full {
+  top: calc(104 * var(--u));
+}
+.ps-full {
+  top: calc(24 * var(--u));
+}
+/* A compact pause page fills the height and needs the button's space. */
+@media (max-height: 559px) {
+  .ps.has-page .ps-full {
+    display: none;
+  }
+}
 .sides {
   background: linear-gradient(180deg, #08070db8, #08070d00 44% 72%, #08070dd1 92%);
 }

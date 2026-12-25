@@ -9,6 +9,7 @@ import { MatchOverlayProvider, OverlayScope } from './overlay.js'
 import { teamOf } from '../../../catalog/rules.js'
 import { teamCaption } from '../../hud/teams.js'
 import { WordMenu } from '../../shared/words.js'
+import { FullscreenButton, fullscreenFocusId } from '../../shared/fullscreen.js'
 import { Fragment, render } from 'preact'
 import { BoxScore } from '../../hud/statistics.js'
 import { MoveGuide } from '../../../modes/gym/guide.js'
@@ -161,6 +162,10 @@ function PauseMenu({ app, v: context, online, why: reason, colors }) {
     onAction: (action) => (action !== 'start' ? false : (resume(), true)),
     onFocus: (action) => {
       setEditingSettings(action.startsWith('set-'))
+      if (action === fullscreenFocusId) {
+        setConfirmation('')
+        return
+      }
       if (!action.startsWith('set-')) {
         setAt(action)
         setConfirmation('')
@@ -225,6 +230,7 @@ function PauseMenu({ app, v: context, online, why: reason, colors }) {
         size: online ? 98 : 120,
         onPick,
       }),
+      jsx(FullscreenButton, { app, back: at, class: 'ps-full' }),
       jsx('p', {
         class: `ps-line ${confirmation ? 'is-sure' : ''}`,
         children: prompt,

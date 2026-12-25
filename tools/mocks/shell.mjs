@@ -16,9 +16,10 @@ export const screens = [
     default:'title',loading:'start-splash',error:'start-failure',crew:'start-boot',breaker:'breaker',calm:'extra-calm',
     rotate:'turn',unsupported:'start-webgl',startup:'start-constructor',restoring:'start-context',scripting:null,invited:null
   },'The title uses a bundled mark and has no list.'),
-  page('menu','Main menu',[2,3,57,59,61,62],{
+  page('menu','Main menu',[2,3,55,57,59,61,62],{
     default:'menu',...system,afterhours:'menu-afterhours',online:'menu-online',gym:'menu-gym',locker:'menu-locker',settings:'menu-settings',
-    forward:'wipe',back:'wipe-back',compact:'compact-menu',share:'hover-menu-share','first-run':null,returning:null,offline:null
+    forward:'wipe',back:'wipe-back',compact:'compact-menu',share:'hover-menu-share','first-run':null,returning:null,offline:null,
+    'full-screen':null,'full-screen-refused':null
   },'All six activities are bundled and remain visible offline.'),
   page('settings','Settings',[54,55,56,57,59,60,61,62,67,68],{
     default:'settings-sound',...system,muted:null,picture:'settings-picture',access:'settings-access',fps:'extra-rate',
@@ -68,12 +69,18 @@ function start({state,slug},{logo,href,go,stage}){
  ${fail?`<div class="fault panel flow" role="alert"><h2 class="display">${fail[0]}</h2><p>${fail[1]}</p>${go(state==='rotate'?'menu':'title',state==='rotate'?'See landscape view':'Reload game','btn btn--primary')}</div>`:busy?`<div class="load-mark" role="status"><p class="display">${busy}</p><progress aria-label="${busy}"></progress><a href="${href('title')}">Continue to title</a></div>`:
  `<a class="breaker" data-start href="${startLink}"><span aria-hidden="true">ϟ</span> ${label}</a><p class="cover-hint">Any key, any button, or click</p>`}</section>`}
 }
+const fullscreenIcon = { true: 'M7 3h3v7H3V7h4Zm7 0h3v4h4v3h-7ZM3 14h7v7H7v-4H3Zm11 0h7v3h-4v4h-3Z', false: 'M3 3h7v3H6v4H3Zm11 0h7v7h-3V6h-4ZM3 14h3v4h4v3H3Zm15 0h3v7h-7v-3h4Z' }
+// Shared by the main menu and pause screen. The label names the next action.
+export const fullscreenButton = (id,state,href) => {
+  const full = state === 'full-screen'
+  return `<div class="full-screen"><a class="btn btn--secondary btn--sm" href="${href(id,full?'default':'full-screen')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${fullscreenIcon[full]}"/></svg> ${full?'Exit full screen':'Full screen'}</a>${state === 'full-screen-refused' ? '<p role="status">Your browser said no. Click the button or press Enter.</p>' : ''}</div>`
+}
 function menu({state,slug},{logo,href,go,stage}){
  const index=Math.max(0,choices.findIndex(c=>c.id===state))
  const extra={returning:'Same six saved · Three blocks lit','first-run':'First time? Start in Open Gym.',offline:'Offline · Local play is ready.'}[state]
  return {heading:'Main menu',immersive:true,className:'court-menu '+(state==='compact'?'dense':''),note:'Use ↑ and ↓ to move, Enter to select and Escape to return. The selected mode carries its description.',
  body:`<img class="menu-shot" src="${stage(slug||'menu')}" alt=""><div class="menu-panel">
- <header><a class="mark" data-back href="${href('title')}" aria-label="Back to title">${logo}</a>${state==='share'?go('online-invite','Share the game','share-link'):''}</header>
+ <header><a class="mark" data-back href="${href('title')}" aria-label="Back to title">${logo}</a>${state==='share'?go('online-invite','Share the game','share-link'):''}${['loading','error'].includes(state)?'':fullscreenButton('menu',state,href)}</header>
  ${state==='loading'?loading(6):state==='error'?warning('Couldn’t read your profile','Start with the default lineup. Your local file stays untouched.',go('menu','Open main menu','btn btn--primary')):`<nav aria-label="Primary" class="mode-list">
  ${choices.map(({word,line},i)=>`<a class="mode" href="${href(targets[i])}"${i===index?' aria-current="page" data-start':''}><span class="display">${word}</span><small>${line}</small></a>`).join('\n')}</nav>`}
  ${extra?`<p class="tag">${extra}</p>`:''}
