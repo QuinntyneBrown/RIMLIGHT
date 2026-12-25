@@ -2,6 +2,8 @@
 
 [01 · Rooftop practice](01-nine-clouds/README.md) shows a new player how to take Lanes to Nine Clouds. The English master uses real, held gameplay frames. Keep normal menus and HUD visible. Use brief headings only on title, objective and outcome cards. Never add subtitles, spoken-text overlays or caption files.
 
+[02 · Plug In and Play](02-plug-in-and-play/README.md) is a commercial-style film. It takes a new player from an unopened Xbox controller to a dunk on a MacBook Pro. It has its own renderer, described in its README. The lesson workflow below doesn't build it.
+
 ## Prepare a worker
 
 Run from the repository root in Terminal or PowerShell. Use Node 22.15+ with npm, FFmpeg and ffprobe on PATH (tested with Node 24 and FFmpeg 9 with libx264, AAC, loudnorm, sidechaincompress and alimiter). Use the frontend lockfile's Playwright, Vite and Chromium with WebGL 2. Keep TUTTI_NO_DEPLOY=1. No hosted game, service credentials or paid account required.

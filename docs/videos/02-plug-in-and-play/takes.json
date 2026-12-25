@@ -1,0 +1,349 @@
+{
+ "plays": [
+  {
+   "name": "play-move",
+   "kind": "move",
+   "seed": 588760,
+   "v": {
+    "star": 0,
+    "sway": 1.9500407371742476
+   },
+   "court": "underline",
+   "camera": "street",
+   "from": 610,
+   "to": 910
+  },
+  {
+   "name": "play-trick",
+   "kind": "trick",
+   "seed": 292825,
+   "v": {
+    "star": 0,
+    "lane": 0.9079713393712256,
+    "gap": 2.12219312731494,
+    "side": 1,
+    "twice": false
+   },
+   "court": "underline",
+   "camera": "street",
+   "from": 565,
+   "to": 735
+  },
+  {
+   "name": "play-pass",
+   "kind": "pass",
+   "seed": 960838,
+   "v": {
+    "star": 0,
+    "lane": 0.74099368744873,
+    "wait": 60
+   },
+   "court": "underline",
+   "camera": "street",
+   "from": 369,
+   "to": 539
+  },
+  {
+   "name": "play-shoot",
+   "kind": "shoot",
+   "seed": 833566,
+   "v": {
+    "star": 0,
+    "ang": -0.0978429418057325,
+    "r": 7.946798195579191,
+    "hold": 26
+   },
+   "court": "underline",
+   "camera": "street",
+   "from": 653,
+   "to": 913
+  },
+  {
+   "name": "play-dunk",
+   "kind": "dunk",
+   "seed": 307589,
+   "v": {
+    "star": 2,
+    "lane": -2.268451822627771,
+    "r": 5.067499890615659,
+    "hold": 45
+   },
+   "court": "underline",
+   "camera": "street",
+   "from": 667,
+   "to": 967
+  }
+ ],
+ "highlights": [
+  {
+   "name": "hi-deepend",
+   "court": "deepend",
+   "seed": 1000,
+   "ath": [
+    "cannonball",
+    "lanes",
+    "whistle",
+    "turnstile",
+    "laststop",
+    "express"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 701,
+   "to": 861,
+   "camera": "street",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-underline",
+   "court": "underline",
+   "seed": 1017,
+   "ath": [
+    "turnstile",
+    "laststop",
+    "express",
+    "antenna",
+    "ledge",
+    "satellite"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 2122,
+   "to": 2282,
+   "camera": "baseline",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-nineclouds",
+   "court": "nineclouds",
+   "seed": 1034,
+   "ath": [
+    "antenna",
+    "ledge",
+    "satellite",
+    "riptide",
+    "funnelcake",
+    "tilt"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 8214,
+   "to": 8374,
+   "camera": "street",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-pier",
+   "court": "pier",
+   "seed": 1053,
+   "ath": [
+    "riptide",
+    "funnelcake",
+    "tilt",
+    "cannonball",
+    "lanes",
+    "whistle"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 4113,
+   "to": 4273,
+   "camera": "playmaker",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-morro",
+   "court": "morro",
+   "seed": 1068,
+   "ath": [
+    "pipa",
+    "ladeira",
+    "trovao",
+    "matinee",
+    "midnight",
+    "tumbleweed"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 2589,
+   "to": 2749,
+   "camera": "street",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-mirage",
+   "court": "mirage",
+   "seed": 1086,
+   "ath": [
+    "matinee",
+    "midnight",
+    "tumbleweed",
+    "breaker",
+    "filament",
+    "ohm"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 6748,
+   "to": 6908,
+   "camera": "baseline",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-icebox",
+   "court": "icebox",
+   "seed": 1103,
+   "ath": [
+    "forklift",
+    "blackice",
+    "zero",
+    "cannonball",
+    "lanes",
+    "whistle"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 7059,
+   "to": 7219,
+   "camera": "street",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-lantern",
+   "court": "lantern",
+   "seed": 1121,
+   "ath": [
+    "extraspicy",
+    "bigbatch",
+    "steam",
+    "pipa",
+    "ladeira",
+    "trovao"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 6447,
+   "to": 6607,
+   "camera": "playmaker",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-glasshouse",
+   "court": "glasshouse",
+   "seed": 1136,
+   "ath": [
+    "thorn",
+    "orchid",
+    "redwood",
+    "breaker",
+    "filament",
+    "ohm"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 6067,
+   "to": 6227,
+   "camera": "street",
+   "event": "dunk"
+  },
+  {
+   "name": "hi-crown",
+   "court": "crown",
+   "seed": 1153,
+   "ath": [
+    "breaker",
+    "filament",
+    "ohm",
+    "cannonball",
+    "lanes",
+    "whistle"
+   ],
+   "rules": {
+    "target": 21,
+    "winByTwo": true,
+    "shotClock": 20,
+    "makeItTakeIt": false,
+    "lightsOut": true,
+    "houseRule": false,
+    "difficulty": 3,
+    "practice": false
+   },
+   "from": 2248,
+   "to": 2408,
+   "camera": "baseline",
+   "event": "dunk"
+  }
+ ]
+}

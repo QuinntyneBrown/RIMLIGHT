@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>RIMLIGHT · Plug In and Play</title>
+<style>
+@font-face{font-family:Archivo;src:url(../../../frontend/src/assets/fonts/archivo-latin-standard-normal-DY7AcnAa.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Tag;src:url(../../../frontend/src/assets/fonts/sedgwick-ave-display-latin-400-normal-HnZVIkp6.woff2)}
+:root{--hot:#ff8a1f;--cold:#4fc3ff;--chalk:#f4efe6;--ink:#0b0a12;--lime:#c8ff3d}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--chalk);font:900 40px Archivo;-webkit-font-smoothing:antialiased}
+#reel{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000;isolation:isolate}
+#reel>*{position:absolute}.full{inset:0;width:1920px;height:1080px}
+#stage{inset:0;overflow:hidden}#stage img{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+#glow{mix-blend-mode:screen;filter:blur(26px) brightness(1.15) contrast(1.7)}
+#vig{background:radial-gradient(75% 85% at 50% 48%,transparent 55%,#000a 100%)}
+#scrim{background:radial-gradient(62% 46% at 12% 100%,#07060ef0 0,#07060ea0 45%,transparent 100%)}
+#grain{inset:-200px;opacity:.075;mix-blend-mode:overlay}
+.bar{left:0;right:0;height:72px;background:#000}
+.head{left:104px;bottom:128px;transform-origin:0 100%}
+.chip{display:inline-block;background:var(--hot);color:var(--ink);font-size:30px;font-stretch:80%;padding:7px 20px 6px;transform:skew(-9deg);letter-spacing:1.5px}
+.line{overflow:hidden;padding:10px 70px 6px 6px;margin:0 0 0 -6px}.line b{display:inline-block;font-size:172px;line-height:.86;font-stretch:66%;letter-spacing:-4px;text-transform:uppercase;white-space:nowrap;word-spacing:.13em}
+.rule{height:9px;width:600px;margin-top:16px;transform-origin:0;background:linear-gradient(90deg,var(--hot) 0 50%,var(--cold) 50%)}
+.call{white-space:nowrap}.call i{position:absolute;height:3px;background:var(--chalk);transform-origin:0 50%}.call u{position:absolute;width:15px;height:15px;border-radius:50%;background:var(--ink);border:4px solid var(--chalk);transform:translate(-50%,-50%)}
+.call span{word-spacing:.08em;position:absolute;font-size:33px;font-stretch:78%;letter-spacing:1px;background:var(--ink);padding:11px 20px 9px;border-left:7px solid var(--hot);transform-origin:0 50%}
+#mac{transform-origin:0 0}#sim{right:44px;bottom:34px;font:600 21px Archivo;letter-spacing:.5px;color:#fffc;background:#000a;padding:7px 14px}
+#pad{width:900px;height:660px;right:18px;bottom:-36px}#pad img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 26px 40px #000d)}
+#pad .g{position:absolute;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen}
+#padbg{right:-180px;bottom:-330px;width:1240px;height:1040px;background:radial-gradient(closest-side,#07060eee 0,#07060ec0 45%,transparent 100%)}
+#key{left:104px;bottom:104px;display:flex;align-items:center;gap:38px}#key .btn{width:158px;height:158px;border-radius:50%;display:grid;place-items:center;font-size:92px;color:var(--c);border:9px solid var(--c);background:#0b0a12;box-shadow:0 0 60px -6px var(--c);flex:none}
+#key .btn.w{width:auto;padding:0 34px;border-radius:34px;font-size:78px;font-stretch:80%}#key b{font-size:164px;font-stretch:66%;letter-spacing:-4px;line-height:.86;text-transform:uppercase;white-space:nowrap;word-spacing:.13em}
+#big{inset:0;display:grid;place-items:center}#big b{font-size:330px;font-stretch:62%;letter-spacing:-10px;line-height:.8;text-transform:uppercase;white-space:nowrap;word-spacing:.12em;transform:skew(-7deg)}
+#grid{inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(3,1fr);background:var(--ink)}#grid div{overflow:hidden;position:relative}#grid img{position:absolute;width:150%;left:-25%;top:6%}
+#logo svg{display:block;overflow:visible}#tag{font:120px Tag;color:var(--hot);white-space:nowrap}
+#legal{left:0;right:0;bottom:0;padding:130px 0 30px;background:linear-gradient(transparent,#06050cf2 62%);text-align:center;font:500 20px/1.5 Archivo;color:#f4efe6c4}
+#slash{inset:0}#slash i{position:absolute;top:-200px;height:1500px;transform:skew(-9deg)}
+#hold{overflow:visible}#black{background:#000}#white{background:#fff6e8}
+</style>
+<div id="reel">
+<div id="stage"><img id="A"><img id="glow"></div>
+<div id="mac"></div><div id="big"><b></b></div><div id="grid"></div>
+<div id="vig" class="full"></div><div id="scrim" class="full"></div>
+<div id="padbg"></div><div id="pad"><img></div><div id="key"></div>
+<div class="head"><div class="chip"></div><div class="line"><b></b></div><div class="rule"></div></div>
+<div class="call" id="c1"><i></i><u></u><span></span></div><div class="call" id="c2"><i></i><u></u><span></span></div>
+<svg id="hold" class="full" viewBox="0 0 1920 1080"><circle fill="none" stroke="#fff3" stroke-width="12"/><circle id="arc" fill="none" stroke="#ff8a1f" stroke-width="12" stroke-linecap="round"/></svg>
+<div id="logo"></div><div id="tag"></div><div id="legal"></div><div id="sim">Screen simulated</div>
+<div id="slash"><i></i><i></i><i></i></div><img id="grain"><div class="bar" id="b1" style="top:0"></div><div class="bar" id="b2" style="bottom:0"></div><div id="white" class="full"></div><div id="black" class="full"></div>
+</div>
+<script type="module" src="film.js"></script>
+</html>
