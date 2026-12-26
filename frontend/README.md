@@ -8,6 +8,10 @@ Use Node.js 22.15 or newer. From the repository root, run `npm ci --prefix front
 
 Before the first browser test, run `npx playwright install chromium` inside `frontend/`. From the root, run `npm --prefix frontend run test:isolated` to install, build and play in a temporary directory with only the standalone inputs. These commands also work in a source archive without Git history.
 
+## Play online
+
+From the repository root, run `npm run build`, then `npm start`. Everybody on the same network opens the printed address and chooses Online. Set `PORT` to change the port from 8080. The server is in [server/rooms.js](server/rooms.js). The Vite dev and preview servers have no rooms.
+
 ## Historical comparisons
 
 Run `npm test` from the repository root for the regression suite. It compares the current implementation with an independent [historical export](https://github.com/QuinntyneBrown/RIMLIGHT/tree/1b9587cec2d701caa699486eba0984850add7e51/legacy). The [test fixture](tools/reference/fixture.mjs) reads the recorded bytes from the local Git object database, checks all 146 file digests, and removes its private temporary directory on normal exit. The application, guides and standalone tests never request that fixture.

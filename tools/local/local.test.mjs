@@ -1,12 +1,14 @@
-// Traces to: L2-001, L2-072
+// Traces to: L2-001, L2-043, L2-072
 // Nothing here touches the real hosts file, keychain or launchd.
 import assert from 'node:assert/strict'
-import {execFileSync, spawnSync} from 'node:child_process'
-import {mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs'
+import {execFileSync, spawn, spawnSync} from 'node:child_process'
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'
+import {createRequire} from 'node:module'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {test} from 'node:test'
 import {current, issue} from './certificate.mjs'
 import {redirectHandler, siteHandler} from './server.mjs'
@@ -106,4 +108,63 @@ test('136 — the certificate works for the game name and leaves no signing key 
   })
   assert.equal(await status(HOST), 200)
   await assert.rejects(status('other.local'), {code: 'ERR_TLS_CERT_ALTNAME_INVALID'})
+})
+
+const repo = fileURLToPath(new URL('../../', import.meta.url))
+const lines = (child, pattern) => new Promise((resolve, reject) => {
+  let output = ''
+  const read = part => {
+    output += part
+    const match = output.match(pattern)
+    if (match) resolve(match)
+  }
+  child.stdout.setEncoding('utf8').on('data', read)
+  child.stderr.setEncoding('utf8').on('data', read)
+  child.on('exit', () => reject(Error('The server stopped:\n' + output)))
+})
+const freePort = async () => {
+  const server = http.createServer()
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const {port} = server.address()
+  await new Promise(resolve => server.close(resolve))
+  return port
+}
+const roomList = (url, options) => new Promise((resolve, reject) => {
+  const {WebSocket} = createRequire(join(repo, 'frontend/package.json'))('ws')
+  const socket = new WebSocket(url, options)
+  socket.on('error', reject)
+  socket.on('open', () => socket.send('{"t":"list"}'))
+  socket.on('message', data => {
+    socket.close()
+    resolve(JSON.parse(data))
+  })
+})
+
+test('137 — the installed server answers for rooms using only the files beside it', mac, async t => {
+  const built = spawnSync('npm', ['run', 'build:rooms'], {cwd: join(repo, 'frontend'), encoding: 'utf8'})
+  assert.equal(built.status, 0, built.stdout + built.stderr)
+  const dir = temp(t)
+  mkdirSync(join(dir, 'site'))
+  issue(join(dir, 'tls'))
+  copyFileSync(join(repo, 'tools/local/server.mjs'), join(dir, 'server.mjs'))
+  copyFileSync(join(repo, 'frontend/dist-server/rooms.mjs'), join(dir, 'rooms.mjs'))
+  const [httpsPort, httpPort] = [await freePort(), await freePort()]
+  writeFileSync(join(dir, 'server.json'), JSON.stringify({host: HOST, httpsPort, httpPort}))
+  const child = spawn(process.execPath, [join(dir, 'server.mjs')], {cwd: dir})
+  t.after(() => child.kill())
+  await lines(child, /RIMLIGHT is at/)
+  const reply = await roomList(`wss://127.0.0.1:${httpsPort}/ws`,
+    {ca: readFileSync(join(dir, 'tls/ca.pem')), servername: HOST, checkServerIdentity: () => undefined})
+  assert.deepEqual(reply, {t: 'rooms', rooms: []})
+})
+
+test('137 — npm start serves the build and its rooms at one address', async t => {
+  const built = spawnSync('npm', ['run', 'build'], {cwd: join(repo, 'frontend'), encoding: 'utf8'})
+  assert.equal(built.status, 0, built.stdout + built.stderr)
+  const child = spawn('npm', ['start'], {cwd: repo, env: {...process.env, PORT: '0'}, detached: true})
+  t.after(() => process.kill(-child.pid))
+  const [, port] = await lines(child, /http:\/\/localhost:(\d+)\//)
+  const page = await fetch(`http://127.0.0.1:${port}/`)
+  assert.match(await page.text(), /RIMLIGHT/)
+  assert.deepEqual(await roomList(`ws://127.0.0.1:${port}/ws`), {t: 'rooms', rooms: []})
 })

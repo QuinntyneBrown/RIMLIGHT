@@ -1,5 +1,5 @@
-// Serves the installed game over HTTPS on loopback. The installer copies this file beside site/ and tls/,
-// so it uses only Node.js and never reads the checkout.
+// Serves the installed game and its rooms over HTTPS on loopback. The installer copies this file beside
+// rooms.mjs, site/ and tls/, so it needs only Node.js and never reads the checkout.
 import http from 'node:http'
 import https from 'node:https'
 import {createReadStream, readFileSync, realpathSync, statSync} from 'node:fs'
@@ -41,8 +41,11 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const here = file => fileURLToPath(new URL(file, import.meta.url))
   const {host, httpsPort, httpPort} = JSON.parse(readFileSync(here('server.json'), 'utf8'))
   const tls = {cert: readFileSync(here('tls/cert.pem')), key: readFileSync(here('tls/key.pem'))}
+  // Built from frontend/server. One room server answers both addresses.
+  const {createRoomServer} = await import(new URL('rooms.mjs', import.meta.url))
+  const rooms = createRoomServer()
   for (const address of ['127.0.0.1', '::1']) {
-    https.createServer(tls, siteHandler(here('site'))).listen(httpsPort, address)
+    https.createServer(tls, siteHandler(here('site'))).on('upgrade', rooms.upgrade).listen(httpsPort, address)
     http.createServer(redirectHandler(host)).listen(httpPort, address)
   }
   console.log(`${new Date().toISOString()} RIMLIGHT is at https://${host}/`)

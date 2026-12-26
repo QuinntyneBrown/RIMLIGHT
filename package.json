@@ -2,6 +2,8 @@
   "name": "rimlight",
   "private": true,
   "scripts": {
+    "build": "node tools/local/build.mjs",
+    "start": "node tools/start.mjs",
     "build:local": "node tools/local/build.mjs",
     "install:local": "node tools/local/build.mjs && node tools/local/install.mjs",
     "uninstall:local": "node tools/local/uninstall.mjs",

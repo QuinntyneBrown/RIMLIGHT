@@ -5,6 +5,14 @@ import {dev,launch,waitForText} from '../support/browser.mjs'
 import {compareMenus} from '../support/routes.mjs'
 import {menuPage,route,select,control,frames} from '../support/menus.mjs'
 
+test('137 — the missing-server panel matches the source of truth',async t=>{
+  await compareMenus(t,async page=>{
+    await select(page,'online')
+    await waitForText(page,/Play on this screen/)
+    return page.locator('.noline').innerHTML()
+  })
+})
+
 test('112 — standalone discovery explains the missing server and offers a direct local game',async t=>{
   const browser=await launch(t)
   const {page,errors,blocked}=await menuPage(browser,await dev(t))
@@ -12,8 +20,9 @@ test('112 — standalone discovery explains the missing server and offers a dire
   await select(page,'online')
   await waitForText(page,/Play on this screen/)
   const message=await page.locator('.noline').innerText()
-  assert.match(message,/server/i)
-  assert.doesNotMatch(message,/npm start|comes with the game/i)
+  // The server ships with the game again (issue 137), so the panel says how to start it.
+  assert.match(message,/comes with the game/i)
+  assert.match(message,/npm run build\s+npm start/)
   await select(page,'couch')
   assert.equal(await page.evaluate(()=>app.ui.ctx.nav.route.name),'draft')
   assert.deepEqual(errors,[])

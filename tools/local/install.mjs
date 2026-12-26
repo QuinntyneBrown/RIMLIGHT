@@ -14,8 +14,9 @@ import {asAdministrator, distrust, fail, requireMac, run, startAgent, stopAgent,
 requireMac()
 const where = paths()
 const dist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url))
+const rooms = fileURLToPath(new URL('../../frontend/dist-server/rooms.mjs', import.meta.url))
 const text = file => existsSync(file) ? readFileSync(file, 'utf8') : ''
-if (!existsSync(join(dist, 'index.html'))) fail('frontend/dist is missing. Run npm run install:local, which builds it.')
+if (!existsSync(join(dist, 'index.html')) || !existsSync(rooms)) fail('The build is missing. Run npm run install:local, which builds it.')
 
 try {
   // 1. The certificate, and this account's trust in it.
@@ -46,6 +47,7 @@ try {
   rmSync(where.site, {recursive: true, force: true})
   renameSync(next, where.site)
   copyFileSync(fileURLToPath(new URL('server.mjs', import.meta.url)), where.server)
+  copyFileSync(rooms, where.rooms)
   writeFileSync(join(where.app, 'server.json'), JSON.stringify({host: HOST, httpsPort: HTTPS_PORT, httpPort: HTTP_PORT}) + '\n')
 
   // 4. The server, now and at every login.

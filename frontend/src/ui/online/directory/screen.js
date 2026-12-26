@@ -348,7 +348,7 @@ function OnlineDirectoryScreen() {
     })]
   });
 }
-// Explain the unavailable service and route Play on this screen through the directory's local Pick-up callback.
+// Say how to start the room server and route Play on this screen through the directory's local Pick-up callback.
 function NoLinePanel(props) {
   return jsx("div", {
     class: "noline",
@@ -356,18 +356,22 @@ function NoLinePanel(props) {
       children: "Nobody at the other end"
     }), jsx("p", {
       class: "m-copy",
-      children: "We couldn’t reach a room server. This copy includes local play and the online client."
+      children: "This copy of the game runs on its own. To play with people in other places, one of you has to switch on a server. It comes with the game:"
     }), jsx("ol", {
       children: [jsx("li", {
-        children: "For online play, ask the host for a link to a game with a room service."
+        children: jsx("code", {
+          children: "npm run build"
+        })
       }), jsx("li", {
-        children: "Open that link and choose Online."
+        children: jsx("code", {
+          children: "npm start"
+        })
       }), jsx("li", {
-        children: "Join a public court or enter your friend’s room code."
+        children: "It prints an address. Everybody opens that one instead of this."
       })]
     }), jsx("p", {
       class: "m-copy",
-      children: "On one couch, you can play together right here."
+      children: "On one couch you need none of this."
     }), jsx(MenuButton, {
       id: "couch",
       onClick: props.onCouch,

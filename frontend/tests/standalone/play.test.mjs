@@ -160,5 +160,5 @@ test('112, 123, 126 — only nested production files, both workers, offline Onli
       const path=new URL(request).pathname
       assert.ok(path===new URL(url).pathname||allowed.has(path),request)
     }
-    assert.doesNotMatch(offline,/npm start|comes with the game/i,'This distribution contains no multiplayer server')
+    assert.match(offline,/npm start/,'The panel says how to start the room server (issue 137)')
   })

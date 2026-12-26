@@ -11,7 +11,16 @@ npm ci --prefix frontend
 npm --prefix frontend run dev
 ```
 
-Open the local address printed by Vite, usually [127.0.0.1:5173](http://127.0.0.1:5173/), in a browser with WebGL 2 enabled. Press Enter at the title and choose Pick-up for a local game. Online play requires a compatible room service.
+Open the local address printed by Vite, usually [127.0.0.1:5173](http://127.0.0.1:5173/), in a browser with WebGL 2 enabled. Press Enter at the title and choose Pick-up for a local game. The Vite server has no rooms, so use the server below to play online.
+
+## Play online
+
+```sh
+npm run build
+npm start
+```
+
+Everybody opens the address it prints and chooses Online. Devices must be able to reach this computer, for example on the same network. Set `PORT` to change the port from 8080.
 
 To revisit a saved profile, use the same browser, host and port. For static deployment, run `npm --prefix frontend run build` and serve only `frontend/dist/`. The game runs without Git history or an archived copy.
 

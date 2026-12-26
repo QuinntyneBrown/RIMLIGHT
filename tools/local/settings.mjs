@@ -18,6 +18,7 @@ export const paths = (home = homedir()) => {
     app,
     site: join(app, 'site'),
     server: join(app, 'server.mjs'),
+    rooms: join(app, 'rooms.mjs'),
     tls: join(app, 'tls'),
     log: join(home, 'Library/Logs/RIMLIGHT.log'),
     agent: join(home, 'Library/LaunchAgents', AGENT + '.plist'),

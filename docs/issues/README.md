@@ -47,6 +47,10 @@ Relative Markdown links under `docs/` open inside the viewer. For example, see t
 
 - [133 — Show a new player how to connect an Xbox controller](133-controller-film.md) · 1 day
 
+## Online play
+
+- [137 — Play online through the game's own room server](137-room-server.md) · 2 days
+
 ## Display
 
 - [135 — Add a full screen button](135-fullscreen-button.md) · 1 day
