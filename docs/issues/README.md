@@ -41,6 +41,7 @@ Relative Markdown links under `docs/` open inside the viewer. For example, see t
 - [127 — Move the original game to legacy](127-move-legacy-export.md) · 0.25 days
 - [132 — Remove the legacy export from the working tree](132-remove-legacy.md) · 2 days
 - [134 — Run the comparison tests on macOS](134-macos-reference-path.md) · 0.25 days
+- [136 — Install the game at rimlight.local](136-local-install.md) · 0.5 days
 
 ## Videos
 

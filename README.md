@@ -15,6 +15,12 @@ Open the local address printed by Vite, usually [127.0.0.1:5173](http://127.0.0.
 
 To revisit a saved profile, use the same browser, host and port. For static deployment, run `npm --prefix frontend run build` and serve only `frontend/dist/`. The game runs without Git history or an archived copy.
 
+## Install on a Mac
+
+Run `npm run install:local` from the repository root to build the game and install it at [https://rimlight.local](https://rimlight.local/). Run it again to install a newer build. The game then starts at login and does not need the checkout.
+
+The first run opens two macOS dialogs: one to trust the certificate and one for an administrator password. The [local install guide](tools/local/README.md) lists what is added. Run `npm run uninstall:local` to remove it.
+
 ## Explore the project
 
 - [Design system](docs/design-system/index.html) with [component catalog and tokens](docs/design-system/README.md)

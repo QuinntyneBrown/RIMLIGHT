@@ -2,7 +2,10 @@
   "name": "rimlight",
   "private": true,
   "scripts": {
+    "build:local": "node tools/local/build.mjs",
+    "install:local": "node tools/local/build.mjs && node tools/local/install.mjs",
+    "uninstall:local": "node tools/local/uninstall.mjs",
     "issues": "node tools/issues-viewer/server.mjs",
-    "test": "node --test tools/standalone.test.mjs && npm --prefix frontend test"
+    "test": "node --test tools/standalone.test.mjs tools/local/local.test.mjs && npm --prefix frontend test"
   }
 }
