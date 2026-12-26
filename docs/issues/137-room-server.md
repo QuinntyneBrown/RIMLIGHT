@@ -41,3 +41,5 @@ The artifact does not include the server's source. `frontend/server/rooms.js` is
 The installed server stays on loopback, as [issue 136](136-local-install.md) decided. Its rooms therefore reach only this Mac, and an invitation link from rimlight.local works only here. `npm start` listens on every network interface over plain HTTP. Run it only on a network you trust.
 
 Two tests asserted that the panel did not mention `npm start`, because the copy had no server. They now require it, and a new comparison holds the whole panel to the historical export.
+
+The first install crashed on its first message longer than 48 bytes. The bundle had replaced `ws`'s optional native helper with an empty stub. The bundle now tells `ws` not to load it, and the installed-server test sends a long message.

@@ -129,11 +129,14 @@ const freePort = async () => {
   await new Promise(resolve => server.close(resolve))
   return port
 }
+// Padded well past 48 bytes, the size at which ws stops unmasking in plain JavaScript.
+const listRequest = JSON.stringify({t: 'list', pad: 'x'.repeat(500)})
 const roomList = (url, options) => new Promise((resolve, reject) => {
   const {WebSocket} = createRequire(join(repo, 'frontend/package.json'))('ws')
   const socket = new WebSocket(url, options)
   socket.on('error', reject)
-  socket.on('open', () => socket.send('{"t":"list"}'))
+  socket.on('open', () => socket.send(listRequest))
+  socket.on('close', () => reject(Error('The socket closed before the list arrived')))
   socket.on('message', data => {
     socket.close()
     resolve(JSON.parse(data))
